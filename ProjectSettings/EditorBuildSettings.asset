@@ -5,9 +5,28 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
+  - enabled: 0
+    path: Assets/IRONHEADGames/Scenes/GameScene.unity
+    guid: 5028188225fccb5438ae078855f2af86
+  - enabled: 0
+    path: Assets/Scenes/GameScene_VR.unity
+    guid: de8cbdf31e0a64a29a6e40a6c9c31e32
+  - enabled: 1
+    path: Assets/Rehabilitation/Scenes/Main Menu.unity
+    guid: c8bec261bc09a41df961b3ce8fb97abb
+  - enabled: 0
+    path: Assets/SimplePoly City - Low Poly Assets/Demo/SimplePoly City - Low Poly
+      Assets_Demo Scene.unity
+    guid: 7e6d3f4e5d896154ab4438845532ac3e
+  - enabled: 1
+    path: Assets/Rehabilitation/Scenes/GameSceneTest.unity
+    guid: 20949d31f7ad74a3a9f5d1ea8596b661
+  - enabled: 1
+    path: Assets/Rehabilitation/Scenes/CalibrationSceneTest.unity
+    guid: 1987ea7eede5347f0a63f4be7ba26ff3
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: bfa1182bd221b4ca89619141f66f1260,
       type: 2}
