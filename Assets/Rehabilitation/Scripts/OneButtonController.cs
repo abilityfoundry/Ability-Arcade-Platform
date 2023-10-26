@@ -70,7 +70,7 @@ public class OneButtonController : MonoBehaviour
            
         }
         
-        release.text = GameManager.currentButton.name;
+        release.text = "ReleaseTime:" + timeReleased;
         press.text = "PressTime:" + timePressed;
     }
     private void ButtonPressed(InputAction.CallbackContext obj)

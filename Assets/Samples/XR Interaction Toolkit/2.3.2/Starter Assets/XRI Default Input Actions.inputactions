@@ -2194,6 +2194,90 @@
                     "isPartOfComposite": false
                 }
             ]
+        },
+        {
+            "name": "TwoButton",
+            "id": "5e250910-40cb-4d3d-a322-f9fb6f60e375",
+            "actions": [
+                {
+                    "name": "New action",
+                    "type": "Button",
+                    "id": "328e57d5-16ac-46d1-a2c7-0c1d11ea9403",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "33f97a85-2cb5-4d2e-85f1-5be051c47480",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "New action",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "ThreeButton",
+            "id": "9ea4866f-bcf6-4726-b405-9ace0b9213be",
+            "actions": [
+                {
+                    "name": "New action",
+                    "type": "Button",
+                    "id": "c0132cf0-001d-41df-90e1-b640d1c37d78",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "2463bf75-fdfa-475e-85c9-761adcc08f06",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "New action",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "Calibration",
+            "id": "12fd7f86-4304-4d1d-acd4-6a93dd001c56",
+            "actions": [
+                {
+                    "name": "ButtonPressed",
+                    "type": "Button",
+                    "id": "b70cccfd-6bf6-4629-9351-8bf06a9c7745",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "05188492-3b43-48f0-9478-bb719287e481",
+                    "path": "<XRController>{LeftHand}/gripPressed",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ButtonPressed",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
         }
     ],
     "controlSchemes": [
