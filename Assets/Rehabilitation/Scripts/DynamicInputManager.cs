@@ -1,0 +1,752 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using Unity.VisualScripting;
+using Unity.VisualScripting.FullSerializer;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem.Utilities;
+using UnityEngine.UI;
+
+public class DynamicInputManager : MonoBehaviour
+{
+    public static DynamicInputManager instance;
+    public bool isAnimating = false;
+    public static int testTimes = 0;
+    public static bool CanPerformHoldAction= true;
+    public PlayerControls controls;
+    private string primaryButtonPath = "";
+    private string secondaryButtonPath = "";
+    private bool primaryActionBound = false;
+    private bool secondaryActionBound = false;
+
+    [SerializeField]
+    private InputMode currentInputMode = InputMode.Uninitialized;
+    [SerializeField]
+    public SettingState currentSettingState = SettingState.None;
+
+    public static float HoldTime;
+    public static float tapDuration;
+
+    
+    private float buttonDownTimestamp;
+    private float firstButtonUpTimestamp;
+    private float secondButtonDownTimestamp;
+    private bool firstTapRegistered = false;
+  //  public Button PressButton, HoldButton, DoubleTapButton;
+
+   
+    public static float timePressed = 0;
+    public static float timeReleased;
+
+    bool isPrimaryPressed = false;
+    bool isSecondaryPressed = false;
+    bool isSecondPressed = false;
+    public static bool firstPress = true;
+    bool isOneClick = false;
+    bool isDoubleClick = false;
+    bool isSecondaryOneClick = false;
+
+    public enum SettingState
+    {
+        None,
+        SettingHoldingTime,
+        SettingTapDuration,
+        WaitingSecondButton,
+        Finished
+    }
+
+    public enum InputMode
+    {
+        Uninitialized,
+        SingleButtonHolding,
+        SingleButtonLite,
+        DualButtonHolding,
+        DualButtonLite
+    }
+    private void Awake()
+    {
+        controls = new PlayerControls();
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        SceneManager.sceneUnloaded += OnSceneUnloaded;
+        
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(this.gameObject);
+            controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
+            controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
+            Debug.Log("k k");
+        }
+        else if (instance != this)
+        {
+            Destroy(this.gameObject);
+        }
+        
+
+        // 一开始只添加PrimaryAction的监听器
+      //  controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
+       // controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
+        
+    }
+    private void OnEnable()
+    {
+        controls.DynamicControls.PrimaryAction.Enable();
+        controls.DynamicControls.SecondaryAction.Disable();
+    }
+
+    private void OnDisable()
+    {
+        if (controls != null)
+        {
+            controls.Disable();
+        }
+      
+
+    }
+
+    private void Update()
+    {
+        Debug.Log(firstPress);
+       // Debug.Log(firstTapRegistered);
+       // Debug.Log(isPrimaryPressed);
+      
+       
+        if (currentSettingState == SettingState.Finished) {
+            switch (currentInputMode)
+            {
+                case InputMode.Uninitialized:
+                    // 不进行任何操作
+                    break;
+
+                case InputMode.SingleButtonHolding:
+
+                    singleButtonHoldingUpdate();
+                    break;
+                case InputMode.SingleButtonLite:
+                    singleButtonLiteUpdate();
+                    break;
+                case InputMode.DualButtonHolding:
+                    // 双按键模式的输入处理逻辑
+                    dualButtonHoldingUpdate();
+                    break;
+                case InputMode.DualButtonLite:
+                    dualButtonLiteUpdate();
+                    break;
+            }
+
+        }
+        
+      
+    }
+
+    private void OnPrimaryPressed(InputAction.CallbackContext context){
+        if (isAnimating) return;
+        if (!primaryActionBound && currentSettingState == SettingState.None){
+            //要求玩家按下一个按键 绑定按键
+            string pressedButtonPath = context.control.path;
+            Debug.Log("Primary action triggered by: " + pressedButtonPath);
+            HandlePrimaryButtonBind(pressedButtonPath);
+            primaryActionBound = true; // 设置一个标志，表示PrimaryAction已经被绑定
+            GameObject.Find("PressButton").GetComponent<Button>().onClick.Invoke();
+            currentSettingState = SettingState.SettingHoldingTime;
+            return;
+        }
+
+        else if (currentSettingState == SettingState.SettingHoldingTime) {
+            buttonDownTimestamp = Time.time;
+            Debug.Log("开始按下时间" + buttonDownTimestamp);
+        }
+
+        else if (currentSettingState == SettingState.SettingTapDuration){
+            if (!firstTapRegistered){             
+                firstTapRegistered = true;
+            }
+            else{
+                // 记录第二次按键按下的时间戳
+                secondButtonDownTimestamp = Time.time;
+
+                // 计算并设置tapDuration
+                tapDuration = secondButtonDownTimestamp - firstButtonUpTimestamp;
+
+                // 结束设置并开始绑定第二个按键
+                currentSettingState = SettingState.WaitingSecondButton;
+                Debug.Log("等待输入第二按钮");
+                //firstTapRegistered = false;
+                GameObject.Find("DoubleTapButton").GetComponent<Button>().onClick.Invoke();
+                // currentInputMode = InputMode.SingleButton;
+                controls.DynamicControls.SecondaryAction.Enable();
+                controls.DynamicControls.SecondaryAction.performed += OnSecondaryPressed;
+                controls.DynamicControls.SecondaryAction.canceled += OnSecondaryReleased;
+                Debug.Log("允许检测第二个输入");
+
+
+            }
+        }
+        else{
+
+            HandlePrimaryButtonPressed();
+        
+        }
+
+    }
+    private void OnPrimaryReleased(InputAction.CallbackContext obj)
+    {
+        if (isAnimating) return;
+        isPrimaryPressed = false;// Debug.Log("松开按键"+ currentSettingState);
+        if (currentSettingState == SettingState.SettingHoldingTime)
+        {
+
+            // 计算并设置hold time
+            HoldTime = ((Time.time - buttonDownTimestamp) < 0.8f) ? (Time.time - buttonDownTimestamp) : 0.8f;
+            GameObject.Find("HoldButton").GetComponent<Button>().onClick.Invoke();
+            Debug.Log("结束时间" + Time.time + "按下时间" + buttonDownTimestamp);
+            // 开始设置tapDuration
+            if (HoldTime < 0.25f)
+            {
+                CanPerformHoldAction = false;
+            }
+            else
+            {
+                CanPerformHoldAction = true;
+            }
+           
+            currentSettingState = SettingState.SettingTapDuration;
+           // Debug.Log("现在开始等待");
+            return;
+
+
+        }
+        else if (currentSettingState == SettingState.SettingTapDuration)
+        {
+            // 记录第一次按键松开的时间戳
+            firstButtonUpTimestamp = Time.time;
+            Debug.Log("简单记录一下第一次的时间戳");
+        }
+        else if (currentSettingState == SettingState.WaitingSecondButton)
+        {
+
+          
+        }
+
+        else if (currentSettingState == SettingState.Finished)
+        {
+            HandlePrimaryButtonReleased();
+        }
+        
+       
+
+    }
+
+    private void OnSecondaryPressed(InputAction.CallbackContext context)
+    {
+        if (isAnimating) return;
+        
+        testTimes++;
+        Debug.Log("已经检测到第二输入"+testTimes);
+
+        HandleSecondaryButtonPressed();
+        
+    }
+
+    private void OnSecondaryReleased(InputAction.CallbackContext context) {
+        if (isAnimating) return;
+        string pressedButtonPath = context.control.path;
+        if (!secondaryActionBound && currentSettingState == SettingState.WaitingSecondButton)
+        {
+
+           
+            HandleSecondaryButtonBind(pressedButtonPath);
+            secondaryActionBound = true; // 设置一个标志，表示SecondaryAction已经被绑定
+
+            if (secondaryButtonPath == primaryButtonPath)
+            {
+                if (CanPerformHoldAction)
+                {
+                    currentInputMode = InputMode.SingleButtonHolding;
+                }
+                else
+                {
+                    currentInputMode = InputMode.SingleButtonLite;
+                }
+                currentSettingState = SettingState.Finished;
+                isDoubleClick = false;
+                isOneClick = false;
+                isPrimaryPressed = false;
+                isSecondaryPressed = false;
+                timePressed = 0;
+                GameObject.Find("Skip").GetComponent<Button>().onClick.Invoke();
+                Debug.Log("切换场景之前的状态为：" + currentSettingState);
+            }
+            else
+            {
+                if (CanPerformHoldAction)
+                {
+                    currentInputMode = InputMode.DualButtonHolding;
+                }
+                else
+                {
+                    currentInputMode = InputMode.DualButtonLite;
+                }
+                currentSettingState = SettingState.Finished;
+                isDoubleClick = false;
+                isOneClick = false;
+                isPrimaryPressed = false;
+                isSecondaryPressed = false;
+                timePressed = 0;
+                GameObject.Find("AnotherButton").GetComponent<Button>().onClick.Invoke();
+            }
+
+        }
+        HandleSecondaryButtonReleased();
+        
+    }
+
+    private void HandlePrimaryButtonBind(string buttonPath)
+    {
+
+        controls.DynamicControls.PrimaryAction.Disable();
+        controls.DynamicControls.PrimaryAction.RemoveAllBindingOverrides();
+        controls.DynamicControls.PrimaryAction.ApplyBindingOverride(buttonPath);
+        controls.DynamicControls.PrimaryAction.Enable();
+        
+        Debug.Log("Primary action binded: " + buttonPath);
+        primaryButtonPath = buttonPath;
+        // 这里，你可以根据 buttonPath 来判断玩家按下了哪个按钮，并采取相应的行动。
+        // 例如，保存玩家选择的按钮，或者更改游戏的行为。
+        // ... 你的代码
+    }
+    private void HandleSecondaryButtonBind(string buttonPath)
+    {
+        secondaryButtonPath = buttonPath;
+        controls.DynamicControls.SecondaryAction.RemoveAllBindingOverrides();
+        controls.DynamicControls.SecondaryAction.ApplyBindingOverride(buttonPath);
+        //Debug.Log(secondaryButtonPath+" VS " + primaryButtonPath);
+       
+        
+        
+    }
+    //----SingleButton----
+    private void HandlePrimaryButtonPressed()
+    {
+        isPrimaryPressed = true;
+        isOneClick = true;
+        timePressed = 0;
+        switch (currentInputMode)
+        {
+            case InputMode.Uninitialized:
+                // 不进行任何操作
+                break;
+
+            case InputMode.SingleButtonHolding:
+                if (isDoubleClick)
+                {
+                    return;
+                }
+                if (!firstPress & timeReleased < tapDuration)
+                {
+                    isDoubleClick = true;
+                    isOneClick = false;
+                }         
+                break;
+            case InputMode.SingleButtonLite:
+
+                
+                if (isDoubleClick)
+                {
+                   
+                    return;
+                }
+              
+                if (!firstPress & timeReleased < tapDuration)
+                {
+                    GameManager.currentButton.GetComponent<UIButton>().AnimateButtonDown();
+                    Debug.Log("双击时按下"+timeReleased+"+"+tapDuration+"+"+firstPress);
+                    isDoubleClick = true;
+                    isOneClick = false;
+                }      
+                break;
+            case InputMode.DualButtonHolding:
+                isSecondaryOneClick = false;
+                break;
+            case InputMode.DualButtonLite:
+              
+                isSecondaryOneClick = false;
+                break;
+        }
+        timeReleased = 0;
+        firstPress = false;
+    }
+    private void HandlePrimaryButtonReleased()
+    {
+        isPrimaryPressed = false;
+        timeReleased = 0;
+       
+        switch (currentInputMode)
+        {
+            case InputMode.Uninitialized:
+                // 不进行任何操作
+                break;
+
+            case InputMode.SingleButtonHolding:
+                if (GameManager.currentButton.GetComponent<UIButton>().isCharging)
+                {
+                    GameManager.currentButton.GetComponent<UIButton>().CancelCharge();
+                }
+                GameManager.currentButton.GetComponent<UIButton>().isCharging = false;
+                
+                if (timePressed >= HoldTime)
+                {
+                    SelectButton();
+                    isDoubleClick = false;
+                    isOneClick = false;
+                    timePressed = 0;
+                }
+
+                break;
+            case InputMode.SingleButtonLite:
+                if(isDoubleClick)
+                GameManager.currentButton.GetComponent<UIButton>().AnimateButtonUp();// 单按键模式的输入处理逻辑
+
+                break;
+            case InputMode.DualButtonHolding:
+                if (GameManager.currentButton.GetComponent<UIButton>().isCharging)
+                {
+                    GameManager.currentButton.GetComponent<UIButton>().CancelCharge();
+                }
+                GameManager.currentButton.GetComponent<UIButton>().isCharging = false;
+                
+                if (timePressed >= HoldTime)
+                {
+                    SelectButton();
+                    isDoubleClick = false;
+                    isOneClick = false;
+                    timePressed = 0;
+                }
+
+                break;
+            case InputMode.DualButtonLite:
+               // 双按键模式的输入处理逻辑
+
+                break;
+
+        }
+       
+       
+        
+    }
+
+    private void singleButtonHoldingUpdate() {
+        if (isPrimaryPressed)
+        {
+            timePressed += Time.deltaTime;
+            if (timePressed > 0.15f) {
+                if (!GameManager.currentButton.GetComponent<UIButton>().isCharging)
+                {
+                    GameManager.currentButton.GetComponent<UIButton>().isCharging = true;
+                    GameManager.currentButton.GetComponent<UIButton>().BeginCharge();
+                }
+                
+            }
+        }
+        else
+        {
+            timeReleased += Time.deltaTime;
+        }
+        if (!isPrimaryPressed && timeReleased > tapDuration)
+        {
+
+            if (isOneClick)
+            {
+                MoveNext();
+                isOneClick = false;
+                isDoubleClick = false;
+
+            }
+            else if (isDoubleClick)
+            {
+                MoveLast();//双击下一个
+                isDoubleClick = false;
+                isOneClick = false;
+            }
+
+
+
+        }
+
+
+
+    }
+    private void singleButtonLiteUpdate()
+    {
+        if (isPrimaryPressed)
+        {
+            timePressed += Time.deltaTime;
+            
+        }
+        else
+        {
+            timeReleased += Time.deltaTime;
+        }
+        if (!isPrimaryPressed && timeReleased > tapDuration)
+        {
+
+            if (isOneClick)
+            {
+                MoveNext();
+                isOneClick = false;
+                isDoubleClick = false;
+
+            }
+            else if (isDoubleClick)
+            {
+                SelectButton();//双击确认
+                isDoubleClick = false;
+                isOneClick = false;
+            }
+
+        }
+
+
+
+    }
+    //----SingleButton----
+
+
+
+    //----DualButton----
+  
+  
+    private void HandleSecondaryButtonPressed()
+    {
+
+        isSecondaryPressed = true;
+        switch (currentInputMode)
+        {
+            case InputMode.Uninitialized:
+                // 不进行任何操作
+                break;
+
+            case InputMode.SingleButtonHolding:
+                // 不进行任何操作
+
+                break;
+            case InputMode.SingleButtonLite:
+                // 不进行任何操作
+                break;
+            case InputMode.DualButtonHolding:
+                isSecondaryOneClick = true;
+                isOneClick = false;
+                break;
+            case InputMode.DualButtonLite:
+                GameManager.currentButton.GetComponent<UIButton>().AnimateButtonDown();
+                isSecondaryOneClick = true;
+                isOneClick = false;
+                break;
+        }
+    }
+    private void HandleSecondaryButtonReleased()
+    {
+        isSecondaryPressed = false;
+        switch (currentInputMode)
+        {
+            case InputMode.Uninitialized:
+                // 不进行任何操作
+                break;
+
+            case InputMode.SingleButtonHolding:
+                // 不进行任何操作
+
+                break;
+            case InputMode.SingleButtonLite:
+                // 不进行任何操作
+                break;
+            case InputMode.DualButtonHolding:
+               
+                break;
+            case InputMode.DualButtonLite:
+                GameManager.currentButton.GetComponent<UIButton>().AnimateButtonUp();
+                break;
+        }
+    }
+    private void dualButtonHoldingUpdate() {
+        if (isPrimaryPressed)
+        {
+            timePressed += Time.deltaTime;
+            
+            if (timePressed > 0.15f)
+            {
+                if (!GameManager.currentButton.GetComponent<UIButton>().isCharging)
+                {
+                    GameManager.currentButton.GetComponent<UIButton>().isCharging = true;
+                    GameManager.currentButton.GetComponent<UIButton>().BeginCharge();
+                }
+
+            }
+        }
+        else
+        {
+            timeReleased += Time.deltaTime;
+        }
+        if (!isPrimaryPressed)
+        {
+
+            if (isOneClick)
+            {
+                MoveNext();
+                isOneClick = false;
+                isSecondaryOneClick = false;
+            }
+            else if (isSecondaryOneClick)
+            {
+                MoveLast();//双击下一个
+                isSecondaryOneClick = false;
+                isOneClick = false;
+            }
+
+
+
+        }
+    }
+    private void dualButtonLiteUpdate()
+    {
+        if (isPrimaryPressed)
+        {
+           // timePressed += Time.deltaTime;
+        }
+        else
+        {
+            timeReleased += Time.deltaTime;
+        }
+        if (!isPrimaryPressed)
+        {
+
+            if (isOneClick)
+            {
+                MoveNext();
+                isOneClick = false;
+                isSecondaryOneClick = false;
+            }
+            else if (isSecondaryOneClick&&!isSecondaryPressed)
+            {
+                SelectButton();
+                isSecondaryOneClick = false;
+                isOneClick = false;
+            }
+
+
+
+        }
+    }
+    //----DualButton----
+
+    void MoveNext()
+    {
+        if (currentSettingState == SettingState.WaitingSecondButton) {
+            currentSettingState = SettingState.Finished;
+            return;
+        }
+        GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+        GameManager.currentButton = GameManager.currentButton.GetComponent<UIButton>().NextButton;
+        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+
+    }
+    void MoveLast()
+    {
+        if (currentSettingState == SettingState.WaitingSecondButton)
+        {
+            currentSettingState = SettingState.Finished;
+            return;
+        }
+        GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+        GameManager.currentButton = GameManager.currentButton.GetComponent<UIButton>().LastButton;
+        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+    }
+
+    void SelectButton()
+    {
+        isPrimaryPressed = false;
+
+        GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
+    }
+
+    public string GetPrimaryActionBindingPath()
+    {
+        // 如果primaryButtonPath为空，返回"Not Bound"
+        if (string.IsNullOrEmpty(primaryButtonPath))
+        {
+            return "Not Bound";
+        }
+        return primaryButtonPath;
+    }
+    public string GetSecondActionBindingPath()
+    {
+        // 如果secondButtonPath为空，返回"Not Bound"
+        if (string.IsNullOrEmpty(secondaryButtonPath))
+        {
+            return "Not Bound";
+        }
+        return secondaryButtonPath;
+    }
+
+    public string GetInputMode()
+    {
+        
+        return currentInputMode.ToString();
+    }
+    public string GetSettingState()
+    {
+
+        return currentSettingState.ToString();
+    }
+    public void ResetToDefaultBindings()
+    {
+
+       // controls.DynamicControls.PrimaryAction.performed -= OnPrimaryPressed;
+       // controls.DynamicControls.PrimaryAction.canceled -= OnPrimaryReleased;
+
+       controls.DynamicControls.SecondaryAction.performed -= OnSecondaryPressed;
+       controls.DynamicControls.SecondaryAction.canceled -= OnSecondaryReleased;
+        controls.DynamicControls.PrimaryAction.Disable();
+
+        // 清除所有绑定重写
+        controls.DynamicControls.PrimaryAction.RemoveAllBindingOverrides();
+
+        controls.DynamicControls.PrimaryAction.Enable();
+        // 清除所有绑定重写
+        controls.DynamicControls.SecondaryAction.RemoveAllBindingOverrides();
+        controls.DynamicControls.SecondaryAction.Disable();
+        primaryButtonPath = "";
+        secondaryButtonPath = "";
+        HoldTime = 0;
+        tapDuration = 0;
+        firstTapRegistered = false;
+        primaryActionBound = false;
+        secondaryActionBound = false;
+        currentInputMode = InputMode.Uninitialized;
+        currentSettingState = SettingState.None;
+        CanPerformHoldAction = true;
+       
+    }
+    private void OnSceneUnloaded(Scene scene)
+    {
+        
+        // 移除其他事件监听器...
+    }
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // 检查是否是你的绑定场景
+        if (scene.name == "CalibrationSceneTest") // 替换为你的绑定场景的名称
+        {
+            
+            ResetToDefaultBindings();
+           // controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
+           // controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
+        }
+    }
+
+}

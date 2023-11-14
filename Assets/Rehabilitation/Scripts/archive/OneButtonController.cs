@@ -61,7 +61,7 @@ public class OneButtonController : MonoBehaviour
             else if(canGoLast) {
 
                 MoveLast();
-                canGoLast = false;
+                canGoLast = false;                    
                 canGoNext = false;
                 
             }

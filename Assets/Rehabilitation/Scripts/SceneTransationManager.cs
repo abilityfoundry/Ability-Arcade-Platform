@@ -7,7 +7,7 @@ public class SceneTransationManager : MonoBehaviour
     public FadeScreen fadeScreen;
 
     public void GoToScene(int sceneIndex) {
-
+        DynamicInputManager.firstPress = true;
         StartCoroutine(GoToSceneRoutine(sceneIndex));
            
             
@@ -16,10 +16,12 @@ public class SceneTransationManager : MonoBehaviour
 
     IEnumerator GoToSceneRoutine(int sceneIndex)
     {
-
+        
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         SceneManager.LoadScene(sceneIndex);
     }
+
+    
 
 }

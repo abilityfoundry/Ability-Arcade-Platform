@@ -53,15 +53,18 @@ public class UIContainer : MonoBehaviour
         Vector2 targetPosition = initialPosition + offset;
 
         float elapsedTime = 0f;
-
+        DynamicInputManager.instance.isAnimating = true;
+      //  DynamicInputManager.instance.controls.DynamicControls.PrimaryAction.Disable();
+      //  DynamicInputManager.instance.controls.DynamicControls.SecondaryAction.Disable();
         while (elapsedTime < duration)
         {
             rectTransform.anchoredPosition = Vector2.Lerp(initialPosition, targetPosition, elapsedTime / duration);
             elapsedTime += Time.deltaTime;
             yield return null;
         }
-
-        rectTransform.anchoredPosition = targetPosition;
+        //  DynamicInputManager.instance.controls.DynamicControls.PrimaryAction.Enable();
+        DynamicInputManager.instance.isAnimating = false;
+            rectTransform.anchoredPosition = targetPosition;
     }
     
  
