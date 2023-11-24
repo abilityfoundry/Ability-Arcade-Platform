@@ -109,7 +109,7 @@ public class DynamicInputManager : MonoBehaviour
 
     private void Update()
     {
-        Debug.Log(firstPress);
+//        Debug.Log(firstPress);
        // Debug.Log(firstTapRegistered);
        // Debug.Log(isPrimaryPressed);
       
@@ -642,7 +642,7 @@ public class DynamicInputManager : MonoBehaviour
     }
     //----DualButton----
 
-    void MoveNext()
+    public void MoveNext()
     {
         if (currentSettingState == SettingState.WaitingSecondButton) {
             currentSettingState = SettingState.Finished;
@@ -654,7 +654,7 @@ public class DynamicInputManager : MonoBehaviour
         GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
 
     }
-    void MoveLast()
+   public void MoveLast()
     {
         if (currentSettingState == SettingState.WaitingSecondButton)
         {
@@ -667,7 +667,7 @@ public class DynamicInputManager : MonoBehaviour
         GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
     }
 
-    void SelectButton()
+    public void SelectButton()
     {
         isPrimaryPressed = false;
 

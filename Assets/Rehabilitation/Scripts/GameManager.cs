@@ -11,12 +11,12 @@ public class GameManager : MonoBehaviour
 
     public static GameManager instance;
 
-
+    public static GameObject RecenterButtonBuffer;
     public static GameObject currentButton;
-
+    public static bool recenterOverrideInput=false;
     public static XROrigin playerOrigin;
     public static Transform playerOriginTransform;
-
+    public static Vector3 initialForward;
     private void Awake()
     {
         if (instance == null)
@@ -33,6 +33,11 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    private void Update()
+    {
+        
+    }
+
     public void SetCurrentButton(GameObject newButton)
     {
         currentButton = newButton;
@@ -43,6 +48,7 @@ public class GameManager : MonoBehaviour
     {
         playerOrigin = GameObject.Find("PlayerOrigin").GetComponent<XROrigin>();
         playerOriginTransform = GameObject.Find("PlayerOrigin").transform;
+        initialForward = playerOriginTransform.forward;
         Debug.Log("重新绑定位置");
     }
 
@@ -51,5 +57,22 @@ public class GameManager : MonoBehaviour
     {
         ResetOrigin();
 
+    }
+
+    public static void BufferButton(GameObject button) {
+        RecenterButtonBuffer = currentButton;
+      // currentButton.GetComponent<UIButton>().ScaleDown();
+        currentButton = button;
+        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+       // currentButton.GetComponent<UIButton>().ScaleUp();
+    }
+
+    public static void ReleaseBuffer()
+    {
+        //currentButton.GetComponent<UIButton>().ScaleDown();
+        currentButton = RecenterButtonBuffer;
+        
+        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        // currentButton.GetComponent<UIButton>().ScaleUp();
     }
 }

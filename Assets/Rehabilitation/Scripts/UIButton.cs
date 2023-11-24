@@ -107,7 +107,7 @@ public class UIButton : MonoBehaviour
         {
             Debug.Log("开始震动");
             progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
-            this.GetComponent<RectTransform>().DOShakeScale(DynamicInputManager.HoldTime - DynamicInputManager.timePressed, 0.1f, 10, 90, true); // 开始抖动
+           // this.GetComponent<RectTransform>().DOShakeScale(DynamicInputManager.HoldTime - DynamicInputManager.timePressed, 0.1f, 10, 90, true); // 开始抖动
         }
     }
 
