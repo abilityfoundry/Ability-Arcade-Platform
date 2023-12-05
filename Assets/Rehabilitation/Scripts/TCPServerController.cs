@@ -67,6 +67,15 @@ public class TCPServerController : MonoBehaviour
             case "Recenter":
                 GameObject.Find("Recenter").GetComponent<UIButton>().Recenter(); // 执行“确认”的逻辑
                 break;
+            case "MainMenu":
+                GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("Main Menu"); // 执行“确认”的逻辑
+                break;
+            case "Game1":
+                GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("Game1"); // 执行“确认”的逻辑
+                break;
+            case "Calibration":
+                GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToScene(0); // 执行“确认”的逻辑
+                break;
             default:
                 // 如果没有匹配的case，执行默认逻辑
                 break;
