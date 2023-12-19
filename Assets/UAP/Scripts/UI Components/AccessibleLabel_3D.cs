@@ -15,7 +15,7 @@ public class AccessibleLabel_3D : UAP_BaseElement_3D
 
 	//////////////////////////////////////////////////////////////////////////
 
-	protected override string GetMainText()
+	public override string GetMainText()
 	{
 		if (IsNameLocalizationKey())
 			return CombinePrefix(UAP_AccessibilityManager.Localize(m_Text));

@@ -489,7 +489,7 @@ public abstract class UAP_BaseElement : MonoBehaviour
 		return textToRead;
 	}
 
-	protected virtual string GetMainText()
+	public virtual string GetMainText()
 	{
 		if (m_TryToReadLabel)
 			AutoFillTextLabel();

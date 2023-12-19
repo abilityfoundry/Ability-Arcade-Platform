@@ -14,6 +14,7 @@ public class DynamicInputManager : MonoBehaviour
 {
     public static DynamicInputManager instance;
     public bool isAnimating = false;
+    
     public static int testTimes = 0;
     public static bool CanPerformHoldAction= true;
     public PlayerControls controls;
@@ -21,7 +22,7 @@ public class DynamicInputManager : MonoBehaviour
     private string secondaryButtonPath = "";
     private bool primaryActionBound = false;
     private bool secondaryActionBound = false;
-
+  
     [SerializeField]
     private InputMode currentInputMode = InputMode.Uninitialized;
     [SerializeField]
@@ -35,9 +36,9 @@ public class DynamicInputManager : MonoBehaviour
     private float firstButtonUpTimestamp;
     private float secondButtonDownTimestamp;
     private bool firstTapRegistered = false;
-  //  public Button PressButton, HoldButton, DoubleTapButton;
+    //  public Button PressButton, HoldButton, DoubleTapButton;
 
-   
+    public static bool isGameMode = false;
     public static float timePressed = 0;
     public static float timeReleased;
 
@@ -78,7 +79,8 @@ public class DynamicInputManager : MonoBehaviour
             DontDestroyOnLoad(this.gameObject);
             controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
             controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
-            Debug.Log("k k");
+         
+            // Debug.Log("k k");
         }
         else if (instance != this)
         {
@@ -87,9 +89,13 @@ public class DynamicInputManager : MonoBehaviour
         
 
         // 一开始只添加PrimaryAction的监听器
-      //  controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
-       // controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
-        
+        //  controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
+        // controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
+
+    }
+    private void Start()
+    {
+       // OvertoneManager.instance.ReadText();
     }
     private void OnEnable()
     {
@@ -245,7 +251,7 @@ public class DynamicInputManager : MonoBehaviour
         if (isAnimating) return;
         
         testTimes++;
-        Debug.Log("已经检测到第二输入"+testTimes);
+//        Debug.Log("已经检测到第二输入"+testTimes);
 
         HandleSecondaryButtonPressed();
         
@@ -644,34 +650,69 @@ public class DynamicInputManager : MonoBehaviour
 
     public void MoveNext()
     {
-        if (currentSettingState == SettingState.WaitingSecondButton) {
-            currentSettingState = SettingState.Finished;
+        if (isGameMode)
+        {
+            
+            GameManager.currentItem.GetComponent<GameItems>().GoNext();
             return;
         }
-        GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
-        GameManager.currentButton = GameManager.currentButton.GetComponent<UIButton>().NextButton;
-        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        else {
+            if (currentSettingState == SettingState.WaitingSecondButton)
+            {
+                currentSettingState = SettingState.Finished;
+                return;
+            }
+            GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+            GameManager.currentButton = GameManager.currentButton.GetComponent<UIButton>().NextButton;
+            EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+            GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+            // GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
+            if (GameManager.isTTSOn)
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+        }
+       
 
     }
    public void MoveLast()
     {
-        if (currentSettingState == SettingState.WaitingSecondButton)
+        if (isGameMode)
         {
-            currentSettingState = SettingState.Finished;
+            GameManager.currentItem.GetComponent<GameItems>().GoLast();
             return;
         }
-        GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
-        GameManager.currentButton = GameManager.currentButton.GetComponent<UIButton>().LastButton;
-        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        else {
+
+            if (currentSettingState == SettingState.WaitingSecondButton)
+            {
+                currentSettingState = SettingState.Finished;
+                return;
+            }
+            GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+            GameManager.currentButton = GameManager.currentButton.GetComponent<UIButton>().LastButton;
+            EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+            GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+            //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
+            if (GameManager.isTTSOn)
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+        }
+
+      
     }
 
     public void SelectButton()
     {
-        isPrimaryPressed = false;
 
-        GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
+        if (isGameMode)
+        {
+            GameManager.currentItem.GetComponent<GameItems>().SelectItem();
+            return;
+        }
+        else {
+            isPrimaryPressed = false;
+
+            GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
+        }
+       
     }
 
     public string GetPrimaryActionBindingPath()
@@ -739,13 +780,21 @@ public class DynamicInputManager : MonoBehaviour
     }
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+
+        if (GameManager.isTTSOn)
+            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         // 检查是否是你的绑定场景
         if (scene.name == "CalibrationSceneTest") // 替换为你的绑定场景的名称
         {
             
             ResetToDefaultBindings();
+            
            // controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
            // controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
+        }
+        if (scene.buildIndex == 2) {
+            isGameMode = true;
+           
         }
     }
 

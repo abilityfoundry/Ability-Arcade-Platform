@@ -10,10 +10,14 @@ public class GameManager : MonoBehaviour
 {
 
     public static GameManager instance;
-
+    public GameObject OvertonePrefab;
+    public static GameObject TTCControler;
     public static GameObject RecenterButtonBuffer;
+
     public static GameObject currentButton;
+    public static GameObject currentItem;
     public static bool recenterOverrideInput=false;
+    public static bool isTTSOn = true;
     public static XROrigin playerOrigin;
     public static Transform playerOriginTransform;
     public static Vector3 initialForward;
@@ -23,14 +27,22 @@ public class GameManager : MonoBehaviour
         {
             instance = this;
             SceneManager.sceneLoaded += OnSceneLoaded;
-           // SceneManager.sceneUnloaded += OnSceneUnloaded;
+            // SceneManager.sceneUnloaded += OnSceneUnloaded;
             ResetOrigin();
+            if (TTCControler == null)
+            {
+                TTCControler = GameObject.Instantiate(OvertonePrefab);
+            }
+           
+            DontDestroyOnLoad(TTCControler);
             DontDestroyOnLoad(this.gameObject);
         }
-        else if (instance != this)
+        else
         {
             Destroy(this.gameObject);
         }
+        currentButton = EventSystem.current.firstSelectedGameObject;
+        
     }
 
     private void Update()
@@ -64,7 +76,10 @@ public class GameManager : MonoBehaviour
       // currentButton.GetComponent<UIButton>().ScaleDown();
         currentButton = button;
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-       // currentButton.GetComponent<UIButton>().ScaleUp();
+        //GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
+        if(isTTSOn)
+            TTCControler.GetComponent<OvertoneManager>().ReadText();
+        // currentButton.GetComponent<UIButton>().ScaleUp();
     }
 
     public static void ReleaseBuffer()
@@ -73,6 +88,10 @@ public class GameManager : MonoBehaviour
         currentButton = RecenterButtonBuffer;
         
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        if (isTTSOn)
+            TTCControler.GetComponent<OvertoneManager>().ReadText();
+        ////  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
+        //  OvertoneManager.instance.ReadText();
         // currentButton.GetComponent<UIButton>().ScaleUp();
     }
 }

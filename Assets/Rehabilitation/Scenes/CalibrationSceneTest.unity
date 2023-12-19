@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
-  m_IndirectSpecularColor: {r: 0.5993744, g: 0.5997502, b: 0.5994878, a: 1}
+  m_IndirectSpecularColor: {r: 0.59942347, g: 0.5997587, b: 0.5995292, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -902,6 +902,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1088343796}
   img: {fileID: 1664811072}
+  tag: If available, press another button, or press the same button to skip
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 758717738}
   ButtonParent: {fileID: 0}
@@ -1076,6 +1077,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 714683674}
   img: {fileID: 1869251970}
+  tag: 
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
@@ -1513,6 +1515,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 2076806409}
   img: {fileID: 56744203}
+  tag: Please hold the same button
   childrenPanel: {fileID: 890134055}
   fatherPanel: {fileID: 758717738}
   ButtonParent: {fileID: 0}
@@ -2292,6 +2295,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1467032452}
   img: {fileID: 1575519525}
+  tag: 
   childrenPanel: {fileID: 372918570}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
@@ -2809,6 +2813,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1289700138}
   img: {fileID: 1044055227}
+  tag: Please press a button
   childrenPanel: {fileID: 741040653}
   fatherPanel: {fileID: 758717738}
   ButtonParent: {fileID: 0}
@@ -3316,6 +3321,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1505226051}
   img: {fileID: 878077344}
+  tag: 
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 758717738}
   ButtonParent: {fileID: 0}
@@ -3395,6 +3401,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1326981741}
   - component: {fileID: 1326981740}
+  - component: {fileID: 1326981742}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -3414,6 +3421,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db4b68daa7d70457d96fa7b99638e974, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  OvertonePrefab: {fileID: 1701015354934205414, guid: e0ac0bbc3ced440fab34c76c9dc8f255,
+    type: 3}
 --- !u!4 &1326981741
 Transform:
   m_ObjectHideFlags: 0
@@ -3429,6 +3438,102 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 5
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &1326981742
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1326981739}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 8300000, guid: 82e5e404cbb784f998a06666d0af62f8, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.075
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1337327385
 GameObject:
   m_ObjectHideFlags: 0
@@ -5873,6 +5978,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 279080343}
   img: {fileID: 1297006874}
+  tag: Please double tap that button
   childrenPanel: {fileID: 1919875437}
   fatherPanel: {fileID: 758717738}
   ButtonParent: {fileID: 0}

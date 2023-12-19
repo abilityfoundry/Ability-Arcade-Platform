@@ -764,7 +764,7 @@ public class UAP_AccessibilityManager : MonoBehaviour
 		if (element == null)
 			return;
 
-		UpdateElementFrame(ref element);
+		//UpdateElementFrame(ref element);
 
 		// Read the element
 		SpeakElement_Text(ref element);
@@ -2420,7 +2420,7 @@ public class UAP_AccessibilityManager : MonoBehaviour
 
 			if (m_CurrentItem != null)
 			{
-				UpdateElementFrame(ref m_CurrentItem);
+				//UpdateElementFrame(ref m_CurrentItem);
 			}
 			else
 			{

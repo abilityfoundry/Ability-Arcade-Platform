@@ -3093,6 +3093,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 638123070}
   img: {fileID: 690328920}
+  tag: Accessibility
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
@@ -3149,7 +3150,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 690328920}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1896649518}
+        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
+        m_MethodName: GoToSceneName
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: AccessibilityScene
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1001 &98113407
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4729,6 +4742,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 692648046}
   img: {fileID: 2074545285}
+  tag: Game1
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}
@@ -7973,6 +7987,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1837872073}
   img: {fileID: 259383013}
+  tag: Hold button to recenter
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
@@ -11316,6 +11331,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1343500420}
   img: {fileID: 637661762}
+  tag: Exit
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
@@ -11817,6 +11833,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db4b68daa7d70457d96fa7b99638e974, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  OvertonePrefab: {fileID: 0}
 --- !u!4 &434153461
 Transform:
   m_ObjectHideFlags: 0
@@ -18382,6 +18399,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 517573788}
   img: {fileID: 504203929}
+  tag: Game2
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}
@@ -19535,6 +19553,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1146716022}
   img: {fileID: 2134536218}
+  tag: 
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
@@ -21021,6 +21040,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1071001457}
   img: {fileID: 101248849}
+  tag: Options
   childrenPanel: {fileID: 1330288767}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
@@ -29466,6 +29486,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1281995892}
   img: {fileID: 48753623}
+  tag: Games
   childrenPanel: {fileID: 1735046943}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
@@ -32943,6 +32964,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 857808698}
   img: {fileID: 173776018}
+  tag: Return
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}
@@ -33589,6 +33611,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1799927039}
   img: {fileID: 1560210472}
+  tag: Return
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}
@@ -38730,6 +38753,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 842333773}
   img: {fileID: 1396448559}
+  tag: Calibration
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
@@ -41392,6 +41416,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1201207705}
   img: {fileID: 601062401}
+  tag: Game 3
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}

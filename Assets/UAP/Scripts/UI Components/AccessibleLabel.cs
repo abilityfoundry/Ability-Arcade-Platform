@@ -82,7 +82,7 @@ public class AccessibleLabel : UAP_BaseElement
 
 	//////////////////////////////////////////////////////////////////////////
 
-	protected override string GetMainText()
+	public override string GetMainText()
 	{
 		if (!m_TryToReadLabel)
 		{

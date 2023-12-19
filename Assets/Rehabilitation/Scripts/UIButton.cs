@@ -10,6 +10,7 @@ public class UIButton : MonoBehaviour
 {
     public TextMeshProUGUI txt;
     public Image img;
+    public string tag;
     public GameObject childrenPanel;
     public GameObject fatherPanel;
     public GameObject ButtonParent;
@@ -28,6 +29,7 @@ public class UIButton : MonoBehaviour
     private Vector2 initialPosition;
     private void Awake()
     {
+        
       // if(DynamicInputManager.instance.currentSettingState==DynamicInputManager.SettingState.Finished)
         HoldIndicator = this.transform.Find("HoldIndicator").gameObject;
         if (HoldIndicator)
@@ -65,6 +67,9 @@ public class UIButton : MonoBehaviour
         GameManager.currentButton = childrenPanel.transform.GetChild(0).gameObject;
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
+        if (GameManager.isTTSOn)
+            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
     }
 
     public void ReturnBack() {
@@ -77,6 +82,10 @@ public class UIButton : MonoBehaviour
         GameManager.currentButton = fatherPanel.transform.GetChild(0).gameObject;
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
+        if (GameManager.isTTSOn)
+            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+
     }
 
     public void ScaleUp()
@@ -118,7 +127,7 @@ public class UIButton : MonoBehaviour
             progressCircle.fillAmount = 0;
             // completeIndicator.SetActive(false);
             //this.GetComponent<RectTransform>().DOKill(); // 停止抖动
-            this.GetComponent<RectTransform>().localScale = Vector3.one; // 重置按钮缩放
+            //this.GetComponent<RectTransform>().localScale = Vector3.one; // 重置按钮缩放
         }
 
     }
