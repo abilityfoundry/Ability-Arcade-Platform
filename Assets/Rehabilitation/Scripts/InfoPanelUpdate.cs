@@ -8,7 +8,8 @@ public class InfoPanelUpdate : MonoBehaviour
     public UIButton uIButton;
     public TextMeshProUGUI Title,PotTalk;
     public Image itemImage, backgroud;
-    public Sprite empty,pot;
+    public Sprite empty, pot;
+    
     void Start()
     {
         uIButton = this.GetComponent<UIButton>();
@@ -21,7 +22,7 @@ public class InfoPanelUpdate : MonoBehaviour
 
         if (DynamicInputManager.isGameMode)
         {
-            if (GameManager.currentItem.GetComponent<GameItems>().isInPot)
+            if (!GameManager.currentItem.GetComponent<GameItems>().isSelectable)
             {
                 uIButton.tag = " ";
                 Title.text = " ";
@@ -59,6 +60,32 @@ public class InfoPanelUpdate : MonoBehaviour
                 backgroud.color = new Color(Color.gray.r, Color.gray.g, Color.gray.b, backgroud.color.a);
             }
         
+    }
+
+    public void PotionReady() {
+
+        Title.text = "Use it!";
+        PotTalk.text = "Press confirm to transform the monster with your potion!";
+        uIButton.tag = "Press confirm to transform the monster with your potion!";
+        itemImage.sprite = PotGameManager.potGameManager.currentPotion.currentSprite;
+        backgroud.color = new Color(PotGameManager.potGameManager.currentPotion.currentColor.r, PotGameManager.potGameManager.currentPotion.currentColor.g, PotGameManager.potGameManager.currentPotion.currentColor.b, backgroud.color.a);
+
+    }
+
+    public void PotionUsed() {
+
+        Title.text = "Start Over!";
+        PotTalk.text = "Press confirm to start the game again!";
+        uIButton.tag = "Press confirm to start the game again!";
+        itemImage.sprite = PotGameManager.potGameManager.book.itemSprite;
+
+    }
+
+    public void GameReset() {
+        UpdateTitle();
+        PotTalk.text = "Choose an Ingrediant and press confirm!";
+        uIButton.tag = "Choose an Ingrediant and press confirm!";
+
     }
     
 }
