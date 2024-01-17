@@ -20,10 +20,10 @@ public class PotGameManager : MonoBehaviour
     public Book book;
     public Sprite[] potionSprites;
     public Material[] potionMaterial;
-    public Material[] jellyMaterial;
+    public AnimationClip[] jellyMonster;
     public Sprite[] jellySprites;
     public Sprite jellyBufferSprite;
-    public Material jellyBufferMaterial;
+    public AnimationClip jellyBufferMonster;
     public Color jellyBufferColor;
     public Color[] pcolor;
     public AudioClip[] jellyClips;
@@ -54,7 +54,7 @@ public class PotGameManager : MonoBehaviour
                 currentPotion.currentColor = pcolor[0];
                 currentPotion.currentSprite = potionSprites[0];
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[0];
-                jellyBufferMaterial = jellyMaterial[1];
+                jellyBufferMonster = jellyMonster[1];
                 jellyBufferSprite = jellySprites[1];
                 jellyBufferColor = pcolor[0];
                 break;
@@ -62,7 +62,7 @@ public class PotGameManager : MonoBehaviour
                 currentPotion.currentColor = pcolor[1];
                 currentPotion.currentSprite = potionSprites[1];
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[1];
-                jellyBufferMaterial = jellyMaterial[2];
+                jellyBufferMonster = jellyMonster[2];
                 jellyBufferSprite = jellySprites[2];
                 jellyBufferColor = pcolor[1];
                 break;
@@ -70,7 +70,7 @@ public class PotGameManager : MonoBehaviour
                 currentPotion.currentColor = pcolor[2];
                 currentPotion.currentSprite = potionSprites[2];
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[2];
-                jellyBufferMaterial = jellyMaterial[3];
+                jellyBufferMonster = jellyMonster[3];
                 jellyBufferSprite = jellySprites[3];
                 jellyBufferColor = pcolor[2];
                 break;
@@ -78,7 +78,7 @@ public class PotGameManager : MonoBehaviour
                 currentPotion.currentColor = pcolor[3];
                 currentPotion.currentSprite = potionSprites[3];
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[3];
-                jellyBufferMaterial = jellyMaterial[4];
+                jellyBufferMonster = jellyMonster[4];
                 jellyBufferSprite = jellySprites[4];
                 jellyBufferColor = pcolor[3];
                 break;
@@ -86,7 +86,7 @@ public class PotGameManager : MonoBehaviour
                 currentPotion.currentColor = pcolor[4];
                 currentPotion.currentSprite = potionSprites[4];
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[4];
-                jellyBufferMaterial = jellyMaterial[5];
+                jellyBufferMonster = jellyMonster[5];
                 jellyBufferSprite = jellySprites[5];
                 jellyBufferColor = pcolor[4];
                 break;
@@ -94,7 +94,7 @@ public class PotGameManager : MonoBehaviour
                 currentPotion.currentColor = pcolor[5];
                 currentPotion.currentSprite = potionSprites[5];
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[5];
-                jellyBufferMaterial = jellyMaterial[6];
+                jellyBufferMonster = jellyMonster[6];
                 jellyBufferSprite = jellySprites[6];
                 jellyBufferColor = pcolor[5];
                 break;
@@ -105,18 +105,21 @@ public class PotGameManager : MonoBehaviour
     }
     private void Awake()
     {
+        Debug.Log(EventSystem.current.currentSelectedGameObject);
         GameManager.currentButton = InfoPanel;
+        GameManager.currentItem = Green.gameObject;
         potGameManager = this.gameObject.GetComponent<PotGameManager>();
         InitializeColorMixes();
     }
     private void Update()
     {
+//        Debug.Log(EventSystem.current.currentSelectedGameObject);
         if (!checkedFirstSelected)
         {
             if (EventSystem.current.currentSelectedGameObject != null)
             {
                 GameManager.currentItem = EventSystem.current.currentSelectedGameObject;
-                Debug.Log(EventSystem.current.currentSelectedGameObject.name);
+                Debug.Log("初始选择物体"+EventSystem.current.currentSelectedGameObject.name);
             }
             else 
             {
@@ -147,7 +150,7 @@ public class PotGameManager : MonoBehaviour
         Yellow.ResetHerb();
         Blue.ResetHerb();
         Red.ResetHerb();
-      ;
+        InfoPanel.GetComponent<InfoPanelUpdate>().UpdateTitle();
 
 
     }

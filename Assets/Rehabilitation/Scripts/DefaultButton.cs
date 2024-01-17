@@ -12,7 +12,7 @@ public class DefaultButton : MonoBehaviour
         if (GameManager.instance != null)
         {
             GameManager.instance.SetCurrentButton(gameObject);
-            Debug.Log(GameManager.currentButton);
+//            Debug.Log(GameManager.currentButton);
         }
     }
 }

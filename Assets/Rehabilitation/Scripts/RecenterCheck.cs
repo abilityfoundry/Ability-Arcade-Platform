@@ -16,7 +16,7 @@ public class RecenterCheck : MonoBehaviour
     public float showDuration = 2.0f; // 显示文本的时间
     public float hideDuration = 0.5f; // 隐藏文本的时间
     private bool isTextShown = false;
-
+    
     private void Awake()
     {
         //  xROriginTransform = GameObject.Find("XR Origin").transform;
@@ -39,17 +39,21 @@ public class RecenterCheck : MonoBehaviour
 
         if (angle > threshold)
         {
+
             Timer += Time.deltaTime;
             if (Timer > 5f && !isTextShown)
             {
                 ShowRecenterText();
                 GameManager.BufferButton(this.gameObject);
+                Debug.Log("触发");
                 isTextShown = true;
               //  GameManager.recenterOverrideInput = true;
             }
         }
         else
         {
+           
+//            Debug.Log(angle-threshold);
             if (isTextShown)
             {
                 HideRecenterText();

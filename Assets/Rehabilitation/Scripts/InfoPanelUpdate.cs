@@ -54,8 +54,8 @@ public class InfoPanelUpdate : MonoBehaviour
             else {
 
                 Title.text = "";
-                PotTalk.text= "Choose and press confirm again to select another ingrediant!";
-                uIButton.tag = "Choose and press confirm again to select another ingrediant!";
+                PotTalk.text= "Choose and press confirm again to select another ingredient!";
+                uIButton.tag = "Choose and press confirm again to select another ingredient!";
                 itemImage.sprite = empty;
                 backgroud.color = new Color(Color.gray.r, Color.gray.g, Color.gray.b, backgroud.color.a);
             }
@@ -83,8 +83,8 @@ public class InfoPanelUpdate : MonoBehaviour
 
     public void GameReset() {
         UpdateTitle();
-        PotTalk.text = "Choose an Ingrediant and press confirm!";
-        uIButton.tag = "Choose an Ingrediant and press confirm!";
+        PotTalk.text = "Choose an Ingredient and press confirm!";
+        uIButton.tag = "Choose an Ingredient and press confirm!";
 
     }
     

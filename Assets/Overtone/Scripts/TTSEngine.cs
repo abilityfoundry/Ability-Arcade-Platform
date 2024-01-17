@@ -38,7 +38,7 @@ namespace LeastSquares.Overtone
                 Debug.LogError("Speak method received a null 'voice' parameter");
                 return null;
             }
-            Debug.Log($"TTS for '{text ?? string.Empty}'");
+//            Debug.Log($"TTS for '{text ?? string.Empty}'");
             var units = SSMLPreprocessor.Preprocess(text );
             var samples = new List<float>();
             TTSResult result = null;
@@ -48,7 +48,7 @@ namespace LeastSquares.Overtone
                 samples.AddRange(result.Samples);
             }
             
-            Debug.Log($"Done. Returned '{samples.Count}' samples");
+//            Debug.Log($"Done. Returned '{samples.Count}' samples");
 
             if (samples == null)
             {

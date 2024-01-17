@@ -41,8 +41,23 @@ public class Herb : GameItems
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         }
 
+        if (NextItem.GetComponent<Door>())
+        {
 
-        Pointer.transform.position = NextItem.transform.position + new Vector3(0, 2.5f, -0.1f);
+            Pointer.transform.position = NextItem.GetComponent<Door>().fixedPointerPosition.position + new Vector3(0, 2.5f, -0.1f);
+            NextItem.GetComponent<Door>().Anim.Play("DoorHalfOpen");
+            NextItem.GetComponent<Door>().doorlight.SetActive(true);
+        }
+        if (NextItem.GetComponent<Jelly>())
+        {
+
+            PotGameManager.potGameManager.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
+        }
+        else
+        {
+            Pointer.transform.position = NextItem.transform.position + new Vector3(0, 2.5f, -0.1f);
+        }
+
     }
 
     public override void GoLast()
@@ -51,6 +66,7 @@ public class Herb : GameItems
         if (!LastItem.GetComponent<GameItems>().isSelectable)
         {
             LastItem.GetComponent<GameItems>().GoLast();
+            Debug.Log("跳过");
             return;
         }
         GameManager.currentItem = LastItem;
@@ -63,8 +79,30 @@ public class Herb : GameItems
         {
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         }
+        if (LastItem != null)
+        {
+            Door doorComponent = LastItem.GetComponent<Door>();
 
-        Pointer.transform.position = NextItem.transform.position + new Vector3(0, 2.5f, -0.1f);
+            // 检查是否找到了 Door 组件，以及 fixedPointerPosition 是否非null
+            if (doorComponent != null && doorComponent.fixedPointerPosition != null)
+            {
+                // 你的逻辑代码
+                Pointer.transform.position = doorComponent.fixedPointerPosition.position + new Vector3(0, 2.5f, -0.1f);
+                doorComponent.Anim.Play("DoorHalfOpen");
+                doorComponent.doorlight.SetActive(true);
+            }
+        }
+        if (LastItem.GetComponent<Jelly>())
+        {
+
+            PotGameManager.potGameManager.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
+        }
+        else
+        {
+            Pointer.transform.position = LastItem.transform.position + new Vector3(0, 2.5f, -0.1f);
+        }
+
+
 
     }
     public override void SelectItem()

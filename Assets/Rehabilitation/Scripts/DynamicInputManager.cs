@@ -30,7 +30,7 @@ public class DynamicInputManager : MonoBehaviour
 
     public static float HoldTime;
     public static float tapDuration;
-
+    public Animator FrogAnimator;
     
     private float buttonDownTimestamp;
     private float firstButtonUpTimestamp;
@@ -157,6 +157,7 @@ public class DynamicInputManager : MonoBehaviour
             HandlePrimaryButtonBind(pressedButtonPath);
             primaryActionBound = true; // 设置一个标志，表示PrimaryAction已经被绑定
             GameObject.Find("PressButton").GetComponent<Button>().onClick.Invoke();
+            FrogAnimator.Play("wave");
             currentSettingState = SettingState.SettingHoldingTime;
             return;
         }
@@ -187,7 +188,7 @@ public class DynamicInputManager : MonoBehaviour
                 controls.DynamicControls.SecondaryAction.performed += OnSecondaryPressed;
                 controls.DynamicControls.SecondaryAction.canceled += OnSecondaryReleased;
                 Debug.Log("允许检测第二个输入");
-
+                FrogAnimator.Play("Dance");
 
             }
         }
@@ -220,6 +221,7 @@ public class DynamicInputManager : MonoBehaviour
             }
            
             currentSettingState = SettingState.SettingTapDuration;
+            FrogAnimator.Play("backflip");
            // Debug.Log("现在开始等待");
             return;
 
@@ -229,12 +231,12 @@ public class DynamicInputManager : MonoBehaviour
         {
             // 记录第一次按键松开的时间戳
             firstButtonUpTimestamp = Time.time;
-            Debug.Log("简单记录一下第一次的时间戳");
+            //Debug.Log("简单记录一下第一次的时间戳");
         }
         else if (currentSettingState == SettingState.WaitingSecondButton)
         {
 
-          
+            
         }
 
         else if (currentSettingState == SettingState.Finished)
@@ -788,7 +790,7 @@ public class DynamicInputManager : MonoBehaviour
         {
             
             ResetToDefaultBindings();
-            
+            FrogAnimator = GameObject.Find("Frog").GetComponent<Animator>();
            // controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
            // controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
         }

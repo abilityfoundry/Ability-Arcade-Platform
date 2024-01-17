@@ -92,7 +92,7 @@ public class UIButton : MonoBehaviour
     {
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
-            Debug.Log(this.gameObject.name + "放大");
+//            Debug.Log(this.gameObject.name + "放大");
             // 当按钮被选中时放大
           //  transform.DOKill(); // 停止所有DOTween动画
             transform.DOScale(originalScale * scaleMultiplier, transitionDuration); // 开始放大动画

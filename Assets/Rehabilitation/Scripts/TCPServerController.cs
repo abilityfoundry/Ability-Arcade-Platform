@@ -65,16 +65,25 @@ public class TCPServerController : MonoBehaviour
                 break;
             // 可以添加更多的case
             case "Recenter":
+                if (DynamicInputManager.instance.currentSettingState != DynamicInputManager.SettingState.Finished)
+                { return; }
                 GameObject.Find("Recenter").GetComponent<UIButton>().Recenter(); // 执行“确认”的逻辑
                 break;
             case "MainMenu":
-                GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("Main Menu"); // 执行“确认”的逻辑
+                if (DynamicInputManager.instance.currentSettingState != DynamicInputManager.SettingState.Finished)
+                { return; }
+                GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("Main Menu");
+                DynamicInputManager.isGameMode = false;// 执行“确认”的逻辑
                 break;
             case "Game1":
+                if (DynamicInputManager.instance.currentSettingState != DynamicInputManager.SettingState.Finished)
+                { return; }
                 GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("Game1"); // 执行“确认”的逻辑
+                DynamicInputManager.isGameMode = true;
                 break;
             case "Calibration":
                 GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToScene(0); // 执行“确认”的逻辑
+                DynamicInputManager.isGameMode = false;
                 break;
             default:
                 // 如果没有匹配的case，执行默认逻辑

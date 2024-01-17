@@ -18,6 +18,7 @@ public class GameManager : MonoBehaviour
     public static GameObject currentItem;
     public static bool recenterOverrideInput=false;
     public static bool isTTSOn = true;
+    public static bool bufferedGameMode;
     public static XROrigin playerOrigin;
     public static Transform playerOriginTransform;
     public static Vector3 initialForward;
@@ -72,6 +73,10 @@ public class GameManager : MonoBehaviour
     }
 
     public static void BufferButton(GameObject button) {
+
+        bufferedGameMode = DynamicInputManager.isGameMode;
+        Debug.Log("记录当前是否为游戏模式" + bufferedGameMode);
+        DynamicInputManager.isGameMode = false;
         RecenterButtonBuffer = currentButton;
       // currentButton.GetComponent<UIButton>().ScaleDown();
         currentButton = button;
@@ -86,8 +91,17 @@ public class GameManager : MonoBehaviour
     {
         //currentButton.GetComponent<UIButton>().ScaleDown();
         currentButton = RecenterButtonBuffer;
-        
-        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        DynamicInputManager.isGameMode = bufferedGameMode;
+        if (DynamicInputManager.isGameMode)
+        {
+            Debug.Log(GameManager.currentItem);
+            EventSystem.current.SetSelectedGameObject(GameManager.currentItem);
+            Debug.Log("当前选择：" + EventSystem.current.currentSelectedGameObject.name);
+        }
+        else {
+            EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        }
+       
         if (isTTSOn)
             TTCControler.GetComponent<OvertoneManager>().ReadText();
         ////  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();

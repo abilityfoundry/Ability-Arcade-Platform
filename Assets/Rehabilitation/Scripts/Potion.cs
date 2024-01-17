@@ -26,9 +26,10 @@ public class Potion : GameItems
         GameManager.currentItem = PotGameManager.potGameManager.book.gameObject;
         GameManager.currentButton.GetComponent<InfoPanelUpdate>().PotionUsed();
         GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
-        PotGameManager.potGameManager.currentJelly.GetComponent<MeshRenderer>().material = PotGameManager.potGameManager.jellyBufferMaterial;
+        PotGameManager.potGameManager.currentJelly.GetComponent<Animator>().Play(PotGameManager.potGameManager.jellyBufferMonster.name);
         PotGameManager.potGameManager.currentJelly.itemSprite = PotGameManager.potGameManager.jellyBufferSprite;
         PotGameManager.potGameManager.currentJelly.itemColor = PotGameManager.potGameManager.jellyBufferColor;
+        PotGameManager.potGameManager.currentJelly.itemTag = "Your Monster";
         PotGameManager.potGameManager.currentJelly.PlayNoise();
     }
 

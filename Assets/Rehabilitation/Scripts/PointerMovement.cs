@@ -16,7 +16,14 @@ public class PointerMovement : MonoBehaviour
     {
         if (GameManager.currentItem.GetComponent<GameItems>().isSelectable)
         {
-            this.transform.position = GameManager.currentItem.transform.position + new Vector3(0, 2.5f, -0.1f);
+            if (GameManager.currentItem.GetComponent<Door>())
+            {
+                this.transform.position = GameManager.currentItem.GetComponent<Door>().fixedPointerPosition.position + new Vector3(0, 0.6f, -0.1f); 
+            }
+            else {
+                this.transform.position = GameManager.currentItem.transform.position + new Vector3(0, 0.6f, -0.1f);
+
+            }
         }
        
     }
