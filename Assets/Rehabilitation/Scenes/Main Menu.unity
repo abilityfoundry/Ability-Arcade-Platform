@@ -3099,7 +3099,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 1454816569}
   NextButton: {fileID: 1238942084}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 954757928}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -4748,7 +4748,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 1258372229}
   NextButton: {fileID: 1258372229}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 623130298}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -11338,7 +11338,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 767791673}
   NextButton: {fileID: 1112967898}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 1428931985}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -14622,6 +14622,8 @@ GameObject:
   - component: {fileID: 528621960}
   - component: {fileID: 528621962}
   - component: {fileID: 528621961}
+  - component: {fileID: 528621964}
+  - component: {fileID: 528621963}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -14687,6 +14689,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 528621959}
   m_CullTransparentMesh: 1
+--- !u!95 &528621963
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528621959}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &528621964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528621959}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 1578777733}
 --- !u!1001 &533367799
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15981,6 +16017,8 @@ GameObject:
   - component: {fileID: 576498486}
   - component: {fileID: 576498488}
   - component: {fileID: 576498487}
+  - component: {fileID: 576498490}
+  - component: {fileID: 576498489}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -16046,6 +16084,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 576498485}
   m_CullTransparentMesh: 1
+--- !u!95 &576498489
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 576498485}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &576498490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 576498485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 1258372229}
 --- !u!1001 &579122284
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17377,6 +17449,8 @@ GameObject:
   - component: {fileID: 623130299}
   - component: {fileID: 623130301}
   - component: {fileID: 623130300}
+  - component: {fileID: 623130303}
+  - component: {fileID: 623130302}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -17442,6 +17516,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 623130298}
   m_CullTransparentMesh: 1
+--- !u!95 &623130302
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 623130298}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &623130303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 623130298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 160200786}
 --- !u!1001 &630831765
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18407,7 +18515,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 160200786}
   NextButton: {fileID: 1258372229}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 1267481373}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -21049,7 +21157,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 1112967898}
   NextButton: {fileID: 411286990}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 1753713577}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -23835,6 +23943,8 @@ GameObject:
   - component: {fileID: 901059631}
   - component: {fileID: 901059633}
   - component: {fileID: 901059632}
+  - component: {fileID: 901059635}
+  - component: {fileID: 901059634}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -23900,6 +24010,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 901059630}
   m_CullTransparentMesh: 1
+--- !u!95 &901059634
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 901059630}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &901059635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 901059630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 1112967898}
 --- !u!1001 &908792327
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24735,6 +24879,8 @@ GameObject:
   - component: {fileID: 954757929}
   - component: {fileID: 954757931}
   - component: {fileID: 954757930}
+  - component: {fileID: 954757933}
+  - component: {fileID: 954757932}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -24800,6 +24946,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 954757928}
   m_CullTransparentMesh: 1
+--- !u!95 &954757932
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 954757928}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &954757933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 954757928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 95656666}
 --- !u!1001 &955308982
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25909,6 +26089,8 @@ GameObject:
   - component: {fileID: 998329402}
   - component: {fileID: 998329404}
   - component: {fileID: 998329403}
+  - component: {fileID: 998329406}
+  - component: {fileID: 998329405}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -25974,6 +26156,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 998329401}
   m_CullTransparentMesh: 1
+--- !u!95 &998329405
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998329401}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &998329406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998329401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 1238942084}
 --- !u!1001 &998913030
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29574,7 +29790,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 411286990}
   NextButton: {fileID: 767791673}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 1498870276}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -33052,7 +33268,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 1454816569}
   NextButton: {fileID: 1454816569}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 998329401}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -33699,7 +33915,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 160200786}
   NextButton: {fileID: 160200786}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 576498485}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -33833,6 +34049,8 @@ GameObject:
   - component: {fileID: 1267481374}
   - component: {fileID: 1267481376}
   - component: {fileID: 1267481375}
+  - component: {fileID: 1267481378}
+  - component: {fileID: 1267481377}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -33898,6 +34116,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1267481373}
   m_CullTransparentMesh: 1
+--- !u!95 &1267481377
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1267481373}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1267481378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1267481373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 649659946}
 --- !u!1001 &1273037213
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38305,6 +38557,8 @@ GameObject:
   - component: {fileID: 1428931986}
   - component: {fileID: 1428931988}
   - component: {fileID: 1428931987}
+  - component: {fileID: 1428931990}
+  - component: {fileID: 1428931989}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -38370,6 +38624,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1428931985}
   m_CullTransparentMesh: 1
+--- !u!95 &1428931989
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428931985}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1428931990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428931985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 411286990}
 --- !u!1001 &1439762698
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38843,7 +39131,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 1238942084}
   NextButton: {fileID: 1238942084}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 1670110468}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -39605,6 +39893,8 @@ GameObject:
   - component: {fileID: 1498870277}
   - component: {fileID: 1498870279}
   - component: {fileID: 1498870278}
+  - component: {fileID: 1498870281}
+  - component: {fileID: 1498870280}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -39670,6 +39960,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1498870276}
   m_CullTransparentMesh: 1
+--- !u!95 &1498870280
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498870276}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1498870281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1498870276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 1112967898}
 --- !u!1001 &1498879894
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -41506,7 +41830,7 @@ MonoBehaviour:
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 649659946}
   NextButton: {fileID: 1258372229}
-  HoldIndicator: {fileID: 0}
+  HoldIndicator: {fileID: 528621959}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
   scaleMultiplier: 1.2
@@ -43710,6 +44034,8 @@ GameObject:
   - component: {fileID: 1670110469}
   - component: {fileID: 1670110471}
   - component: {fileID: 1670110470}
+  - component: {fileID: 1670110473}
+  - component: {fileID: 1670110472}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -43775,6 +44101,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1670110468}
   m_CullTransparentMesh: 1
+--- !u!95 &1670110472
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1670110468}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1670110473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1670110468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 1454816569}
 --- !u!1001 &1671088545
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -45414,6 +45774,8 @@ GameObject:
   - component: {fileID: 1753713578}
   - component: {fileID: 1753713580}
   - component: {fileID: 1753713579}
+  - component: {fileID: 1753713582}
+  - component: {fileID: 1753713581}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -45479,6 +45841,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1753713577}
   m_CullTransparentMesh: 1
+--- !u!95 &1753713581
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1753713577}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 40248b6a6f9e74486af8e1bb540373a8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1753713582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1753713577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fatherButton: {fileID: 767791673}
 --- !u!1001 &1756644964
 PrefabInstance:
   m_ObjectHideFlags: 0

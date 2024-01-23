@@ -20,7 +20,7 @@ namespace LeastSquares.Overtone
             lock (_lock)
             {
                 _context = TTSNative.OvertoneStart();
-                Debug.Log("Loaded speech model successfully");
+//                Debug.Log("Loaded speech model successfully");
                 Loaded = true;
             }
         }

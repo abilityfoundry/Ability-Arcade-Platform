@@ -67,6 +67,9 @@ public class DynamicInputManager : MonoBehaviour
         DualButtonHolding,
         DualButtonLite
     }
+
+    public static string tutorialText1,tutorialText2,tutorialText3;
+
     private void Awake()
     {
         controls = new PlayerControls();
@@ -156,14 +159,14 @@ public class DynamicInputManager : MonoBehaviour
             Debug.Log("Primary action triggered by: " + pressedButtonPath);
             HandlePrimaryButtonBind(pressedButtonPath);
             primaryActionBound = true; // 设置一个标志，表示PrimaryAction已经被绑定
-            GameObject.Find("PressButton").GetComponent<Button>().onClick.Invoke();
-            FrogAnimator.Play("wave");
-            currentSettingState = SettingState.SettingHoldingTime;
+          
             return;
         }
 
         else if (currentSettingState == SettingState.SettingHoldingTime) {
+           
             buttonDownTimestamp = Time.time;
+            GameObject.Find("HoldButton").GetComponent<UIButton>().HoldIndicator.SetActive(true);
             Debug.Log("开始按下时间" + buttonDownTimestamp);
         }
 
@@ -182,7 +185,7 @@ public class DynamicInputManager : MonoBehaviour
                 currentSettingState = SettingState.WaitingSecondButton;
                 Debug.Log("等待输入第二按钮");
                 //firstTapRegistered = false;
-                GameObject.Find("DoubleTapButton").GetComponent<Button>().onClick.Invoke();
+                GameObject.Find("DoubleTapButton").GetComponent<UIButton>().HoldIndicator.SetActive(true);
                 // currentInputMode = InputMode.SingleButton;
                 controls.DynamicControls.SecondaryAction.Enable();
                 controls.DynamicControls.SecondaryAction.performed += OnSecondaryPressed;
@@ -203,11 +206,20 @@ public class DynamicInputManager : MonoBehaviour
     {
         if (isAnimating) return;
         isPrimaryPressed = false;// Debug.Log("松开按键"+ currentSettingState);
-        if (currentSettingState == SettingState.SettingHoldingTime)
+
+        if (currentSettingState == SettingState.None) {
+
+              GameObject.Find("PressButton").GetComponent<UIButton>().HoldIndicator.SetActive(true);
+            FrogAnimator.Play("wave");
+            currentSettingState = SettingState.SettingHoldingTime;
+            return;
+        }
+        else if (currentSettingState == SettingState.SettingHoldingTime)
         {
 
             // 计算并设置hold time
             HoldTime = ((Time.time - buttonDownTimestamp) < 0.8f) ? (Time.time - buttonDownTimestamp) : 0.8f;
+            GameObject.Find("HoldButton").GetComponent<UIButton>().HoldIndicator.GetComponent<Animator>().Play("ButtonChargeFinish");
             GameObject.Find("HoldButton").GetComponent<Button>().onClick.Invoke();
             Debug.Log("结束时间" + Time.time + "按下时间" + buttonDownTimestamp);
             // 开始设置tapDuration
@@ -219,10 +231,10 @@ public class DynamicInputManager : MonoBehaviour
             {
                 CanPerformHoldAction = true;
             }
-           
+            timePressed = 0;
             currentSettingState = SettingState.SettingTapDuration;
             FrogAnimator.Play("backflip");
-           // Debug.Log("现在开始等待");
+            // Debug.Log("现在开始等待");
             return;
 
 
@@ -236,7 +248,7 @@ public class DynamicInputManager : MonoBehaviour
         else if (currentSettingState == SettingState.WaitingSecondButton)
         {
 
-            
+
         }
 
         else if (currentSettingState == SettingState.Finished)
@@ -285,7 +297,7 @@ public class DynamicInputManager : MonoBehaviour
                 isPrimaryPressed = false;
                 isSecondaryPressed = false;
                 timePressed = 0;
-                GameObject.Find("Skip").GetComponent<Button>().onClick.Invoke();
+                GameObject.Find("Skip").GetComponent<UIButton>().HoldIndicator.SetActive(true);
                 Debug.Log("切换场景之前的状态为：" + currentSettingState);
             }
             else
@@ -304,9 +316,9 @@ public class DynamicInputManager : MonoBehaviour
                 isPrimaryPressed = false;
                 isSecondaryPressed = false;
                 timePressed = 0;
-                GameObject.Find("AnotherButton").GetComponent<Button>().onClick.Invoke();
+                GameObject.Find("AnotherButton").GetComponent<UIButton>().HoldIndicator.SetActive(true);
             }
-
+            UpdateTutorialText();
         }
         HandleSecondaryButtonReleased();
         
@@ -711,8 +723,10 @@ public class DynamicInputManager : MonoBehaviour
         }
         else {
             isPrimaryPressed = false;
+            GameManager.currentButton.GetComponent<UIButton>().HoldIndicator.GetComponent<Animator>().enabled = true;
+            GameManager.currentButton.GetComponent<UIButton>().HoldIndicator.GetComponent<Animator>().Play("ButtonSelected");
+            //GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
 
-            GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
         }
        
     }
@@ -798,6 +812,41 @@ public class DynamicInputManager : MonoBehaviour
             isGameMode = true;
            
         }
+    }
+
+
+    private void UpdateTutorialText() {
+
+        switch (currentInputMode)
+        {
+            case InputMode.Uninitialized:
+                // 不进行任何操作
+                break;
+
+            case InputMode.SingleButtonHolding:
+
+                tutorialText1 = "Press Button to go next";
+                tutorialText2 = "Double click Button to go back";
+                tutorialText3 = "Hold Button to confirm"+"\n"+"(Finish Setting)";
+                break;
+            case InputMode.SingleButtonLite:
+                tutorialText1 = "Press Button to go next";
+                tutorialText2 = "";
+                tutorialText3 = "Double click Button to confirm" + "\n" + "(Finish Setting)";
+                break;
+            case InputMode.DualButtonHolding:
+                // 双按键模式的输入处理逻辑
+                tutorialText1 = "Press Button1 to go next";
+                tutorialText2 = "Press Button2 to go back";
+                tutorialText3 = "Hold Button1 to confirm" + "\n" + "(Finish Setting)";
+                break;
+            case InputMode.DualButtonLite:
+                tutorialText1 = "Press Button1 to go next";
+                tutorialText2 = "";
+                tutorialText3 = "Press Button2 to confirm" + "\n" + "(Finish Setting)";
+                break;
+        }
+
     }
 
 }

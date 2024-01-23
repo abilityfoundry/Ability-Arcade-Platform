@@ -56,7 +56,9 @@ public class UIButton : MonoBehaviour
     }
 
     public void BrowseChildren() {
-      //  Debug.Log("进入下一层"+gameObject.name);
+        //  Debug.Log("进入下一层"+gameObject.name);
+      
+
         ButtonParent.GetComponent<UIContainer>().GoInvisible();
         ButtonParent.GetComponent<UIContainer>().GoUp();
         childrenPanel.SetActive(true);
@@ -73,6 +75,7 @@ public class UIButton : MonoBehaviour
     }
 
     public void ReturnBack() {
+      
         ButtonParent.GetComponent<UIContainer>().GoDown();
         ButtonParent.GetComponent<UIContainer>().GoInvisible();
         fatherPanel.SetActive(true);
@@ -112,11 +115,15 @@ public class UIButton : MonoBehaviour
 
     public void BeginCharge()
     {
+
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
             Debug.Log("开始震动");
             progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
-           // this.GetComponent<RectTransform>().DOShakeScale(DynamicInputManager.HoldTime - DynamicInputManager.timePressed, 0.1f, 10, 90, true); // 开始抖动
+            // this.GetComponent<RectTransform>().DOShakeScale(DynamicInputManager.HoldTime - DynamicInputManager.timePressed, 0.1f, 10, 90, true); // 开始抖动
+        }
+        else if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.SettingHoldingTime) {
+            progressCircle.fillAmount = DynamicInputManager.timePressed / 0.5f;
         }
     }
 
@@ -137,6 +144,7 @@ public class UIButton : MonoBehaviour
         xROrigin.MoveCameraToWorldLocation(GameManager.playerOriginTransform.position);
         xROrigin.MatchOriginUpCameraForward(GameManager.playerOriginTransform.up, GameManager.playerOriginTransform.forward);
         Debug.Log("chongxinjiaozhun");
+       
     }
     public void AnimateButtonDown()
     {

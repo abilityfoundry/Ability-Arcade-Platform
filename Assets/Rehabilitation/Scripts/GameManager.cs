@@ -62,7 +62,7 @@ public class GameManager : MonoBehaviour
         playerOrigin = GameObject.Find("PlayerOrigin").GetComponent<XROrigin>();
         playerOriginTransform = GameObject.Find("PlayerOrigin").transform;
         initialForward = playerOriginTransform.forward;
-        Debug.Log("重新绑定位置");
+       // Debug.Log("重新绑定位置");
     }
 
 
