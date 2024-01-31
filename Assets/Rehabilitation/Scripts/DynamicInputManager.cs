@@ -96,6 +96,7 @@ public class DynamicInputManager : MonoBehaviour
         // controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
 
     }
+    
     private void Start()
     {
        // OvertoneManager.instance.ReadText();
@@ -129,7 +130,6 @@ public class DynamicInputManager : MonoBehaviour
                 case InputMode.Uninitialized:
                     // 不进行任何操作
                     break;
-
                 case InputMode.SingleButtonHolding:
 
                     singleButtonHoldingUpdate();

@@ -280,7 +280,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
-                    ""id"": ""fa473aa7-5b2f-4d02-ac17-bbfdb2ebc27e"",
+                    ""id"": ""c21d5a4f-9578-4e58-a73d-4e4fd788c219"",
                     ""path"": """",
                     ""interactions"": """",
                     ""processors"": """",
