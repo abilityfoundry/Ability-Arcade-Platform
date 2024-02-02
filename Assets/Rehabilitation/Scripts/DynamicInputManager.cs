@@ -24,7 +24,7 @@ public class DynamicInputManager : MonoBehaviour
     private bool secondaryActionBound = false;
   
     [SerializeField]
-    private InputMode currentInputMode = InputMode.Uninitialized;
+    public InputMode currentInputMode = InputMode.Uninitialized;
     [SerializeField]
     public SettingState currentSettingState = SettingState.None;
 

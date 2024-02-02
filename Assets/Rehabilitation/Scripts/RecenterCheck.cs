@@ -27,7 +27,22 @@ public class RecenterCheck : MonoBehaviour
     void Start()
     {
         Timer = 0;
-       // RecenterReminder = this.GetComponent<TextMeshProUGUI>();
+        if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.DualButtonHolding)
+        {
+            this.GetComponent<UIButton>().tag = "Hold your primary button to recenter";
+        }
+        else if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.SingleButtonHolding) {
+            this.GetComponent<UIButton>().tag = "Hold button to recenter";
+        }
+        else if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.DualButtonLite)
+        {
+            this.GetComponent<UIButton>().tag = "Double click primary button to recenter";
+        }
+        else if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.SingleButtonLite)
+        {
+            this.GetComponent<UIButton>().tag = "Double click button to recenter";
+        }
+        // RecenterReminder = this.GetComponent<TextMeshProUGUI>();
     }
 
     // Update is called once per frame
