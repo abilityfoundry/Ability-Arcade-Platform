@@ -812,6 +812,11 @@ public class DynamicInputManager : MonoBehaviour
             isGameMode = true;
            
         }
+        if (scene.buildIndex == 4)
+        {
+            isGameMode = true;
+
+        }
     }
 
 

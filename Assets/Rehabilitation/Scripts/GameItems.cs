@@ -42,6 +42,16 @@ public class GameItems : MonoBehaviour
        
        
     }
-  
-    
+
+    public virtual void UpdateSelectionVisual()
+    {
+    }
+
+   
+    public virtual void ResetSelectionVisual()
+    {
+    }
+
+
+
 }

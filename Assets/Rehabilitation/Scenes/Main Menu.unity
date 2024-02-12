@@ -4713,7 +4713,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 160200786}
   m_LocalRotation: {x: -0.085831694, y: -0.17298746, z: -0.015134449, w: 0.98106027}
-  m_LocalPosition: {x: 0, y: 0, z: 0.27}
+  m_LocalPosition: {x: 0, y: 0, z: -0.47}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4725,7 +4725,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: -10, y: -20, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -3.28, y: 0}
+  m_AnchoredPosition: {x: -5.3, y: 0}
   m_SizeDelta: {x: 10, y: 5.06}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &160200788
@@ -4747,7 +4747,7 @@ MonoBehaviour:
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 1258372229}
-  NextButton: {fileID: 1258372229}
+  NextButton: {fileID: 649659946}
   HoldIndicator: {fileID: 623130298}
   CompleteIndicator: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -14189,10 +14189,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Game 2
+  m_text: 'Music
+
+    Master'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b5c23541c3aae496e92ad63092ff8973, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 7083017484581993596, guid: b5c23541c3aae496e92ad63092ff8973,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -14224,7 +14227,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_wordSpacing: 0
@@ -14255,7 +14258,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &517573789
@@ -18466,12 +18469,12 @@ GameObject:
   - component: {fileID: 649659949}
   - component: {fileID: 649659948}
   m_Layer: 5
-  m_Name: Game 2
+  m_Name: Music Master
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &649659947
 RectTransform:
   m_ObjectHideFlags: 0
@@ -18509,7 +18512,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 517573788}
   img: {fileID: 504203929}
-  tag: Game2
+  tag: Music Master
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}
@@ -18566,7 +18569,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 504203929}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1896649518}
+        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
+        m_MethodName: GoToScene
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 4
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1001 &650171146
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33880,7 +33895,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1258372229}
   m_LocalRotation: {x: -0.085831694, y: 0.17298737, z: 0.015134441, w: 0.98106027}
-  m_LocalPosition: {x: 0, y: 0, z: 0.56}
+  m_LocalPosition: {x: 0, y: 0, z: -0.55}
   m_LocalScale: {x: 0.49999997, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -33892,7 +33907,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: -10, y: 20, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2.48, y: 0}
+  m_AnchoredPosition: {x: 5.39, y: 0}
   m_SizeDelta: {x: 10, y: 5.06}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1258372231
@@ -33913,7 +33928,7 @@ MonoBehaviour:
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}
-  LastButton: {fileID: 160200786}
+  LastButton: {fileID: 649659946}
   NextButton: {fileID: 160200786}
   HoldIndicator: {fileID: 576498485}
   CompleteIndicator: {fileID: 0}
