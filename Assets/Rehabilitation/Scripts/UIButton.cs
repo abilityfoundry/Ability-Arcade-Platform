@@ -18,8 +18,10 @@ public class UIButton : MonoBehaviour
     public GameObject NextButton;
     public GameObject HoldIndicator;
     public GameObject CompleteIndicator;
+    public Animator GameIcon;
+    public XROrigin xROrigin;
     public Image progressCircle;
-    public float scaleMultiplier = 1.2f; // 放大倍数
+    private float scaleMultiplier = 1.08f; // 放大倍数
     public float transitionDuration = 0.1f; // 过渡时间
     public float moveDistance = 0.4f; // 按钮按下时移动的距离
     public float animationDuration = 0.2f; // 动画持续时间
@@ -72,6 +74,7 @@ public class UIButton : MonoBehaviour
         //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+//        Debug.Log("阅读下一个");
     }
 
     public void ReturnBack() {
@@ -99,6 +102,12 @@ public class UIButton : MonoBehaviour
             // 当按钮被选中时放大
           //  transform.DOKill(); // 停止所有DOTween动画
             transform.DOScale(originalScale * scaleMultiplier, transitionDuration); // 开始放大动画
+            if (GameIcon)
+            {
+
+                GameIcon.enabled = true;
+            }
+         
         }
     }
 
@@ -106,10 +115,18 @@ public class UIButton : MonoBehaviour
     {
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
-            Debug.Log(this.gameObject.name + "缩小");
+//            Debug.Log(this.gameObject.name + "缩小");
             // 当按钮不再被选中时缩小
             //transform.DOKill(); // 停止所有DOTween动画
             transform.DOScale(originalScale, transitionDuration); // 开始缩小动画
+            if (GameIcon)
+            {
+                AnimatorStateInfo stateInfo = GameIcon.GetCurrentAnimatorStateInfo(0);
+                string currentClipName = stateInfo.IsName("YourAnimationName") ? "YourAnimationName" : "";
+                GameIcon.Play(currentClipName, 0, 0.0f);
+                GameIcon.Update(0.0f);
+                GameIcon.enabled = false;
+            }
         }
     }
 
@@ -118,7 +135,7 @@ public class UIButton : MonoBehaviour
 
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
-            Debug.Log("开始震动");
+           // Debug.Log("开始震动");
             progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
             // this.GetComponent<RectTransform>().DOShakeScale(DynamicInputManager.HoldTime - DynamicInputManager.timePressed, 0.1f, 10, 90, true); // 开始抖动
         }
@@ -140,7 +157,7 @@ public class UIButton : MonoBehaviour
     }
 
     public void Recenter() {
-        XROrigin xROrigin = GameObject.Find("XR Origin").GetComponent<XROrigin>();
+       // xROrigin = GameObject.Find("XR Origin").GetComponent<XROrigin>();
         xROrigin.MoveCameraToWorldLocation(GameManager.playerOriginTransform.position);
         xROrigin.MatchOriginUpCameraForward(GameManager.playerOriginTransform.up, GameManager.playerOriginTransform.forward);
         Debug.Log("chongxinjiaozhun");
@@ -148,13 +165,72 @@ public class UIButton : MonoBehaviour
     }
     public void AnimateButtonDown()
     {
+        Debug.Log("按钮按下");
         GetComponent<RectTransform>().anchoredPosition = new Vector2(initialPosition.x, initialPosition.y - moveDistance);
     }
 
     // 按钮释放时调用此方法
     public void AnimateButtonUp()
     {
+        Debug.Log("按钮返回");
         GetComponent<RectTransform>().anchoredPosition = initialPosition;
     }
 
+    public void ACCBrowseChildren()
+    {
+        //  Debug.Log("进入下一层"+gameObject.name);
+
+
+        ButtonParent.GetComponent<UIContainer>().GoInvisible();
+      //  ButtonParent.GetComponent<UIContainer>().GoLeft();
+        childrenPanel.SetActive(true);
+        childrenPanel.GetComponent<UIContainer>().GoVisible();
+        //childrenPanel.GetComponent<UIContainer>().GoLeft();
+        if (GameManager.currentButton != null)
+            GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+        GameManager.currentButton = childrenPanel.transform.GetChild(0).gameObject;
+        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
+        if (GameManager.isTTSOn)
+            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+        Debug.Log("阅读下一个");
+    }
+
+    public void ACCReturnBack()
+    {
+
+
+        //ButtonParent.GetComponent<UIContainer>().GoRight();
+        ButtonParent.GetComponent<UIContainer>().GoInvisible();
+        fatherPanel.SetActive(true);
+        //fatherPanel.GetComponent<UIContainer>().GoRight();
+        fatherPanel.GetComponent<UIContainer>().GoVisible();
+        GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+        GameManager.currentButton = fatherPanel.transform.GetChild(0).gameObject;
+        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
+        if (GameManager.isTTSOn)
+            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+
+    }
+
+    public void QuitFromMusicGame() {
+        DynamicInputManager.isOneTapMode = false;
+        GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToScene(1);
+    }
+
+     public void NarratorButton() {
+        GameManager.SwitchNarrator();
+        if (GameManager.isTTSOn)
+        {
+            txt.text = "Narrator: ON";
+
+        }
+        else {
+            txt.text = "Narrator: OFF";
+
+        }
+    }
 }

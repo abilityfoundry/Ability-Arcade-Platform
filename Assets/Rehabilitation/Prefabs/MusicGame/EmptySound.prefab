@@ -31,7 +31,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 457667851458983294}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -107,7 +106,6 @@ RectTransform:
   m_Children:
   - {fileID: 457667851366495054}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -126,12 +124,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98f1fafadb71e42eab05e49939f5542f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  LastItem: {fileID: 0}
-  Pointer: {fileID: 0}
-  NextItem: {fileID: 0}
-  itemTag: 
-  itemSprite: {fileID: 0}
-  itemColor: {r: 0, g: 0, b: 0, a: 0}
-  isSelectable: 1
+  isCompleted: 0
   noteType: 0
+  noteIndex: -1
   noteSound: {fileID: 0}

@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class PlayClipButton : GameItems
 {
-    private Vector3 originalScale;
+   /* private Vector3 originalScale;
 
     private void Awake()
     {
@@ -67,4 +67,5 @@ public class PlayClipButton : GameItems
 
 
     }
+   */
 }

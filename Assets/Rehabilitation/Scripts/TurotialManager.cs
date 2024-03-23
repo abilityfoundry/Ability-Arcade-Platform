@@ -5,25 +5,30 @@ using UnityEngine;
 public class TurotialManager : MonoBehaviour
 {
     public int tutorialIndex;
+    public DynamicButtonIcon dynamicButtonIcon;
 
-    private void Update()
+    private void OnEnable()
     {
-
-        switch (tutorialIndex){
+       // Debug.Log("赋值成功");
+       switch(tutorialIndex){
             case 1:
-                this.GetComponent<UIButton>().txt.text = DynamicInputManager.tutorialText1;
+                DynamicInputManager.instance.tutorialText1 = dynamicButtonIcon;
                 break;
             case 2:
-                this.GetComponent<UIButton>().txt.text = DynamicInputManager.tutorialText2;
+                DynamicInputManager.instance.tutorialText2 = dynamicButtonIcon;
                 break;
             case 3:
-                this.GetComponent<UIButton>().txt.text = DynamicInputManager.tutorialText3;
+                DynamicInputManager.instance.tutorialText3 = dynamicButtonIcon;
                 break;
             default:
                 break;
 
         }
-            
+      
+       
+
+
     }
+    
 
 }

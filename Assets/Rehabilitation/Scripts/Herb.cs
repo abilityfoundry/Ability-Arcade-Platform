@@ -38,7 +38,11 @@ public class Herb : GameItems
 
         if (NextItem.GetComponent<GameItems>().isSelectable)
         {
-            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            if (GameManager.isTTSOn)
+            {
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            }
+           
         }
 
         if (NextItem.GetComponent<Door>())
@@ -77,7 +81,10 @@ public class Herb : GameItems
 
         if (LastItem.GetComponent<GameItems>().isSelectable)
         {
-            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            if (GameManager.isTTSOn)
+            {
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            }
         }
         if (LastItem != null)
         {
@@ -131,7 +138,10 @@ public class Herb : GameItems
             GameManager.currentButton.GetComponent<InfoPanelUpdate>().ItemInPot();
             PotGameManager.potGameManager.MixedInPot();
             Pointer.SetActive(false);
-            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            if (GameManager.isTTSOn)
+            {
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            }
 
         }
         else
@@ -139,7 +149,10 @@ public class Herb : GameItems
             PotGameManager.isFirstInPot = true;
             PotGameManager.firstColor = herbColor;
             GameManager.currentButton.GetComponent<InfoPanelUpdate>().ItemInPot();
-            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            if (GameManager.isTTSOn)
+            {
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            }
         }
         PotGameManager.potGameManager.pot.audioSource.Play();
     }

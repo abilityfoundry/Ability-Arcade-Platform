@@ -39,6 +39,45 @@ public class SceneTransationManager : MonoBehaviour
         SceneManager.LoadScene(sceneName);
     }
 
+    public void MusicGameNextLevel() {
+
+        StartCoroutine(MusicGameGoNextLevel());
+    }
+
+    public void MusicGameRestartLevel() {
+
+        StartCoroutine(MusicGameGoRestartLevel());
+    }
+    public void GoARSwitchFade()
+    {
+
+        StartCoroutine (ARSwitchFade());
+    }
 
 
+    IEnumerator MusicGameGoNextLevel()
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        MusicManager.Instance.GoNextLevel();
+        fadeScreen.FadeIn();
+    }
+    IEnumerator MusicGameGoRestartLevel()
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        MusicManager.Instance.RestartLevel();
+        fadeScreen.FadeIn();
+    }
+
+    IEnumerator ARSwitchFade()
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        SceneObjectsManager.Instance.ARSwitcher();
+        fadeScreen.FadeIn();
+    }
 }

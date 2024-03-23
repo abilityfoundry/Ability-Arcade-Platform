@@ -37,7 +37,10 @@ public class Door : GameItems
 
         if (NextItem.GetComponent<GameItems>().isSelectable)
         {
-            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            if (GameManager.isTTSOn)
+            {
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            }
         }
 
       
@@ -69,7 +72,10 @@ public class Door : GameItems
 
         if (LastItem.GetComponent<GameItems>().isSelectable)
         {
-            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            if (GameManager.isTTSOn)
+            {
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            }
         }
         
         if (LastItem.GetComponent<Jelly>())

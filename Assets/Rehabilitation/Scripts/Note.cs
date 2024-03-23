@@ -1,24 +1,18 @@
-using System.Collections;
-using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
-
-public class Note : GameItems
+using UnityEngine.UI;
+public class Note : MonoBehaviour
 {
     public enum NoteType
     {
-        Do,
-        Re,
-        Mi,
-        Fa,
-        So,
-        La,
-        Si,
-        Empty
+        Do, Re, Mi, Fa, So, La, Si
     }
-
+    public Color NoteColor;
+    public Sprite Splash;
+    public bool isCompleted = false;
     // 音符的类型
     public NoteType noteType;
-
+    public int noteIndex = -1;
     // 当音符被选中时播放的音效
     public AudioClip noteSound;
 
@@ -27,75 +21,45 @@ public class Note : GameItems
 
     private void Awake()
     {
-        // 获取或添加音频源组件
+        // 确保音符有一个用于播放声音的 AudioSource 组件
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null)
         {
             audioSource = gameObject.AddComponent<AudioSource>();
         }
+        audioSource.clip = noteSound;
+    }
+    public void SetToGrayScale()
+    {
+        transform.GetChild(0).GetComponent<Image>().color = new Color(0.5f, 0.5f, 0.5f); // 灰色效果
     }
 
-    // 重写选中（select）方法
-    public override void SelectItem()
+    public void RestoreOriginalColor()
     {
-        MusicManager.Instance.AddNoteToContainer(noteType);
-       
+        transform.GetChild(0).GetComponent<Image>().color = Color.white; // 恢复原始颜色
     }
-
-    // 播放音符对应的声音
-    private void PlayNoteSound()
+    // 在需要时播放音符声音的函数
+    public void PlayNoteSound()
     {
-        if (noteSound != null && audioSource != null)
+        if (noteSound != null)
         {
-            audioSource.clip = noteSound;
             audioSource.Play();
         }
     }
 
-    public  override void UpdateSelectionVisual()
+    public void AnimateNote()
     {
-        // 假设有一个方法来调整UI元素的位置以表现选中状态
-        // 由于这个方法每次被调用时，都是针对当前被选中的项，所以不需要传入参数
-        transform.localPosition += new Vector3(0, 2, 0); // 示意位置上移
-        PlayNoteSound();
+        // 示例：使用DOTween来放大然后恢复
+        transform.DOScale(1.2f, 0.1f).SetLoops(2, LoopType.Yoyo);
+       
+    }
+    public void SplashNote()
+    {
+        // 示例：使用DOTween来放大然后恢复
+        transform.DOScale(1.2f, 0.1f).SetLoops(2, LoopType.Yoyo);
+        transform.GetComponentInChildren<Image>().sprite = Splash;
+        transform.GetComponentInChildren<Image>().color = NoteColor;
     }
 
-    // 重置选中状态的视觉表现，如恢复原位
-    public override void ResetSelectionVisual()
-    {
-        transform.localPosition -= new Vector3(0, 2, 0); // 示意恢复原位
-    }
-    public override void GoNext()
-    {
-        if (!NextItem.GetComponent<GameItems>().isSelectable)
-        {
-            NextItem.GetComponent<GameItems>().GoNext();
-            return;
-        }
-        ResetSelectionVisual();
-        NextItem.GetComponent<GameItems>().UpdateSelectionVisual();
-        GameManager.currentItem = NextItem;
-        if (GameManager.currentButton.GetComponent<InfoPanelUpdate>() != null)
-        {
-            GameManager.currentButton.GetComponent<InfoPanelUpdate>().UpdateTitle();
-        }
-    }
-
-    public override void GoLast()
-    {
-        if (!LastItem.GetComponent<GameItems>().isSelectable)
-        {
-            LastItem.GetComponent<GameItems>().GoLast();
-            return;
-        }
-        ResetSelectionVisual();
-        LastItem.GetComponent<GameItems>().UpdateSelectionVisual();
-        GameManager.currentItem = LastItem;
-        if (GameManager.currentButton.GetComponent<InfoPanelUpdate>() != null)
-        {
-            GameManager.currentButton.GetComponent<InfoPanelUpdate>().UpdateTitle();
-        }
-
-
-    }
+    
 }

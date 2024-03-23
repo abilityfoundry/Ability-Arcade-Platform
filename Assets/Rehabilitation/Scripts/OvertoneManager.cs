@@ -21,6 +21,7 @@ public class OvertoneManager : MonoBehaviour
         else
         {
             await ttsPlayer.Speak(GameManager.currentButton.GetComponent<UIButton>().tag);
+//            Debug.Log("准备阅读"+ GameManager.currentButton.GetComponent<UIButton>().tag);
         }
 
     }

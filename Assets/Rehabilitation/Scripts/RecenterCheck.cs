@@ -9,18 +9,21 @@ public class RecenterCheck : MonoBehaviour
     //Transform xROriginTransform;
     TextMeshProUGUI RecenterReminder;
     public float threshold= 40f;
+    [SerializeField]
     private float Timer;
     float angle;
    // public TextMeshProUGUI recenterText;
-    private CanvasGroup canvasGroup;
+    public CanvasGroup canvasGroup;
     public float showDuration = 2.0f; // 显示文本的时间
     public float hideDuration = 0.5f; // 隐藏文本的时间
+    [SerializeField]
     private bool isTextShown = false;
+    public GameObject firstHUDButton;
     
     private void Awake()
     {
         //  xROriginTransform = GameObject.Find("XR Origin").transform;
-        canvasGroup = GetComponent<CanvasGroup>();
+        //canvasGroup = GetComponent<CanvasGroup>();
         if (canvasGroup == null)
             canvasGroup = RecenterReminder.gameObject.AddComponent<CanvasGroup>();
     }
@@ -29,18 +32,18 @@ public class RecenterCheck : MonoBehaviour
         Timer = 0;
         if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.DualButtonHolding)
         {
-            this.GetComponent<UIButton>().tag = "Hold your primary button to recenter";
+            firstHUDButton.GetComponent<UIButton>().tag = "Recenter";
         }
         else if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.SingleButtonHolding) {
-            this.GetComponent<UIButton>().tag = "Hold button to recenter";
+            firstHUDButton.GetComponent<UIButton>().tag = "Recenter";
         }
         else if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.DualButtonLite)
         {
-            this.GetComponent<UIButton>().tag = "Double click primary button to recenter";
+            firstHUDButton.GetComponent<UIButton>().tag = "Recenter";
         }
         else if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.SingleButtonLite)
         {
-            this.GetComponent<UIButton>().tag = "Double click button to recenter";
+            firstHUDButton.GetComponent<UIButton>().tag = "Recenter";
         }
         // RecenterReminder = this.GetComponent<TextMeshProUGUI>();
     }
@@ -54,27 +57,33 @@ public class RecenterCheck : MonoBehaviour
 
         if (angle > threshold)
         {
-
             Timer += Time.deltaTime;
+            GameManager.isLookingAway = true;
+//            Debug.Log(GameManager.currentButton.name);
             if (Timer > 5f && !isTextShown)
             {
                 ShowRecenterText();
-                GameManager.BufferButton(this.gameObject);
-                Debug.Log("触发");
+                GameManager.BufferButton(firstHUDButton);
+                Debug.Log("触发重新校准panel");
                 isTextShown = true;
-              //  GameManager.recenterOverrideInput = true;
+                DynamicInputManager.isGameMode = false;
+                DynamicInputManager.isOneTapMode = false;
+                GameManager.recenterOverrideInput = true;
             }
         }
         else
         {
-           
+            GameManager.isLookingAway = false;
 //            Debug.Log(angle-threshold);
             if (isTextShown)
             {
                 HideRecenterText();
                 GameManager.ReleaseBuffer();
+               // DynamicInputManager.isGameMode = false;
+               
+                
                 isTextShown = false;
-              //  GameManager.recenterOverrideInput = false;
+                GameManager.recenterOverrideInput = false;
             }
             Timer = 0;
         }

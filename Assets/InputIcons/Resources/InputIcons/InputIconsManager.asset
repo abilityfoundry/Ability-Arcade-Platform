@@ -1,0 +1,155 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eab8ee0d4f7f91a4ca569ef0eacc2738, type: 3}
+  m_Name: InputIconsManager
+  m_EditorClassIdentifier: 
+  iconSetConfiguratorSO: {fileID: 11400000, guid: d9f6a2d5fd0df16419a30f0ab431893f, type: 2}
+  usedActionAssets:
+  - {fileID: -944628639613478452, guid: c4d8b2f90ed754befa1c6aadb46abd84, type: 3}
+  controlSchemeNames_Keyboard:
+  - Keyboard and Mouse
+  - Keyboard and Mouse 2
+  controlSchemeNames_Gamepad:
+  - Gamepad
+  - Gamepad 2
+  showAllInputOptionsInStyles: 0
+  tintingEnabled: 0
+  openingTag: 
+  closingTag: 
+  multipleInputsDelimiter: ' <size=80%>or</size> '
+  compositeInputDelimiter: ', '
+  automaticStyleSheetUpdatingEnabled: 1
+  textDisplayForUnboundActions: Undefined
+  textDisplayLanguage: 0
+  actionNameRenamings:
+  - originalString: delta
+    outputString: Mouse
+  - originalString: position
+    outputString: Mouse
+  - originalString: leftbutton
+    outputString: Left Mouse Button
+  - originalString: rightButton
+    outputString: Right  Mouse Button
+  defaultStartDeviceType: 0
+  gamepadIconDisplaySetting: 0
+  textUpdateOptions: 0
+  rebindBehaviour: 0
+  checkOnlySameActionMapsOnBindingRebound: 1
+  loadAndSaveInputBindingOverrides: 1
+  displayType: 0
+  deviceChangeDelay: 0.2
+  minGamepadStickMagnitudeForChange: 0.25
+  inputStyleKeyboardDataList:
+  - isComposite: 0
+    isPartOfComposite: 0
+    tmproReferenceText: <style=DynamicControls/PrimaryAction>
+    bindingName: DynamicControls/PrimaryAction
+    inputStyleString: <sprite="Keyboard and Mouse_Grey" name="RIGHTBUTTON"> <size=80%>or</size>
+      <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE"> <size=80%>or</size>
+      <sprite="Keyboard and Mouse_Grey" name="MIDDLEBUTTON"> <size=80%>or</size>
+      <sprite="Keyboard and Mouse_Grey" name="ENTER"> <size=80%>or</size> <sprite="Keyboard
+      and Mouse_Grey" name="FALLBACKSPRITE"> <size=80%>or</size> <sprite="Keyboard
+      and Mouse_Grey" name="FALLBACKSPRITE"> <size=80%>or</size> <sprite="Keyboard
+      and Mouse_Grey" name="FALLBACKSPRITE"> <size=80%>or</size> <sprite="Keyboard
+      and Mouse_Grey" name="FALLBACKSPRITE">
+    inputStyleString_singleInput: <sprite="Keyboard and Mouse_Grey" name="RIGHTBUTTON">
+    humanReadableString: RMB <size=80%>or</size> A <size=80%>or</size> MMB <size=80%>or</size>
+      ENTER <size=80%>or</size> B <size=80%>or</size> Y <size=80%>or</size> X <size=80%>or</size>
+      PRIMARYTOUCH
+    humanReadableString_singleInput: RMB
+    fontReferenceText: <style=font/DynamicControls/PrimaryAction>
+    fontCode: \uE940 <size=80%>or</size> \uE96E <size=80%>or</size> \uE93F <size=80%>or</size>
+      \uE91E <size=80%>or</size> \uE96E <size=80%>or</size> \uE96E <size=80%>or</size>
+      \uE96E <size=80%>or</size> \uE96E
+    fontCode_singleInput: \uE940
+  - isComposite: 0
+    isPartOfComposite: 0
+    tmproReferenceText: <style=DynamicControls/PrimaryAction/2>
+    bindingName: DynamicControls/PrimaryAction/2
+    inputStyleString: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    inputStyleString_singleInput: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    humanReadableString: A
+    humanReadableString_singleInput: A
+    fontReferenceText: <style=font/DynamicControls/PrimaryAction/2>
+    fontCode: \uE96E
+    fontCode_singleInput: \uE96E
+  - isComposite: 0
+    isPartOfComposite: 0
+    tmproReferenceText: <style=DynamicControls/PrimaryAction/3>
+    bindingName: DynamicControls/PrimaryAction/3
+    inputStyleString: <sprite="Keyboard and Mouse_Grey" name="MIDDLEBUTTON">
+    inputStyleString_singleInput: <sprite="Keyboard and Mouse_Grey" name="MIDDLEBUTTON">
+    humanReadableString: MMB
+    humanReadableString_singleInput: MMB
+    fontReferenceText: <style=font/DynamicControls/PrimaryAction/3>
+    fontCode: \uE93F
+    fontCode_singleInput: \uE93F
+  - isComposite: 0
+    isPartOfComposite: 0
+    tmproReferenceText: <style=DynamicControls/PrimaryAction/4>
+    bindingName: DynamicControls/PrimaryAction/4
+    inputStyleString: <sprite="Keyboard and Mouse_Grey" name="ENTER">
+    inputStyleString_singleInput: <sprite="Keyboard and Mouse_Grey" name="ENTER">
+    humanReadableString: ENTER
+    humanReadableString_singleInput: ENTER
+    fontReferenceText: <style=font/DynamicControls/PrimaryAction/4>
+    fontCode: \uE91E
+    fontCode_singleInput: \uE91E
+  - isComposite: 0
+    isPartOfComposite: 0
+    tmproReferenceText: <style=DynamicControls/PrimaryAction/5>
+    bindingName: DynamicControls/PrimaryAction/5
+    inputStyleString: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    inputStyleString_singleInput: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    humanReadableString: B
+    humanReadableString_singleInput: B
+    fontReferenceText: <style=font/DynamicControls/PrimaryAction/5>
+    fontCode: \uE96E
+    fontCode_singleInput: \uE96E
+  - isComposite: 0
+    isPartOfComposite: 0
+    tmproReferenceText: <style=DynamicControls/PrimaryAction/6>
+    bindingName: DynamicControls/PrimaryAction/6
+    inputStyleString: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    inputStyleString_singleInput: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    humanReadableString: Y
+    humanReadableString_singleInput: Y
+    fontReferenceText: <style=font/DynamicControls/PrimaryAction/6>
+    fontCode: \uE96E
+    fontCode_singleInput: \uE96E
+  - isComposite: 0
+    isPartOfComposite: 0
+    tmproReferenceText: <style=DynamicControls/PrimaryAction/7>
+    bindingName: DynamicControls/PrimaryAction/7
+    inputStyleString: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    inputStyleString_singleInput: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    humanReadableString: X
+    humanReadableString_singleInput: X
+    fontReferenceText: <style=font/DynamicControls/PrimaryAction/7>
+    fontCode: \uE96E
+    fontCode_singleInput: \uE96E
+  - isComposite: 0
+    isPartOfComposite: 0
+    tmproReferenceText: <style=DynamicControls/PrimaryAction/8>
+    bindingName: DynamicControls/PrimaryAction/8
+    inputStyleString: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    inputStyleString_singleInput: <sprite="Keyboard and Mouse_Grey" name="FALLBACKSPRITE">
+    humanReadableString: PRIMARYTOUCH
+    humanReadableString_singleInput: PRIMARYTOUCH
+    fontReferenceText: <style=font/DynamicControls/PrimaryAction/8>
+    fontCode: \uE96E
+    fontCode_singleInput: \uE96E
+  inputStyleGamepadDataList: []
+  isUsingFonts: 1
+  TEXTMESHPRO_SPRITEASSET_FOLDERPATH: Assets/TextMesh Pro/Resources/Sprite Assets/
+  TEXTMESHPRO_FONTASSET_FOLDERPATH: Assets/TextMesh Pro/Resources/Fonts & Materials/
+  loggingEnabled: 1

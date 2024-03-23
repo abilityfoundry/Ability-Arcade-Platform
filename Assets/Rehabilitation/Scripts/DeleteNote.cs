@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class DeleteNote : GameItems
 {
+    /*
     private Vector3 originalScale;
 
     private void Awake()
@@ -70,4 +71,5 @@ public class DeleteNote : GameItems
 
 
     }
+    */
 }

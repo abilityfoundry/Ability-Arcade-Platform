@@ -32,7 +32,10 @@ public class Jelly : GameItems
 
         if (NextItem.GetComponent<GameItems>().isSelectable)
         {
-            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            if (GameManager.isTTSOn)
+            {
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            }
         }
 
         if (NextItem.GetComponent<Door>())
@@ -68,7 +71,10 @@ public class Jelly : GameItems
 
         if (LastItem.GetComponent<GameItems>().isSelectable)
         {
-            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            if (GameManager.isTTSOn)
+            {
+                GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+            }
         }
 
         if (LastItem != null)

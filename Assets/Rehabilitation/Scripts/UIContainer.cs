@@ -46,7 +46,15 @@ public class UIContainer : MonoBehaviour
     {
         StartCoroutine(Move(new Vector2(0f, -5f), 0.5f));
     }
+    public void GoLeft()
+    {
+        StartCoroutine(Move(new Vector2(-11f, 0f), 0.5f));
+    }
 
+    public void GoRight()
+    {
+        StartCoroutine(Move(new Vector2(11f, 0f), 0.5f));
+    }
     private IEnumerator Move(Vector2 offset, float duration)
     {
         Vector2 initialPosition = rectTransform.anchoredPosition;

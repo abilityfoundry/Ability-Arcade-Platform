@@ -26,6 +26,10 @@ public class Pot : GameItems
         Pointer.SetActive(false);
         GameManager.currentButton.GetComponent<InfoPanelUpdate>().PotionReady();
         PotGameManager.potGameManager.currentPotion.audioSource.Play();
-        GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+        if (GameManager.isTTSOn)
+        {
+            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+        }
+      
     }
 }

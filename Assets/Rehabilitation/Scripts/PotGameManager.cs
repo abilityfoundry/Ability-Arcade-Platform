@@ -108,6 +108,7 @@ public class PotGameManager : MonoBehaviour
         Debug.Log(EventSystem.current.currentSelectedGameObject);
         GameManager.currentButton = InfoPanel;
         GameManager.currentItem = Green.gameObject;
+        DynamicInputManager.isGameMode = true;
         potGameManager = this.gameObject.GetComponent<PotGameManager>();
         InitializeColorMixes();
     }
@@ -145,7 +146,11 @@ public class PotGameManager : MonoBehaviour
         GameManager.currentItem = Green.gameObject;
         Green.Pointer.SetActive(true);
         GameManager.currentButton.GetComponent<InfoPanelUpdate>().GameReset();
-        GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+        if (GameManager.isTTSOn)
+        {
+            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+        }
+     
         Green.ResetHerb();
         Yellow.ResetHerb();
         Blue.ResetHerb();

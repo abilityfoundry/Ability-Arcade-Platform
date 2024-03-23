@@ -26,17 +26,16 @@ RectTransform:
   m_GameObject: {fileID: 5088359270241193694}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 100, y: 100, z: 100}
+  m_LocalScale: {x: 100, y: 100, z: 1.1996329}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5088359270350457069}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -65, y: 0}
-  m_SizeDelta: {x: 0.15, y: 0.15}
+  m_SizeDelta: {x: 150, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &9154085056923390395
 MonoBehaviour:
@@ -50,14 +49,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98f1fafadb71e42eab05e49939f5542f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  LastItem: {fileID: 0}
-  Pointer: {fileID: 0}
-  NextItem: {fileID: 0}
-  itemTag: 
-  itemSprite: {fileID: 0}
-  itemColor: {r: 0, g: 0, b: 0, a: 0}
-  isSelectable: 1
+  NoteColor: {r: 0.9622642, g: 0.38581347, b: 0.5145951, a: 1}
+  Splash: {fileID: 21300000, guid: 90f013f646f6d43afb8503cc63eecf07, type: 3}
+  isCompleted: 0
   noteType: 0
+  noteIndex: -1
   noteSound: {fileID: 8300000, guid: 0b34b9d73d4c14b3c8328d8a67557d74, type: 3}
 --- !u!1 &5088359270350457070
 GameObject:
@@ -90,7 +86,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5088359270241193693}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -118,14 +113,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8773585, g: 0.41798684, b: 0.63164794, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: 140169fe467b8b649aa2541e0c8d6c09, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
