@@ -53,6 +53,11 @@ public class SceneTransationManager : MonoBehaviour
 
         StartCoroutine (ARSwitchFade());
     }
+    public void GoQuitFade()
+    {
+
+        StartCoroutine(QuitFade());
+    }
 
 
     IEnumerator MusicGameGoNextLevel()
@@ -80,4 +85,14 @@ public class SceneTransationManager : MonoBehaviour
         SceneObjectsManager.Instance.ARSwitcher();
         fadeScreen.FadeIn();
     }
+
+    IEnumerator QuitFade()
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        Application.Quit();
+       // fadeScreen.FadeIn();
+    }
+
 }

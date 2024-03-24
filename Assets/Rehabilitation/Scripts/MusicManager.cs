@@ -4,7 +4,7 @@ using UnityEngine;
 public class MusicManager : MonoBehaviour
 {
     public GameObject MusicButton;
-    public GameObject completionPanel;
+    public GameObject completionPanel, levelSelectionPanel;
     public static MusicManager Instance;
     public bool MissTune;
     public bool LastTuneFinished=true;
@@ -270,8 +270,10 @@ public class MusicManager : MonoBehaviour
         juiceCount = 0; 
         DynamicInputManager.isOneTapMode = true; 
         GameManager.currentButton = MusicButton; 
-        completionPanel.SetActive(false); 
-
+        completionPanel.SetActive(false);
+        completionPanel.GetComponent<UIContainer>().alpha = 1;
+        levelSelectionPanel.GetComponent<UIContainer>().alpha = 0;
+        levelSelectionPanel.SetActive(false);
         ClearMovingNotes();
 
       
@@ -287,18 +289,31 @@ public class MusicManager : MonoBehaviour
     {
         if (CurrentLevelSequence == level1NoteSequence)
         {
-            CurrentLevelSequence = level2NoteSequence;
-            CurrentIntervalSequence = level2IntervalSequence;
+          
             LoadLevelTwo();
         }
        else if (CurrentLevelSequence == level2NoteSequence)
         {
-            CurrentLevelSequence = level3NoteSequence;
-            CurrentIntervalSequence = level3IntervalSequence;
+           
             LoadLevelThree();
         }
         
-      
+    
+    }
+    public void LoadLevelOne() {
+        CurrentLevelSequence = level1NoteSequence;
+        CurrentIntervalSequence = level1IntervalSequence;
+        LevelOneEnvir.SetActive(true);
+        LevelTwoEnvir.SetActive(false);
+        LevelThreeEnvir.SetActive(false);
+        if (!GameManager.isARMode)
+        {
+            Camera.main.clearFlags = CameraClearFlags.Skybox;
+            
+        }
+        RenderSettings.fog = false;
+        RenderSettings.skybox = Level1Skybox;
+
         GameManager.currentItem = null;
         DynamicInputManager.isGameMode = true;
         continuePlaying = true; // 允许音符再次生成
@@ -308,7 +323,10 @@ public class MusicManager : MonoBehaviour
         juiceCount = 0; // 重置果汁计数
         DynamicInputManager.isOneTapMode = true; // 重置输入模式
         GameManager.currentButton = MusicButton; // 重置当前按钮
-        completionPanel.SetActive(false); // 隐藏完成面板
+        completionPanel.SetActive(false);
+        completionPanel.GetComponent<UIContainer>().alpha = 1;
+        levelSelectionPanel.GetComponent<UIContainer>().alpha = 0;
+        levelSelectionPanel.SetActive(false);// 隐藏完成面板
 
         // 清空滑动区域内的音符
         ClearMovingNotes();
@@ -322,22 +340,12 @@ public class MusicManager : MonoBehaviour
         // 重新开始音符生成循环
         StartCoroutine(LoopSequence());
     }
-    public void LoadLevelOne() {
-        
-        LevelOneEnvir.SetActive(true);
-        LevelTwoEnvir.SetActive(false);
-        LevelThreeEnvir.SetActive(false);
-        if (!GameManager.isARMode)
-        {
-            Camera.main.clearFlags = CameraClearFlags.Skybox;
-            
-        }
-        RenderSettings.fog = false;
-        RenderSettings.skybox = Level1Skybox;
-    }
 
     public void LoadLevelTwo()
     {
+
+        CurrentLevelSequence = level2NoteSequence;
+        CurrentIntervalSequence = level2IntervalSequence;
         LevelOneEnvir.SetActive(false);
         LevelTwoEnvir.SetActive(true);
         LevelThreeEnvir.SetActive(false);
@@ -358,9 +366,37 @@ public class MusicManager : MonoBehaviour
         Color colorFog;
         ColorUtility.TryParseHtmlString("#38B5FF", out colorFog);
         RenderSettings.fogColor = colorFog;
+
+        GameManager.currentItem = null;
+        DynamicInputManager.isGameMode = true;
+        continuePlaying = true; // 允许音符再次生成
+        currentJuiceColor = Color.clear; // 重置果汁颜色为透明
+        juiceObject.GetComponent<Renderer>().material.color = currentJuiceColor; // 应用颜色更改
+        juiceObject.transform.localScale = new Vector3(juiceObject.transform.localScale.x, 0, juiceObject.transform.localScale.z); // 重置果汁量为0
+        juiceCount = 0; // 重置果汁计数
+        DynamicInputManager.isOneTapMode = true; // 重置输入模式
+        GameManager.currentButton = MusicButton; // 重置当前按钮
+        completionPanel.SetActive(false);
+        completionPanel.GetComponent<UIContainer>().alpha = 1;
+        levelSelectionPanel.GetComponent<UIContainer>().alpha = 0;
+        levelSelectionPanel.SetActive(false);// 隐藏完成面板
+
+        // 清空滑动区域内的音符
+        ClearMovingNotes();
+
+        // 清空并重新生成音符展示区
+        GenerateNoteDisplay();
+
+        // 停止当前正在播放的所有协程（如果有）
+        StopAllCoroutines();
+
+        // 重新开始音符生成循环
+        StartCoroutine(LoopSequence());
     }
     public void LoadLevelThree()
     {
+        CurrentLevelSequence = level3NoteSequence;
+        CurrentIntervalSequence = level3IntervalSequence;
         LevelOneEnvir.SetActive(false);
         LevelTwoEnvir.SetActive(false);
         LevelThreeEnvir.SetActive(true);
@@ -371,5 +407,31 @@ public class MusicManager : MonoBehaviour
         RenderSettings.fogDensity = 0.0f;
         RenderSettings.fog = false;
         RenderSettings.skybox = Level3Skybox;
+
+        GameManager.currentItem = null;
+        DynamicInputManager.isGameMode = true;
+        continuePlaying = true; // 允许音符再次生成
+        currentJuiceColor = Color.clear; // 重置果汁颜色为透明
+        juiceObject.GetComponent<Renderer>().material.color = currentJuiceColor; // 应用颜色更改
+        juiceObject.transform.localScale = new Vector3(juiceObject.transform.localScale.x, 0, juiceObject.transform.localScale.z); // 重置果汁量为0
+        juiceCount = 0; // 重置果汁计数
+        DynamicInputManager.isOneTapMode = true; // 重置输入模式
+        GameManager.currentButton = MusicButton; // 重置当前按钮
+        completionPanel.SetActive(false);
+        completionPanel.GetComponent<UIContainer>().alpha = 1;
+        levelSelectionPanel.GetComponent<UIContainer>().alpha = 0;
+        levelSelectionPanel.SetActive(false);// 隐藏完成面板
+
+        // 清空滑动区域内的音符
+        ClearMovingNotes();
+
+        // 清空并重新生成音符展示区
+        GenerateNoteDisplay();
+
+        // 停止当前正在播放的所有协程（如果有）
+        StopAllCoroutines();
+
+        // 重新开始音符生成循环
+        StartCoroutine(LoopSequence());
     }
 }

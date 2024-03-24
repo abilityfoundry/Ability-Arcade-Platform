@@ -11043,9 +11043,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 411286993}
-        m_TargetAssemblyTypeName: UIButton, Assembly-CSharp
-        m_MethodName: Recenter
+      - m_Target: {fileID: 1896649518}
+        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
+        m_MethodName: GoQuitFade
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
