@@ -195,7 +195,7 @@ public class MusicManager : MonoBehaviour
                     Note displayNote = displayArea.GetChild(i).GetComponent<Note>();
                     if (displayNote != null && displayNote.noteSound != null)
                     {
-                        AudioSource.PlayClipAtPoint(displayNote.noteSound, Camera.main.transform.position);
+                        AudioSource.PlayClipAtPoint(displayNote.noteSound, displayNote.transform.position);
                         displayNote.SplashNote(); // 应用动画效果
 
                         // 更新果汁颜色
