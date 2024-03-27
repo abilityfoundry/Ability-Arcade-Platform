@@ -11,6 +11,7 @@ using UnityEngine.InputSystem.Utilities;
 using UnityEngine.UI;
 using InputIcons;
 using static System.Net.Mime.MediaTypeNames;
+using Unity.XR.CoreUtils;
 //using static UnityEditor.Timeline.TimelinePlaybackControls;
 //using static Unity.Tutorials.Core.Editor.TutorialWelcomePage;
 
@@ -28,7 +29,8 @@ public class DynamicInputManager : MonoBehaviour
     private string secondaryButtonPath = "";
     private bool primaryActionBound = false;
     private bool secondaryActionBound = false;
-
+    public XROrigin xROrigin;
+    public Transform playerOrigin;
 
     [SerializeField]
     public InputMode currentInputMode = InputMode.Uninitialized;
@@ -109,7 +111,10 @@ public class DynamicInputManager : MonoBehaviour
 
     private void Start()
     {
+        xROrigin.MoveCameraToWorldLocation(playerOrigin.position);
+        xROrigin.MatchOriginUpCameraForward(playerOrigin.up, playerOrigin.forward);
         // OvertoneManager.instance.ReadText();
+        
     }
     private void OnEnable()
     {

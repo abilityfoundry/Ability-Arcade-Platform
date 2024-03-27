@@ -733,7 +733,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5594337001503151940, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_RequestedTrackingOriginMode
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5646218234093633624, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.z
@@ -770,6 +770,14 @@ PrefabInstance:
     - target: {fileID: 5821441165877581746, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: SceneTransationManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 6398238990960102133, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_AutoFocus
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6398238990960102133, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_FacingDirection
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6697254895458735259, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: NextButton
@@ -4549,7 +4557,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_AttemptUpdate: 1
   m_MatchFrameRate: 1
-  m_TrackingMode: 2
+  m_TrackingMode: 0
 --- !u!4 &729961973
 Transform:
   m_ObjectHideFlags: 0

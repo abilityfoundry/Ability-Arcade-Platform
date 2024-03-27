@@ -43,7 +43,7 @@ public class UIButton : MonoBehaviour
         originalScale = transform.localScale;
         initialPosition = GetComponent<RectTransform>().anchoredPosition;
     }
-
+ 
     private void Update()
     {
         if (isCharging)
@@ -157,11 +157,11 @@ public class UIButton : MonoBehaviour
     }
 
     public void Recenter() {
-       // xROrigin = GameObject.Find("XR Origin").GetComponent<XROrigin>();
+        // xROrigin = GameObject.Find("XR Origin").GetComponent<XROrigin>();
         xROrigin.MoveCameraToWorldLocation(GameManager.playerOriginTransform.position);
         xROrigin.MatchOriginUpCameraForward(GameManager.playerOriginTransform.up, GameManager.playerOriginTransform.forward);
-        Debug.Log("chongxinjiaozhun");
-       
+        //  Debug.Log("chongxinjiaozhun");
+
     }
     public void AnimateButtonDown()
     {

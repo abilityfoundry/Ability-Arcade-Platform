@@ -1889,7 +1889,7 @@ MonoBehaviour:
   m_Camera: {fileID: 1958744977}
   m_OriginBaseGameObject: {fileID: 184060169}
   m_CameraFloorOffsetObject: {fileID: 1462977970}
-  m_RequestedTrackingOriginMode: 2
+  m_RequestedTrackingOriginMode: 1
   m_CameraYOffset: 1.1176
 --- !u!4 &184060172
 Transform:
@@ -6184,7 +6184,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_AttemptUpdate: 1
   m_MatchFrameRate: 1
-  m_TrackingMode: 2
+  m_TrackingMode: 0
 --- !u!4 &535653338
 Transform:
   m_ObjectHideFlags: 0
@@ -16948,6 +16948,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isAnimating: 0
+  xROrigin: {fileID: 184060171}
+  playerOrigin: {fileID: 2015153913}
   currentInputMode: 0
   currentSettingState: 0
   FrogAnimator: {fileID: 1744012943}
@@ -22461,9 +22463,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_FocusMode: -1
   m_LightEstimationMode: -1
-  m_AutoFocus: 1
+  m_AutoFocus: 0
   m_LightEstimation: 0
-  m_FacingDirection: 1
+  m_FacingDirection: 0
   m_RenderMode: 0
 --- !u!1 &1970918787
 GameObject:
@@ -23020,6 +23022,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   alpha: 1
+--- !u!1 &2015153912
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2015153913}
+  m_Layer: 0
+  m_Name: PlayerOrigin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2015153913
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2015153912}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.97, z: 0.66}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2019901294
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26835,6 +26868,7 @@ SceneRoots:
   - {fileID: 1843987096}
   - {fileID: 1657037646}
   - {fileID: 2047449723}
+  - {fileID: 2015153913}
   - {fileID: 184060172}
   - {fileID: 1295691911}
   - {fileID: 535653338}

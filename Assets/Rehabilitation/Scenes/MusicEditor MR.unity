@@ -1986,7 +1986,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 28343946}
-  m_LocalRotation: {x: -0.5, y: 0, z: 0, w: 0.8660254}
+  m_LocalRotation: {x: -0.23693259, y: -0, z: -0, w: 0.9715261}
   m_LocalPosition: {x: 0, y: 0, z: -20.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1996,7 +1996,7 @@ RectTransform:
   - {fileID: 105579756}
   - {fileID: 991525728}
   m_Father: {fileID: 296113185}
-  m_LocalEulerAnglesHint: {x: -60, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -27.411, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.5358391, y: 23.8}
@@ -21515,8 +21515,8 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 296113179}
-  m_LocalRotation: {x: 0, y: 0.7071068, z: -0.7071068, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: -4.439602}
+  m_LocalRotation: {x: -0, y: 0.9281352, z: -0.37224331, w: 0}
+  m_LocalPosition: {x: 0, y: 0, z: -4.572}
   m_LocalScale: {x: 0.007, y: 0.007, z: 0.007}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -21526,10 +21526,10 @@ RectTransform:
   - {fileID: 745404638}
   - {fileID: 28343947}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 90, y: 180, z: 0}
+  m_LocalEulerAnglesHint: {x: 43.708, y: 180, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 4.9027, y: -3.675}
+  m_AnchoredPosition: {x: 4.9027, y: -3.662}
   m_SizeDelta: {x: 20, y: 12}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &296437116
@@ -22553,7 +22553,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_AttemptUpdate: 1
   m_MatchFrameRate: 1
-  m_TrackingMode: 2
+  m_TrackingMode: 0
 --- !u!4 &318275808
 Transform:
   m_ObjectHideFlags: 0
@@ -37196,6 +37196,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5594337001503151940, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_RequestedTrackingOriginMode
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5646218234093633624, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
@@ -37231,6 +37235,14 @@ PrefabInstance:
     - target: {fileID: 5821441165877581746, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: SceneTransationManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 6398238990960102133, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_AutoFocus
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6398238990960102133, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_FacingDirection
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6697254895458735259, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: NextButton
@@ -46777,7 +46789,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 745404637}
-  m_LocalRotation: {x: -0.5, y: 0, z: 0, w: 0.8660254}
+  m_LocalRotation: {x: -0.23693259, y: -0, z: -0, w: 0.9715261}
   m_LocalPosition: {x: 0, y: 0, z: -20.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -46787,7 +46799,7 @@ RectTransform:
   - {fileID: 824993985}
   - {fileID: 1771027278}
   m_Father: {fileID: 296113185}
-  m_LocalEulerAnglesHint: {x: -60, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -27.411, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.5358391, y: 23.8}
@@ -130379,7 +130391,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: -181.643, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 4.778, y: -3.5773}
+  m_AnchoredPosition: {x: 4.778, y: -3.468}
   m_SizeDelta: {x: 20, y: 12}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2031755536
