@@ -14,8 +14,10 @@ public class GameManager : MonoBehaviour
     public static GameObject TTCControler;
     public static GameObject RecenterButtonBuffer;
     public static bool isLookingAway;
-    public static GameObject currentButton;
+    [SerializeField] public static GameObject currentButton;
+
     public static GameObject currentItem;
+    public static UIContainer CurrentPanel;
     public static bool recenterOverrideInput = false;
     public static bool isTTSOn = true;
     public static bool bufferedGameMode;

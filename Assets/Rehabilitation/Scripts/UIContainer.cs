@@ -7,14 +7,15 @@ using UnityEngine.UI;
 public class UIContainer : MonoBehaviour
 {
     [Range(0, 1)] public float alpha = 1; // 透明度控制
-    private RectTransform rectTransform;
+    [SerializeField] private RectTransform rectTransform;
     private List<UIElementData> uiElementDatas = new List<UIElementData>();
     private Animator anim;
+    public UIContainer nextContainer;
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
         anim = this.GetComponent<Animator>();
-        foreach (var graphic in GetComponentsInChildren<Graphic>())
+        foreach (var graphic in GetComponentsInChildren<Graphic>(true))
         {
             float originalAlpha = graphic.color.a;
             UIElementData data = new UIElementData(graphic, originalAlpha);
@@ -26,7 +27,10 @@ public class UIContainer : MonoBehaviour
     {
         UpdateAlphas();
     }
+    public RectTransform GetRectTransform() {
 
+        return rectTransform;
+    }
     private void UpdateAlphas()
     {
         foreach (var data in uiElementDatas)
@@ -55,6 +59,17 @@ public class UIContainer : MonoBehaviour
     {
         StartCoroutine(Move(new Vector2(11f, 0f), 0.5f));
     }
+    public void SetPositionUp(RectTransform rt) {
+
+        this.rectTransform.anchoredPosition = rt.anchoredPosition + new Vector2(0f,5f);
+    }
+
+    public void SetPositionDown(RectTransform rt)
+    {
+
+        this.rectTransform.anchoredPosition = rt.anchoredPosition + new Vector2(0f, -5f);
+    }
+
     private IEnumerator Move(Vector2 offset, float duration)
     {
         Vector2 initialPosition = rectTransform.anchoredPosition;

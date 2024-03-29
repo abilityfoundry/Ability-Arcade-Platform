@@ -18,6 +18,9 @@ public class UIButton : MonoBehaviour
     public GameObject NextButton;
     public GameObject HoldIndicator;
     public GameObject CompleteIndicator;
+
+   
+
     public Animator GameIcon;
     public XROrigin xROrigin;
     public Image progressCircle;
@@ -59,16 +62,24 @@ public class UIButton : MonoBehaviour
 
     public void BrowseChildren() {
         //  Debug.Log("进入下一层"+gameObject.name);
-      
+
 
         ButtonParent.GetComponent<UIContainer>().GoInvisible();
-        ButtonParent.GetComponent<UIContainer>().GoUp();
+        ButtonParent.GetComponent<UIContainer>().GoUp();        
         childrenPanel.SetActive(true);
+        childrenPanel.GetComponent<UIContainer>().SetPositionDown(ButtonParent.GetComponent<UIContainer>().GetRectTransform());
         childrenPanel.GetComponent<UIContainer>().GoVisible();
         childrenPanel.GetComponent<UIContainer>().GoUp();
         if (GameManager.currentButton!=null) 
         GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
-        GameManager.currentButton = childrenPanel.transform.GetChild(0).gameObject;
+        GameManager.currentButton =  GetFirstActiveChild(childrenPanel).gameObject;
+        if (GameManager.currentButton.GetComponent<UIContainer>())
+        {
+            Debug.Log("不是Button，进入下一层");
+            GameManager.CurrentPanel = GameManager.currentButton.GetComponent<UIContainer>();
+            GameManager.currentButton = GetFirstActiveChild(GameManager.currentButton).gameObject;
+            
+        }
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
         //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
@@ -189,6 +200,7 @@ public class UIButton : MonoBehaviour
         if (GameManager.currentButton != null)
             GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
         GameManager.currentButton = childrenPanel.transform.GetChild(0).gameObject;
+      
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
         //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
@@ -233,4 +245,35 @@ public class UIButton : MonoBehaviour
 
         }
     }
+
+    public void NextPanelButton() {
+        GameManager.CurrentPanel.GoInvisible();
+        GameManager.CurrentPanel.GoUp();
+        GameManager.CurrentPanel.nextContainer.SetPositionDown(GameManager.CurrentPanel.GetRectTransform());
+        GameManager.CurrentPanel.nextContainer.gameObject.SetActive(true);
+        GameManager.CurrentPanel.nextContainer.GoVisible();
+        GameManager.CurrentPanel.nextContainer.GoUp();
+
+        GameManager.CurrentPanel = GameManager.CurrentPanel.nextContainer;
+        NextButton = GameManager.CurrentPanel.transform.GetChild(0).gameObject;
+        LastButton.GetComponent<UIButton>().LastButton = GameManager.CurrentPanel.transform.GetChild(GameManager.CurrentPanel.transform.childCount-1).gameObject;
+
+    }
+
+    public Transform GetFirstActiveChild(GameObject parent)
+    {
+        foreach (Transform child in parent.transform)
+        {
+            if (child.gameObject.activeSelf)
+            {
+                return child;
+            }
+        }
+        return null; // Return null if no active child is found.
+    }
+
+
+
+
+
 }
