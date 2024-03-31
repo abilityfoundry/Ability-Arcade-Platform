@@ -6,6 +6,7 @@ public class FlowerBloom : MonoBehaviour
 {
     // declaring the Animator component (which you need to add to this gameobject, and assign it into the "flowerAnim" field in the Inspector)
     public Animator flowerAnim;
+    public bool bloom = false;
     // declaring the boolean condition to check whether the flower should bloom, or not
     //public bool bloom;
 
@@ -16,12 +17,18 @@ public class FlowerBloom : MonoBehaviour
     public void Bloom()
     {
         // if pressing "SPACE" (you can change this to any other key -->)
-        
-          
-                flowerAnim.SetBool("bloom", true);
-            
-            // if "bloom"/flower is open
-          
+
+        bloom = true;
+        flowerAnim.SetBool("bloom", true);
+        FlowerGameManager.Instance.CheckForCompletion();
+        // if "bloom"/flower is open
+
     }
-    
+
+    public void ResetBloom()
+    {
+        bloom = false;
+        flowerAnim.SetBool("bloom", false);
+    }
+
 }

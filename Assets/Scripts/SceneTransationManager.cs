@@ -43,11 +43,17 @@ public class SceneTransationManager : MonoBehaviour
 
         StartCoroutine(MusicGameGoNextLevel());
     }
-
+    
     public void MusicGameRestartLevel() {
 
         StartCoroutine(MusicGameGoRestartLevel());
     }
+    public void FlowerGameNextLevel()
+    {
+
+        StartCoroutine(FlowerGameGoNextLevel());
+    }
+
     public void GoARSwitchFade()
     {
 
@@ -76,7 +82,13 @@ public class SceneTransationManager : MonoBehaviour
         MusicManager.Instance.RestartLevel();
         fadeScreen.FadeIn();
     }
+    IEnumerator FlowerGameGoNextLevel() {
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        FlowerGameManager.Instance.NextLevel();
+        fadeScreen.FadeIn();
 
+    }
     IEnumerator ARSwitchFade()
     {
 

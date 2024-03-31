@@ -4,18 +4,21 @@ public class CloudMovement : MonoBehaviour
 {
     public Transform leftBoundary;
     public Transform rightBoundary;
+    public Transform OriginalTransform;
     private float leftLimit;
     private float rightLimit;
     public float speed = 2.0f;
     private bool movingRight = true;
     private bool isPaused = false;
     public bool canMove = false;
+
     // Start is called before the first frame update
     void Start()
     {
         // 记录初始时左右边界的世界坐标
         leftLimit = leftBoundary.position.x;
         rightLimit = rightBoundary.position.x;
+        OriginalTransform = this.transform;
     }
 
     // Update is called once per frame
@@ -51,5 +54,16 @@ public class CloudMovement : MonoBehaviour
         isPaused = !isPaused;
     }
 
-   
+    public void UpdateCloudMove() {
+        this.transform.position = OriginalTransform.position;
+        if (FlowerGameManager.Instance.currentLevelIndex > 0)
+        {
+            canMove = true;
+        }
+        else {
+            canMove = false;
+          
+        }
+
+    }
 }

@@ -2053,6 +2053,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   alpha: 1
+  rectTransform: {fileID: 0}
+  nextContainer: {fileID: 0}
 --- !u!4 &29840825 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4768747130474706, guid: 9007700338d194bd18e3086f4600a7ea, type: 3}
@@ -46856,6 +46858,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   alpha: 1
+  rectTransform: {fileID: 0}
+  nextContainer: {fileID: 0}
 --- !u!1001 &747415900
 PrefabInstance:
   m_ObjectHideFlags: 0
