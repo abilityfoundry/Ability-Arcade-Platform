@@ -8,7 +8,8 @@ public class CloudMovement : MonoBehaviour
     private float rightLimit;
     public float speed = 2.0f;
     private bool movingRight = true;
-
+    private bool isPaused = false;
+    public bool canMove = false;
     // Start is called before the first frame update
     void Start()
     {
@@ -20,6 +21,8 @@ public class CloudMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (!canMove) return;
+        if (isPaused) return;
         if (movingRight)
         {
             transform.position += Vector3.right * speed * Time.deltaTime;
@@ -38,5 +41,15 @@ public class CloudMovement : MonoBehaviour
                 movingRight = true;
             }
         }
+
+
     }
+
+    public void SwitchMovement()
+    {
+        if (!canMove) return;
+        isPaused = !isPaused;
+    }
+
+   
 }

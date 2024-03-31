@@ -49,6 +49,7 @@ public class DynamicInputManager : MonoBehaviour
 
     public static bool isGameMode = false;
     public static bool isOneTapMode = false;
+    public static bool isQuickResponseMode = false;
     public static float timePressed = 0;
     public static float timeReleased;
 
@@ -59,7 +60,7 @@ public class DynamicInputManager : MonoBehaviour
     bool isOneClick = false;
     bool isDoubleClick = false;
     bool isSecondaryOneClick = false;
-
+   
 
 
     public enum SettingState
@@ -439,7 +440,7 @@ public class DynamicInputManager : MonoBehaviour
                 {
                     return;
                 }
-                if (!firstPress & timeReleased < tapDuration)
+                if (!firstPress & timeReleased < tapDuration&&!isQuickResponseMode)
                 {
                     isDoubleClick = true;
                     isOneClick = false;
@@ -454,7 +455,7 @@ public class DynamicInputManager : MonoBehaviour
                     return;
                 }
 
-                if (!firstPress & timeReleased < tapDuration)
+                if (!firstPress & timeReleased < tapDuration & !isQuickResponseMode)
                 {
                     GameManager.currentButton.GetComponent<UIButton>().AnimateButtonDown();
                     Debug.Log("双击时按下" + timeReleased + "+" + tapDuration + "+" + firstPress);
@@ -498,13 +499,16 @@ public class DynamicInputManager : MonoBehaviour
                 }
                 GameManager.currentButton.GetComponent<UIButton>().isCharging = false;
 
-                if (timePressed >= HoldTime)
-                {
-                    SelectButton();
-                    isDoubleClick = false;
-                    isOneClick = false;
-                    timePressed = 0;
-                }
+               
+                    if (timePressed >= HoldTime)
+                    {
+                        SelectButton();
+                        isDoubleClick = false;
+                        isOneClick = false;
+                        timePressed = 0;
+                    }
+                
+              
 
                 break;
             case InputMode.SingleButtonLite:
@@ -544,35 +548,63 @@ public class DynamicInputManager : MonoBehaviour
         {
             timePressed += Time.deltaTime;
             if (timePressed > 0.15f) {
-                if (!GameManager.currentButton.GetComponent<UIButton>().isCharging)
-                {
-                    GameManager.currentButton.GetComponent<UIButton>().isCharging = true;
-                    GameManager.currentButton.GetComponent<UIButton>().BeginCharge();
-                }
-
+               
+                    if (!GameManager.currentButton.GetComponent<UIButton>().isCharging)
+                    {
+                        GameManager.currentButton.GetComponent<UIButton>().isCharging = true;
+                        GameManager.currentButton.GetComponent<UIButton>().BeginCharge();
+                    }
+                
             }
         }
         else
         {
             timeReleased += Time.deltaTime;
         }
-        if (!isPrimaryPressed && timeReleased > tapDuration)
+        if (!isQuickResponseMode)
         {
-
-            if (isOneClick)
+            if (!isPrimaryPressed && timeReleased > tapDuration)
             {
-                MoveNext();
-                isOneClick = false;
-                isDoubleClick = false;
+
+                if (isOneClick)
+                {
+                    MoveNext();
+                    isOneClick = false;
+                    isDoubleClick = false;
+
+                }
+                else if (isDoubleClick)
+                {
+                    MoveLast();//双击下一个
+                    isDoubleClick = false;
+                    isOneClick = false;
+                }
+
+
 
             }
-            else if (isDoubleClick)
+        }
+        else {
+            if (!isPrimaryPressed)
             {
-                MoveLast();//双击下一个
-                isDoubleClick = false;
-                isOneClick = false;
-            }
 
+                if (isOneClick)
+                {
+                    MoveNext();
+                    isOneClick = false;
+                    isDoubleClick = false;
+
+                }
+                else if (isDoubleClick)
+                {
+                    MoveLast();//双击下一个
+                    isDoubleClick = false;
+                    isOneClick = false;
+                }
+
+
+
+            }
 
 
         }
@@ -679,11 +711,14 @@ public class DynamicInputManager : MonoBehaviour
 
             if (timePressed > 0.15f)
             {
-                if (!GameManager.currentButton.GetComponent<UIButton>().isCharging)
-                {
-                    GameManager.currentButton.GetComponent<UIButton>().isCharging = true;
-                    GameManager.currentButton.GetComponent<UIButton>().BeginCharge();
-                }
+                
+                    if (!GameManager.currentButton.GetComponent<UIButton>().isCharging)
+                    {
+                        GameManager.currentButton.GetComponent<UIButton>().isCharging = true;
+                        GameManager.currentButton.GetComponent<UIButton>().BeginCharge();
+                    }
+                
+               
 
             }
         }
@@ -794,9 +829,10 @@ public class DynamicInputManager : MonoBehaviour
 
 
     }
-
+     
     public void SelectButton()
     {
+        Debug.Log("选择");
         if (isOneTapMode) {
 
             GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
@@ -809,9 +845,13 @@ public class DynamicInputManager : MonoBehaviour
         }
         else {
             isPrimaryPressed = false;
-            GameManager.currentButton.GetComponent<UIButton>().HoldIndicator.GetComponent<Animator>().enabled = true;
-            GameManager.currentButton.GetComponent<UIButton>().HoldIndicator.GetComponent<Animator>().Play("ButtonSelected");
-            //GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
+            if(GameManager.currentButton.GetComponent<UIButton>())
+            {
+                GameManager.currentButton.GetComponent<UIButton>().HoldIndicator.GetComponent<Animator>().enabled = true;
+                GameManager.currentButton.GetComponent<UIButton>().HoldIndicator.GetComponent<Animator>().Play("ButtonSelected");
+                //GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
+            }
+
 
         }
 

@@ -51,9 +51,9 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        Debug.Log("Current Button:" + currentButton + "current buffered:" + RecenterButtonBuffer);
+//        Debug.Log("Current Button:" + currentButton + "current buffered:" + RecenterButtonBuffer);
         // Debug.Log("Current Item"+ currentItem);
-        Debug.Log(DynamicInputManager.isOneTapMode);
+//        Debug.Log(DynamicInputManager.isOneTapMode);
     }
 
     public void SetCurrentButton(GameObject newButton)
