@@ -31,6 +31,11 @@ public class RainDrop : MonoBehaviour
             isFalling = false;// 如果是地形，直接销毁雨滴
             StartCoroutine(FadeOutAndDestroy());
         }
+        else if (other.gameObject.CompareTag("PauseUI"))
+        {
+            isFalling = false;// 如果是地形，直接销毁雨滴
+            StartCoroutine(FadeOutAndDestroy());
+        }
     }
 
 
