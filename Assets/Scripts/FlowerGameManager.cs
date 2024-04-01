@@ -7,6 +7,7 @@ public class FlowerGameManager : MonoBehaviour
     public static FlowerGameManager Instance;
     public GameObject InfoPanel, FinishPanel;
     public GameObject Cloud;
+    public AudioClip BackgroundMusic;
     public DynamicTutorialManager PanelText;
     public FlowerLevel[] levels; // 存储所有关卡信息
     private GameObject[] currentLevelFlowers; // 存储当前关卡所有花朵的引用
@@ -27,6 +28,7 @@ public class FlowerGameManager : MonoBehaviour
         GameManager.currentButton = InfoPanel;
         GameManager.currentItem = Cloud;
         DynamicInputManager.isGameMode = true;
+        GameManager.instance.SwitchBackgroundMusic(BackgroundMusic, 2f);
         PanelText.UpdateTutorialText();
     }
 
@@ -85,40 +87,40 @@ public class FlowerGameManager : MonoBehaviour
     }
     public void LoadLevel(int levelIndex)
     {
-        // 确保关卡索引有效
         if (levelIndex >= 0 && levelIndex < levels.Length)
         {
-            // 更新当前关卡索引
             currentLevelIndex = levelIndex;
-
-            // 获取当前关卡的花朵父对象
             GameObject flowersParent = levels[levelIndex].flowersParent;
-
-            // 初始化 currentLevelFlowers 数组
             currentLevelFlowers = new GameObject[flowersParent.transform.childCount];
-            for (int i = 0; i < flowersParent.transform.childCount; i++)
+
+            for (int i = 0; i < currentLevelFlowers.Length; i++)
             {
                 currentLevelFlowers[i] = flowersParent.transform.GetChild(i).gameObject;
+                var flowerBloom = currentLevelFlowers[i].GetComponent<FlowerBloom>();
+                if (flowerBloom != null)
+                {
+                    flowerBloom.ResetBloom(); // 确保你有一个方法ResetBloom在FlowerBloom脚本中，用于重置盛开状态
+                }
             }
 
-            // 根据需要显示或隐藏关卡
             foreach (var level in levels)
             {
                 bool isActive = level == levels[levelIndex];
                 level.environment.SetActive(isActive);
                 level.flowersParent.SetActive(isActive);
-                FinishPanel.SetActive(false);
-                DynamicInputManager.isGameMode = true;
-                GameManager.currentButton = InfoPanel;
-                Cloud.GetComponent<CloudMovement>().UpdateCloudMove();
-                PanelText.UpdateTutorialText();
-                if (currentLevelIndex > 1) {
-
-                }
             }
+
+            FinishPanel.SetActive(false);
+            DynamicInputManager.isGameMode = true;
+            GameManager.currentButton = InfoPanel;
+            Cloud.GetComponent<CloudMovement>().UpdateCloudMove(); // 确保云可以重新开始移动
+            PanelText.UpdateTutorialText(); // 更新教程文本
+
+            // 更换天空盒
+            RenderSettings.skybox = levels[levelIndex].skyboxMaterial;
+            DynamicGI.UpdateEnvironment(); // 更新全局光照环境
         }
     }
-
     private void ResetFlowers(GameObject flowersParent)
     {
         foreach (Transform flower in flowersParent.transform)

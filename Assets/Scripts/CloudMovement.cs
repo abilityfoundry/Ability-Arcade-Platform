@@ -4,7 +4,7 @@ public class CloudMovement : MonoBehaviour
 {
     public Transform leftBoundary;
     public Transform rightBoundary;
-    public Transform OriginalTransform;
+    public Vector3 OriginalPosition;
     private float leftLimit;
     private float rightLimit;
     public float speed = 2.0f;
@@ -13,12 +13,13 @@ public class CloudMovement : MonoBehaviour
     public bool canMove = false;
 
     // Start is called before the first frame update
-    void Start()
+    void Awake()
     {
-        // 记录初始时左右边界的世界坐标
+       
         leftLimit = leftBoundary.position.x;
         rightLimit = rightBoundary.position.x;
-        OriginalTransform = this.transform;
+        OriginalPosition = this.transform.position;
+        Debug.Log(OriginalPosition);
     }
 
     // Update is called once per frame
@@ -29,7 +30,7 @@ public class CloudMovement : MonoBehaviour
         if (movingRight)
         {
             transform.position += Vector3.right * speed * Time.deltaTime;
-            // 使用固定的边界坐标来判断
+            
             if (transform.position.x >= rightLimit)
             {
                 movingRight = false;
@@ -38,7 +39,7 @@ public class CloudMovement : MonoBehaviour
         else
         {
             transform.position += Vector3.left * speed * Time.deltaTime;
-            // 使用固定的边界坐标来判断
+           
             if (transform.position.x <= leftLimit)
             {
                 movingRight = true;
@@ -54,16 +55,12 @@ public class CloudMovement : MonoBehaviour
         isPaused = !isPaused;
     }
 
-    public void UpdateCloudMove() {
-        this.transform.position = OriginalTransform.position;
-        if (FlowerGameManager.Instance.currentLevelIndex > 0)
-        {
-            canMove = true;
-        }
-        else {
-            canMove = false;
-          
-        }
-
+    public void UpdateCloudMove()
+    {
+       // Debug.Log("UpdateCloudMove called. Current level index: " + FlowerGameManager.Instance.currentLevelIndex);
+        this.transform.position = OriginalPosition;
+        canMove = FlowerGameManager.Instance.currentLevelIndex > 0;
+        isPaused = false; // 确保不是暂停状态
+       // Debug.Log($"Cloud canMove: {canMove}, isPaused: {isPaused}");
     }
 }

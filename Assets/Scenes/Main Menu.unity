@@ -13464,6 +13464,51 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: 31bbda51eeab02f44a8e92a7da2f5ff8, type: 3}
   m_PrefabInstance: {fileID: 483942327}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &488061976
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 488061978}
+  - component: {fileID: 488061977}
+  m_Layer: 0
+  m_Name: Main Menu Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &488061977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488061976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6c632a1afa3a42bbbc9085cb35e88ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  backgroundMusic: {fileID: 8300000, guid: 7a122643683314dbf8e0928114c6f9ee, type: 3}
+--- !u!4 &488061978
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488061976}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.8588104, y: 8.369055, z: -53.09895}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &493995409
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21796,7 +21841,7 @@ Animator:
   m_GameObject: {fileID: 762646869}
   m_Enabled: 0
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 1149c180f4c274e8da829d00af4a870f, type: 2}
+  m_Controller: {fileID: 9100000, guid: c7fb57770dbd34cc6a17778080968b1e, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -21827,7 +21872,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 93baca1cc2a954a1c80174950493965e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0e09c110cd9714cc085b5f22f5252ad9, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -21854,14 +21899,14 @@ RectTransform:
   m_GameObject: {fileID: 762646869}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.1577, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1224014010}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -3.12, y: -2.82}
+  m_AnchoredPosition: {x: -3.78, y: -0.34}
   m_SizeDelta: {x: 8, y: 8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &764372097
@@ -34147,7 +34192,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 121398033}
   img: {fileID: 1759649788}
-  tag: Monster Mash
+  tag: Cloudy Garden
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}
@@ -39193,9 +39238,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Music
-
-    Cafe'
+  m_text: "Place \nHolder"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 36030d3b6ecfe4f0d9e0faf73c4a9b09, type: 2}
   m_sharedMaterial: {fileID: 7083017484581993596, guid: 36030d3b6ecfe4f0d9e0faf73c4a9b09, type: 2}
@@ -43502,7 +43545,7 @@ GameObject:
   - component: {fileID: 1568889995}
   - component: {fileID: 1568889994}
   m_Layer: 5
-  m_Name: Music Cafe
+  m_Name: PlaceHolder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43545,7 +43588,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1401478468}
   img: {fileID: 129015983}
-  tag: Music Cafe
+  tag: 
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 2108079482}
   ButtonParent: {fileID: 0}
@@ -48594,7 +48637,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.5688892, b: 0.36320752, a: 1}
+  m_Color: {r: 0, g: 0.57831025, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -57619,7 +57662,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2076427512}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.5153219, y: 0.5153219, z: 0.5153219}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -57627,8 +57670,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -2.8, y: -2.17}
-  m_SizeDelta: {x: 8, y: 8}
+  m_AnchoredPosition: {x: -2.8, y: -0.16}
+  m_SizeDelta: {x: 8, y: 3}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!95 &2076427514
 Animator:
@@ -57671,7 +57714,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 140169fe467b8b649aa2541e0c8d6c09, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8e2ef0f0e0b8741adb1859b55cf4e29c, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -60031,3 +60074,4 @@ SceneRoots:
   - {fileID: 1165059633}
   - {fileID: 335616005}
   - {fileID: 1660768154}
+  - {fileID: 488061978}

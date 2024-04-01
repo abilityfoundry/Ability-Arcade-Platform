@@ -28,7 +28,7 @@ public class PotGameManager : MonoBehaviour
     public Color[] pcolor;
     public AudioClip[] jellyClips;
     public AudioClip jellyBufferClip;
-
+    public AudioClip backgroundMusic;
     string[] baseColors = new string[] { "Red", "Yellow", "Blue", "Green" };
     string[] resultColors = new string[] { "Brown", "Light Green", "Cyan", "Orange", "Purple", "Dark Green" };
 
@@ -110,6 +110,7 @@ public class PotGameManager : MonoBehaviour
         GameManager.currentItem = Green.gameObject;
         DynamicInputManager.isGameMode = true;
         potGameManager = this.gameObject.GetComponent<PotGameManager>();
+        GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
         InitializeColorMixes();
     }
     private void Update()

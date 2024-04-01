@@ -27,6 +27,7 @@ public class MusicManager : MonoBehaviour
     public Transform activePosition, inactivePosition;
     public GameObject LevelOneEnvir, LevelTwoEnvir,LevelThreeEnvir;
     public Material Level1Skybox, Level3Skybox;
+    public AudioClip backgroundMusic;
     private void Awake()
     {
 
@@ -40,6 +41,7 @@ public class MusicManager : MonoBehaviour
         }
         DynamicInputManager.isOneTapMode = true;
         GameManager.currentButton = MusicButton;
+        GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
     }
 
     private void Start()

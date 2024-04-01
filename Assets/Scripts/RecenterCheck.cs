@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using TMPro;
+using UnityEngine.InputSystem.HID;
+
 public class RecenterCheck : MonoBehaviour
 {
 
@@ -86,6 +88,18 @@ public class RecenterCheck : MonoBehaviour
                 GameManager.recenterOverrideInput = false;
             }
             Timer = 0;
+        }
+        RaycastHit hit;
+        if (Physics.Raycast( Camera.main.transform.position, Camera.main.transform.forward, out hit,5f))
+        {
+            // 检查射线是否击中带有"PauseUI"标签的物体
+            if (hit.collider.CompareTag("PauseUI"))
+            {
+                Timer = 0;
+
+            }
+            
+
         }
     }
 

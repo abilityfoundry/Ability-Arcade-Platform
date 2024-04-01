@@ -15,7 +15,7 @@ public class GameManager : MonoBehaviour
     public static GameObject RecenterButtonBuffer;
     public static bool isLookingAway;
     [SerializeField] public static GameObject currentButton;
-
+    private AudioSource audioSource;
     public static GameObject currentItem;
     public static UIContainer CurrentPanel;
     public static bool recenterOverrideInput = false;
@@ -37,7 +37,7 @@ public class GameManager : MonoBehaviour
             {
                 TTCControler = GameObject.Instantiate(OvertonePrefab);
             }
-
+            audioSource = GetComponent<AudioSource>();
             DontDestroyOnLoad(TTCControler);
             DontDestroyOnLoad(this.gameObject);
         }
@@ -135,5 +135,41 @@ public class GameManager : MonoBehaviour
             isTTSOn = true;
         }
     }
-    
+    // 调用这个方法来切换音乐
+    public void SwitchBackgroundMusic(AudioClip newClip, float fadeDuration = 1f)
+    {
+        if (newClip != audioSource.clip)
+        {
+            StartCoroutine(SwitchMusicCoroutine(newClip, fadeDuration));
+        }
+        
+    }
+
+    private IEnumerator SwitchMusicCoroutine(AudioClip newClip, float fadeDuration)
+    {
+        // 淡出当前音乐
+        float startVolume = audioSource.volume;
+        for (float t = 0; t < fadeDuration; t += Time.deltaTime)
+        {
+            audioSource.volume = Mathf.Lerp(startVolume, 0, t / fadeDuration);
+            yield return null;
+        }
+        audioSource.Stop();
+        audioSource.volume = startVolume;
+
+        // 更换音乐并播放
+        audioSource.clip = newClip;
+        audioSource.Play();
+
+        // 淡入新音乐
+        audioSource.volume = 0;
+        for (float t = 0; t < fadeDuration; t += Time.deltaTime)
+        {
+            audioSource.volume = Mathf.Lerp(0, startVolume, t / fadeDuration);
+            yield return null;
+        }
+
+        // 恢复原始音量
+        audioSource.volume = startVolume;
+    }
 }
