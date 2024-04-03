@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 
 public class FlowerBloom : MonoBehaviour
@@ -20,8 +21,17 @@ public class FlowerBloom : MonoBehaviour
 
         bloom = true;
         flowerAnim.SetBool("bloom", true);
-        FlowerGameManager.Instance.CheckForCompletion();
-        // if "bloom"/flower is open
+
+        // 首先，使云彩变大然后变回原始大小
+        transform.DOScale(transform.localScale * 1.2f, 0.5f) // 使云彩增大20%，持续时间为0.5秒
+            .OnComplete(() =>
+            {
+
+                transform.DOScale(transform.localScale / 1.1f, 0.5f);
+                FlowerGameManager.Instance.CheckForCompletion();
+            }
+            );
+       
 
     }
 
@@ -29,6 +39,7 @@ public class FlowerBloom : MonoBehaviour
     {
         bloom = false;
         flowerAnim.SetBool("bloom", false);
+        transform.DOScale(transform.localScale * (1.1f / 1.2f), 0f);
     }
 
 }
