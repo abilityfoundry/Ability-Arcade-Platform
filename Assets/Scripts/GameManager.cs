@@ -12,7 +12,7 @@ public class GameManager : MonoBehaviour
     public static GameManager instance;
     public GameObject OvertonePrefab;
     public static GameObject TTCControler;
-    public static GameObject RecenterButtonBuffer;
+    public static List<GameObject> RecenterButtonBuffers;
     public static bool isLookingAway;
     [SerializeField] public static GameObject currentButton;
     private AudioSource audioSource;
@@ -82,7 +82,7 @@ public class GameManager : MonoBehaviour
         bufferedGameMode = DynamicInputManager.isGameMode;
         Debug.Log("记录当前是否为游戏模式" + bufferedGameMode);
         DynamicInputManager.isGameMode = false;
-        RecenterButtonBuffer = currentButton;
+        RecenterButtonBuffers.Add(currentButton);
         // currentButton.GetComponent<UIButton>().ScaleDown();
         currentButton = button;
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
@@ -96,7 +96,11 @@ public class GameManager : MonoBehaviour
     public static void ReleaseBuffer()
     {
         //currentButton.GetComponent<UIButton>().ScaleDown();
-        currentButton = RecenterButtonBuffer;
+        if (RecenterButtonBuffers.Count > 0)
+        {
+            currentButton = RecenterButtonBuffers[RecenterButtonBuffers.Count - 1];
+        }
+        RecenterButtonBuffers.Remove(currentButton);
         Debug.Log("当前按钮恢复为：" + currentButton);
         DynamicInputManager.isGameMode = bufferedGameMode;
         if (MusicManager.Instance)

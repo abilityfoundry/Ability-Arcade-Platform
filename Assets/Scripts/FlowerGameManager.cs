@@ -74,8 +74,12 @@ public class FlowerGameManager : MonoBehaviour
         DynamicInputManager.isGameMode = false;
         if (GameManager.recenterOverrideInput)
         {
-            GameManager.RecenterButtonBuffer = FinishPanel.transform.Find("NextLevel").gameObject;
-            Debug.Log("在看外面，rencenterBuffer是" + GameManager.RecenterButtonBuffer);
+            if (GameManager.RecenterButtonBuffers.Count > 0)
+            {
+                GameManager.RecenterButtonBuffers[GameManager.RecenterButtonBuffers.Count - 1] = FinishPanel.transform.Find("NextLevel").gameObject;
+                Debug.Log("在看外面，rencenterBuffer是" + GameManager.RecenterButtonBuffers[GameManager.RecenterButtonBuffers.Count - 1]);
+            }
+        
             GameManager.bufferedGameMode = false;
 
         }

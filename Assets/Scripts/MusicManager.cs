@@ -248,9 +248,13 @@ public class MusicManager : MonoBehaviour
         completionPanel.SetActive(true);
 
         if (GameManager.recenterOverrideInput)
-        {         
-            GameManager.RecenterButtonBuffer = completionPanel.transform.Find("NextLevel").gameObject;
-            Debug.Log("在看外面，rencenterBuffer是" + GameManager.RecenterButtonBuffer);
+        {
+            if (GameManager.RecenterButtonBuffers.Count > 0)
+            {
+                GameManager.RecenterButtonBuffers[GameManager.RecenterButtonBuffers.Count-1] = completionPanel.transform.Find("NextLevel").gameObject;
+                Debug.Log("在看外面，rencenterBuffer是" + GameManager.RecenterButtonBuffers[GameManager.RecenterButtonBuffers.Count - 1]);
+            }
+         
             GameManager.bufferedGameMode = false;
             
         }
