@@ -1,26 +1,42 @@
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class LookAtObjectToShowUI : MonoBehaviour
 {
     public Transform cameraTransform; // 玩家相机的Transform
+    public static LookAtObjectToShowUI Instance;
     public GameObject settingsPanel; // 设置面板
     public float maxDistance = 5f; // 射线检测的最大距离
     private float showDuration = 0.4f;
     private float hideDuration = 0.4f;
     public CanvasGroup canvasGroup;
+    [SerializeField]
     private float staringTime = 0f;
-    private bool isPanelActive = false; // 追踪设置面板的当前状态
+    [SerializeField]
+    private bool isPanelActive = false;
+    [SerializeField]
+    public bool shouldShowPanel = false;// 追踪设置面板的当前状态
     private void Awake()
     {
-      
+     
+            if (Instance == null)
+            {
+                Instance = this;
+
+            }
+            else if (Instance != this)
+            {
+                Destroy(gameObject);
+            }
+
             canvasGroup = settingsPanel.GetComponent<CanvasGroup>();
     }
     void Update()
     {
         RaycastHit hit;
-        bool shouldShowPanel = false;
 
+        shouldShowPanel = false;
         // 从玩家相机的位置向前方发射射线
         if (Physics.Raycast(cameraTransform.position, cameraTransform.forward, out hit, maxDistance))
         {
@@ -31,6 +47,10 @@ public class LookAtObjectToShowUI : MonoBehaviour
                 if (staringTime > 0.3f)
                 {
                     shouldShowPanel = true; // 应当显示设置面板
+                }
+                if (FlowerGameManager.Instance.FinishPanel.activeSelf) {
+
+                    shouldShowPanel = false;
                 }
 
             }
@@ -50,18 +70,20 @@ public class LookAtObjectToShowUI : MonoBehaviour
         {
             if (shouldShowPanel)
             {
+               
                 Debug.Log("显示设置按钮");
                 ShowText();
 
             }
             else {
+                
                 HideText();
             }
-            isPanelActive = shouldShowPanel;
+          
+            Debug.Log("面板显示状态"+isPanelActive);
 
-           
-           
-            
+
+
         }
     }
 
@@ -70,7 +92,9 @@ public class LookAtObjectToShowUI : MonoBehaviour
         StopAllCoroutines();
         StartCoroutine(FadeTextToFullAlpha(showDuration));
         // 面板变为可见时的逻辑
+        Debug.Log("需要设置为当前按钮的物体："+settingsPanel.transform.Find("NextLevel").gameObject);
         GameManager.BufferButton(settingsPanel.transform.Find("NextLevel").gameObject);
+        isPanelActive = true;
         GameManager.recenterOverrideInput = true;
         DynamicInputManager.isGameMode = false;
     }
@@ -84,6 +108,8 @@ public class LookAtObjectToShowUI : MonoBehaviour
         {
             GameManager.ReleaseBuffer();
         }
+        staringTime = 0;
+        isPanelActive = false;
     }
 
     public IEnumerator FadeTextToFullAlpha(float time)

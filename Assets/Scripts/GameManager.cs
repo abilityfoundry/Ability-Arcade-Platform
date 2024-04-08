@@ -12,7 +12,7 @@ public class GameManager : MonoBehaviour
     public static GameManager instance;
     public GameObject OvertonePrefab;
     public static GameObject TTCControler;
-    public static List<GameObject> RecenterButtonBuffers;
+    public static List<GameObject> RecenterButtonBuffers =new List<GameObject>();
     public static bool isLookingAway;
     [SerializeField] public static GameObject currentButton;
     private AudioSource audioSource;
@@ -51,9 +51,16 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-//        Debug.Log("Current Button:" + currentButton + "current buffered:" + RecenterButtonBuffer);
-        // Debug.Log("Current Item"+ currentItem);
-//        Debug.Log(DynamicInputManager.isOneTapMode);
+        if (RecenterButtonBuffers.Count == 0)
+        {
+            recenterOverrideInput = false;
+        }
+        else {
+
+            recenterOverrideInput = true;
+
+        }
+
     }
 
     public void SetCurrentButton(GameObject newButton)
@@ -78,14 +85,16 @@ public class GameManager : MonoBehaviour
     }
 
     public static void BufferButton(GameObject button) {
-        Debug.Log("需要储存的按钮为：" + currentButton);
+       
         bufferedGameMode = DynamicInputManager.isGameMode;
-        Debug.Log("记录当前是否为游戏模式" + bufferedGameMode);
+        //Debug.Log("记录当前是否为游戏模式" + bufferedGameMode);
         DynamicInputManager.isGameMode = false;
-        RecenterButtonBuffers.Add(currentButton);
+        Debug.Log("需要储存的按钮为：" + currentButton);
+        RecenterButtonBuffers.Add(currentButton.gameObject);
         // currentButton.GetComponent<UIButton>().ScaleDown();
         currentButton = button;
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        Debug.Log("设置完之后的当前按钮为：" + currentButton);
         currentButton.GetComponent<UIButton>().ScaleUp();
         //GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (isTTSOn)
@@ -176,4 +185,6 @@ public class GameManager : MonoBehaviour
         // 恢复原始音量
         audioSource.volume = startVolume;
     }
+
+
 }

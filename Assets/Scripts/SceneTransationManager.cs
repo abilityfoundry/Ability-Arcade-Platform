@@ -53,6 +53,11 @@ public class SceneTransationManager : MonoBehaviour
 
         StartCoroutine(FlowerGameGoNextLevel());
     }
+    public void FlowerGameLevel(int index)
+    {
+
+        StartCoroutine(FlowerGameGoLevel(index));
+    }
 
     public void GoARSwitchFade()
     {
@@ -86,6 +91,15 @@ public class SceneTransationManager : MonoBehaviour
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         FlowerGameManager.Instance.NextLevel();
+        fadeScreen.FadeIn();
+
+    }
+
+    IEnumerator FlowerGameGoLevel(int index)
+    {
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        FlowerGameManager.Instance.GoLevel(index);
         fadeScreen.FadeIn();
 
     }

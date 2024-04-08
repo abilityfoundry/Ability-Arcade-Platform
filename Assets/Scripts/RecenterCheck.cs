@@ -85,7 +85,7 @@ public class RecenterCheck : MonoBehaviour
                
                 
                 isTextShown = false;
-                GameManager.recenterOverrideInput = false;
+               // GameManager.recenterOverrideInput = false;
             }
             Timer = 0;
         }
@@ -101,6 +101,8 @@ public class RecenterCheck : MonoBehaviour
             
 
         }
+
+        
     }
 
    

@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 public class FlowerGameManager : MonoBehaviour
 {
     public static FlowerGameManager Instance;
-    public GameObject InfoPanel, FinishPanel;
+    public GameObject InfoPanel, FinishPanel,LevelPanels;
     public GameObject Cloud;
     public AudioClip BackgroundMusic;
     public DynamicTutorialManager PanelText;
@@ -71,6 +71,7 @@ public class FlowerGameManager : MonoBehaviour
     public void ShowCompletionPanel()
     {
         FinishPanel.SetActive(true);
+       
         DynamicInputManager.isGameMode = false;
         if (GameManager.recenterOverrideInput)
         {
@@ -81,7 +82,8 @@ public class FlowerGameManager : MonoBehaviour
             }
         
             GameManager.bufferedGameMode = false;
-
+            LookAtObjectToShowUI.Instance.HideText();
+            LookAtObjectToShowUI.Instance.shouldShowPanel = false;
         }
         else
         {
@@ -115,8 +117,23 @@ public class FlowerGameManager : MonoBehaviour
             }
 
             FinishPanel.SetActive(false);
-            DynamicInputManager.isGameMode = true;
-            GameManager.currentButton = InfoPanel;
+
+            FinishPanel.GetComponent<UIContainer>().alpha = 1;
+            
+            LevelPanels.GetComponent<UIContainer>().alpha = 0;
+            LevelPanels.SetActive(false);
+            
+            
+            if (GameManager.recenterOverrideInput)
+            {
+                GameManager.RecenterButtonBuffers.Clear();
+                GameManager.RecenterButtonBuffers.Add(InfoPanel);
+                GameManager.bufferedGameMode = true;
+            }
+            else {
+                GameManager.currentButton = InfoPanel;
+                DynamicInputManager.isGameMode = true;
+            }
             Cloud.GetComponent<CloudMovement>().UpdateCloudMove(); // 确保云可以重新开始移动
             PanelText.UpdateTutorialText(); // 更新教程文本
 
@@ -135,6 +152,8 @@ public class FlowerGameManager : MonoBehaviour
                 flowerBloom.ResetBloom();
             }
         }
+
+        LookAtObjectToShowUI.Instance.HideText();
     }
 
     public void NextLevel()
@@ -146,12 +165,14 @@ public class FlowerGameManager : MonoBehaviour
     }
     public void RestartLevel()
     {
-        
+        LoadLevel(currentLevelIndex);
+        ResetFlowers(levels[currentLevelIndex].flowersParent);
     }
 
-    public void GoNextLevel()
+    public void GoLevel(int index)
     {
-        
+        LoadLevel(index);
+        ResetFlowers(levels[currentLevelIndex].flowersParent);
     }
 
     
