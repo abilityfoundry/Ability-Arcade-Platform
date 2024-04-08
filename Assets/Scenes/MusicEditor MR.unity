@@ -47143,7 +47143,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &745404638
 RectTransform:
   m_ObjectHideFlags: 0
@@ -112163,6 +112163,8 @@ MonoBehaviour:
   level1NoteSequence: 00000000010000000200000003000000040000000500000006000000
   level2NoteSequence: 04000000050000000400000003000000020000000300000004000000
   level3NoteSequence: 0000000000000000040000000400000005000000050000000400000003000000030000000200000002000000010000000100000000000000
+  level2NoteSequence2: 00000000010000000200000000000000020000000000000002000000
+  level3NoteSequence2: 000000000000000004000000060000000400000006000000050000000500000004000000010000000100000000000000
   level1IntervalSequence:
   - 2
   - 2
@@ -112192,6 +112194,27 @@ MonoBehaviour:
   - 0.5
   - 1
   - 1
+  - 1
+  - 1
+  level2IntervalSequence2:
+  - 2
+  - 2
+  - 0.8
+  - 1.2
+  - 1.2
+  - 0.8
+  - 0.8
+  level3IntervalSequence2:
+  - 1
+  - 1
+  - 1
+  - 2
+  - 1
+  - 1
+  - 2
+  - 1
+  - 1
+  - 2
   - 1
   - 1
   noteInterval: 2

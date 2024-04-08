@@ -14,8 +14,8 @@ public class MusicManager : MonoBehaviour
     public Transform movingNoteSpawnPoint; // 音符滑动区的生成点
     public int[] CurrentLevelSequence;
     public float[] CurrentIntervalSequence;
-    public int[] level1NoteSequence, level2NoteSequence, level3NoteSequence;
-    public float[] level1IntervalSequence, level2IntervalSequence, level3IntervalSequence;// 当前关卡的音符序列，以Prefab索引表示
+    public int[] level1NoteSequence, level2NoteSequence, level3NoteSequence, level2NoteSequence2, level3NoteSequence2;
+    public float[] level1IntervalSequence, level2IntervalSequence, level3IntervalSequence, level2IntervalSequence2, level3IntervalSequence2;// 当前关卡的音符序列，以Prefab索引表示
     public float noteInterval = 1.0f;
     public float rewardNoteInterval = 1.0f;// 生成滑动音符的时间间隔
     public GameObject juiceObject;
@@ -28,6 +28,7 @@ public class MusicManager : MonoBehaviour
     public GameObject LevelOneEnvir, LevelTwoEnvir,LevelThreeEnvir;
     public Material Level1Skybox, Level3Skybox;
     public AudioClip backgroundMusic;
+    public int levelIndex = 0;
     private void Awake()
     {
 
@@ -47,6 +48,7 @@ public class MusicManager : MonoBehaviour
     private void Start()
     {
         CurrentLevelSequence = level1NoteSequence;
+        levelIndex = 0;
         CurrentIntervalSequence = level1IntervalSequence;
         GenerateNoteDisplay();
         StartCoroutine(LoopSequence());
@@ -293,20 +295,25 @@ public class MusicManager : MonoBehaviour
     }
     public void GoNextLevel()
     {
-        if (CurrentLevelSequence == level1NoteSequence)
+        levelIndex += 1;
+        if (levelIndex == 1)
         {
-          
+
             LoadLevelTwo();
         }
-       else if (CurrentLevelSequence == level2NoteSequence)
+        else if (levelIndex == 2)
         {
-           
+
             LoadLevelThree();
         }
-        
+        else {
+            levelIndex = 0;
+            LoadLevelOne();
+        }
     
     }
     public void LoadLevelOne() {
+        levelIndex = 0;
         CurrentLevelSequence = level1NoteSequence;
         CurrentIntervalSequence = level1IntervalSequence;
         LevelOneEnvir.SetActive(true);
@@ -349,9 +356,19 @@ public class MusicManager : MonoBehaviour
 
     public void LoadLevelTwo()
     {
-
-        CurrentLevelSequence = level2NoteSequence;
-        CurrentIntervalSequence = level2IntervalSequence;
+        levelIndex = 1;
+        int choice = Random.Range(0, 2);
+        if (choice == 0)
+        {
+            CurrentLevelSequence = level2NoteSequence;
+            CurrentIntervalSequence = level2IntervalSequence;
+        }
+        else
+        {
+            CurrentLevelSequence = level2NoteSequence2;
+            CurrentIntervalSequence = level2IntervalSequence2;
+        }
+        
         LevelOneEnvir.SetActive(false);
         LevelTwoEnvir.SetActive(true);
         LevelThreeEnvir.SetActive(false);
@@ -401,8 +418,19 @@ public class MusicManager : MonoBehaviour
     }
     public void LoadLevelThree()
     {
-        CurrentLevelSequence = level3NoteSequence;
-        CurrentIntervalSequence = level3IntervalSequence;
+        levelIndex = 2;
+        int choice = Random.Range(0, 2);
+        if (choice == 0)
+        {
+            CurrentLevelSequence = level3NoteSequence;
+            CurrentIntervalSequence = level3IntervalSequence;
+        }
+        else
+        {
+            CurrentLevelSequence = level3NoteSequence2;
+            CurrentIntervalSequence = level3IntervalSequence2;
+        }
+
         LevelOneEnvir.SetActive(false);
         LevelTwoEnvir.SetActive(false);
         LevelThreeEnvir.SetActive(true);
