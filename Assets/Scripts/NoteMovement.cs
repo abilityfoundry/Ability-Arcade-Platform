@@ -75,8 +75,9 @@ public class NoteMovement : MonoBehaviour
     void Update()
     {
 
-        if (GameManager.isLookingAway)
+        if (GameManager.isLookingAway||GameManager.recenterOverrideInput)
         {
+            Debug.Log("是否覆盖" + GameManager.recenterOverrideInput);
             return;
 
         }// 使用Canvas局部坐标系中的上方（up）的反方向作为移动方向

@@ -88,9 +88,10 @@ public class MusicManager : MonoBehaviour
     {
         int i = 0; // 初始化音符索引
         float nextNoteTime = Time.time + noteInterval; // 初始化下一个音符应该生成的时间
-
+        Debug.Log("是否继续产生新乐符"+continuePlaying);
         while (continuePlaying)
         {
+            Debug.Log("仍然在循环内");
             if (GameManager.isLookingAway)
             {
                 yield return null; // 在玩家看向其他地方时暂停
@@ -267,7 +268,9 @@ public class MusicManager : MonoBehaviour
      //   Debug.Log("进入选项界面"+DynamicInputManager.isOneTapMode);
     }
     public void RestartLevel()
-    { 
+    {
+        MissTune = false;
+        LastTuneFinished = true;
         // CurrentLevelSequence = level2NoteSequence;
         GameManager.currentItem = null;
         DynamicInputManager.isGameMode = true;
@@ -295,6 +298,8 @@ public class MusicManager : MonoBehaviour
     }
     public void GoNextLevel()
     {
+        MissTune = false;
+        LastTuneFinished = true;
         levelIndex += 1;
         if (levelIndex == 1)
         {
@@ -313,6 +318,8 @@ public class MusicManager : MonoBehaviour
     
     }
     public void LoadLevelOne() {
+        MissTune = false;
+        LastTuneFinished = true;
         levelIndex = 0;
         CurrentLevelSequence = level1NoteSequence;
         CurrentIntervalSequence = level1IntervalSequence;
@@ -356,6 +363,8 @@ public class MusicManager : MonoBehaviour
 
     public void LoadLevelTwo()
     {
+        MissTune = false;
+        LastTuneFinished = true;
         levelIndex = 1;
         int choice = Random.Range(0, 2);
         if (choice == 0)
@@ -413,11 +422,13 @@ public class MusicManager : MonoBehaviour
         // 停止当前正在播放的所有协程（如果有）
         StopAllCoroutines();
 
-        // 重新开始音符生成循环
+        Debug.Log("重新开始音符生成循环");
         StartCoroutine(LoopSequence());
     }
     public void LoadLevelThree()
     {
+        MissTune = false;
+        LastTuneFinished = true;
         levelIndex = 2;
         int choice = Random.Range(0, 2);
         if (choice == 0)

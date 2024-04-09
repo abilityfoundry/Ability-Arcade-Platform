@@ -70,6 +70,11 @@ public class SceneTransationManager : MonoBehaviour
         StartCoroutine(QuitFade());
     }
 
+    public void MusicGameGoLevel(int index)
+    {
+
+        StartCoroutine(MusicGameGoToLevel(index));
+    }
 
     IEnumerator MusicGameGoNextLevel()
     {
@@ -77,6 +82,26 @@ public class SceneTransationManager : MonoBehaviour
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         MusicManager.Instance.GoNextLevel();
+        fadeScreen.FadeIn();
+    }
+    IEnumerator MusicGameGoToLevel(int index)
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        if (index == 1)
+        {
+            MusicManager.Instance.LoadLevelOne();
+        }
+        else if (index == 2)
+        {
+            MusicManager.Instance.LoadLevelTwo();
+        }
+        else if (index == 3)
+        {
+            MusicManager.Instance.LoadLevelThree();
+        }
+      
         fadeScreen.FadeIn();
     }
     IEnumerator MusicGameGoRestartLevel()

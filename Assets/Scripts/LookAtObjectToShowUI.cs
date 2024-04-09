@@ -48,7 +48,15 @@ public class LookAtObjectToShowUI : MonoBehaviour
                 {
                     shouldShowPanel = true; // 应当显示设置面板
                 }
-                if (FlowerGameManager.Instance.FinishPanel.activeSelf) {
+                if (FlowerGameManager.Instance)
+                {
+                    if (FlowerGameManager.Instance.FinishPanel.activeSelf)
+                    {
+
+                        shouldShowPanel = false;
+                    }
+                }
+                else if (MusicManager.Instance.completionPanel.activeSelf) {
 
                     shouldShowPanel = false;
                 }
@@ -97,6 +105,9 @@ public class LookAtObjectToShowUI : MonoBehaviour
         isPanelActive = true;
         GameManager.recenterOverrideInput = true;
         DynamicInputManager.isGameMode = false;
+        
+        DynamicInputManager.isOneTapMode = false;
+       
     }
 
     public void HideText()
