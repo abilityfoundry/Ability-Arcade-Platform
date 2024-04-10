@@ -56,9 +56,12 @@ public class LookAtObjectToShowUI : MonoBehaviour
                         shouldShowPanel = false;
                     }
                 }
-                else if (MusicManager.Instance.completionPanel.activeSelf) {
+                else if (MusicManager.Instance)
+                {
+                 if (MusicManager.Instance.completionPanel.activeSelf) {
 
-                    shouldShowPanel = false;
+                        shouldShowPanel = false;
+                    }
                 }
 
             }
@@ -100,16 +103,48 @@ public class LookAtObjectToShowUI : MonoBehaviour
         StopAllCoroutines();
         StartCoroutine(FadeTextToFullAlpha(showDuration));
         // 面板变为可见时的逻辑
-        Debug.Log("需要设置为当前按钮的物体："+settingsPanel.transform.Find("NextLevel").gameObject);
-        GameManager.BufferButton(settingsPanel.transform.Find("NextLevel").gameObject);
+
+        // 使用新方法查找第一个激活的、具有UIButton组件的物体
+        GameObject buttonObj = FindFirstActiveButton(settingsPanel);
+        if (buttonObj != null)
+        {
+            Debug.Log("找到的UIButton对象：" + buttonObj.name);
+            GameManager.BufferButton(buttonObj);
+        }
+        else
+        {
+            Debug.LogWarning("未找到激活的、具有UIButton组件的物体！");
+        }
+
         isPanelActive = true;
         GameManager.recenterOverrideInput = true;
         DynamicInputManager.isGameMode = false;
-        
         DynamicInputManager.isOneTapMode = false;
-       
     }
+    public GameObject FindFirstActiveButton(GameObject parent)
+    {
+        // 检查当前物体是否处于激活状态且有UIButton组件
+        if (parent.activeInHierarchy && parent.GetComponent<UIButton>() != null)
+        {
+            return parent;
+        }
 
+        // 如果没有，则遍历所有激活状态的子物体
+        foreach (Transform child in parent.transform)
+        {
+            if (child.gameObject.activeInHierarchy)
+            {
+                GameObject found = FindFirstActiveButton(child.gameObject);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+        }
+
+        // 如果这个物体和所有激活的子物体中都没有找到，返回null
+        return null;
+    }
     public void HideText()
     {
         StopAllCoroutines();
@@ -119,10 +154,35 @@ public class LookAtObjectToShowUI : MonoBehaviour
         {
             GameManager.ReleaseBuffer();
         }
+
+        // 重置settingsPanel的子物体状态，并调整包含UI Container组件的Alpha值
+        if (settingsPanel.transform.childCount > 0)
+        {
+            // 仅第一个子物体设置为激活
+            settingsPanel.transform.GetChild(0).gameObject.SetActive(true);
+
+            for (int i = 0; i < settingsPanel.transform.childCount; i++)
+            {
+                GameObject child = settingsPanel.transform.GetChild(i).gameObject;
+
+                // 对于第一个以外的子物体，设置为不激活
+                if (i > 0)
+                {
+                    child.SetActive(false);
+                }
+
+                // 检查是否包含自定义的UI Container组件，并调整Alpha值
+                UIContainer uiContainer = child.GetComponent<UIContainer>();
+                if (uiContainer != null)
+                {
+                    uiContainer.alpha = 1f; // 假设Alpha是公开的属性可以直接设置
+                }
+            }
+        }
+
         staringTime = 0;
         isPanelActive = false;
     }
-
     public IEnumerator FadeTextToFullAlpha(float time)
     {
         canvasGroup.alpha = 0;
