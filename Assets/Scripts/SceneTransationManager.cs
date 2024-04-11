@@ -95,11 +95,11 @@ public class SceneTransationManager : MonoBehaviour
         }
         else if (index == 2)
         {
-            MusicManager.Instance.LoadLevelTwo();
+            MusicManager.Instance.LoadLevelTwo(Random.Range(0, 2));
         }
         else if (index == 3)
         {
-            MusicManager.Instance.LoadLevelThree();
+            MusicManager.Instance.LoadLevelThree(Random.Range(0, 2));
         }
       
         fadeScreen.FadeIn();

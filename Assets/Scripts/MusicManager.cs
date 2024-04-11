@@ -304,12 +304,12 @@ public class MusicManager : MonoBehaviour
         if (levelIndex == 1)
         {
 
-            LoadLevelTwo();
+            LoadLevelTwo(Random.Range(0, 2));
         }
         else if (levelIndex == 2)
         {
 
-            LoadLevelThree();
+            LoadLevelThree(Random.Range(0, 2));
         }
         else {
             levelIndex = 0;
@@ -361,13 +361,13 @@ public class MusicManager : MonoBehaviour
         StartCoroutine(LoopSequence());
     }
 
-    public void LoadLevelTwo()
+    public void LoadLevelTwo(int index)
     {
         MissTune = false;
         LastTuneFinished = true;
         levelIndex = 1;
         int choice = Random.Range(0, 2);
-        if (choice == 0)
+        if (index == 0)
         {
             CurrentLevelSequence = level2NoteSequence;
             CurrentIntervalSequence = level2IntervalSequence;
@@ -425,13 +425,13 @@ public class MusicManager : MonoBehaviour
         Debug.Log("重新开始音符生成循环");
         StartCoroutine(LoopSequence());
     }
-    public void LoadLevelThree()
+    public void LoadLevelThree(int index)
     {
         MissTune = false;
         LastTuneFinished = true;
         levelIndex = 2;
-        int choice = Random.Range(0, 2);
-        if (choice == 0)
+        Random.Range(0, 2);
+        if (index == 0)
         {
             CurrentLevelSequence = level3NoteSequence;
             CurrentIntervalSequence = level3IntervalSequence;
