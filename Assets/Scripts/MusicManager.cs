@@ -7,6 +7,7 @@ public class MusicManager : MonoBehaviour
     public GameObject completionPanel, levelSelectionPanel;
     public static MusicManager Instance;
     public bool MissTune;
+    public bool isReady = false;
     public bool LastTuneFinished=true;
     public bool continuePlaying = true; // 控制是否继续生成音符的标志
     public GameObject[] notePrefabs; // 存储不同音符的Prefabs
@@ -29,6 +30,7 @@ public class MusicManager : MonoBehaviour
     public Material Level1Skybox, Level3Skybox;
     public AudioClip backgroundMusic;
     public int levelIndex = 0;
+    public GameObject ReadyPanel;
     private void Awake()
     {
 
@@ -86,13 +88,15 @@ public class MusicManager : MonoBehaviour
 
     IEnumerator LoopSequence()
     {
+        ReadyPanel.SetActive(true);
         int i = 0; // 初始化音符索引
         float nextNoteTime = Time.time + noteInterval; // 初始化下一个音符应该生成的时间
         Debug.Log("是否继续产生新乐符"+continuePlaying);
         while (continuePlaying)
         {
+            
             Debug.Log("仍然在循环内");
-            if (GameManager.isLookingAway)
+            if (GameManager.isLookingAway||!isReady)
             {
                 yield return null; // 在玩家看向其他地方时暂停
                 nextNoteTime = Time.time + noteInterval; // 重新计算下一个音符应该生成的时间
@@ -269,6 +273,7 @@ public class MusicManager : MonoBehaviour
     }
     public void RestartLevel()
     {
+        isReady = false;
         MissTune = false;
         LastTuneFinished = true;
         // CurrentLevelSequence = level2NoteSequence;
@@ -298,6 +303,7 @@ public class MusicManager : MonoBehaviour
     }
     public void GoNextLevel()
     {
+        isReady = false;
         MissTune = false;
         LastTuneFinished = true;
         levelIndex += 1;
@@ -318,6 +324,7 @@ public class MusicManager : MonoBehaviour
     
     }
     public void LoadLevelOne() {
+        isReady = false;
         MissTune = false;
         LastTuneFinished = true;
         levelIndex = 0;
@@ -363,6 +370,7 @@ public class MusicManager : MonoBehaviour
 
     public void LoadLevelTwo(int index)
     {
+        isReady = false;
         MissTune = false;
         LastTuneFinished = true;
         levelIndex = 1;
@@ -427,6 +435,7 @@ public class MusicManager : MonoBehaviour
     }
     public void LoadLevelThree(int index)
     {
+        isReady = false;
         MissTune = false;
         LastTuneFinished = true;
         levelIndex = 2;

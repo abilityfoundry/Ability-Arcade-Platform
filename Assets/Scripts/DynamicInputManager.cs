@@ -844,9 +844,11 @@ public class DynamicInputManager : MonoBehaviour
             return;
         }
         else {
+            Debug.Log("选择");
             isPrimaryPressed = false;
             if(GameManager.currentButton.GetComponent<UIButton>())
             {
+                Debug.Log(GameManager.currentButton.name);
                 GameManager.currentButton.GetComponent<UIButton>().HoldIndicator.GetComponent<Animator>().enabled = true;
                 GameManager.currentButton.GetComponent<UIButton>().HoldIndicator.GetComponent<Animator>().Play("ButtonSelected");
                 //GameManager.currentButton.GetComponent<Button>().onClick.Invoke();

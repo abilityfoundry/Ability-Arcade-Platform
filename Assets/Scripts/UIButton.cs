@@ -245,7 +245,17 @@ public class UIButton : MonoBehaviour
 
         }
     }
+    public void NarratorOn()
+    {
+        GameManager.SwitchNarrator(true);
+       
+    }
 
+    public void NarratorOff()
+    {
+        GameManager.SwitchNarrator(false);
+      
+    }
     public void NextPanelButton() {
         GameManager.CurrentPanel.GoInvisible();
         GameManager.CurrentPanel.GoUp();

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +12,8 @@ public class MusicButton : MonoBehaviour
     public Material glowMaterial; // 按钮按下时的发光材质
     public Image buttonImage;
     public GameObject Effect;
-
+    
+   
     void Awake()
     {
         //buttonImage = GetComponent<Image>();
@@ -22,12 +24,20 @@ public class MusicButton : MonoBehaviour
     // 按钮按下时调用此方法
     public void AnimateButtonDown()
     {
-        
+        if (!MusicManager.Instance.isReady)
+        {
+            MusicManager.Instance.isReady = true;
+            MusicManager.Instance.ReadyPanel.GetComponent<ReadyPanel>().HitEffect();
+            MusicManager.Instance.ReadyPanel.SetActive(false);
+        }
+        else {
+            
 //        Debug.Log("音乐按钮按下");
         GetComponent<RectTransform>().anchoredPosition = new Vector2(initialPosition.x, initialPosition.y - moveDistance);
        Effect.GetComponent<RectTransform>().anchoredPosition = new Vector2(initialPositionEffect.x, initialPositionEffect.y - moveDistance);
         Effect.GetComponent<Animator>().Play("MusicButtonEffect",-1,0);
         buttonImage.material = glowMaterial; // 更改材质为发光材质
+        }
     }
 
     // 按钮释放时调用此方法

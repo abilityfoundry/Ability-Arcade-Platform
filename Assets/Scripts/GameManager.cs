@@ -148,6 +148,20 @@ public class GameManager : MonoBehaviour
             isTTSOn = true;
         }
     }
+    public static void SwitchNarrator(bool narrator)
+    {
+
+        if (!narrator)
+        {
+            TTCControler.GetComponent<OvertoneManager>().ttsPlayer.enabled = false;
+            isTTSOn = false;
+        }
+        else
+        {
+            TTCControler.GetComponent<OvertoneManager>().ttsPlayer.enabled = true;
+            isTTSOn = true;
+        }
+    }
     // 调用这个方法来切换音乐
     public void SwitchBackgroundMusic(AudioClip newClip, float fadeDuration = 1f)
     {
