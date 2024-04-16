@@ -16,14 +16,10 @@ public class RainDrop : MonoBehaviour
         if (other.gameObject.CompareTag("Flower"))
         {
             isFalling = false;
-            // 找到花并设置Bloom属性为true
-            var flowerBloom = other.gameObject.GetComponent<FlowerBloom>();
-            if (flowerBloom != null)
-            {
-                flowerBloom.Bloom();
-            }
+            
+            other.gameObject.GetComponent<Flower>().GetWatered();
             Debug.Log("浇花");
-            // 开始逐渐变透明的过程
+            // 调用花的GetWatered方法使其变大
             StartCoroutine(FadeOutAndDestroy());
         }
         else if (other.gameObject.CompareTag("Terrain"))
@@ -41,7 +37,7 @@ public class RainDrop : MonoBehaviour
 
     private IEnumerator FadeOutAndDestroy()
     {
-        float fadeDuration = 1.0f; // 定义淡出时间，可以根据需要调整
+        float fadeDuration = 1f; // 定义淡出时间，可以根据需要调整
         float elapsedTime = 0;
 
         // 获取所有子物体的Renderer组件

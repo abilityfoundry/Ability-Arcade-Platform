@@ -4,6 +4,6 @@ using UnityEngine;
 public class FlowerLevel
 {
     public GameObject environment;
-    public GameObject flowersParent;
+    public GameObject flowersLevelgameObject;
     public Material skyboxMaterial;
 }

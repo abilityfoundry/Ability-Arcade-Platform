@@ -8,9 +8,11 @@ public class Cloud : GameItems
     CloudMovement cloudMovement;
     public GameObject rainPrefab; // 雨滴的预制体
     public AudioSource audioSource;
+    Vector3 originalScale;
     private void Awake()
     {
         cloudMovement = GetComponent<CloudMovement>();
+        originalScale = transform.localScale;
     }
 
     public override void GoNext()
@@ -32,14 +34,17 @@ public class Cloud : GameItems
     void MakeRain()
     {
         // 首先，使云彩变大然后变回原始大小
-        transform.DOScale(transform.localScale * 1.2f, 0.5f) // 使云彩增大20%，持续时间为0.5秒
-            .OnComplete(() =>
+        transform.DOScale(originalScale * 1.2f, 0.5f).OnComplete(() =>
             {
-                audioSource.Play();// 在变大动画完成后，使云彩缩回原始大小
-                transform.DOScale(transform.localScale / 1.2f, 0.5f).OnComplete(() =>
+                Debug.Log("Enlarged");
+                audioSource.Play(); // 在变大动画完成后，播放音效
+
+                // 使用保存的初始值来缩小云彩
+                transform.DOScale(originalScale, 0.5f).OnComplete(() =>
                 {
+                    Debug.Log("back");
                     // 在云彩回到原始大小后生成雨滴
-                    Instantiate(rainPrefab, transform.position, Quaternion.identity);
+                    Instantiate(rainPrefab, transform.position-new Vector3(0,0,0.01f), Quaternion.identity);
                 });
             });
     }

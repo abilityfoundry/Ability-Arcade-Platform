@@ -35,11 +35,6 @@ public class FlowerBloom : MonoBehaviour
 
     }
 
-    public void ResetBloom()
-    {
-        bloom = false;
-        flowerAnim.SetBool("bloom", false);
-        transform.DOScale(transform.localScale * (1.1f / 1.2f), 0f);
-    }
+   
 
 }

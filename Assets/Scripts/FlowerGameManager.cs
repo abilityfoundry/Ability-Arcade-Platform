@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -10,9 +11,9 @@ public class FlowerGameManager : MonoBehaviour
     public AudioClip BackgroundMusic;
     public DynamicTutorialManager PanelText;
     public FlowerLevel[] levels; // 存储所有关卡信息
-    private GameObject[] currentLevelFlowers; // 存储当前关卡所有花朵的引用
+    public GameObject[] currentLevelFlowers; // 存储当前关卡所有花朵的引用
     public int currentLevelIndex = 0; // 当前关卡索引
-
+    public List<StandUpAnimation> animatables;
     private void Awake()
     {
         if (Instance == null)
@@ -31,7 +32,10 @@ public class FlowerGameManager : MonoBehaviour
         GameManager.instance.SwitchBackgroundMusic(BackgroundMusic, 2f);
         PanelText.UpdateTutorialText();
     }
-
+    public void Register(StandUpAnimation animatable)
+    {
+        animatables.Add(animatable);
+    }
     private void Start()
     {
         LoadLevel(currentLevelIndex);
@@ -41,14 +45,21 @@ public class FlowerGameManager : MonoBehaviour
     {
        
     }
-
+    public void ResetAllAnimatables()
+    {
+        foreach (var animatable in animatables)
+        {
+            if(animatable.transformSaved)
+            animatable.ResetAndStandUp();
+        }
+    }
     public bool AllFlowersBloomed()
     {
         Debug.Log("检测是否花朵全部盛开");
         foreach (GameObject flower in currentLevelFlowers)
         {
-            FlowerBloom flowerScript = flower.GetComponent<FlowerBloom>();
-            if (flowerScript != null && !flowerScript.bloom)
+            Flower flowerScript = flower.GetComponentInChildren<Flower>();
+            if (flowerScript != null && !flowerScript.isWatered)
             {
                 return false;
             }
@@ -96,25 +107,28 @@ public class FlowerGameManager : MonoBehaviour
         if (levelIndex >= 0 && levelIndex < levels.Length)
         {
             currentLevelIndex = levelIndex;
-            GameObject flowersParent = levels[levelIndex].flowersParent;
-            currentLevelFlowers = new GameObject[flowersParent.transform.childCount];
-
-            for (int i = 0; i < currentLevelFlowers.Length; i++)
-            {
-                currentLevelFlowers[i] = flowersParent.transform.GetChild(i).gameObject;
-                var flowerBloom = currentLevelFlowers[i].GetComponent<FlowerBloom>();
-                if (flowerBloom != null)
-                {
-                    flowerBloom.ResetBloom(); // 确保你有一个方法ResetBloom在FlowerBloom脚本中，用于重置盛开状态
-                }
-            }
-
+            GameObject flowersLevelgameObject = levels[levelIndex].flowersLevelgameObject;
+            currentLevelFlowers = new GameObject[flowersLevelgameObject.transform.childCount];
             foreach (var level in levels)
             {
                 bool isActive = level == levels[levelIndex];
                 level.environment.SetActive(isActive);
-                level.flowersParent.SetActive(isActive);
+                level.flowersLevelgameObject.SetActive(isActive);
             }
+            for (int i = 0; i < currentLevelFlowers.Length; i++)
+            {
+                currentLevelFlowers[i] = flowersLevelgameObject.transform.GetChild(i).gameObject;
+                var flower = currentLevelFlowers[i].GetComponentInChildren<Flower>();
+                if (flower != null)
+                {
+                    flower.ResetBloom();
+                }
+                else {
+                    Debug.Log("未找到flower");
+                }
+            }
+
+          
 
             FinishPanel.SetActive(false);
 
@@ -139,14 +153,15 @@ public class FlowerGameManager : MonoBehaviour
 
             // 更换天空盒
             RenderSettings.skybox = levels[levelIndex].skyboxMaterial;
+            ResetAllAnimatables();
             DynamicGI.UpdateEnvironment(); // 更新全局光照环境
         }
     }
-    private void ResetFlowers(GameObject flowersParent)
+    private void ResetFlowers(GameObject flowersLevelGameObject)
     {
-        foreach (Transform flower in flowersParent.transform)
+        foreach (Transform flower in flowersLevelGameObject.transform)
         {
-            var flowerBloom = flower.GetComponent<FlowerBloom>();
+            var flowerBloom = flower.GetComponent<Flower>();
             if (flowerBloom != null)
             {
                 flowerBloom.ResetBloom();
@@ -157,23 +172,20 @@ public class FlowerGameManager : MonoBehaviour
     }
 
     public void NextLevel()
-    {
-        
+    {       
         int nextLevelIndex = (currentLevelIndex + 1) % levels.Length; // 循环关卡
         LoadLevel(nextLevelIndex);
-        ResetFlowers(levels[currentLevelIndex].flowersParent);
+        ResetFlowers(levels[currentLevelIndex].flowersLevelgameObject);
     }
     public void RestartLevel()
     {
         LoadLevel(currentLevelIndex);
-        ResetFlowers(levels[currentLevelIndex].flowersParent);
+       ResetFlowers(levels[currentLevelIndex].flowersLevelgameObject);
     }
 
     public void GoLevel(int index)
     {
         LoadLevel(index);
-        ResetFlowers(levels[currentLevelIndex].flowersParent);
-    }
-
-    
+        ResetFlowers(levels[currentLevelIndex].flowersLevelgameObject);
+    }  
 }
