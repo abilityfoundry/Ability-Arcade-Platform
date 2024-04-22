@@ -286,6 +286,36 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
+  - m_Index: 678
+    m_Metrics:
+      m_Width: 43.109375
+      m_Height: 66.78125
+      m_HorizontalBearingX: 4.40625
+      m_HorizontalBearingY: 66.328125
+      m_HorizontalAdvance: 53.015625
+    m_GlyphRect:
+      m_X: 969
+      m_Y: 248
+      m_Width: 44
+      m_Height: 68
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 679
+    m_Metrics:
+      m_Width: 50.40625
+      m_Height: 64.4375
+      m_HorizontalBearingX: 3.59375
+      m_HorizontalBearingY: 64.4375
+      m_HorizontalAdvance: 56.609375
+    m_GlyphRect:
+      m_X: 891
+      m_Y: 261
+      m_Width: 51
+      m_Height: 65
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
   - m_Index: 685
     m_Metrics:
       m_Width: 10.984375
@@ -1186,36 +1216,6 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
-  - m_Index: 678
-    m_Metrics:
-      m_Width: 43.109375
-      m_Height: 66.78125
-      m_HorizontalBearingX: 4.40625
-      m_HorizontalBearingY: 66.328125
-      m_HorizontalAdvance: 53.015625
-    m_GlyphRect:
-      m_X: 969
-      m_Y: 248
-      m_Width: 44
-      m_Height: 68
-    m_Scale: 1
-    m_AtlasIndex: 0
-    m_ClassDefinitionType: 0
-  - m_Index: 679
-    m_Metrics:
-      m_Width: 50.40625
-      m_Height: 64.4375
-      m_HorizontalBearingX: 3.59375
-      m_HorizontalBearingY: 64.4375
-      m_HorizontalAdvance: 56.609375
-    m_GlyphRect:
-      m_X: 891
-      m_Y: 261
-      m_Width: 51
-      m_Height: 65
-    m_Scale: 1
-    m_AtlasIndex: 0
-    m_ClassDefinitionType: 0
   m_CharacterTable:
   - m_ElementType: 1
     m_Unicode: 32
@@ -1268,6 +1268,14 @@ MonoBehaviour:
   - m_ElementType: 1
     m_Unicode: 50
     m_GlyphIndex: 677
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 51
+    m_GlyphIndex: 678
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 52
+    m_GlyphIndex: 679
     m_Scale: 1
   - m_ElementType: 1
     m_Unicode: 58
@@ -1508,14 +1516,6 @@ MonoBehaviour:
   - m_ElementType: 1
     m_Unicode: 8230
     m_GlyphIndex: 1000
-    m_Scale: 1
-  - m_ElementType: 1
-    m_Unicode: 51
-    m_GlyphIndex: 678
-    m_Scale: 1
-  - m_ElementType: 1
-    m_Unicode: 52
-    m_GlyphIndex: 679
     m_Scale: 1
   m_AtlasTextures:
   - {fileID: -9092176497607779411}

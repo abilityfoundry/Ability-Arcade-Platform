@@ -18,7 +18,7 @@ public class UIButton : MonoBehaviour
     public GameObject NextButton;
     public GameObject HoldIndicator;
     public GameObject CompleteIndicator;
-
+    public GameObject BonusElement;
    
 
     public Animator GameIcon;
@@ -237,11 +237,11 @@ public class UIButton : MonoBehaviour
         GameManager.SwitchNarrator();
         if (GameManager.isTTSOn)
         {
-            txt.text = "Narrator: ON";
+            txt.text = "Narrator:" + "\n" + "ON";
 
         }
         else {
-            txt.text = "Narrator: OFF";
+            txt.text = "Narrator:" + "\n" + "OFF";
 
         }
     }

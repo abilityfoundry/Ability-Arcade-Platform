@@ -21,10 +21,19 @@ public class GameManager : MonoBehaviour
     public static bool recenterOverrideInput = false;
     public static bool isTTSOn = true;
     public static bool bufferedGameMode;
-    public static XROrigin playerOrigin;
+    public static bool isColorEnhencedMode=false;
+    public static GameObject playerOrigin;
     public static Transform playerOriginTransform;
     public static Vector3 initialForward;
     public static bool isARMode = false;
+
+
+    //Offsets for View in different Games
+    public static float HeightOffset = 0;
+    public static float MonsterMashHO;
+    public static float MusicCafeHO;
+    public static float CloudyGardenHO;
+    public static float moveAmount = 0.5f;
     private void Awake()
     {
         if (instance == null)
@@ -71,7 +80,7 @@ public class GameManager : MonoBehaviour
 
     public static void ResetOrigin()
     {
-        playerOrigin = GameObject.Find("PlayerOrigin").GetComponent<XROrigin>();
+        playerOrigin = GameObject.Find("PlayerOrigin");
         playerOriginTransform = GameObject.Find("PlayerOrigin").transform;
         initialForward = playerOriginTransform.forward;
         // Debug.Log("重新绑定位置");
@@ -81,7 +90,7 @@ public class GameManager : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         ResetOrigin();
-
+        AddOffset();
     }
 
     public static void BufferButton(GameObject button) {
@@ -200,5 +209,30 @@ public class GameManager : MonoBehaviour
         audioSource.volume = startVolume;
     }
 
+    public static void RaiseView() {
+        HeightOffset += moveAmount;
+        if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
+        {
+            // 向上移动XR Origin和Player Origin
+            DynamicInputManager.instance.xROrigin.transform.position += Vector3.up * moveAmount;
+            playerOrigin.transform.position += Vector3.up * moveAmount;
+        }
+    }
+
+    public static void LowerView() {
+        HeightOffset -= moveAmount;
+        if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
+        {
+            // 向上移动XR Origin和Player Origin
+            DynamicInputManager.instance.xROrigin.transform.position -= Vector3.up * moveAmount;
+            playerOrigin.transform.position -= Vector3.up * moveAmount;
+        }
+    }
+
+
+    public static void AddOffset() {
+        DynamicInputManager.instance.xROrigin.transform.position += Vector3.up*HeightOffset;
+        playerOrigin.transform.position += Vector3.up * HeightOffset;
+    }
 
 }

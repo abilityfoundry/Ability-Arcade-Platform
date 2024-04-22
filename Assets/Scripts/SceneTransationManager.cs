@@ -10,6 +10,8 @@ public class SceneTransationManager : MonoBehaviour
     
     public void GoToScene(int sceneIndex) {
         DynamicInputManager.firstPress = true;
+        DynamicInputManager.isGameMode = false;
+        GameManager.RecenterButtonBuffers.Clear();
         StartCoroutine(GoToSceneRoutine(sceneIndex));
            
             
@@ -80,7 +82,17 @@ public class SceneTransationManager : MonoBehaviour
 
         StartCoroutine(MusicGameGoToLevel(index));
     }
+    public void GoRaiseView()
+    {
 
+        StartCoroutine(RaiseView());
+    }
+
+    public void GoLowerView()
+    {
+
+        StartCoroutine(LowerView());
+    }
     IEnumerator MusicGameGoNextLevel()
     {
 
@@ -159,5 +171,21 @@ public class SceneTransationManager : MonoBehaviour
         Application.Quit();
        // fadeScreen.FadeIn();
     }
+    IEnumerator RaiseView()
+    {
 
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        GameManager.RaiseView();
+        fadeScreen.FadeIn();
+    }
+
+    IEnumerator LowerView()
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        GameManager.LowerView();
+        fadeScreen.FadeIn();
+    }
 }

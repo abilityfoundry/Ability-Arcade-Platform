@@ -2986,6 +2986,7 @@ MonoBehaviour:
   NextButton: {fileID: 1401682436}
   HoldIndicator: {fileID: 627307661}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -3253,7 +3254,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38159736}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.000076293945}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3267,11 +3268,11 @@ RectTransform:
   - {fileID: 357955205}
   m_Father: {fileID: 856492629}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 0.000030517578, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0.000042449217, y: -0.0000075653415}
   m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0, y: 0.5}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &38159738
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3284,7 +3285,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_HorizontalFit: 2
+  m_HorizontalFit: 1
   m_VerticalFit: 0
 --- !u!114 &38159739
 MonoBehaviour:
@@ -3303,7 +3304,7 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 3
+  m_ChildAlignment: 4
   m_Spacing: 18
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
@@ -7362,6 +7363,7 @@ MonoBehaviour:
   NextButton: {fileID: 1056779910}
   HoldIndicator: {fileID: 921004810}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -13029,7 +13031,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.16417916, b: 0, a: 1}
+  m_Color: {r: 1, g: 0.16470589, b: 0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -17204,6 +17206,7 @@ MonoBehaviour:
   NextButton: {fileID: 2068768700}
   HoldIndicator: {fileID: 1649705555}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -17679,7 +17682,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 282943290}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0}
+  m_LocalPosition: {x: 0, y: 0, z: -1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17687,7 +17690,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 40.6, y: 4}
+  m_AnchoredPosition: {x: 21.9, y: 7.3}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &284726638
@@ -23704,7 +23707,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 307513669}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0}
+  m_LocalPosition: {x: 0, y: 0, z: -1.0000359}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -23712,7 +23715,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 40.6, y: 4}
+  m_AnchoredPosition: {x: 19.7, y: 7.3000283}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &311253065
@@ -28467,6 +28470,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 1920711932}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -31710,8 +31714,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 8
-  m_fontSizeBase: 8
+  m_fontSize: 6
+  m_fontSizeBase: 6
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -31724,7 +31728,7 @@ MonoBehaviour:
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
+  m_paragraphSpacing: -30
   m_charWidthMaxAdj: 0
   m_enableWordWrapping: 1
   m_wordWrappingRatios: 0.4
@@ -34713,8 +34717,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 8
-  m_fontSizeBase: 8
+  m_fontSize: 6
+  m_fontSizeBase: 6
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -34727,7 +34731,7 @@ MonoBehaviour:
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
+  m_paragraphSpacing: -30
   m_charWidthMaxAdj: 0
   m_enableWordWrapping: 1
   m_wordWrappingRatios: 0.4
@@ -54453,6 +54457,7 @@ MonoBehaviour:
   NextButton: {fileID: 1771027277}
   HoldIndicator: {fileID: 1709679946}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -57045,7 +57050,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 856492628}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0}
+  m_LocalPosition: {x: 0, y: 0, z: -3.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -57054,8 +57059,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -117.9, y: 0}
-  m_SizeDelta: {x: 250, y: 15}
+  m_AnchoredPosition: {x: -8.2, y: 0}
+  m_SizeDelta: {x: 300, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &856492630
 MonoBehaviour:
@@ -60359,6 +60364,7 @@ MonoBehaviour:
   NextButton: {fileID: 1331144570}
   HoldIndicator: {fileID: 1707657471}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -61737,7 +61743,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 40.6, y: 8.7}
+  m_AnchoredPosition: {x: 19.9, y: 8.7}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &923273893
@@ -65701,6 +65707,7 @@ MonoBehaviour:
   NextButton: {fileID: 1412863707}
   HoldIndicator: {fileID: 2092245119}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -65721,7 +65728,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0.62352943, b: 0.30588236, a: 1}
+  m_Color: {r: 0, g: 1, b: 0.49019608, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -74211,6 +74218,7 @@ MonoBehaviour:
   NextButton: {fileID: 991525727}
   HoldIndicator: {fileID: 1616425428}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -87855,6 +87863,7 @@ MonoBehaviour:
   NextButton: {fileID: 2124692483}
   HoldIndicator: {fileID: 55906935}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -91279,6 +91288,7 @@ MonoBehaviour:
   NextButton: {fileID: 1820418242}
   HoldIndicator: {fileID: 1947964307}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -92289,6 +92299,7 @@ MonoBehaviour:
   NextButton: {fileID: 552008023}
   HoldIndicator: {fileID: 445105433}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -94239,6 +94250,7 @@ MonoBehaviour:
   NextButton: {fileID: 1819432225}
   HoldIndicator: {fileID: 1046352480}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -95871,6 +95883,7 @@ MonoBehaviour:
   NextButton: {fileID: 1283203273}
   HoldIndicator: {fileID: 1777777508}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -97296,6 +97309,7 @@ MonoBehaviour:
   NextButton: {fileID: 1650922965}
   HoldIndicator: {fileID: 30794490}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -106891,6 +106905,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1588221005}
   - component: {fileID: 1588221006}
+  - component: {fileID: 1588221007}
   m_Layer: 5
   m_Name: ScrollView
   m_TagString: Untagged
@@ -106906,7 +106921,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1588221004}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 84}
+  m_LocalPosition: {x: 0, y: 0, z: 91.2}
   m_LocalScale: {x: 1.5127, y: 1.5127, z: 1.5127}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -106915,7 +106930,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 252, y: 54.3}
+  m_AnchoredPosition: {x: -8.1, y: 54.3}
   m_SizeDelta: {x: 500, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1588221006
@@ -106948,6 +106963,20 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1588221007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1588221004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71b1f2502c010461181d906a26df355b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  content: {fileID: 38159737}
+  viewport: {fileID: 856492629}
 --- !u!1 &1588351198
 GameObject:
   m_ObjectHideFlags: 0
@@ -109085,7 +109114,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 40.6, y: 8.7}
+  m_AnchoredPosition: {x: 20.9, y: 8.7}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1618972458
@@ -109410,8 +109439,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 8
-  m_fontSizeBase: 8
+  m_fontSize: 6
+  m_fontSizeBase: 6
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -109424,7 +109453,7 @@ MonoBehaviour:
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
+  m_paragraphSpacing: -30
   m_charWidthMaxAdj: 0
   m_enableWordWrapping: 1
   m_wordWrappingRatios: 0.4
@@ -111051,6 +111080,7 @@ MonoBehaviour:
   NextButton: {fileID: 2061796350}
   HoldIndicator: {fileID: 307513669}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -111177,15 +111207,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: Return
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 36030d3b6ecfe4f0d9e0faf73c4a9b09, type: 2}
-  m_sharedMaterial: {fileID: 7083017484581993596, guid: 36030d3b6ecfe4f0d9e0faf73c4a9b09, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b5c23541c3aae496e92ad63092ff8973, type: 2}
+  m_sharedMaterial: {fileID: 7083017484581993596, guid: b5c23541c3aae496e92ad63092ff8973, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -114878,6 +114908,7 @@ MonoBehaviour:
   NextButton: {fileID: 1351300332}
   HoldIndicator: {fileID: 519435849}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -118629,6 +118660,7 @@ MonoBehaviour:
   NextButton: {fileID: 1377698368}
   HoldIndicator: {fileID: 730033640}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -126936,6 +126968,7 @@ MonoBehaviour:
   NextButton: {fileID: 824993984}
   HoldIndicator: {fileID: 879194128}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -127101,6 +127134,7 @@ MonoBehaviour:
   NextButton: {fileID: 1920777802}
   HoldIndicator: {fileID: 1328403101}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -133121,6 +133155,7 @@ MonoBehaviour:
   NextButton: {fileID: 274713305}
   HoldIndicator: {fileID: 1407464354}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -133372,8 +133407,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 8
-  m_fontSizeBase: 8
+  m_fontSize: 6
+  m_fontSizeBase: 6
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -133386,7 +133421,7 @@ MonoBehaviour:
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
+  m_paragraphSpacing: -30
   m_charWidthMaxAdj: 0
   m_enableWordWrapping: 1
   m_wordWrappingRatios: 0.4
@@ -141628,6 +141663,7 @@ MonoBehaviour:
   NextButton: {fileID: 105579751}
   HoldIndicator: {fileID: 282943290}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -142264,6 +142300,7 @@ MonoBehaviour:
   NextButton: {fileID: 905114097}
   HoldIndicator: {fileID: 1093786892}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -145350,15 +145387,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: Quit
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 36030d3b6ecfe4f0d9e0faf73c4a9b09, type: 2}
-  m_sharedMaterial: {fileID: 7083017484581993596, guid: 36030d3b6ecfe4f0d9e0faf73c4a9b09, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b5c23541c3aae496e92ad63092ff8973, type: 2}
+  m_sharedMaterial: {fileID: 7083017484581993596, guid: b5c23541c3aae496e92ad63092ff8973, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -146064,6 +146101,7 @@ MonoBehaviour:
   NextButton: {fileID: 34192876}
   HoldIndicator: {fileID: 1430871818}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}

@@ -177,11 +177,12 @@ public class DynamicInputManager : MonoBehaviour
             return;
         }
 
-        if (currentSettingState == SettingState.Finished) {
+        if (currentSettingState == SettingState.Finished)
+        {
             switch (currentInputMode)
             {
                 case InputMode.Uninitialized:
-                    // 不进行任何操作
+                   
                     break;
                 case InputMode.SingleButtonHolding:
 
@@ -198,6 +199,19 @@ public class DynamicInputManager : MonoBehaviour
                     dualButtonLiteUpdate();
                     break;
             }
+
+        }
+        else {
+            if (currentSettingState == SettingState.SettingHoldingTime)
+            {
+                if (Time.time - buttonDownTimestamp > 0.5f && buttonDownTimestamp != 0)
+                {
+                    GameObject.Find("HoldButton").GetComponent<UIButton>().BonusElement.SetActive(true);
+
+                }
+                Debug.Log("设置按下时间" + Time.time + "" + buttonDownTimestamp);
+
+            } // 不进行任何操作
 
         }
 
@@ -222,6 +236,8 @@ public class DynamicInputManager : MonoBehaviour
 
             buttonDownTimestamp = Time.time;
             GameObject.Find("HoldButton").GetComponent<UIButton>().HoldIndicator.SetActive(true);
+            //需要显示已经完成。
+           
             Debug.Log("开始按下时间" + buttonDownTimestamp);
         }
 
@@ -916,7 +932,7 @@ public class DynamicInputManager : MonoBehaviour
         currentInputMode = InputMode.Uninitialized;
         currentSettingState = SettingState.None;
         CanPerformHoldAction = true;
-
+        buttonDownTimestamp = 0;
     }
     private void OnSceneUnloaded(Scene scene)
     {
