@@ -38,6 +38,7 @@ public class Flower : MonoBehaviour
                 transform.parent.DOScale(originalScale * finalScale, duration * 0.5f);
             });
         });
+            GameObject.Find("Frog").GetComponent<Animator>().Play("backflip");
             FlowerGameManager.Instance.CheckForCompletion();
         }
     }

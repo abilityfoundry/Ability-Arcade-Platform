@@ -245,6 +245,35 @@ public class UIButton : MonoBehaviour
 
         }
     }
+    public void DesaturateButton() 
+    {
+        GameManager.DesaturateSwitch();
+        if (GameManager.instance.IsDesaturated)
+        {
+            txt.text = "Focus Mode:" + "\n" + "ON";
+
+        }
+        else
+        {
+            txt.text = "Focus Mode:" + "\n" + "OFF";
+
+        }
+    }
+
+    public void HighContrastButton()
+    {
+        GameManager.HighContrastSwitch();
+        if (GameManager.isColorEnhencedMode)
+        {
+            txt.text = "High Contrast:" + "\n" + "ON";
+
+        }
+        else
+        {
+            txt.text = "High Contrast:" + "\n" + "OFF";
+
+        }
+    }
     public void NarratorOn()
     {
         GameManager.SwitchNarrator(true);

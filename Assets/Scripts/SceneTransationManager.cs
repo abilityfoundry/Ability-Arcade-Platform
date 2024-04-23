@@ -21,32 +21,16 @@ public class SceneTransationManager : MonoBehaviour
     {
         DynamicInputManager.firstPress = true;
         StartCoroutine(GoToSceneNameRoutine(sceneName));
-
-
-
     }
-    IEnumerator GoToSceneRoutine(int sceneIndex)
+
+    public void MusicGameNextLevel()
     {
-        
-        fadeScreen.FadeOut();
-        yield return new WaitForSeconds(fadeScreen.fadeDuration);
-        SceneManager.LoadScene(sceneIndex);
-    }
-
-    IEnumerator GoToSceneNameRoutine(string sceneName)
-    {
-
-        fadeScreen.FadeOut();
-        yield return new WaitForSeconds(fadeScreen.fadeDuration);
-        SceneManager.LoadScene(sceneName);
-    }
-
-    public void MusicGameNextLevel() {
 
         StartCoroutine(MusicGameGoNextLevel());
     }
-    
-    public void MusicGameRestartLevel() {
+
+    public void MusicGameRestartLevel()
+    {
 
         StartCoroutine(MusicGameGoRestartLevel());
     }
@@ -69,7 +53,7 @@ public class SceneTransationManager : MonoBehaviour
     public void GoARSwitchFade()
     {
 
-        StartCoroutine (ARSwitchFade());
+        StartCoroutine(ARSwitchFade());
     }
     public void GoQuitFade()
     {
@@ -93,6 +77,29 @@ public class SceneTransationManager : MonoBehaviour
 
         StartCoroutine(LowerView());
     }
+
+    public void GoDesaturatedModeSwitch() {
+
+        StartCoroutine(DesaturatedModeSwitch());
+    }
+
+    IEnumerator GoToSceneRoutine(int sceneIndex)
+    {
+        
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        SceneManager.LoadScene(sceneIndex);
+    }
+
+    IEnumerator GoToSceneNameRoutine(string sceneName)
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        SceneManager.LoadScene(sceneName);
+    }
+
+
     IEnumerator MusicGameGoNextLevel()
     {
 
@@ -186,6 +193,23 @@ public class SceneTransationManager : MonoBehaviour
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         GameManager.LowerView();
+        fadeScreen.FadeIn();
+    }
+
+    IEnumerator ColorEnhanceModeSwitch()
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        GameManager.isColorEnhencedMode = !GameManager.isColorEnhencedMode;
+        fadeScreen.FadeIn();
+    }
+    IEnumerator DesaturatedModeSwitch()
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        GameManager.DesaturateSwitch();
         fadeScreen.FadeIn();
     }
 }

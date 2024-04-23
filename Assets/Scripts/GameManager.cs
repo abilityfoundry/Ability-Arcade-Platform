@@ -34,6 +34,23 @@ public class GameManager : MonoBehaviour
     public static float MusicCafeHO;
     public static float CloudyGardenHO;
     public static float moveAmount = 0.5f;
+
+    private bool _isDesaturated = false;
+    public bool IsDesaturated
+    {
+        get => _isDesaturated;
+        set
+        {
+            if (_isDesaturated != value)
+            {
+                _isDesaturated = value;
+                OnDesaturationChanged?.Invoke(_isDesaturated);
+            }
+        }
+    }
+
+    public delegate void DesaturationChange(bool isDesaturated);
+    public event DesaturationChange OnDesaturationChanged;
     private void Awake()
     {
         if (instance == null)
@@ -233,6 +250,16 @@ public class GameManager : MonoBehaviour
     public static void AddOffset() {
         DynamicInputManager.instance.xROrigin.transform.position += Vector3.up*HeightOffset;
         playerOrigin.transform.position += Vector3.up * HeightOffset;
+    }
+
+    public static void DesaturateSwitch() {
+
+        GameManager.instance.IsDesaturated = !GameManager.instance.IsDesaturated;
+    }
+    public static void HighContrastSwitch()
+    {
+
+        isColorEnhencedMode = !isColorEnhencedMode;
     }
 
 }
