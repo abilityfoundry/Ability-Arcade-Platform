@@ -32,10 +32,20 @@ public class UIButton : MonoBehaviour
     private Vector3 originalScale; // 原始大小
     public bool isCharging = false;
     private Vector2 initialPosition;
+
+    private Color defaultTextColor;
+    private Color defaultImageColor;
+    public Color highContrastTextColor = Color.black; // 示例颜色
+    public Color highContrastImageColor = Color.white; // 示例颜色
     private void Awake()
     {
-        
-      // if(DynamicInputManager.instance.currentSettingState==DynamicInputManager.SettingState.Finished)
+        defaultTextColor = txt.color;
+        defaultImageColor = img.color;
+
+        // 注册对比度变化事件
+       
+      
+        // if(DynamicInputManager.instance.currentSettingState==DynamicInputManager.SettingState.Finished)
         HoldIndicator = this.transform.Find("HoldIndicator").gameObject;
         if (HoldIndicator)
         {
@@ -46,7 +56,39 @@ public class UIButton : MonoBehaviour
         originalScale = transform.localScale;
         initialPosition = GetComponent<RectTransform>().anchoredPosition;
     }
- 
+    private void Start()
+    {
+        // 初始时根据GameManager的当前状态设置颜色
+        UpdateUIColor(GameManager.instance.isColorEnhencedMode);
+
+        // 注册对比度变化事件
+        GameManager.instance.OnContrastChanged += HandleContrastChange;
+    }
+    private void UpdateUIColor(bool isColorEnhenced)
+    {
+        if (isColorEnhenced)
+        {
+            // 应用高对比度颜色
+            img.color = highContrastImageColor;
+            txt.color = highContrastTextColor;
+        }
+        else
+        {
+            // 恢复默认颜色
+            img.color = defaultImageColor;
+            txt.color = defaultTextColor;
+        }
+    }
+    private void HandleContrastChange(bool isColorEnhenced)
+    {
+        UpdateUIColor(isColorEnhenced);
+    }
+    private void OnDestroy()
+    {
+        // 注销事件，防止内存泄漏
+        GameManager.instance.OnContrastChanged -= HandleContrastChange;
+    }
+
     private void Update()
     {
         if (isCharging)

@@ -68,8 +68,8 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public delegate void ContrastChange(bool isDesaturated);
-    public event DesaturationChange OnContrastChanged;
+    public delegate void ContrastChange(bool isColorEnhenced);
+    public event ContrastChange OnContrastChanged;
     private void Awake()
     {
         if (instance == null)
