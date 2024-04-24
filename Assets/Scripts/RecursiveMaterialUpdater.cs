@@ -17,7 +17,7 @@ public class RecursiveMaterialUpdater : MonoBehaviour
 
     private void UpdateAllMaterials(bool isDesaturated)
     {
-        float desaturationLevel = isDesaturated ? 1.0f : initialDesaturation;
+        float desaturationLevel = isDesaturated ? 0.7f : initialDesaturation;
         ApplyDesaturation(transform, desaturationLevel);
     }
 

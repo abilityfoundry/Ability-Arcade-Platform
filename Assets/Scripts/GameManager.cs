@@ -21,7 +21,7 @@ public class GameManager : MonoBehaviour
     public static bool recenterOverrideInput = false;
     public static bool isTTSOn = true;
     public static bool bufferedGameMode;
-    public static bool isColorEnhencedMode=false;
+   
     public static GameObject playerOrigin;
     public static Transform playerOriginTransform;
     public static Vector3 initialForward;
@@ -30,9 +30,11 @@ public class GameManager : MonoBehaviour
 
     //Offsets for View in different Games
     public static float HeightOffset = 0;
-    public static float MonsterMashHO;
-    public static float MusicCafeHO;
-    public static float CloudyGardenHO;
+    public static float DepthOffset = 0;
+    public static float MonsterMashOS=0.4f;
+    public static float MusicCafeOS=0.4f;
+    public static float CloudyGardenOS=1.5f;
+    public static float currentOS = 1;
     public static float moveAmount = 0.5f;
 
     private bool _isDesaturated = false;
@@ -51,6 +53,23 @@ public class GameManager : MonoBehaviour
 
     public delegate void DesaturationChange(bool isDesaturated);
     public event DesaturationChange OnDesaturationChanged;
+
+    private bool _isColorEnhencedMode = false;
+    public bool isColorEnhencedMode
+    {
+        get => _isColorEnhencedMode;
+        set
+        {
+            if (_isColorEnhencedMode != value)
+            {
+                _isColorEnhencedMode = value;
+                OnContrastChanged?.Invoke(_isColorEnhencedMode);
+            }
+        }
+    }
+
+    public delegate void ContrastChange(bool isDesaturated);
+    public event DesaturationChange OnContrastChanged;
     private void Awake()
     {
         if (instance == null)
@@ -107,7 +126,9 @@ public class GameManager : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         ResetOrigin();
-        AddOffset();
+        currentOS = 1;
+        
+       
     }
 
     public static void BufferButton(GameObject button) {
@@ -246,10 +267,44 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public static void ZoomIn()
+    {
+        DepthOffset += moveAmount;
+        if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
+        {
+            // 向上移动XR Origin和Player Origin
+            DynamicInputManager.instance.xROrigin.transform.position += Vector3.forward * moveAmount;
+            playerOrigin.transform.position += Vector3.forward * moveAmount;
+        }
+    }
 
-    public static void AddOffset() {
-        DynamicInputManager.instance.xROrigin.transform.position += Vector3.up*HeightOffset;
-        playerOrigin.transform.position += Vector3.up * HeightOffset;
+    public static void ZoomOut()
+    {
+        DepthOffset -= moveAmount;
+        if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
+        {
+            // 向上移动XR Origin和Player Or=[\/
+            DynamicInputManager.instance.xROrigin.transform.position -= Vector3.forward * moveAmount;
+            playerOrigin.transform.position -= Vector3.forward * moveAmount;
+        }
+    }
+    public static void AddOffset()
+    {
+        if (DynamicInputManager.instance != null && DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
+        {
+            // 获取局部的向上和前进方向
+            Vector3 localUp = DynamicInputManager.instance.xROrigin.transform.up * HeightOffset*currentOS;
+            Vector3 localForward = DynamicInputManager.instance.xROrigin.transform.forward * DepthOffset*currentOS;
+
+            // 应用位置更新
+            DynamicInputManager.instance.xROrigin.transform.position += localUp + localForward;
+            playerOrigin.transform.position += localUp + localForward;
+        }
+        else
+        {
+            // 错误日志
+            Debug.LogError("DynamicInputManager instance or origins are not set properly.");
+        }
     }
 
     public static void DesaturateSwitch() {
@@ -259,7 +314,7 @@ public class GameManager : MonoBehaviour
     public static void HighContrastSwitch()
     {
 
-        isColorEnhencedMode = !isColorEnhencedMode;
+        GameManager.instance.isColorEnhencedMode = ! GameManager.instance.isColorEnhencedMode;
     }
 
 }

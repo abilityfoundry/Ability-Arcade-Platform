@@ -111,7 +111,15 @@ public class PotGameManager : MonoBehaviour
         DynamicInputManager.isGameMode = true;
         potGameManager = this.gameObject.GetComponent<PotGameManager>();
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
+        
+        
         InitializeColorMixes();
+    }
+
+    private void Start()
+    {
+        GameManager.currentOS = GameManager.MonsterMashOS;
+        GameManager.AddOffset();
     }
     private void Update()
     {

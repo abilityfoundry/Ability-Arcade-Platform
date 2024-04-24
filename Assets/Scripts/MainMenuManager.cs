@@ -9,7 +9,11 @@ public class MainMenuManager : MonoBehaviour
     {
         
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
+       
+    }
+    private void Start()
+    {
+        GameManager.AddOffset();
     }
 
-    
 }

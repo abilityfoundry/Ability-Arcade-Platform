@@ -263,7 +263,7 @@ public class UIButton : MonoBehaviour
     public void HighContrastButton()
     {
         GameManager.HighContrastSwitch();
-        if (GameManager.isColorEnhencedMode)
+        if (GameManager.instance.isColorEnhencedMode)
         {
             txt.text = "High Contrast:" + "\n" + "ON";
 
@@ -311,7 +311,11 @@ public class UIButton : MonoBehaviour
         return null; // Return null if no active child is found.
     }
 
+    public void ContrastSwitch() {
+        Debug.Log("切换对比度");
 
+
+    }
 
 
 

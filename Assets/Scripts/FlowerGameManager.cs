@@ -31,6 +31,8 @@ public class FlowerGameManager : MonoBehaviour
         DynamicInputManager.isGameMode = true;
         GameManager.instance.SwitchBackgroundMusic(BackgroundMusic, 2f);
         PanelText.UpdateTutorialText();
+        
+      
     }
     public void Register(StandUpAnimation animatable)
     {
@@ -38,6 +40,8 @@ public class FlowerGameManager : MonoBehaviour
     }
     private void Start()
     {
+        GameManager.currentOS = GameManager.CloudyGardenOS;
+        GameManager.AddOffset();
         LoadLevel(currentLevelIndex);
     }
 

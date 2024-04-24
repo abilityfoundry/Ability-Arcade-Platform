@@ -77,7 +77,17 @@ public class SceneTransationManager : MonoBehaviour
 
         StartCoroutine(LowerView());
     }
+    public void GoZoomIn()
+    {
 
+        StartCoroutine(ZoomIn());
+    }
+
+    public void GoZoomOut()
+    {
+
+        StartCoroutine(ZoomOut());
+    }
     public void GoDesaturatedModeSwitch() {
 
         StartCoroutine(DesaturatedModeSwitch());
@@ -195,13 +205,30 @@ public class SceneTransationManager : MonoBehaviour
         GameManager.LowerView();
         fadeScreen.FadeIn();
     }
+    IEnumerator ZoomIn()
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        GameManager.ZoomIn();
+        fadeScreen.FadeIn();
+    }
+
+    IEnumerator ZoomOut()
+    {
+
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        GameManager.ZoomOut();
+        fadeScreen.FadeIn();
+    }
 
     IEnumerator ColorEnhanceModeSwitch()
     {
 
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
-        GameManager.isColorEnhencedMode = !GameManager.isColorEnhencedMode;
+        GameManager.instance.isColorEnhencedMode = !GameManager.instance.isColorEnhencedMode;
         fadeScreen.FadeIn();
     }
     IEnumerator DesaturatedModeSwitch()

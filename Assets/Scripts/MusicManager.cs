@@ -45,6 +45,8 @@ public class MusicManager : MonoBehaviour
         DynamicInputManager.isOneTapMode = true;
         GameManager.currentButton = MusicButton;
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
+        
+       
     }
 
     private void Start()
@@ -59,6 +61,8 @@ public class MusicManager : MonoBehaviour
         SceneObjectsManager.Instance.AddChildrenToHideList(LevelTwoEnvir);
         SceneObjectsManager.Instance.AddChildrenToHideList(LevelThreeEnvir);
         SceneObjectsManager.Instance.ApplyARMode(GameManager.isARMode);
+        GameManager.currentOS = GameManager.MusicCafeOS;
+        GameManager.AddOffset();
     }
 
     void GenerateNoteDisplay()
