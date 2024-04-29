@@ -3550,6 +3550,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &321949287
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3764,6 +3766,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &349300699
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4456,6 +4460,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &420317619
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5680,6 +5686,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &505564464
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8601,6 +8609,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &734615746
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8909,6 +8919,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &809434807
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13125,6 +13137,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1221304532
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13291,6 +13305,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1239405747
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14488,6 +14504,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1299801982
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14702,6 +14720,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1309912525
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22884,6 +22904,7 @@ GameObject:
   - component: {fileID: 1958744976}
   - component: {fileID: 1958744978}
   - component: {fileID: 1958744979}
+  - component: {fileID: 1958744980}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -23002,6 +23023,20 @@ MonoBehaviour:
   m_LightEstimation: 0
   m_FacingDirection: 0
   m_RenderMode: 0
+--- !u!114 &1958744980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958744973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ae42c8f78c60684aab6be6c18bd7a9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Type: 0
+  colorblindShader: {fileID: 4800000, guid: b35b8f7ae8cf168488129d5f5f39ebf4, type: 3}
 --- !u!1 &1970918787
 GameObject:
   m_ObjectHideFlags: 0
@@ -23202,6 +23237,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1971295887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26595,6 +26632,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!4 &5097370189665075115
 Transform:
   m_ObjectHideFlags: 0

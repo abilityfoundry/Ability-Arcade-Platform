@@ -35,7 +35,7 @@ public class GameManager : MonoBehaviour
     public static float MusicCafeOS=0.4f;
     public static float CloudyGardenOS=1.5f;
     public static float currentOS = 1;
-    public static float moveAmount = 0.5f;
+    public static float moveAmount = 0.3f;
 
     private bool _isDesaturated = false;
     public bool IsDesaturated
@@ -317,4 +317,36 @@ public class GameManager : MonoBehaviour
         GameManager.instance.isColorEnhencedMode = ! GameManager.instance.isColorEnhencedMode;
     }
 
+    public static void AdjustHeightBasedOnViewAngle()
+    {
+        if (DynamicInputManager.instance != null && DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
+        {
+            // 获取摄像机的前向向量
+            Vector3 cameraForward = Camera.main.transform.forward;
+            cameraForward.y = 0; // 移除Y分量以获取水平方向的向量
+
+            // 计算视线与水平方向的夹角
+            float angle = Vector3.Angle(cameraForward, Camera.main.transform.forward);
+
+            // 检查视线是向上还是向下
+            float heightOffset = 0;
+            if (Camera.main.transform.forward.y > 0) // 视线向上
+            {
+                heightOffset = -Mathf.Min(angle, 45.0f) / 45.0f * 1.5f;
+            }
+            else // 视线向下
+            {
+                heightOffset = Mathf.Min(angle, 45.0f) / 45.0f * 1.5f;
+            }
+
+            // 应用高度偏移
+            Vector3 localUp = DynamicInputManager.instance.xROrigin.transform.up * heightOffset;
+            DynamicInputManager.instance.xROrigin.transform.position += localUp;
+            playerOrigin.transform.position += localUp;
+        }
+        else
+        {
+            Debug.LogError("DynamicInputManager instance or origins are not set properly.");
+        }
+    }
 }
