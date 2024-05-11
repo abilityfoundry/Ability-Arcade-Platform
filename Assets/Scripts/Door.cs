@@ -16,7 +16,7 @@ public class Door : GameItems
     }
     public override void SelectItem()
     {
-        GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToScene(1);
+        GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToScene(2);
        // PotGameManager.potGameManager.ResetPotGame();
         DynamicInputManager.isGameMode = false;
       

@@ -732,6 +732,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5594337001503151940, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_CameraYOffset
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594337001503151940, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_RequestedTrackingOriginMode
       value: 1
       objectReference: {fileID: 0}
@@ -3229,6 +3233,7 @@ MonoBehaviour:
   NextButton: {fileID: 648708448}
   HoldIndicator: {fileID: 2020426597}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -3236,6 +3241,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &563732944
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3976,6 +3983,7 @@ MonoBehaviour:
   NextButton: {fileID: 113334930}
   HoldIndicator: {fileID: 2007312271}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -3983,6 +3991,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &648708451
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5142,6 +5152,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 964355458}
   CompleteIndicator: {fileID: 0}
+  BonusElement: {fileID: 0}
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
@@ -5149,6 +5160,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &848309596
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -31,7 +31,7 @@ public class FlowerGameManager : MonoBehaviour
         DynamicInputManager.isGameMode = true;
         GameManager.instance.SwitchBackgroundMusic(BackgroundMusic, 2f);
         PanelText.UpdateTutorialText();
-        
+        currentLevelIndex = GameManager.instance.gameData.FlowerGameLevel;
       
     }
     public void Register(StandUpAnimation animatable)
@@ -113,6 +113,8 @@ public class FlowerGameManager : MonoBehaviour
             currentLevelIndex = levelIndex;
             GameObject flowersLevelgameObject = levels[levelIndex].flowersLevelgameObject;
             currentLevelFlowers = new GameObject[flowersLevelgameObject.transform.childCount];
+            GameManager.instance.gameData.FlowerGameLevel = levelIndex;
+            GameManager.instance.SaveGameData();
             foreach (var level in levels)
             {
                 bool isActive = level == levels[levelIndex];

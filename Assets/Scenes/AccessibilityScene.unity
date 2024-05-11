@@ -1979,7 +1979,7 @@ MonoBehaviour:
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
-  LastButton: {fileID: 1030530486}
+  LastButton: {fileID: 1658149474}
   NextButton: {fileID: 1457787978}
   HoldIndicator: {fileID: 660648534}
   CompleteIndicator: {fileID: 0}
@@ -2257,8 +2257,8 @@ MonoBehaviour:
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
-  LastButton: {fileID: 1522961892}
-  NextButton: {fileID: 815444844}
+  LastButton: {fileID: 1030530486}
+  NextButton: {fileID: 1658149474}
   HoldIndicator: {fileID: 149604645}
   CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
@@ -4056,7 +4056,7 @@ MonoBehaviour:
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
   LastButton: {fileID: 1030530486}
-  NextButton: {fileID: 1457787978}
+  NextButton: {fileID: 815444844}
   HoldIndicator: {fileID: 1777600366}
   CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
@@ -4113,10 +4113,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2047449722}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 3
+      - m_Target: {fileID: 1326981740}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+        m_MethodName: AdjustHeightBasedOnViewAngle
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -4879,6 +4879,10 @@ PrefabInstance:
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594337001503151940, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_CameraYOffset
+      value: 1.6
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

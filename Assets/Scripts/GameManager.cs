@@ -4,20 +4,24 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using Unity.XR.CoreUtils;
 using UnityEngine.SceneManagement;
+using UnityEngine.SocialPlatforms;
 //using static UnityEditor.VersionControl.Asset;
 
 public class GameManager : MonoBehaviour
 {
-
+    public GameData gameData;
     public static GameManager instance;
     public GameObject OvertonePrefab;
     public static GameObject TTCControler;
+
     public static List<GameObject> RecenterButtonBuffers =new List<GameObject>();
     public static bool isLookingAway;
     [SerializeField] public static GameObject currentButton;
+
     private AudioSource audioSource;
     public static GameObject currentItem;
     public static UIContainer CurrentPanel;
+
     public static bool recenterOverrideInput = false;
     public static bool isTTSOn = true;
     public static bool bufferedGameMode;
@@ -36,7 +40,7 @@ public class GameManager : MonoBehaviour
     public static float CloudyGardenOS=1.5f;
     public static float currentOS = 1;
     public static float moveAmount = 0.3f;
-
+    public static Vector3 initialPlayerOriginPosition;
     private bool _isDesaturated = false;
     public bool IsDesaturated
     {
@@ -82,6 +86,9 @@ public class GameManager : MonoBehaviour
             {
                 TTCControler = GameObject.Instantiate(OvertonePrefab);
             }
+            gameData = new GameData();
+            // 初始化或加载保存的游戏数据
+            LoadGameData();
             audioSource = GetComponent<AudioSource>();
             DontDestroyOnLoad(TTCControler);
             DontDestroyOnLoad(this.gameObject);
@@ -117,9 +124,10 @@ public class GameManager : MonoBehaviour
     public static void ResetOrigin()
     {
         playerOrigin = GameObject.Find("PlayerOrigin");
-        playerOriginTransform = GameObject.Find("PlayerOrigin").transform;
+        playerOriginTransform = playerOrigin.transform;
         initialForward = playerOriginTransform.forward;
-        // Debug.Log("重新绑定位置");
+        initialPlayerOriginPosition = playerOriginTransform.position-new Vector3(0,1.6f,0); // 存储初始位置
+        Debug.Log("重新绑定位置和存储初始位置");
     }
 
 
@@ -148,7 +156,6 @@ public class GameManager : MonoBehaviour
             TTCControler.GetComponent<OvertoneManager>().ReadText();
         // currentButton.GetComponent<UIButton>().ScaleUp();
     }
-
     public static void ReleaseBuffer()
     {
         //currentButton.GetComponent<UIButton>().ScaleDown();
@@ -182,6 +189,7 @@ public class GameManager : MonoBehaviour
         //  OvertoneManager.instance.ReadText();
         // currentButton.GetComponent<UIButton>().ScaleUp();
     }
+
     public static void SwitchNarrator(){
 
         if (isTTSOn)
@@ -209,7 +217,6 @@ public class GameManager : MonoBehaviour
             isTTSOn = true;
         }
     }
-    // 调用这个方法来切换音乐
     public void SwitchBackgroundMusic(AudioClip newClip, float fadeDuration = 1f)
     {
         if (newClip != audioSource.clip)
@@ -218,7 +225,6 @@ public class GameManager : MonoBehaviour
         }
         
     }
-
     private IEnumerator SwitchMusicCoroutine(AudioClip newClip, float fadeDuration)
     {
         // 淡出当前音乐
@@ -251,22 +257,22 @@ public class GameManager : MonoBehaviour
         HeightOffset += moveAmount;
         if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
         {
-            // 向上移动XR Origin和Player Origin
+            Debug.Log("老位置" + playerOrigin.transform.position);
             DynamicInputManager.instance.xROrigin.transform.position += Vector3.up * moveAmount;
             playerOrigin.transform.position += Vector3.up * moveAmount;
+            Debug.Log("新位置" + playerOrigin.transform.position + "高度差" + HeightOffset);
         }
     }
-
     public static void LowerView() {
         HeightOffset -= moveAmount;
         if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
         {
-            // 向上移动XR Origin和Player Origin
+            Debug.Log("老位置" + playerOrigin.transform.position);
             DynamicInputManager.instance.xROrigin.transform.position -= Vector3.up * moveAmount;
             playerOrigin.transform.position -= Vector3.up * moveAmount;
+            Debug.Log("新位置" + playerOrigin.transform.position + "高度差" + HeightOffset);
         }
     }
-
     public static void ZoomIn()
     {
         DepthOffset += moveAmount;
@@ -277,7 +283,6 @@ public class GameManager : MonoBehaviour
             playerOrigin.transform.position += Vector3.forward * moveAmount;
         }
     }
-
     public static void ZoomOut()
     {
         DepthOffset -= moveAmount;
@@ -306,7 +311,6 @@ public class GameManager : MonoBehaviour
             Debug.LogError("DynamicInputManager instance or origins are not set properly.");
         }
     }
-
     public static void DesaturateSwitch() {
 
         GameManager.instance.IsDesaturated = !GameManager.instance.IsDesaturated;
@@ -316,7 +320,6 @@ public class GameManager : MonoBehaviour
 
         GameManager.instance.isColorEnhencedMode = ! GameManager.instance.isColorEnhencedMode;
     }
-
     public static void AdjustHeightBasedOnViewAngle()
     {
         if (DynamicInputManager.instance != null && DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
@@ -329,24 +332,45 @@ public class GameManager : MonoBehaviour
             float angle = Vector3.Angle(cameraForward, Camera.main.transform.forward);
 
             // 检查视线是向上还是向下
-            float heightOffset = 0;
+            //float heightOffset = 0;
             if (Camera.main.transform.forward.y > 0) // 视线向上
             {
-                heightOffset = -Mathf.Min(angle, 45.0f) / 45.0f * 1.5f;
+                HeightOffset = -Mathf.Min(angle, 45.0f) / 45.0f * 1.8f;
             }
             else // 视线向下
             {
-                heightOffset = Mathf.Min(angle, 45.0f) / 45.0f * 1.5f;
+                HeightOffset = Mathf.Min(angle, 45.0f) / 45.0f * 1.8f;
             }
 
-            // 应用高度偏移
-            Vector3 localUp = DynamicInputManager.instance.xROrigin.transform.up * heightOffset;
-            DynamicInputManager.instance.xROrigin.transform.position += localUp;
-            playerOrigin.transform.position += localUp;
+            // 应用高度偏移，始终基于初始位置
+            Vector3 newPosition = initialPlayerOriginPosition + (DynamicInputManager.instance.xROrigin.transform.up * HeightOffset*currentOS);
+            playerOrigin.transform.position = newPosition;
+            DynamicInputManager.instance.xROrigin.transform.position= newPosition;
+            Debug.Log("新位置:"+newPosition +"初始位置:"+ initialPlayerOriginPosition + "高度差:"+HeightOffset);
         }
         else
         {
             Debug.LogError("DynamicInputManager instance or origins are not set properly.");
+        }
+    }
+
+
+    public void SaveGameData()
+    {
+        string json = JsonUtility.ToJson(gameData);
+        System.IO.File.WriteAllText(Application.persistentDataPath + "/gameData.json", json);
+    }
+    public void LoadGameData()
+    {
+        string path = Application.persistentDataPath + "/gameData.json";
+        if (System.IO.File.Exists(path))
+        {
+            string json = System.IO.File.ReadAllText(path);
+            gameData = JsonUtility.FromJson<GameData>(json);
+        }
+        else
+        {
+            gameData = new GameData(); // 创建新的游戏数据实例
         }
     }
 }

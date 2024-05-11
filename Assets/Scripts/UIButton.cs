@@ -33,14 +33,23 @@ public class UIButton : MonoBehaviour
     public bool isCharging = false;
     private Vector2 initialPosition;
 
-    private Color defaultTextColor;
-    private Color defaultImageColor;
-    public Color highContrastTextColor = Color.black; // 示例颜色
-    public Color highContrastImageColor = Color.white; // 示例颜色
+ //   private Color defaultTextColor;
+  //  private Color defaultImageColor;
+  //  public Color highContrastTextColor = Color.black; // 示例颜色
+  //  public Color highContrastImageColor = Color.white; // 示例颜色
     private void Awake()
     {
-        defaultTextColor = txt.color;
-        defaultImageColor = img.color;
+        if (img)
+        {
+    //        defaultImageColor = img.color;
+        }
+
+        if (txt)
+        {
+     //       defaultTextColor = txt.color;
+        }   
+       
+       
 
         // 注册对比度变化事件
        
@@ -58,10 +67,10 @@ public class UIButton : MonoBehaviour
     }
     private void Start()
     {
-        // 初始时根据GameManager的当前状态设置颜色
+        
         UpdateUIColor(GameManager.instance.isColorEnhencedMode);
 
-        // 注册对比度变化事件
+       
         GameManager.instance.OnContrastChanged += HandleContrastChange;
     }
     private void UpdateUIColor(bool isColorEnhenced)
@@ -69,14 +78,14 @@ public class UIButton : MonoBehaviour
         if (isColorEnhenced)
         {
             // 应用高对比度颜色
-            img.color = highContrastImageColor;
-            txt.color = highContrastTextColor;
+      //      img.color = highContrastImageColor;
+         //   txt.color = highContrastTextColor;
         }
         else
         {
             // 恢复默认颜色
-            img.color = defaultImageColor;
-            txt.color = defaultTextColor;
+         //   img.color = defaultImageColor;
+          //  txt.color = defaultTextColor;
         }
     }
     private void HandleContrastChange(bool isColorEnhenced)
@@ -272,7 +281,7 @@ public class UIButton : MonoBehaviour
 
     public void QuitFromMusicGame() {
         DynamicInputManager.isOneTapMode = false;
-        GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToScene(1);
+        GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToScene(2);
     }
 
      public void NarratorButton() {

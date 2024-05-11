@@ -20,13 +20,25 @@ public class DynamicInputManager : MonoBehaviour
     public static DynamicInputManager instance;
     public bool isAnimating = false;
 
-    public static int testTimes = 0;
-    public static bool CanPerformHoldAction = true;
+    private int testTimes = 0;
+   
     public PlayerControls controls;
+
     private string primaryButtonPath = "";
+    private string secondaryButtonPath = "";
+
     public static string primaryDevice="";
     public static string secondaryDevice = "";
-    private string secondaryButtonPath = "";
+    public static bool CanPerformHoldAction = true;
+    public static float HoldTime;
+    public static float tapDuration;
+    public static bool isGameMode = false;
+    public static bool isOneTapMode = false;
+    public static bool isQuickResponseMode = false;
+
+
+    public static float timePressed = 0;
+    public static float timeReleased;
     private bool primaryActionBound = false;
     private bool secondaryActionBound = false;
     public XROrigin xROrigin;
@@ -37,8 +49,7 @@ public class DynamicInputManager : MonoBehaviour
     [SerializeField]
     public SettingState currentSettingState = SettingState.None;
 
-    public static float HoldTime;
-    public static float tapDuration;
+   
     public Animator FrogAnimator;
 
     private float buttonDownTimestamp;
@@ -47,11 +58,7 @@ public class DynamicInputManager : MonoBehaviour
     private bool firstTapRegistered = false;
     //  public Button PressButton, HoldButton, DoubleTapButton;
 
-    public static bool isGameMode = false;
-    public static bool isOneTapMode = false;
-    public static bool isQuickResponseMode = false;
-    public static float timePressed = 0;
-    public static float timeReleased;
+   
 
     bool isPrimaryPressed = false;
     bool isSecondaryPressed = false;
@@ -88,7 +95,7 @@ public class DynamicInputManager : MonoBehaviour
         controls = new PlayerControls();
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneManager.sceneUnloaded += OnSceneUnloaded;
-
+        
         if (instance == null)
         {
             instance = this;
@@ -114,8 +121,8 @@ public class DynamicInputManager : MonoBehaviour
     {
         xROrigin.MoveCameraToWorldLocation(playerOrigin.position);
         xROrigin.MatchOriginUpCameraForward(playerOrigin.up, playerOrigin.forward);
-        // OvertoneManager.instance.ReadText();
-        
+        GameManager.AddOffset();// OvertoneManager.instance.ReadText();
+
     }
     private void OnEnable()
     {
@@ -953,11 +960,11 @@ public class DynamicInputManager : MonoBehaviour
             // controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
             // controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
         }
-        if (scene.buildIndex == 2) {
+        if (scene.buildIndex == 3) {
             isGameMode = true;
 
         }
-        if (scene.buildIndex == 4)
+        if (scene.buildIndex == 5)
         {
             isGameMode = true;
 

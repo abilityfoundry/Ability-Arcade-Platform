@@ -42,7 +42,7 @@ public class PotGameManager : MonoBehaviour
         colorMixes.Add(("Red", "Yellow"), "Orange");
         colorMixes.Add(("Blue", "Red"), "Purple");       // 修改为正确顺序
         colorMixes.Add(("Blue", "Yellow"), "Dark Green"); // 确认顺序正确
-                                                          // 注意：没有添加相同颜色的组合，因为它们不会产生新颜色
+        Debug.Log("初始化颜色混合");                                                 // 注意：没有添加相同颜色的组合，因为它们不会产生新颜色
     }
 
     public string MixColors(string color1, string color2)

@@ -45,15 +45,35 @@ public class MusicManager : MonoBehaviour
         DynamicInputManager.isOneTapMode = true;
         GameManager.currentButton = MusicButton;
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
+        if (GameManager.instance.gameData.MusicGameLevel!=0)
+        {
+            if (GameManager.instance.gameData.MusicGameLevel == 1)
+            {
+                LoadLevelTwo(GameManager.instance.gameData.MusicLevelVariant);
+
+            }
+            else if (GameManager.instance.gameData.MusicGameLevel == 2) {
+
+                LoadLevelThree(GameManager.instance.gameData.MusicLevelVariant);
+
+            }
+           
+            Debug.Log("读档进入关卡" + GameManager.instance.gameData.MusicGameLevel);
         
+        }
+        else {
+           
+            CurrentLevelSequence = level1NoteSequence;
+            levelIndex = 0;
+            CurrentIntervalSequence = level1IntervalSequence;
+        }
        
+
     }
 
     private void Start()
     {
-        CurrentLevelSequence = level1NoteSequence;
-        levelIndex = 0;
-        CurrentIntervalSequence = level1IntervalSequence;
+        
         GenerateNoteDisplay();
         StartCoroutine(LoopSequence());
       
@@ -99,7 +119,7 @@ public class MusicManager : MonoBehaviour
         while (continuePlaying)
         {
             
-            Debug.Log("仍然在循环内");
+//            Debug.Log("仍然在循环内");
             if (GameManager.isLookingAway||!isReady)
             {
                 yield return null; // 在玩家看向其他地方时暂停
@@ -327,13 +347,19 @@ public class MusicManager : MonoBehaviour
         }
     
     }
+
     public void LoadLevelOne() {
+       
         isReady = false;
         MissTune = false;
         LastTuneFinished = true;
         levelIndex = 0;
         CurrentLevelSequence = level1NoteSequence;
         CurrentIntervalSequence = level1IntervalSequence;
+        GameManager.instance.gameData.MusicGameLevel = 0;
+        GameManager.instance.gameData.MusicGameInterval = CurrentIntervalSequence;
+        GameManager.instance.gameData.MusicGameSequence = CurrentLevelSequence;
+        GameManager.instance.SaveGameData();
         LevelOneEnvir.SetActive(true);
         LevelTwoEnvir.SetActive(false);
         LevelThreeEnvir.SetActive(false);
@@ -389,7 +415,12 @@ public class MusicManager : MonoBehaviour
             CurrentLevelSequence = level2NoteSequence2;
             CurrentIntervalSequence = level2IntervalSequence2;
         }
-        
+        GameManager.instance.gameData.MusicGameLevel = 1;
+        GameManager.instance.gameData.MusicLevelVariant = index;
+        GameManager.instance.gameData.MusicGameInterval = CurrentIntervalSequence;
+        GameManager.instance.gameData.MusicGameSequence = CurrentLevelSequence;
+        GameManager.instance.SaveGameData();
+        Debug.Log("储存音乐关卡第二关");
         LevelOneEnvir.SetActive(false);
         LevelTwoEnvir.SetActive(true);
         LevelThreeEnvir.SetActive(false);
@@ -454,7 +485,11 @@ public class MusicManager : MonoBehaviour
             CurrentLevelSequence = level3NoteSequence2;
             CurrentIntervalSequence = level3IntervalSequence2;
         }
-
+        GameManager.instance.gameData.MusicGameLevel = 2;
+        GameManager.instance.gameData.MusicLevelVariant = index;
+        GameManager.instance.gameData.MusicGameInterval = CurrentIntervalSequence;
+        GameManager.instance.gameData.MusicGameSequence = CurrentLevelSequence;
+        GameManager.instance.SaveGameData();
         LevelOneEnvir.SetActive(false);
         LevelTwoEnvir.SetActive(false);
         LevelThreeEnvir.SetActive(true);

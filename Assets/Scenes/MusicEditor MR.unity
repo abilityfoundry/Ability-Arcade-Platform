@@ -2959,7 +2959,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 1
+          m_IntArgument: 2
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -2994,6 +2994,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &34192880
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7371,6 +7373,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &105579754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17214,6 +17218,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &274713308
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28478,6 +28484,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &380085197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39876,6 +39884,10 @@ PrefabInstance:
     - target: {fileID: 4712078678185687750, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594337001503151940, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_CameraYOffset
+      value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 5594337001503151940, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_RequestedTrackingOriginMode
@@ -54448,7 +54460,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   txt: {fileID: 1979198323}
-  img: {fileID: 0}
+  img: {fileID: 824993988}
   tag: Levels
   childrenPanel: {fileID: 28343946}
   fatherPanel: {fileID: 0}
@@ -54465,6 +54477,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &824993988
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60372,6 +60386,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &905114100
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65715,6 +65731,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &991525731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74226,6 +74244,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1056779913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87871,6 +87891,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1283203276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91296,6 +91318,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1331144573
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92307,6 +92331,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1351300335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -94241,7 +94267,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   txt: {fileID: 968241127}
-  img: {fileID: 0}
+  img: {fileID: 1377698370}
   tag: Next Level
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -94258,6 +94284,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1001 &1378634226
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -95891,6 +95919,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1401682439
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97317,6 +97347,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1412863710
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111088,6 +111120,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1650922968
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -114916,6 +114950,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1715979419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118633,7 +118669,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 1
+          m_IntArgument: 2
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -118651,7 +118687,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   txt: {fileID: 2117416459}
-  img: {fileID: 0}
+  img: {fileID: 1771027281}
   tag: Quit this game
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -118668,6 +118704,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1771027281
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -126959,7 +126997,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   txt: {fileID: 15758927}
-  img: {fileID: 0}
+  img: {fileID: 1819432228}
   tag: Replay this level
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -126976,6 +127014,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1819432228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127142,6 +127182,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1820418245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133163,6 +133205,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1920777805
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -141684,6 +141728,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &2061796353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142321,6 +142367,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &2068768704
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -146122,6 +146170,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
+  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &2124692486
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1890,7 +1890,7 @@ MonoBehaviour:
   m_OriginBaseGameObject: {fileID: 184060169}
   m_CameraFloorOffsetObject: {fileID: 1462977970}
   m_RequestedTrackingOriginMode: 1
-  m_CameraYOffset: 1.1176
+  m_CameraYOffset: 1.6
 --- !u!4 &184060172
 Transform:
   m_ObjectHideFlags: 0
@@ -1900,7 +1900,7 @@ Transform:
   m_GameObject: {fileID: 184060169}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.63, z: 0.66}
+  m_LocalPosition: {x: 0, y: -1, z: 0.66}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8662,7 +8662,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 1
+          m_IntArgument: 2
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -17424,7 +17424,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   isAnimating: 0
   xROrigin: {fileID: 184060171}
-  playerOrigin: {fileID: 2015153913}
+  playerOrigin: {fileID: 1843987096}
   currentInputMode: 0
   currentSettingState: 0
   FrogAnimator: {fileID: 1744012943}
@@ -22194,8 +22194,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1843987095}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.63, z: 0.66}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.6, z: 0.66}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22904,7 +22904,6 @@ GameObject:
   - component: {fileID: 1958744976}
   - component: {fileID: 1958744978}
   - component: {fileID: 1958744979}
-  - component: {fileID: 1958744980}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -23023,20 +23022,6 @@ MonoBehaviour:
   m_LightEstimation: 0
   m_FacingDirection: 0
   m_RenderMode: 0
---- !u!114 &1958744980
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1958744973}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ae42c8f78c60684aab6be6c18bd7a9b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Type: 0
-  colorblindShader: {fileID: 4800000, guid: b35b8f7ae8cf168488129d5f5f39ebf4, type: 3}
 --- !u!1 &1970918787
 GameObject:
   m_ObjectHideFlags: 0
@@ -23731,37 +23716,6 @@ MonoBehaviour:
   alpha: 1
   rectTransform: {fileID: 0}
   nextContainer: {fileID: 0}
---- !u!1 &2015153912
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2015153913}
-  m_Layer: 0
-  m_Name: PlayerOrigin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2015153913
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2015153912}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.97, z: 0.66}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2019901294
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27807,7 +27761,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 1
+          m_IntArgument: 2
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -28050,10 +28004,9 @@ SceneRoots:
   - {fileID: 1326981741}
   - {fileID: 1717772171}
   - {fileID: 599916905}
-  - {fileID: 1843987096}
   - {fileID: 1657037646}
   - {fileID: 2047449723}
-  - {fileID: 2015153913}
+  - {fileID: 1843987096}
   - {fileID: 184060172}
   - {fileID: 1295691911}
   - {fileID: 535653338}
