@@ -3518,8 +3518,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &95656669
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4762,8 +4760,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &131291501
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5768,8 +5764,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &158496195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5918,8 +5912,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &158876993
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6089,8 +6081,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &160200789
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6137,14 +6127,14 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1896649518}
         m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 3
+        m_MethodName: GoToSceneName
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 3
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: MonsterMash MR
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!1001 &160380907
@@ -6519,8 +6509,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &171123080
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6803,8 +6791,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &173077166
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12635,8 +12621,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &359188202
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14053,8 +14037,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1001 &414874981
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14681,6 +14663,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db4b68daa7d70457d96fa7b99638e974, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  gameData:
+    UserName: 
+    MusicGameLevel: 0
+    MusicGameSequence: 
+    MusicGameInterval: []
+    MusicLevelVariant: 0
+    FlowerGameLevel: 0
+    primaryDevice: 
+    secondaryDevice: 
+    CanPerformHoldAction: 0
+    HoldTime: 0
+    tapDuration: 0
+    isTTSOn: 0
+    isARMode: 0
+    HeightOffset: 0
+    DepthOffset: 0
+    savedInputMode: 0
+    isDesaturated: 0
+    isColorEnhenced: 0
+  saveSlots:
+  - saveSlot1.json
+  - saveSlot2.json
+  - saveSlot3.json
+  selectedSaveSlot: -1
   OvertonePrefab: {fileID: 0}
 --- !u!4 &434153461
 Transform:
@@ -16077,8 +16083,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &472906696
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22763,8 +22767,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &649659949
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22811,14 +22813,14 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1896649518}
         m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 3
+        m_MethodName: GoToSceneName
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 4
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: MusicEditor MR
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!1001 &650171146
@@ -23208,8 +23210,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &658946633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24330,8 +24330,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &693357686
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25437,8 +25435,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &736829981
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25485,14 +25481,14 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1896649518}
         m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 3
+        m_MethodName: GoToSceneName
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 6
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: AccessibilityScene
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!224 &736829982
@@ -25921,8 +25917,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &751128795
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26704,8 +26698,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &772206681
 GameObject:
   m_ObjectHideFlags: 0
@@ -27031,8 +27023,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &785004839
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28114,8 +28104,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &815535560
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29617,8 +29605,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &862536653
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30726,8 +30712,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &881982563
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31166,8 +31150,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &904132126
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34078,8 +34060,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &990052636
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34778,8 +34758,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1022555909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38368,8 +38346,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1112383308
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38694,8 +38670,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1112967902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39165,8 +39139,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1119616593
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42812,8 +42784,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1224014009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42860,14 +42830,14 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1896649518}
         m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 3
+        m_MethodName: GoToSceneName
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 5
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: CloudGarden MR Remake
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!224 &1224014010
@@ -43463,8 +43433,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1238942087
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44294,8 +44262,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1258372232
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51238,8 +51204,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1454816572
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51286,14 +51250,14 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1896649518}
         m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
+        m_MethodName: GoToSceneIndex
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 1
+          m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: NewCalibrationScene
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!1001 &1461445982
@@ -54316,8 +54280,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1567053293
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54595,8 +54557,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1568889995
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54640,19 +54600,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 129015983}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1896649518}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 3
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 3
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1001 &1569324092
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -55043,8 +54991,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1578777736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56804,8 +56750,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1620878463
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58032,8 +57976,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1652713533
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61250,8 +61192,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1763387839
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -62088,8 +62028,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1790509441
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -62609,8 +62547,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1800577094
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -66889,8 +66825,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1895593632
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -67760,8 +67694,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1926232908
 MonoBehaviour:
   m_ObjectHideFlags: 0

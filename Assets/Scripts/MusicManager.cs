@@ -490,6 +490,7 @@ public class MusicManager : MonoBehaviour
         GameManager.instance.gameData.MusicGameInterval = CurrentIntervalSequence;
         GameManager.instance.gameData.MusicGameSequence = CurrentLevelSequence;
         GameManager.instance.SaveGameData();
+        Debug.Log("储存音乐关卡第三关");
         LevelOneEnvir.SetActive(false);
         LevelTwoEnvir.SetActive(false);
         LevelThreeEnvir.SetActive(true);

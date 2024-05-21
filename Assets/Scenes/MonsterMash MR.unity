@@ -669,39 +669,39 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 32.369
+      value: 32.384464
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -7.876
+      value: -7.875925
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -47.373
+      value: -47.373184
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: 0.7113145
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: 0.0034383514
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.7071068
+      value: -0.7028573
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: 0.0033974727
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
+      value: 0.554
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: -89.315
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -3241,8 +3241,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &563732944
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3991,8 +3989,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &648708451
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5160,8 +5156,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &848309596
 MonoBehaviour:
   m_ObjectHideFlags: 0

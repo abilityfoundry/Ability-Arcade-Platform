@@ -82,7 +82,7 @@ public class TCPServerController : MonoBehaviour
                 DynamicInputManager.isGameMode = true;
                 break;
             case "Calibration":
-                GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToScene(0); // 执行“确认”的逻辑
+                GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("NewCalibrationScene"); // 执行“确认”的逻辑
                 DynamicInputManager.isGameMode = false;
                 break;
             default:

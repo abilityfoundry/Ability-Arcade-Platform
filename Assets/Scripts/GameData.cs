@@ -2,6 +2,7 @@
 public class GameData
 {
     public string UserName;
+    public string saveDate;
 
     public int MusicGameLevel=0;
     public int[] MusicGameSequence;

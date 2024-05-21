@@ -6,10 +6,12 @@ using Unity.XR.CoreUtils;
 using UnityEngine.SceneManagement;
 using UnityEngine.SocialPlatforms;
 //using static UnityEditor.VersionControl.Asset;
-
+using System.IO;
 public class GameManager : MonoBehaviour
 {
     public GameData gameData;
+    public string[] saveSlots = new string[] { "saveSlot1.json", "saveSlot2.json", "saveSlot3.json" };
+    public int selectedSaveSlot = -1; 
     public static GameManager instance;
     public GameObject OvertonePrefab;
     public static GameObject TTCControler;
@@ -35,8 +37,8 @@ public class GameManager : MonoBehaviour
     //Offsets for View in different Games
     public static float HeightOffset = 0;
     public static float DepthOffset = 0;
-    public static float MonsterMashOS=0.4f;
-    public static float MusicCafeOS=0.4f;
+    public static float MonsterMashOS=1f;
+    public static float MusicCafeOS=1f;
     public static float CloudyGardenOS=1.5f;
     public static float currentOS = 1;
     public static float moveAmount = 0.3f;
@@ -88,7 +90,8 @@ public class GameManager : MonoBehaviour
             }
             gameData = new GameData();
             // 初始化或加载保存的游戏数据
-            LoadGameData();
+           // LoadGameData();
+            Debug.Log("Persistent Data Path: " + Application.persistentDataPath);
             audioSource = GetComponent<AudioSource>();
             DontDestroyOnLoad(TTCControler);
             DontDestroyOnLoad(this.gameObject);
@@ -357,20 +360,49 @@ public class GameManager : MonoBehaviour
 
     public void SaveGameData()
     {
-        string json = JsonUtility.ToJson(gameData);
-        System.IO.File.WriteAllText(Application.persistentDataPath + "/gameData.json", json);
-    }
-    public void LoadGameData()
-    {
-        string path = Application.persistentDataPath + "/gameData.json";
-        if (System.IO.File.Exists(path))
+        if (selectedSaveSlot == -1 || AllSlotsEmpty())
         {
-            string json = System.IO.File.ReadAllText(path);
-            gameData = JsonUtility.FromJson<GameData>(json);
+            selectedSaveSlot = 0; // 默认保存到第一个存档槽
+        }
+
+        // 更新保存日期为当前日期
+        gameData.saveDate = System.DateTime.Now.ToString("yyMMddHHmm");
+
+        string filePath = Application.persistentDataPath + "/" + saveSlots[selectedSaveSlot];
+        string jsonData = JsonUtility.ToJson(gameData);
+        File.WriteAllText(filePath, jsonData);
+    }
+
+    public void LoadGameData(int slotIndex)
+    {
+        if (slotIndex < 0 || slotIndex >= saveSlots.Length) return; // 检查存档槽索引是否有效
+
+        string filePath = Application.persistentDataPath + "/" + saveSlots[slotIndex];
+        if (File.Exists(filePath))
+        {
+            string jsonData = File.ReadAllText(filePath);
+            gameData = JsonUtility.FromJson<GameData>(jsonData);
+            selectedSaveSlot = slotIndex; // 更新当前选定的存档槽
         }
         else
         {
-            gameData = new GameData(); // 创建新的游戏数据实例
+            gameData = new GameData(); // 如果文件不存在，则创建新的GameData实例
         }
+    }
+    public void SelectSaveSlotAndLoadData(int slotIndex)
+    {
+        LoadGameData(slotIndex);
+        // 这里可以添加加载后的逻辑，例如更新界面或通知玩家
+    }
+    private bool AllSlotsEmpty()
+    {
+        foreach (var slot in saveSlots)
+        {
+            if (File.Exists(Application.persistentDataPath + "/" + slot))
+            {
+                return false; // 找到一个存在的文件，返回false
+            }
+        }
+        return true; // 所有槽位都空，返回true
     }
 }

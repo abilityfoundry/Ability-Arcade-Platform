@@ -2954,14 +2954,14 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1708078759}
         m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 3
+        m_MethodName: GoToSceneName
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 2
+          m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: Main Menu
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &34192879
@@ -2994,8 +2994,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &34192880
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7373,8 +7371,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &105579754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17218,8 +17214,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &274713308
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28484,8 +28478,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &380085197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54477,8 +54469,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &824993988
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60386,8 +60376,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &905114100
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65731,8 +65719,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &991525731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74244,8 +74230,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1056779913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87891,8 +87875,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1283203276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91318,8 +91300,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1331144573
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92331,8 +92311,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1351300335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -94284,8 +94262,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1001 &1378634226
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -95919,8 +95895,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1401682439
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97347,8 +97321,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1412863710
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111120,8 +111092,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1650922968
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -114950,8 +114920,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1715979419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118664,14 +118632,14 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1708078759}
         m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 3
+        m_MethodName: GoToSceneName
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 2
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: Main Menu
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1771027280
@@ -118704,8 +118672,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1771027281
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127014,8 +126980,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1819432228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127182,8 +127146,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1820418245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133205,8 +133167,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1920777805
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -141728,8 +141688,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &2061796353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142367,8 +142325,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &2068768704
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -146170,8 +146126,6 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &2124692486
 MonoBehaviour:
   m_ObjectHideFlags: 0

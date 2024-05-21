@@ -8,7 +8,7 @@ public class SceneTransationManager : MonoBehaviour
     public FadeScreen fadeScreen;
   
     
-    public void GoToScene(int sceneIndex) {
+    public void GoToSceneIndex(int sceneIndex) {
         DynamicInputManager.firstPress = true;
         DynamicInputManager.isGameMode = false;
         GameManager.RecenterButtonBuffers.Clear();
@@ -20,6 +20,8 @@ public class SceneTransationManager : MonoBehaviour
     public void GoToSceneName(string sceneName)
     {
         DynamicInputManager.firstPress = true;
+        DynamicInputManager.isGameMode = false;
+        GameManager.RecenterButtonBuffers.Clear();
         StartCoroutine(GoToSceneNameRoutine(sceneName));
     }
 

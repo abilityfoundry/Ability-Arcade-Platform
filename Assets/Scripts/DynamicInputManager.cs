@@ -41,6 +41,7 @@ public class DynamicInputManager : MonoBehaviour
     public static float timeReleased;
     private bool primaryActionBound = false;
     private bool secondaryActionBound = false;
+    public static bool isTutorialMove,moveNextFinished,moveLastFinished;
     public XROrigin xROrigin;
     public Transform playerOrigin;
 
@@ -211,12 +212,12 @@ public class DynamicInputManager : MonoBehaviour
         else {
             if (currentSettingState == SettingState.SettingHoldingTime)
             {
-                if (Time.time - buttonDownTimestamp > 0.5f && buttonDownTimestamp != 0)
+                if (Time.time - buttonDownTimestamp > 1.5f && buttonDownTimestamp != 0)
                 {
                     GameObject.Find("HoldButton").GetComponent<UIButton>().BonusElement.SetActive(true);
 
                 }
-                Debug.Log("设置按下时间" + Time.time + "" + buttonDownTimestamp);
+//                Debug.Log("设置按下时间" + Time.time + "" + buttonDownTimestamp);
 
             } // 不进行任何操作
 
@@ -378,9 +379,13 @@ public class DynamicInputManager : MonoBehaviour
                 isSecondaryPressed = false;
                 timePressed = 0;
                 GameObject.Find("Skip").GetComponent<UIButton>().childrenPanel.SetActive(true);
+                GameObject.Find("AnotherButton").GetComponent<UIButton>().childrenPanel.SetActive(true);
                 UpdateTutorialText();
+                GameObject.Find("AnotherButton").GetComponent<UIButton>().childrenPanel.GetComponent<ReadTutorial>().SetText();
                 GameObject.Find("Skip").GetComponent<UIButton>().childrenPanel.SetActive(false);
+                GameObject.Find("AnotherButton").GetComponent<UIButton>().childrenPanel.SetActive(false);
                 GameObject.Find("Skip").GetComponent<UIButton>().HoldIndicator.SetActive(true);
+
                 Debug.Log("切换场景之前的状态为：" + currentSettingState);
             }
             else
@@ -399,13 +404,17 @@ public class DynamicInputManager : MonoBehaviour
                 isPrimaryPressed = false;
                 isSecondaryPressed = false;
                 timePressed = 0;
+                GameObject.Find("Skip").GetComponent<UIButton>().childrenPanel.SetActive(true);
                 GameObject.Find("AnotherButton").GetComponent<UIButton>().childrenPanel.SetActive(true);
                 UpdateTutorialText();
+                GameObject.Find("AnotherButton").GetComponent<UIButton>().childrenPanel.GetComponent<ReadTutorial>().SetText();
+                GameObject.Find("Skip").GetComponent<UIButton>().childrenPanel.SetActive(false);
                 GameObject.Find("AnotherButton").GetComponent<UIButton>().childrenPanel.SetActive(false);
                 GameObject.Find("AnotherButton").GetComponent<UIButton>().HoldIndicator.SetActive(true);
             }
+            isTutorialMove = true;
 
-            
+
         }
         HandleSecondaryButtonReleased();
 
@@ -523,7 +532,7 @@ public class DynamicInputManager : MonoBehaviour
                 GameManager.currentButton.GetComponent<UIButton>().isCharging = false;
 
                
-                    if (timePressed >= HoldTime)
+                    if (timePressed >= HoldTime&&!isTutorialMove)
                     {
                         SelectButton();
                         isDoubleClick = false;
@@ -536,9 +545,11 @@ public class DynamicInputManager : MonoBehaviour
                 break;
             case InputMode.SingleButtonLite:
                 if (isDoubleClick)
-                    GameManager.currentButton.GetComponent<UIButton>().AnimateButtonUp();// 单按键模式的输入处理逻辑
+                {
+                }
+                    break;
+            //    GameManager.currentButton.GetComponent<UIButton>().AnimateButtonUp();// 单按键模式的输入处理逻辑
 
-                break;
             case InputMode.DualButtonHolding:
                 if (GameManager.currentButton.GetComponent<UIButton>().isCharging)
                 {
@@ -546,7 +557,7 @@ public class DynamicInputManager : MonoBehaviour
                 }
                 GameManager.currentButton.GetComponent<UIButton>().isCharging = false;
 
-                if (timePressed >= HoldTime)
+                if (timePressed >= HoldTime&& !isTutorialMove)
                 {
                     SelectButton();
                     isDoubleClick = false;
@@ -570,7 +581,7 @@ public class DynamicInputManager : MonoBehaviour
         if (isPrimaryPressed)
         {
             timePressed += Time.deltaTime;
-            if (timePressed > 0.15f) {
+            if (timePressed > 0.15f&&!isTutorialMove) {
                
                     if (!GameManager.currentButton.GetComponent<UIButton>().isCharging)
                     {
@@ -656,7 +667,7 @@ public class DynamicInputManager : MonoBehaviour
                 isDoubleClick = false;
 
             }
-            else if (isDoubleClick)
+            else if (isDoubleClick && !isTutorialMove)
             {
                 SelectButton();//双击确认
                 isDoubleClick = false;
@@ -697,6 +708,7 @@ public class DynamicInputManager : MonoBehaviour
                 isOneClick = false;
                 break;
             case InputMode.DualButtonLite:
+                if(!isTutorialMove)
                 GameManager.currentButton.GetComponent<UIButton>().AnimateButtonDown();
                 isSecondaryOneClick = true;
                 isOneClick = false;
@@ -723,6 +735,7 @@ public class DynamicInputManager : MonoBehaviour
 
                 break;
             case InputMode.DualButtonLite:
+                if(!isTutorialMove)
                 GameManager.currentButton.GetComponent<UIButton>().AnimateButtonUp();
                 break;
         }
@@ -732,7 +745,7 @@ public class DynamicInputManager : MonoBehaviour
         {
             timePressed += Time.deltaTime;
 
-            if (timePressed > 0.15f)
+            if (timePressed > 0.15f && !isTutorialMove)
             {
                 
                     if (!GameManager.currentButton.GetComponent<UIButton>().isCharging)
@@ -788,7 +801,7 @@ public class DynamicInputManager : MonoBehaviour
                 isOneClick = false;
                 isSecondaryOneClick = false;
             }
-            else if (isSecondaryOneClick && !isSecondaryPressed)
+            else if (isSecondaryOneClick && !isSecondaryPressed && !isTutorialMove)
             {
                 SelectButton();
                 isSecondaryOneClick = false;
@@ -821,10 +834,17 @@ public class DynamicInputManager : MonoBehaviour
             Debug.Log("切换后的按钮为"+GameManager.currentButton.name);
             GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
             // GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
-            if (GameManager.isTTSOn)
+            if (GameManager.isTTSOn&& !isTutorialMove)
                 GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         }
-
+        if (isTutorialMove) {
+            if (!moveNextFinished)
+            {
+                moveNextFinished = true;
+                tutorialText1.transform.Find("HoldIndicator").gameObject.SetActive(true);
+            }
+            CheckTutorialMove();
+        }
 
     }
     public void MoveLast()
@@ -846,11 +866,19 @@ public class DynamicInputManager : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
             GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
             //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
-            if (GameManager.isTTSOn)
+            if (GameManager.isTTSOn && !isTutorialMove)
                 GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         }
 
-
+        if (isTutorialMove)
+        {
+            if (!moveLastFinished)
+            {
+                moveLastFinished = true;
+                tutorialText2.transform.Find("HoldIndicator").gameObject.SetActive(true);
+            }
+            CheckTutorialMove();
+        }
     }
      
     public void SelectButton()
@@ -880,6 +908,43 @@ public class DynamicInputManager : MonoBehaviour
 
         }
 
+    }
+
+    public void CheckTutorialMove() {
+        switch (currentInputMode)
+        {
+            case InputMode.Uninitialized:
+                // 不进行任何操作
+                break;
+
+            case InputMode.SingleButtonHolding:
+                if (moveNextFinished && moveLastFinished)
+                {
+                    isTutorialMove = false;
+                }// 不进行任何操作
+
+                break;
+            case InputMode.SingleButtonLite:
+                if (moveNextFinished) {
+                    isTutorialMove = false;
+                }
+                break;
+            case InputMode.DualButtonHolding:
+                if (moveNextFinished && moveLastFinished)
+                {
+                    isTutorialMove = false;
+                }
+                break;
+            case InputMode.DualButtonLite:
+                if (moveNextFinished)
+                {
+                    isTutorialMove = false;
+                }
+                break;
+        }
+        if (!isTutorialMove) {
+            Debug.Log("测试移动完成");
+        }
     }
 
     public string GetPrimaryActionBindingPath()
@@ -952,7 +1017,7 @@ public class DynamicInputManager : MonoBehaviour
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         // 检查是否是你的绑定场景
-        if (scene.name == "CalibrationSceneTest") // 替换为你的绑定场景的名称
+        if (scene.name == "NewCalibrationScene") // 替换为你的绑定场景的名称
         {
 
             ResetToDefaultBindings();
@@ -964,7 +1029,7 @@ public class DynamicInputManager : MonoBehaviour
             isGameMode = true;
 
         }
-        if (scene.buildIndex == 5)
+        if (scene.buildIndex == 4)
         {
             isGameMode = true;
 
@@ -994,7 +1059,7 @@ public class DynamicInputManager : MonoBehaviour
                 tutorialText1.NoIcon = false;
                 tutorialText2.prefix = "Double click";
                 tutorialText2.suffix = "to go back";
-                tutorialText2.tag = tutorialText2.prefix + DynamicInputManager.instance.primaryButtonPath + tutorialText2.suffix;
+//                tutorialText2.tag = tutorialText2.prefix + DynamicInputManager.instance.primaryButtonPath + tutorialText2.suffix;
 
 
                 tutorialText3.isPrimary = true;
@@ -1020,7 +1085,7 @@ public class DynamicInputManager : MonoBehaviour
                 tutorialText3.isPrimary = true;
                 tutorialText1.NoIcon = false;
                 tutorialText3.prefix = "Double click";
-                tutorialText3.suffix = "to confirm" + "\n" + "(Finish Setting)";
+                tutorialText3.suffix = "to confirm" + "\n" ;
 
                 TutorialTag(tutorialText1);
                 TutorialTag(tutorialText2);
@@ -1042,7 +1107,7 @@ public class DynamicInputManager : MonoBehaviour
                 tutorialText3.isPrimary = true;
                 tutorialText1.NoIcon = false;
                 tutorialText3.prefix = "Hold";
-                tutorialText3.suffix = "to confirm" + "\n" + "(Finish Setting)";
+                tutorialText3.suffix = "to confirm" + "\n" ;
 
                 TutorialTag(tutorialText1);
                 TutorialTag(tutorialText2);
@@ -1061,7 +1126,7 @@ public class DynamicInputManager : MonoBehaviour
                 tutorialText3.isPrimary = false;
                 tutorialText1.NoIcon = false;
                 tutorialText3.prefix = "Press ";
-                tutorialText3.suffix = "to confirm" + "\n" + "(Finish Setting)";
+                tutorialText3.suffix = "to confirm" + "\n" ;
                 TutorialTag(tutorialText1);
                 TutorialTag(tutorialText2);
                 TutorialTag(tutorialText3);
@@ -1072,11 +1137,11 @@ public class DynamicInputManager : MonoBehaviour
     public static void TutorialTag(DynamicButtonIcon uiButton) {
         if (uiButton.isPrimary)
         {
-            uiButton.transform.parent.GetComponent<UIButton>().tag = uiButton.prefix + DynamicInputManager.instance.primaryButtonPath + " "+uiButton.suffix;
+          //  uiButton.transform.parent.GetComponent<UIButton>().tag = uiButton.prefix + DynamicInputManager.instance.primaryButtonPath + " "+uiButton.suffix;
 
         }
         else {
-            uiButton.transform.parent.GetComponent<UIButton>().tag = uiButton.prefix + DynamicInputManager.instance.secondaryButtonPath + " "+uiButton.suffix;
+          //  uiButton.transform.parent.GetComponent<UIButton>().tag = uiButton.prefix + DynamicInputManager.instance.secondaryButtonPath + " "+uiButton.suffix;
 
         }
 

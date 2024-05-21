@@ -4,14 +4,28 @@ using TMPro; // Include the TextMeshPro namespace
 public class DynamicButtonIcon : MonoBehaviour
 {
     public TextMeshProUGUI textMeshProComponent; // Reference to your TextMeshPro component
-    private string buttonName; // This value should be dynamically set based on the actual situation
+    public string buttonName; // This value should be dynamically set based on the actual situation
     public bool isPrimary;
     public bool NoIcon = false;
     public string prefix, suffix;
-    void Start()
+    public string formattedText;
+    void Awake()
     {
-        buttonName = "";
-       // UpdateButtonText();
+
+        if (!NoIcon)
+        {
+            if (isPrimary)
+            {
+                buttonName = DynamicInputManager.instance.GetPrimaryActionBindingPath();
+            }
+            else
+            {
+
+                buttonName = DynamicInputManager.instance.GetSecondActionBindingPath();
+            }
+           // UpdateButtonText();
+        }
+        //   UpdateButtonText();
     }
     private void Update()
     {
@@ -67,7 +81,7 @@ public class DynamicButtonIcon : MonoBehaviour
         }
 
         // 根据选择的中间值构建格式化文本字符串
-        string formattedText = prefix + middleValue + suffix;
+         formattedText = prefix + middleValue + suffix;
 
         // 更新按钮文本
         textMeshProComponent.text = formattedText;

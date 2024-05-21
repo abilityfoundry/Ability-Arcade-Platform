@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class TurotialManager : MonoBehaviour
+public class TutorialButtonManager : MonoBehaviour
 {
     public int tutorialIndex;
     public DynamicButtonIcon dynamicButtonIcon;
