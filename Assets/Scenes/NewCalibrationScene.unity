@@ -566,7 +566,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &46105692
 Transform:
   m_ObjectHideFlags: 0
@@ -1513,6 +1513,7 @@ GameObject:
   - component: {fileID: 122104411}
   - component: {fileID: 122104413}
   - component: {fileID: 122104414}
+  - component: {fileID: 122104415}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -1611,6 +1612,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fatherButton: {fileID: 1221304530}
+--- !u!223 &122104415
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122104409}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1 &123147883
 GameObject:
   m_ObjectHideFlags: 0
@@ -3390,6 +3414,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 548437171}
   img: {fileID: 863438296}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 1247182997}
   fatherPanel: {fileID: 758717738}
@@ -3397,15 +3422,14 @@ MonoBehaviour:
   LastButton: {fileID: 268544756}
   NextButton: {fileID: 268544756}
   HoldIndicator: {fileID: 2103992253}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 2103992257}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &268544761
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4025,6 +4049,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 123147886}
   img: {fileID: 775557288}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 799771390}
   fatherPanel: {fileID: 758717738}
@@ -4032,15 +4057,14 @@ MonoBehaviour:
   LastButton: {fileID: 703204040}
   NextButton: {fileID: 602023736}
   HoldIndicator: {fileID: 419302146}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 419302150}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &300003148
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4535,6 +4559,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1088343796}
   img: {fileID: 1664811072}
+  bgImage: {fileID: 0}
   tag: If available, press another button, or press the same button to skip
   childrenPanel: {fileID: 2000788129}
   fatherPanel: {fileID: 758717738}
@@ -4542,15 +4567,14 @@ MonoBehaviour:
   LastButton: {fileID: 0}
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 721233091}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &321949287
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5301,6 +5325,7 @@ GameObject:
   - component: {fileID: 419302150}
   - component: {fileID: 419302149}
   - component: {fileID: 419302148}
+  - component: {fileID: 419302152}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -5399,6 +5424,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 419302146}
   m_CullTransparentMesh: 1
+--- !u!223 &419302152
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 419302146}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1 &420317616
 GameObject:
   m_ObjectHideFlags: 0
@@ -5452,6 +5500,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 714683674}
   img: {fileID: 1869251970}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -5459,15 +5508,14 @@ MonoBehaviour:
   LastButton: {fileID: 809434804}
   NextButton: {fileID: 809434804}
   HoldIndicator: {fileID: 0}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &420317619
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5847,6 +5895,7 @@ GameObject:
   - component: {fileID: 461583147}
   - component: {fileID: 461583149}
   - component: {fileID: 461583148}
+  - component: {fileID: 461583152}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -5945,6 +5994,29 @@ RectTransform:
   m_AnchoredPosition: {x: 7.87, y: 5.91}
   m_SizeDelta: {x: 3, y: 3}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!223 &461583152
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461583146}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1001 &468821372
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6711,6 +6783,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1694232327}
   img: {fileID: 1540476231}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 363781776}
   fatherPanel: {fileID: 758717738}
@@ -6718,15 +6791,14 @@ MonoBehaviour:
   LastButton: {fileID: 586327705}
   NextButton: {fileID: 1888739532}
   HoldIndicator: {fileID: 1886399591}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &500275453
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6891,6 +6963,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 2076806409}
   img: {fileID: 56744203}
+  bgImage: {fileID: 0}
   tag: Please hold the same button
   childrenPanel: {fileID: 890134055}
   fatherPanel: {fileID: 758717738}
@@ -6898,15 +6971,14 @@ MonoBehaviour:
   LastButton: {fileID: 0}
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 508981539}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 1189616853}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &505564464
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6998,6 +7070,7 @@ GameObject:
   - component: {fileID: 508981541}
   - component: {fileID: 508981544}
   - component: {fileID: 508981543}
+  - component: {fileID: 508981545}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -7096,6 +7169,29 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!223 &508981545
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 508981539}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1 &512808431
 GameObject:
   m_ObjectHideFlags: 0
@@ -7875,6 +7971,7 @@ GameObject:
   - component: {fileID: 577641408}
   - component: {fileID: 577641407}
   - component: {fileID: 577641406}
+  - component: {fileID: 577641410}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -7973,6 +8070,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 577641404}
   m_CullTransparentMesh: 1
+--- !u!223 &577641410
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 577641404}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1001 &585632840
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8080,6 +8200,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 942157667}
   img: {fileID: 706753867}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 363781776}
   fatherPanel: {fileID: 758717738}
@@ -8087,15 +8208,14 @@ MonoBehaviour:
   LastButton: {fileID: 1888739532}
   NextButton: {fileID: 500275449}
   HoldIndicator: {fileID: 1163540653}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &586327709
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8398,6 +8518,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 832629317}
   img: {fileID: 904728742}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 799771390}
   fatherPanel: {fileID: 758717738}
@@ -8405,15 +8526,14 @@ MonoBehaviour:
   LastButton: {fileID: 300003143}
   NextButton: {fileID: 703204040}
   HoldIndicator: {fileID: 1261211229}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 1261211230}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &602023740
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9224,6 +9344,7 @@ GameObject:
   - component: {fileID: 679159956}
   - component: {fileID: 679159955}
   - component: {fileID: 679159954}
+  - component: {fileID: 679159958}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -9322,6 +9443,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 679159952}
   m_CullTransparentMesh: 1
+--- !u!223 &679159958
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679159952}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1001 &690775584
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9515,6 +9659,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 0}
   img: {fileID: 879892578}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 799771390}
   fatherPanel: {fileID: 758717738}
@@ -9522,15 +9667,14 @@ MonoBehaviour:
   LastButton: {fileID: 602023736}
   NextButton: {fileID: 300003143}
   HoldIndicator: {fileID: 461583146}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 461583147}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &703204044
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10295,6 +10439,7 @@ GameObject:
   - component: {fileID: 721233095}
   - component: {fileID: 721233094}
   - component: {fileID: 721233093}
+  - component: {fileID: 721233097}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -10393,6 +10538,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 721233091}
   m_CullTransparentMesh: 1
+--- !u!223 &721233097
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 721233091}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1 &734615743
 GameObject:
   m_ObjectHideFlags: 0
@@ -10447,6 +10615,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1990648865}
   img: {fileID: 1492809925}
+  bgImage: {fileID: 0}
   tag: Play without narrator
   childrenPanel: {fileID: 1658582246}
   fatherPanel: {fileID: 758717738}
@@ -10454,15 +10623,14 @@ MonoBehaviour:
   LastButton: {fileID: 5264375488519966391}
   NextButton: {fileID: 5264375488519966391}
   HoldIndicator: {fileID: 679159952}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &734615746
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10901,6 +11069,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1467032452}
   img: {fileID: 1575519525}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 372918570}
   fatherPanel: {fileID: 0}
@@ -10908,15 +11077,14 @@ MonoBehaviour:
   LastButton: {fileID: 420317616}
   NextButton: {fileID: 420317616}
   HoldIndicator: {fileID: 0}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &809434807
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13168,6 +13336,7 @@ GameObject:
   - component: {fileID: 997574537}
   - component: {fileID: 997574536}
   - component: {fileID: 997574535}
+  - component: {fileID: 997574539}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -13266,6 +13435,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 997574533}
   m_CullTransparentMesh: 1
+--- !u!223 &997574539
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997574533}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1001 &1002492175
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15269,6 +15461,7 @@ GameObject:
   - component: {fileID: 1163540656}
   - component: {fileID: 1163540655}
   - component: {fileID: 1163540654}
+  - component: {fileID: 1163540659}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -15367,6 +15560,29 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1.5, y: 1.5}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!223 &1163540659
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1163540653}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1 &1164897256
 GameObject:
   m_ObjectHideFlags: 0
@@ -16250,6 +16466,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 35384417}
   img: {fileID: 136655059}
+  bgImage: {fileID: 0}
   tag: Please sit still in a comfortable way
   childrenPanel: {fileID: 741040653}
   fatherPanel: {fileID: 758717738}
@@ -16257,15 +16474,14 @@ MonoBehaviour:
   LastButton: {fileID: 0}
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 1495170126}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1208815017
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16498,6 +16714,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1289700138}
   img: {fileID: 1044055227}
+  bgImage: {fileID: 0}
   tag: Press any button you can use as main button...
   childrenPanel: {fileID: 741040653}
   fatherPanel: {fileID: 758717738}
@@ -16505,15 +16722,14 @@ MonoBehaviour:
   LastButton: {fileID: 0}
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 122104409}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1221304532
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17015,7 +17231,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
+  m_VertexColorAlwaysGammaSpace: 1
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -17029,8 +17245,8 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1251906791}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 3.13}
-  m_LocalScale: {x: 0.13632005, y: 0.13632005, z: 0.13632005}
+  m_LocalPosition: {x: 0, y: 0, z: 3}
+  m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 204426090}
@@ -17041,7 +17257,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.0067813, y: 0.599}
+  m_AnchoredPosition: {x: 0, y: 0.6}
   m_SizeDelta: {x: 20, y: 12}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1251906798
@@ -17073,6 +17289,7 @@ GameObject:
   - component: {fileID: 1261211230}
   - component: {fileID: 1261211232}
   - component: {fileID: 1261211231}
+  - component: {fileID: 1261211235}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -17171,6 +17388,29 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1.5, y: 1.5}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!223 &1261211235
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1261211229}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1001 &1262264068
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17960,6 +18200,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1505226051}
   img: {fileID: 878077344}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 799771390}
   fatherPanel: {fileID: 758717738}
@@ -17967,15 +18208,14 @@ MonoBehaviour:
   LastButton: {fileID: 0}
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 1486840986}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1309912525
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20981,6 +21221,7 @@ GameObject:
   - component: {fileID: 1486840990}
   - component: {fileID: 1486840989}
   - component: {fileID: 1486840988}
+  - component: {fileID: 1486840992}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -21079,6 +21320,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1486840986}
   m_CullTransparentMesh: 1
+--- !u!223 &1486840992
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486840986}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1 &1492809922
 GameObject:
   m_ObjectHideFlags: 0
@@ -21167,6 +21431,7 @@ GameObject:
   - component: {fileID: 1495170130}
   - component: {fileID: 1495170129}
   - component: {fileID: 1495170128}
+  - component: {fileID: 1495170132}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -21265,6 +21530,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1495170126}
   m_CullTransparentMesh: 1
+--- !u!223 &1495170132
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1495170126}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1 &1505226049
 GameObject:
   m_ObjectHideFlags: 0
@@ -26410,6 +26698,7 @@ GameObject:
   - component: {fileID: 1886399594}
   - component: {fileID: 1886399593}
   - component: {fileID: 1886399592}
+  - component: {fileID: 1886399597}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -26508,6 +26797,29 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1.5, y: 1.5}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!223 &1886399597
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886399591}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1 &1888739532
 GameObject:
   m_ObjectHideFlags: 0
@@ -26571,6 +26883,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1114310014}
   img: {fileID: 1425354585}
+  bgImage: {fileID: 0}
   tag: 
   childrenPanel: {fileID: 363781776}
   fatherPanel: {fileID: 758717738}
@@ -26578,15 +26891,14 @@ MonoBehaviour:
   LastButton: {fileID: 500275449}
   NextButton: {fileID: 586327705}
   HoldIndicator: {fileID: 577641404}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1888739537
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27104,6 +27416,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 279080343}
   img: {fileID: 1297006874}
+  bgImage: {fileID: 0}
   tag: Please double tap that button
   childrenPanel: {fileID: 1919875437}
   fatherPanel: {fileID: 758717738}
@@ -27111,15 +27424,14 @@ MonoBehaviour:
   LastButton: {fileID: 0}
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 997574533}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1971295887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28920,6 +29232,7 @@ GameObject:
   - component: {fileID: 2103992257}
   - component: {fileID: 2103992256}
   - component: {fileID: 2103992255}
+  - component: {fileID: 2103992259}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -29018,6 +29331,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2103992253}
   m_CullTransparentMesh: 1
+--- !u!223 &2103992259
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103992253}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!1001 &2104504089
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -30791,6 +31127,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 6134768226760723156}
   img: {fileID: 170057528956061811}
+  bgImage: {fileID: 0}
   tag: Play with narrator
   childrenPanel: {fileID: 1658582246}
   fatherPanel: {fileID: 758717738}
@@ -30798,15 +31135,14 @@ MonoBehaviour:
   LastButton: {fileID: 734615743}
   NextButton: {fileID: 734615743}
   HoldIndicator: {fileID: 6358622245980940291}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!4 &5097370189665075115
 Transform:
   m_ObjectHideFlags: 0
@@ -31229,6 +31565,7 @@ GameObject:
   - component: {fileID: 4631474321944904266}
   - component: {fileID: 3749623035167132986}
   - component: {fileID: 5354336116875369602}
+  - component: {fileID: 6358622245980940292}
   m_Layer: 5
   m_Name: HoldIndicator
   m_TagString: Untagged
@@ -31236,6 +31573,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!223 &6358622245980940292
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6358622245980940291}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 1
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!4 &6452705233915200583
 Transform:
   m_ObjectHideFlags: 0

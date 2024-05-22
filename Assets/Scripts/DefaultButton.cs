@@ -8,7 +8,7 @@ public class DefaultButton : MonoBehaviour
     private void Start()
     {
         EventSystem.current.SetSelectedGameObject(gameObject);
-        gameObject.GetComponent<UIButton>().ScaleUp();
+        gameObject.GetComponent<BaseButton>().Highlighted();
         if (GameManager.instance != null)
         {
             GameManager.instance.SetCurrentButton(gameObject);

@@ -28,7 +28,7 @@ public class SaveGameManager : MonoBehaviour
                                                    : "New Profile " + (index + 1);
 
             // Update children panel based on file existence
-            saveSlotButtons[index].GetComponent<UIButton>().childrenPanel = fileExists ? LoadGameChildrenPanel
+            saveSlotButtons[index].GetComponent<BaseButton>().childrenPanel = fileExists ? LoadGameChildrenPanel
                                                                                       : NewGameChildrenPanel;
 
             // Remove any existing listeners and add new ones

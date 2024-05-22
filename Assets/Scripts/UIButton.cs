@@ -6,32 +6,13 @@ using TMPro;
 using UnityEngine.EventSystems;
 using DG.Tweening;
 using Unity.XR.CoreUtils;
-public class UIButton : MonoBehaviour
+public class UIButton : BaseButton
 {
-    public TextMeshProUGUI txt;
-    public Image img;
-    public string tag;
-    public GameObject childrenPanel;
-    public GameObject fatherPanel;
-    public GameObject ButtonParent;
-    public GameObject LastButton;
-    public GameObject NextButton;
-    public GameObject HoldIndicator;
-    public GameObject CompleteIndicator;
-    public GameObject BonusElement;
-
-
     public Animator GameIcon;
     public XROrigin xROrigin;
-    public Image progressCircle;
-    private float scaleMultiplier = 1.08f; // 放大倍数
-    public float transitionDuration = 0.1f; // 过渡时间
-    public float moveDistance = 0.4f; // 按钮按下时移动的距离
-    public float animationDuration = 0.2f; // 动画持续时间
+   
 
-    private Vector3 originalScale; // 原始大小
-    public bool isCharging = false;
-    private Vector2 initialPosition;
+   
 
     //   private Color defaultTextColor;
     //  private Color defaultImageColor;
@@ -39,22 +20,6 @@ public class UIButton : MonoBehaviour
     //  public Color highContrastImageColor = Color.white; // 示例颜色
     private void Awake()
     {
-        if (img)
-        {
-            //        defaultImageColor = img.color;
-        }
-
-        if (txt)
-        {
-            //       defaultTextColor = txt.color;
-        }
-
-
-
-        // 注册对比度变化事件
-
-
-        // if(DynamicInputManager.instance.currentSettingState==DynamicInputManager.SettingState.Finished)
         if(this.transform.Find("HoldIndicator"))
         {
             HoldIndicator = this.transform.Find("HoldIndicator").gameObject;
@@ -77,6 +42,34 @@ public class UIButton : MonoBehaviour
 
         GameManager.instance.OnContrastChanged += HandleContrastChange;
     }
+  
+
+    private void Update()
+    {
+        if (isCharging)
+        {
+            if (DynamicInputManager.timePressed < DynamicInputManager.HoldTime)
+                progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
+        }
+        else {
+
+            //提示已经充能完毕
+        }
+    }
+
+    public override void Highlighted()
+    {
+        ScaleUp();
+
+    }
+    public override void DeHighlighted()
+    {
+        ScaleDown();
+
+    }
+
+
+
     private void UpdateUIColor(bool isColorEnhenced)
     {
         if (isColorEnhenced)
@@ -102,29 +95,12 @@ public class UIButton : MonoBehaviour
         GameManager.instance.OnContrastChanged -= HandleContrastChange;
     }
 
-    private void Update()
-    {
-        if (isCharging)
-        {
-            if (DynamicInputManager.timePressed < DynamicInputManager.HoldTime)
-                progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
-        }
-        else {
-
-            //提示已经充能完毕
-        }
-    }
     public void ChangePanel(){
-
-
         ButtonParent.GetComponent<UIContainer>().GoInvisible();
-      //  ButtonParent.GetComponent<UIContainer>().GoUp();
         childrenPanel.SetActive(true);
-       // childrenPanel.GetComponent<UIContainer>().SetPositionDown(ButtonParent.GetComponent<UIContainer>().GetRectTransform());
         childrenPanel.GetComponent<UIContainer>().GoVisible();
-       // childrenPanel.GetComponent<UIContainer>().GoUp();
         if (GameManager.currentButton != null)
-            GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+            GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = GetFirstActiveChild(childrenPanel).gameObject;
         if (GameManager.currentButton.GetComponent<UIContainer>())
         {
@@ -134,7 +110,7 @@ public class UIButton : MonoBehaviour
 
         }
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         GameObject.Find("Background Panel").GetComponent<TutorialManager>().NextStep();
         if (GameManager.isTTSOn && !DynamicInputManager.isTutorialMove)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
@@ -158,7 +134,7 @@ public class UIButton : MonoBehaviour
         childrenPanel.GetComponent<UIContainer>().GoVisible();
         childrenPanel.GetComponent<UIContainer>().GoUp();
         if (GameManager.currentButton!=null) 
-        GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+        GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton =  GetFirstActiveChild(childrenPanel).gameObject;
         if (GameManager.currentButton.GetComponent<UIContainer>())
         {
@@ -168,7 +144,7 @@ public class UIButton : MonoBehaviour
             
         }
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
@@ -182,10 +158,10 @@ public class UIButton : MonoBehaviour
         fatherPanel.SetActive(true);
         fatherPanel.GetComponent<UIContainer>().GoDown();
         fatherPanel.GetComponent<UIContainer>().GoVisible();
-        GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+        GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = fatherPanel.transform.GetChild(0).gameObject;
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
@@ -213,9 +189,6 @@ public class UIButton : MonoBehaviour
     {
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
-//            Debug.Log(this.gameObject.name + "缩小");
-            // 当按钮不再被选中时缩小
-            //transform.DOKill(); // 停止所有DOTween动画
             transform.DOScale(originalScale, transitionDuration); // 开始缩小动画
             if (GameIcon)
             {
@@ -228,32 +201,7 @@ public class UIButton : MonoBehaviour
         }
     }
 
-    public void BeginCharge()
-    {
-
-        if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
-        {
-           // Debug.Log("开始震动");
-            progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
-            // this.GetComponent<RectTransform>().DOShakeScale(DynamicInputManager.HoldTime - DynamicInputManager.timePressed, 0.1f, 10, 90, true); // 开始抖动
-        }
-        else if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.SettingHoldingTime) {
-            progressCircle.fillAmount = DynamicInputManager.timePressed / 0.5f;
-        }
-    }
-
-    public void CancelCharge() {
-        if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
-        {
-            Debug.Log("停止震动");
-            progressCircle.fillAmount = 0;
-            // completeIndicator.SetActive(false);
-            //this.GetComponent<RectTransform>().DOKill(); // 停止抖动
-            //this.GetComponent<RectTransform>().localScale = Vector3.one; // 重置按钮缩放
-        }
-
-    }
-
+  
     public void Recenter() {
         // xROrigin = GameObject.Find("XR Origin").GetComponent<XROrigin>();
         xROrigin.MoveCameraToWorldLocation(GameManager.playerOriginTransform.position);
@@ -261,18 +209,10 @@ public class UIButton : MonoBehaviour
         //  Debug.Log("chongxinjiaozhun");
 
     }
-    public void AnimateButtonDown()
-    {
-        Debug.Log("按钮按下");
-        GetComponent<RectTransform>().anchoredPosition = new Vector2(initialPosition.x, initialPosition.y - moveDistance);
-    }
+  
 
     // 按钮释放时调用此方法
-    public void AnimateButtonUp()
-    {
-        Debug.Log("按钮返回");
-        GetComponent<RectTransform>().anchoredPosition = initialPosition;
-    }
+ 
 
     public void ACCBrowseChildren()
     {
@@ -285,11 +225,11 @@ public class UIButton : MonoBehaviour
         childrenPanel.GetComponent<UIContainer>().GoVisible();
         //childrenPanel.GetComponent<UIContainer>().GoLeft();
         if (GameManager.currentButton != null)
-            GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+            GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = childrenPanel.transform.GetChild(0).gameObject;
       
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
@@ -305,10 +245,10 @@ public class UIButton : MonoBehaviour
         fatherPanel.SetActive(true);
         //fatherPanel.GetComponent<UIContainer>().GoRight();
         fatherPanel.GetComponent<UIContainer>().GoVisible();
-        GameManager.currentButton.GetComponent<UIButton>().ScaleDown();
+        GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = fatherPanel.transform.GetChild(0).gameObject;
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-        GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+        GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
@@ -382,21 +322,11 @@ public class UIButton : MonoBehaviour
         
         GameManager.CurrentPanel = GameManager.CurrentPanel.nextContainer;
         NextButton = GameManager.CurrentPanel.transform.GetChild(0).gameObject;
-        LastButton.GetComponent<UIButton>().LastButton = GameManager.CurrentPanel.transform.GetChild(GameManager.CurrentPanel.transform.childCount-1).gameObject;
+        LastButton.GetComponent<BaseButton>().LastButton = GameManager.CurrentPanel.transform.GetChild(GameManager.CurrentPanel.transform.childCount-1).gameObject;
 
     }
 
-    public Transform GetFirstActiveChild(GameObject parent)
-    {
-        foreach (Transform child in parent.transform)
-        {
-            if (child.gameObject.activeSelf)
-            {
-                return child;
-            }
-        }
-        return null; // Return null if no active child is found.
-    }
+  
 
     public void ContrastSwitch() {
         Debug.Log("切换对比度");

@@ -149,19 +149,19 @@ public class GameManager : MonoBehaviour
         DynamicInputManager.isGameMode = false;
         Debug.Log("需要储存的按钮为：" + currentButton);
         RecenterButtonBuffers.Add(currentButton.gameObject);
-        // currentButton.GetComponent<UIButton>().ScaleDown();
+        // currentButton.GetComponent<BaseButton>().DeHighlighted();
         currentButton = button;
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         Debug.Log("设置完之后的当前按钮为：" + currentButton);
-        currentButton.GetComponent<UIButton>().ScaleUp();
+        currentButton.GetComponent<BaseButton>().Highlighted();
         //GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (isTTSOn)
             TTCControler.GetComponent<OvertoneManager>().ReadText();
-        // currentButton.GetComponent<UIButton>().ScaleUp();
+        // currentButton.GetComponent<BaseButton>().Highlighted();
     }
     public static void ReleaseBuffer()
     {
-        //currentButton.GetComponent<UIButton>().ScaleDown();
+        currentButton.GetComponent<BaseButton>().DeHighlighted();
         if (RecenterButtonBuffers.Count > 0)
         {
             currentButton = RecenterButtonBuffers[RecenterButtonBuffers.Count - 1];
@@ -183,14 +183,14 @@ public class GameManager : MonoBehaviour
         else {
             EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
             Debug.Log("当前选择：" + EventSystem.current.currentSelectedGameObject.name);
-            currentButton.GetComponent<UIButton>().ScaleUp();
+            currentButton.GetComponent<BaseButton>().Highlighted();
         }
 
         if (isTTSOn)
             TTCControler.GetComponent<OvertoneManager>().ReadText();
         ////  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         //  OvertoneManager.instance.ReadText();
-        // currentButton.GetComponent<UIButton>().ScaleUp();
+        // currentButton.GetComponent<BaseButton>().Highlighted();
     }
 
     public static void SwitchNarrator(){

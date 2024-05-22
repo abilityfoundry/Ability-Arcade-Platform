@@ -12,7 +12,7 @@ using UnityEngine.EventSystems;
 public class OneButtonController : MonoBehaviour
 {
 
-    
+    /*
     [SerializeField]
     InputActionReference inputActionReference_OneButtonPressed, inputActionReference_OneButtonReleased;
     public float HoldTime;
@@ -121,4 +121,5 @@ public class OneButtonController : MonoBehaviour
     void SelectButton() {
         GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
     }
+    */
 }

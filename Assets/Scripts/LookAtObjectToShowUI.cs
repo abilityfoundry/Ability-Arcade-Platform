@@ -124,7 +124,7 @@ public class LookAtObjectToShowUI : MonoBehaviour
     public GameObject FindFirstActiveButton(GameObject parent)
     {
         // 检查当前物体是否处于激活状态且有UIButton组件
-        if (parent.activeInHierarchy && parent.GetComponent<UIButton>() != null)
+        if (parent.activeInHierarchy && parent.GetComponent<BaseButton>() != null)
         {
             return parent;
         }

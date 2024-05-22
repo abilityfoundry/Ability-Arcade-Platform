@@ -10,9 +10,12 @@ public class AnimationFinish : MonoBehaviour
     public void ClickButton() {
         Debug.Log("动画完成");
         fatherButton.GetComponent<Button>().onClick.Invoke();
-        if (fatherButton.GetComponent<UIButton>())
+        if (fatherButton.GetComponent<BaseButton>())
         {
-            fatherButton.GetComponent<UIButton>().ScaleDown();
+            if (fatherButton.GetComponent<UIButton>()) {
+                fatherButton.GetComponent<UIButton>().DeHighlighted();
+            }
+           
         }
        
         this.GetComponent<Animator>().enabled = false;

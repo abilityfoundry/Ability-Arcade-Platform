@@ -53,12 +53,12 @@ namespace LeastSquares.Overtone
             if (samples == null)
             {
                 Debug.LogError("Samples list is null");
-                return null; // 或者采取其他适当的错误处理措施
+                return null; // 或者采取其他适当的错误处理措施c
             }
 
             if (result == null)
             {
-                Debug.LogError("Result object is null");
+//                Debug.LogError("Result object is null");
                 return null; // 或者采取其他适当的错误处理措施
             }
             return MakeClip(text, new TTSResult
