@@ -18,22 +18,7 @@ public class UIButton : BaseButton
     //  private Color defaultImageColor;
     //  public Color highContrastTextColor = Color.black; // 示例颜色
     //  public Color highContrastImageColor = Color.white; // 示例颜色
-    private void Awake()
-    {
-        if(this.transform.Find("HoldIndicator"))
-        {
-            HoldIndicator = this.transform.Find("HoldIndicator").gameObject;
-        }
-        
-        if (HoldIndicator)
-        {
-            progressCircle = HoldIndicator.GetComponent<Image>();
-        }
-
-        ButtonParent = this.transform.parent.gameObject;
-        originalScale = transform.localScale;
-        initialPosition = GetComponent<RectTransform>().anchoredPosition;
-    }
+    
     private void Start()
     {
 
@@ -44,18 +29,7 @@ public class UIButton : BaseButton
     }
   
 
-    private void Update()
-    {
-        if (isCharging)
-        {
-            if (DynamicInputManager.timePressed < DynamicInputManager.HoldTime)
-                progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
-        }
-        else {
-
-            //提示已经充能完毕
-        }
-    }
+    
 
     public override void Highlighted()
     {

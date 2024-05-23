@@ -34,18 +34,18 @@ public class RecenterCheck : MonoBehaviour
         Timer = 0;
         if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.DualButtonHolding)
         {
-            firstHUDButton.GetComponent<UIButton>().tag = "Recenter";
+            firstHUDButton.GetComponent<BaseButton>().tag = "Recenter";
         }
         else if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.SingleButtonHolding) {
-            firstHUDButton.GetComponent<UIButton>().tag = "Recenter";
+            firstHUDButton.GetComponent<BaseButton>().tag = "Recenter";
         }
         else if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.DualButtonLite)
         {
-            firstHUDButton.GetComponent<UIButton>().tag = "Recenter";
+            firstHUDButton.GetComponent<BaseButton>().tag = "Recenter";
         }
         else if (DynamicInputManager.instance.currentInputMode == DynamicInputManager.InputMode.SingleButtonLite)
         {
-            firstHUDButton.GetComponent<UIButton>().tag = "Recenter";
+            firstHUDButton.GetComponent<BaseButton>().tag = "Recenter";
         }
         // RecenterReminder = this.GetComponent<TextMeshProUGUI>();
     }

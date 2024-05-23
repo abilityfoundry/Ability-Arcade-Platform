@@ -5,14 +5,14 @@ using UnityEngine.UI;
 using TMPro;
 public class InfoPanelUpdate : MonoBehaviour
 {
-    public UIButton uIButton;
+    public BaseButton uIButton;
     public TextMeshProUGUI Title,PotTalk;
     public Image itemImage, backgroud;
     public Sprite empty, pot;
     
     void Start()
     {
-        uIButton = this.GetComponent<UIButton>();
+        uIButton = this.GetComponent<BaseButton>();
 
     }
     

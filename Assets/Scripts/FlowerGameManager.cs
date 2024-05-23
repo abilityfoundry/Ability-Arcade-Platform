@@ -103,7 +103,7 @@ public class FlowerGameManager : MonoBehaviour
         else
         {
             GameManager.currentButton = FinishPanel.transform.Find("NextLevel").gameObject;
-            GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+            GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         }
     }
     public void LoadLevel(int levelIndex)

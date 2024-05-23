@@ -291,7 +291,7 @@ public class MusicManager : MonoBehaviour
         }
         else {
             GameManager.currentButton = completionPanel.transform.Find("NextLevel").gameObject;
-            GameManager.currentButton.GetComponent<UIButton>().ScaleUp();
+            GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         }
      //   Debug.Log("进入选项界面"+DynamicInputManager.isOneTapMode);
     }
