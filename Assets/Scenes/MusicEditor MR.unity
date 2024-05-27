@@ -2978,6 +2978,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 920807852}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Quit this game
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -2985,15 +2986,14 @@ MonoBehaviour:
   LastButton: {fileID: 2124692483}
   NextButton: {fileID: 1401682436}
   HoldIndicator: {fileID: 627307661}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &34192880
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7355,6 +7355,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1621860378}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Little Star
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -7362,15 +7363,14 @@ MonoBehaviour:
   LastButton: {fileID: 2061796350}
   NextButton: {fileID: 1056779910}
   HoldIndicator: {fileID: 921004810}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &105579754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17198,6 +17198,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 694591140}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Amazing Grace
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -17205,15 +17206,14 @@ MonoBehaviour:
   LastButton: {fileID: 1920777802}
   NextButton: {fileID: 2068768700}
   HoldIndicator: {fileID: 1649705555}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &274713308
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28462,6 +28462,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1599837510}
   img: {fileID: 2097022010}
+  bgImage: {fileID: 0}
   tag: Press the button at the correct time to squeeze out the juice
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -28469,15 +28470,14 @@ MonoBehaviour:
   LastButton: {fileID: 0}
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 1920711932}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &380085197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39811,7 +39811,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3345617110142856683, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.x
@@ -39941,6 +39941,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7279349355217612372, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -21.17
+      objectReference: {fileID: 0}
+    - target: {fileID: 7279349355217612372, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -0
+      objectReference: {fileID: 0}
     - target: {fileID: 7424080643743304723, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0
@@ -39974,13 +39982,13 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
 --- !u!114 &552008020 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8377272610712129497, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+  m_CorrespondingSourceObject: {fileID: 248807011820276747, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
   m_PrefabInstance: {fileID: 552008019}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4f0669ecb5dc42dd8a719ab2228f9ae, type: 3}
+  m_Script: {fileID: 11500000, guid: c2e455161ade5498dbee6b0e3b0db942, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &552008021 stripped
@@ -54453,6 +54461,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1979198323}
   img: {fileID: 824993988}
+  bgImage: {fileID: 0}
   tag: Levels
   childrenPanel: {fileID: 28343946}
   fatherPanel: {fileID: 0}
@@ -54460,15 +54469,14 @@ MonoBehaviour:
   LastButton: {fileID: 1819432225}
   NextButton: {fileID: 1771027277}
   HoldIndicator: {fileID: 1709679946}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &824993988
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60360,6 +60368,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 122071702}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Intro Level
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -60367,15 +60376,14 @@ MonoBehaviour:
   LastButton: {fileID: 1920777802}
   NextButton: {fileID: 1331144570}
   HoldIndicator: {fileID: 1707657471}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &905114100
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65703,6 +65711,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1654664741}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Return
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 745404637}
@@ -65710,15 +65719,14 @@ MonoBehaviour:
   LastButton: {fileID: 1056779910}
   NextButton: {fileID: 1412863707}
   HoldIndicator: {fileID: 2092245119}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &991525731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74214,6 +74222,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 436602475}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Amazing Grace
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -74221,15 +74230,14 @@ MonoBehaviour:
   LastButton: {fileID: 105579751}
   NextButton: {fileID: 991525727}
   HoldIndicator: {fileID: 1616425428}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1056779913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87859,6 +87867,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 260211652}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Replay this level
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -87866,15 +87875,14 @@ MonoBehaviour:
   LastButton: {fileID: 1401682436}
   NextButton: {fileID: 2124692483}
   HoldIndicator: {fileID: 55906935}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1283203276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91284,6 +91292,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 362564428}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: London Bridge
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -91291,15 +91300,14 @@ MonoBehaviour:
   LastButton: {fileID: 905114097}
   NextButton: {fileID: 1820418242}
   HoldIndicator: {fileID: 1947964307}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1331144573
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92295,6 +92303,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1666300563}
   img: {fileID: 1956465941}
+  bgImage: {fileID: 0}
   tag: Quit Game
   childrenPanel: {fileID: 552008021}
   fatherPanel: {fileID: 0}
@@ -92302,15 +92311,14 @@ MonoBehaviour:
   LastButton: {fileID: 1715979415}
   NextButton: {fileID: 552008023}
   HoldIndicator: {fileID: 445105433}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1351300335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -94246,6 +94254,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 968241127}
   img: {fileID: 1377698370}
+  bgImage: {fileID: 0}
   tag: Next Level
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -94253,15 +94262,14 @@ MonoBehaviour:
   LastButton: {fileID: 824993984}
   NextButton: {fileID: 1819432225}
   HoldIndicator: {fileID: 1046352480}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!1001 &1378634226
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -95879,6 +95887,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1400059085}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Next Level
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -95886,15 +95895,14 @@ MonoBehaviour:
   LastButton: {fileID: 2124692483}
   NextButton: {fileID: 1283203273}
   HoldIndicator: {fileID: 1777777508}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1401682439
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97305,6 +97313,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1549302533}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Intro Level
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -97312,15 +97321,14 @@ MonoBehaviour:
   LastButton: {fileID: 105579751}
   NextButton: {fileID: 1650922965}
   HoldIndicator: {fileID: 30794490}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1412863710
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111076,6 +111084,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1924433307}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: London Bridge
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -111083,15 +111092,14 @@ MonoBehaviour:
   LastButton: {fileID: 1412863707}
   NextButton: {fileID: 2061796350}
   HoldIndicator: {fileID: 307513669}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1650922968
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -114904,6 +114912,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1764680667}
   img: {fileID: 795433662}
+  bgImage: {fileID: 0}
   tag: Change Difficulty
   childrenPanel: {fileID: 552008021}
   fatherPanel: {fileID: 0}
@@ -114911,15 +114920,14 @@ MonoBehaviour:
   LastButton: {fileID: 552008024}
   NextButton: {fileID: 1351300332}
   HoldIndicator: {fileID: 519435849}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1715979419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118656,6 +118664,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 2117416459}
   img: {fileID: 1771027281}
+  bgImage: {fileID: 0}
   tag: Quit this game
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -118663,15 +118672,14 @@ MonoBehaviour:
   LastButton: {fileID: 824993984}
   NextButton: {fileID: 1377698368}
   HoldIndicator: {fileID: 730033640}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1771027281
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -126964,6 +126972,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 15758927}
   img: {fileID: 1819432228}
+  bgImage: {fileID: 0}
   tag: Replay this level
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -126971,15 +126980,14 @@ MonoBehaviour:
   LastButton: {fileID: 1377698368}
   NextButton: {fileID: 824993984}
   HoldIndicator: {fileID: 879194128}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1819432228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127130,6 +127138,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1026801782}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Do Re Mi
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -127137,15 +127146,14 @@ MonoBehaviour:
   LastButton: {fileID: 1331144570}
   NextButton: {fileID: 1920777802}
   HoldIndicator: {fileID: 1328403101}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1820418245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133151,6 +133159,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1886872004}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Little Star
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -133158,15 +133167,14 @@ MonoBehaviour:
   LastButton: {fileID: 1820418242}
   NextButton: {fileID: 274713305}
   HoldIndicator: {fileID: 1407464354}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1920777805
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -141672,6 +141680,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 480393627}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Do Re Mi
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -141679,15 +141688,14 @@ MonoBehaviour:
   LastButton: {fileID: 1650922965}
   NextButton: {fileID: 105579751}
   HoldIndicator: {fileID: 282943290}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &2061796353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142309,6 +142317,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1423425690}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Return
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 636761051}
@@ -142316,15 +142325,14 @@ MonoBehaviour:
   LastButton: {fileID: 274713305}
   NextButton: {fileID: 905114097}
   HoldIndicator: {fileID: 1093786892}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &2068768704
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -146110,6 +146118,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1322144508}
   img: {fileID: 0}
+  bgImage: {fileID: 0}
   tag: Levels
   childrenPanel: {fileID: 2027681234}
   fatherPanel: {fileID: 0}
@@ -146117,15 +146126,14 @@ MonoBehaviour:
   LastButton: {fileID: 1283203273}
   NextButton: {fileID: 34192876}
   HoldIndicator: {fileID: 1430871818}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &2124692486
 MonoBehaviour:
   m_ObjectHideFlags: 0

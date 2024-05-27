@@ -655,6 +655,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1846313606}
   img: {fileID: 113916161}
+  bgImage: {fileID: 0}
   tag: Lower Height
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -662,17 +663,14 @@ MonoBehaviour:
   LastButton: {fileID: 1457787978}
   NextButton: {fileID: 2093762545}
   HoldIndicator: {fileID: 1087533867}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &199248858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1975,6 +1973,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 474340055}
   img: {fileID: 1498697712}
+  bgImage: {fileID: 0}
   tag: Exit
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -1982,17 +1981,14 @@ MonoBehaviour:
   LastButton: {fileID: 1658149474}
   NextButton: {fileID: 1457787978}
   HoldIndicator: {fileID: 660648534}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &815444847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2253,6 +2249,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1892628099}
   img: {fileID: 55694906}
+  bgImage: {fileID: 0}
   tag: High Contrast Mode
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -2260,17 +2257,14 @@ MonoBehaviour:
   LastButton: {fileID: 1030530486}
   NextButton: {fileID: 1658149474}
   HoldIndicator: {fileID: 149604645}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1030530488
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2764,6 +2758,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db4b68daa7d70457d96fa7b99638e974, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  gameData:
+    UserName: 
+    saveDate: 
+    MusicGameLevel: 0
+    MusicGameSequence: 
+    MusicGameInterval: []
+    MusicLevelVariant: 0
+    FlowerGameLevel: 0
+    primaryDevice: 
+    secondaryDevice: 
+    CanPerformHoldAction: 0
+    HoldTime: 0
+    tapDuration: 0
+    isTTSOn: 0
+    isARMode: 0
+    HeightOffset: 0
+    DepthOffset: 0
+    savedInputMode: 0
+    isDesaturated: 0
+    isColorEnhenced: 0
+  saveSlots:
+  - saveSlot1.json
+  - saveSlot2.json
+  - saveSlot3.json
+  selectedSaveSlot: -1
   OvertonePrefab: {fileID: 0}
 --- !u!4 &1326981741
 Transform:
@@ -3026,6 +3045,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1681446462}
   img: {fileID: 629170652}
+  bgImage: {fileID: 0}
   tag: Raise Height
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -3033,17 +3053,14 @@ MonoBehaviour:
   LastButton: {fileID: 815444844}
   NextButton: {fileID: 199248856}
   HoldIndicator: {fileID: 1575345749}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 1467443144}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
+  GameIcon: {fileID: 1467443144}
+  xROrigin: {fileID: 0}
 --- !u!114 &1457787982
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3395,6 +3412,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 129477487}
   img: {fileID: 1611705931}
+  bgImage: {fileID: 0}
   tag: Focus Mode
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -3402,17 +3420,14 @@ MonoBehaviour:
   LastButton: {fileID: 1756142456}
   NextButton: {fileID: 1030530486}
   HoldIndicator: {fileID: 729990196}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1522961895
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4051,6 +4066,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1747397185}
   img: {fileID: 604756378}
+  bgImage: {fileID: 0}
   tag: Reposition
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -4058,17 +4074,14 @@ MonoBehaviour:
   LastButton: {fileID: 1030530486}
   NextButton: {fileID: 815444844}
   HoldIndicator: {fileID: 1777600366}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1658149477
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4505,6 +4518,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 802344536}
   img: {fileID: 1821308694}
+  bgImage: {fileID: 0}
   tag: Zoom out
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -4512,17 +4526,14 @@ MonoBehaviour:
   LastButton: {fileID: 2093762545}
   NextButton: {fileID: 1522961892}
   HoldIndicator: {fileID: 2132634937}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &1756142459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4838,7 +4849,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3345617110142856683, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4891,13 +4902,13 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
 --- !u!114 &1818713789 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8377272610712129497, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+  m_CorrespondingSourceObject: {fileID: 248807011820276747, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
   m_PrefabInstance: {fileID: 1818713788}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4f0669ecb5dc42dd8a719ab2228f9ae, type: 3}
+  m_Script: {fileID: 11500000, guid: c2e455161ade5498dbee6b0e3b0db942, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &1821308691
@@ -5531,6 +5542,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1290720773}
   img: {fileID: 1375985787}
+  bgImage: {fileID: 0}
   tag: Zoom In
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -5538,17 +5550,14 @@ MonoBehaviour:
   LastButton: {fileID: 199248856}
   NextButton: {fileID: 1756142456}
   HoldIndicator: {fileID: 1584973718}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 1163236929}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
-  highContrastTextColor: {r: 0, g: 0, b: 0, a: 1}
-  highContrastImageColor: {r: 1, g: 1, b: 1, a: 1}
+  GameIcon: {fileID: 1163236929}
+  xROrigin: {fileID: 0}
 --- !u!114 &2093762548
 MonoBehaviour:
   m_ObjectHideFlags: 0

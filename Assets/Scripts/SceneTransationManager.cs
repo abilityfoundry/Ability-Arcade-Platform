@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 public class SceneTransationManager : MonoBehaviour
 {
-    public FadeScreen fadeScreen;
+    public FadeScreenManager fadeScreen;
   
     
     public void GoToSceneIndex(int sceneIndex) {

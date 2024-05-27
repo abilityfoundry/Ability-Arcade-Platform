@@ -653,7 +653,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3345617110142856683, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalScale.x
@@ -3225,6 +3225,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 1678906369}
   img: {fileID: 1397414727}
+  bgImage: {fileID: 0}
   tag: Change Difficulty
   childrenPanel: {fileID: 113334928}
   fatherPanel: {fileID: 0}
@@ -3232,15 +3233,14 @@ MonoBehaviour:
   LastButton: {fileID: 113334931}
   NextButton: {fileID: 648708448}
   HoldIndicator: {fileID: 2020426597}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &563732944
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3973,6 +3973,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 197321773}
   img: {fileID: 708029317}
+  bgImage: {fileID: 0}
   tag: Quit Game
   childrenPanel: {fileID: 113334928}
   fatherPanel: {fileID: 0}
@@ -3980,15 +3981,14 @@ MonoBehaviour:
   LastButton: {fileID: 113334931}
   NextButton: {fileID: 113334930}
   HoldIndicator: {fileID: 2007312271}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &648708451
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5140,6 +5140,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 675963443}
   img: {fileID: 967807825}
+  bgImage: {fileID: 0}
   tag: Choose an Ingrediant and press confirm
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -5147,15 +5148,14 @@ MonoBehaviour:
   LastButton: {fileID: 0}
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 964355458}
-  CompleteIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  GameIcon: {fileID: 0}
-  xROrigin: {fileID: 0}
   progressCircle: {fileID: 0}
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  GameIcon: {fileID: 0}
+  xROrigin: {fileID: 0}
 --- !u!114 &848309596
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10836,17 +10836,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7321029070664364311, guid: 44b00c7db33473946ad48053b41e081f, type: 3}
   m_PrefabInstance: {fileID: 1791035849}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1804370159 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8377272610712129497, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
-  m_PrefabInstance: {fileID: 113334926}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4f0669ecb5dc42dd8a719ab2228f9ae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1813690376
 GameObject:
   m_ObjectHideFlags: 0
@@ -11466,6 +11455,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8209778948206908569, guid: 5062c1312f2beb14694d90a058d444e4, type: 3}
   m_PrefabInstance: {fileID: 1972330429}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1987803909 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 248807011820276747, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+  m_PrefabInstance: {fileID: 113334926}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2e455161ade5498dbee6b0e3b0db942, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2007312271
 GameObject:
   m_ObjectHideFlags: 0
@@ -11795,7 +11795,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e6602c13d07d4574be0c12794a77932, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fadeScreen: {fileID: 1804370159}
+  fadeScreen: {fileID: 1987803909}
 --- !u!4 &2047449723
 Transform:
   m_ObjectHideFlags: 0
