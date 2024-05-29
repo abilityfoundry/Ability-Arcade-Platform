@@ -3,17 +3,28 @@ using UnityEngine;
 
 public class SetupButtons : MonoBehaviour
 {
+    public List<Transform> SuffixButtons = new List<Transform>();
+    public List<Transform> PrefixButtons = new List<Transform>();
+
     void Start()
     {
         // 获取所有ContentPanel下的子对象
         Transform[] children = GetComponentsInChildren<Transform>();
 
-        // 创建一个列表来存储所有UIButton组件
+        // 创建一个列表来存储所有Transform组件
+        List<Transform> allButtons = new List<Transform>();
+
+        // 添加PrefixButtons, children, SuffixButtons到allButtons列表中
+        allButtons.AddRange(PrefixButtons);
+        allButtons.AddRange(children);
+        allButtons.AddRange(SuffixButtons);
+
+        // 创建一个列表来存储所有BaseButton组件
         List<BaseButton> buttons = new List<BaseButton>();
 
-        foreach (Transform child in children)
+        foreach (Transform child in allButtons)
         {
-            // 检查子对象是否有UIButton组件
+            // 检查子对象是否有BaseButton组件
             BaseButton button = child.GetComponent<BaseButton>();
             if (button != null)
             {

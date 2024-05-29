@@ -6,18 +6,34 @@ using TMPro;
 
 public class AACSideOptionButton : BaseButton
 {
+
   
+    public Color normalBgColor, highlightedBgColor,normalTextColor, highlightedTextColor;
+    public GameObject parentButton;
+  
+
     public override void Highlighted()
     {
-        BonusElement.SetActive(true);
-
-       
-        Debug.Log(gameObject.name + "的下划线状态：" + BonusElement.activeSelf);
+        SetBgColor(highlightedBgColor);
+        txt.color = highlightedTextColor;
     }
 
     public override void DeHighlighted()
     {
-        BonusElement.SetActive(false);
+        SetBgColor(normalBgColor);
+        txt.color = normalTextColor;
+    }
+
+    private void SetBgColor(Color color)
+    {
+        if (bgImage != null)
+        {
+            bgImage.color = color;
+        }
+        else
+        {
+            Debug.LogWarning("bgImage is not set or not an Image component.");
+        }
     }
 
 }

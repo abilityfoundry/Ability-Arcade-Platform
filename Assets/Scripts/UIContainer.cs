@@ -11,6 +11,7 @@ public class UIContainer : MonoBehaviour
     private List<UIElementData> uiElementDatas = new List<UIElementData>();
     private Animator anim;
     public UIContainer nextContainer;
+
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
@@ -25,13 +26,15 @@ public class UIContainer : MonoBehaviour
 
     private void Update()
     {
-        UpdateAlphas();
+       UpdateAlphas();
     }
-    public RectTransform GetRectTransform() {
 
+    public RectTransform GetRectTransform()
+    {
         return rectTransform;
     }
-    private void UpdateAlphas()
+
+    public void UpdateAlphas()
     {
         foreach (var data in uiElementDatas)
         {
@@ -40,7 +43,7 @@ public class UIContainer : MonoBehaviour
             data.graphic.color = color;
         }
     }
-   
+
     public void GoUp()
     {
         StartCoroutine(Move(new Vector2(0f, 5f), 0.5f));
@@ -50,6 +53,7 @@ public class UIContainer : MonoBehaviour
     {
         StartCoroutine(Move(new Vector2(0f, -5f), 0.5f));
     }
+
     public void GoLeft()
     {
         StartCoroutine(Move(new Vector2(-11f, 0f), 0.5f));
@@ -59,14 +63,14 @@ public class UIContainer : MonoBehaviour
     {
         StartCoroutine(Move(new Vector2(11f, 0f), 0.5f));
     }
-    public void SetPositionUp(RectTransform rt) {
 
-        this.rectTransform.anchoredPosition = rt.anchoredPosition + new Vector2(0f,5f);
+    public void SetPositionUp(RectTransform rt)
+    {
+        this.rectTransform.anchoredPosition = rt.anchoredPosition + new Vector2(0f, 5f);
     }
 
     public void SetPositionDown(RectTransform rt)
     {
-
         this.rectTransform.anchoredPosition = rt.anchoredPosition + new Vector2(0f, -5f);
     }
 
@@ -77,24 +81,15 @@ public class UIContainer : MonoBehaviour
 
         float elapsedTime = 0f;
         DynamicInputManager.instance.isAnimating = true;
-      //  DynamicInputManager.instance.controls.DynamicControls.PrimaryAction.Disable();
-      //  DynamicInputManager.instance.controls.DynamicControls.SecondaryAction.Disable();
         while (elapsedTime < duration)
         {
             rectTransform.anchoredPosition = Vector2.Lerp(initialPosition, targetPosition, elapsedTime / duration);
             elapsedTime += Time.deltaTime;
             yield return null;
         }
-        //  DynamicInputManager.instance.controls.DynamicControls.PrimaryAction.Enable();
         DynamicInputManager.instance.isAnimating = false;
-            rectTransform.anchoredPosition = targetPosition;
+        rectTransform.anchoredPosition = targetPosition;
     }
-    
- 
-
-
-   
- 
 
     public void GoInvisible()
     {
@@ -103,8 +98,7 @@ public class UIContainer : MonoBehaviour
 
     public void GoVisible()
     {
-        alpha = 0f;               
-       
+        alpha = 0f;
         StartCoroutine(FadeToAlpha(1f));
     }
 

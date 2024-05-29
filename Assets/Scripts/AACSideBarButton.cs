@@ -1,39 +1,55 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
 public class AACSideBarButton : BaseButton
 {
     public GameObject TargetPanelBackground;
     public GameObject TargetPanel;
+    public Color normalBgColor, highlightedBgColor;
+   
+    void Start()
+    {
+        bgImage = GetComponent<Image>();
+    }
+
     public override void Highlighted()
     {
-        BonusElement.SetActive(true);
-       
+        SetBgColor(highlightedBgColor);
         UpdatePanel();
-        Debug.Log(gameObject.name + "的下划线状态：" + BonusElement.activeSelf);
     }
 
     public override void DeHighlighted()
     {
-        BonusElement.SetActive(false);
+        SetBgColor(normalBgColor);
     }
 
-    public void UpdatePanel() {
+    private void SetBgColor(Color color)
+    {
+        if (bgImage != null)
+        {
+            bgImage.color = color;
+        }
+        else
+        {
+            Debug.LogWarning("bgImage is not set or not an Image component.");
+        }
+    }
+
+    public void UpdatePanel()
+    {
         Debug.Log("更新内容");
         TargetPanelBackground.GetComponent<AACPanelManager>().SwitchToPanel(TargetPanel.GetComponent<UIContainer>());
+        TargetPanelBackground.GetComponent<AACPanelManager>().leftHighlightedButton = this.gameObject;
     }
 
-    public void GoPanel() {
-
-        
-       
+    public void GoPanel()
+    {
         GameManager.currentButton = GetFirstActiveChild(TargetPanel).gameObject;
-        Debug.Log("进入对应Panel，当前按钮为"+GameManager.currentButton.name);
+        Debug.Log("进入对应Panel，当前按钮为" + GameManager.currentButton.name);
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-       
+
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
     }

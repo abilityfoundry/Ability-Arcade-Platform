@@ -308,7 +308,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -378,8 +378,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 0.1, y: 0}
-  m_SizeDelta: {x: 0.4, y: 0.4}
+  m_AnchoredPosition: {x: 0.3, y: 0}
+  m_SizeDelta: {x: 0.3, y: 0.3}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &5772277305206305969
 CanvasRenderer:
@@ -558,7 +558,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txt: {fileID: 3702827360418932520}
   img: {fileID: 7655808514622077440}
-  bgImage: {fileID: 0}
+  bgImage: {fileID: 5667046905231765049}
   tag: 
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
@@ -574,3 +574,5 @@ MonoBehaviour:
   isCharging: 0
   TargetPanelBackground: {fileID: 0}
   TargetPanel: {fileID: 0}
+  normalBgColor: {r: 1, g: 1, b: 1, a: 0}
+  highlightedBgColor: {r: 0.34117648, g: 0.29803923, b: 0.8352942, a: 1}

@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 public class AACPanelManager : MonoBehaviour
 {
     public UIContainer currentContainer;
+    public GameObject leftHighlightedButton;
     public void SwitchToPanel(UIContainer targetContainer)
     {
         if (currentContainer == targetContainer)
