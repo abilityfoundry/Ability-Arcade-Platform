@@ -73,7 +73,7 @@ MonoBehaviour:
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
-  m_FillAmount: 1
+  m_FillAmount: 0
   m_FillClockwise: 1
   m_FillOrigin: 2
   m_UseSpriteMesh: 0
@@ -111,7 +111,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1d0ffa690bba4470a501c2586d27a6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fatherButton: {fileID: 0}
+  fatherButton: {fileID: 9045747265115959337}
 --- !u!223 &7499316109091213735
 Canvas:
   m_ObjectHideFlags: 0
@@ -543,7 +543,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5667046905231765049}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 6055704428485522057}
+        m_TargetAssemblyTypeName: AACSideBarButton, Assembly-CSharp
+        m_MethodName: GoPanel
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &6055704428485522057
 MonoBehaviour:
   m_ObjectHideFlags: 0

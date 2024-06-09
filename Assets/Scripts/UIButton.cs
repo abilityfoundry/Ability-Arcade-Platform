@@ -110,6 +110,7 @@ public class UIButton : BaseButton
         if (GameManager.currentButton!=null) 
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton =  GetFirstActiveChild(childrenPanel).gameObject;
+        GameManager.CurrentPanel = GameManager.currentButton.GetComponent<BaseButton>().ButtonParent.GetComponent<UIContainer>();
         if (GameManager.currentButton.GetComponent<UIContainer>())
         {
             Debug.Log("不是Button，进入下一层");
@@ -132,8 +133,10 @@ public class UIButton : BaseButton
         fatherPanel.SetActive(true);
         fatherPanel.GetComponent<UIContainer>().GoDown();
         fatherPanel.GetComponent<UIContainer>().GoVisible();
+       
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = fatherPanel.transform.GetChild(0).gameObject;
+        GameManager.CurrentPanel = GameManager.currentButton.GetComponent<BaseButton>().ButtonParent.GetComponent<UIContainer>();
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();

@@ -310,9 +310,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: AACSideBarButton, Assembly-CSharp
-        m_MethodName: GoPanel
+      - m_Target: {fileID: 5852758571870080449}
+        m_TargetAssemblyTypeName: AACSideOptionButton, Assembly-CSharp
+        m_MethodName: GoSend
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -354,6 +354,7 @@ MonoBehaviour:
   highlightedBgColor: {r: 0.50980395, g: 0.94117653, b: 0.8352942, a: 1}
   normalTextColor: {r: 1, g: 1, b: 1, a: 0}
   highlightedTextColor: {r: 0, g: 0, b: 0, a: 1}
+  parentButton: {fileID: 0}
 --- !u!1 &7402019359474024670
 GameObject:
   m_ObjectHideFlags: 0

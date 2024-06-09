@@ -1,0 +1,209 @@
+{
+    "categories": [
+        {
+            "name": "Food",
+            "options": [
+                {
+                    "name": "Yogurt",
+                    "subOptions": [
+                        {
+                            "name": "Plain",
+                            "subOptions": [],
+                            "addOns": [
+                                {"name": "Extra sugar"},
+                                {"name": "No sugar"}
+                            ]
+                        },
+                        {
+                            "name": "Greek",
+                            "subOptions": [],
+                            "addOns": [
+                                {"name": "Honey"},
+                                {"name": "Fruit"}
+                            ]
+                        },
+                        {
+                            "name": "Strawberry",
+                            "subOptions": [],
+                            "addOns": [
+                                {"name": "Extra sugar"},
+                                {"name": "No sugar"}
+                            ]
+                        }
+                    ],
+                    "addOns": []
+                },
+                {
+                    "name": "Burger",
+                    "subOptions": [
+                        {
+                            "name": "Cheese Burger",
+                            "subOptions": [],
+                            "addOns": [
+                                {"name": "Extra cheese"},
+                                {"name": "No pickles"}
+                            ]
+                        },
+                        {
+                            "name": "Bacon Burger",
+                            "subOptions": [],
+                            "addOns": [
+                                {"name": "Extra bacon"},
+                                {"name": "No onions"}
+                            ]
+                        },
+                        {
+                            "name": "Veggie Burger",
+                            "subOptions": [],
+                            "addOns": [
+                                {"name": "Extra avocado"},
+                                {"name": "No mayo"}
+                            ]
+                        }
+                    ],
+                    "addOns": []
+                },
+                {
+                    "name": "Pizza",
+                    "subOptions": [
+                        {
+                            "name": "Pepperoni",
+                            "subOptions": [],
+                            "addOns": [
+                                {"name": "Extra pepperoni"},
+                                {"name": "No cheese"}
+                            ]
+                        },
+                        {
+                            "name": "Margherita",
+                            "subOptions": [],
+                            "addOns": [
+                                {"name": "Extra basil"},
+                                {"name": "No garlic"}
+                            ]
+                        },
+                        {
+                            "name": "BBQ Chicken",
+                            "subOptions": [],
+                            "addOns": [
+                                {"name": "Extra BBQ sauce"},
+                                {"name": "No onions"}
+                            ]
+                        }
+                    ],
+                    "addOns": []
+                }
+            ]
+        },
+        {
+            "name": "Medication",
+            "options": [
+                {
+                    "name": "Aspirin",
+                    "subOptions": [],
+                    "addOns": [
+                        {"name": "Extra dose"},
+                        {"name": "No caffeine"}
+                    ]
+                },
+                {
+                    "name": "Ibuprofen",
+                    "subOptions": [],
+                    "addOns": [
+                        {"name": "Extra dose"},
+                        {"name": "No alcohol"}
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Play",
+            "options": [
+                {
+                    "name": "Football",
+                    "subOptions": [],
+                    "addOns": []
+                },
+                {
+                    "name": "Basketball",
+                    "subOptions": [],
+                    "addOns": []
+                }
+            ]
+        },
+        {
+            "name": "Personal Care",
+            "options": [
+                {
+                    "name": "Shampoo",
+                    "subOptions": [
+                        {
+                            "name": "Anti-Dandruff",
+                            "subOptions": [],
+                            "addOns": []
+                        },
+                        {
+                            "name": "Moisturizing",
+                            "subOptions": [],
+                            "addOns": []
+                        }
+                    ],
+                    "addOns": []
+                },
+                {
+                    "name": "Toothpaste",
+                    "subOptions": [
+                        {
+                            "name": "Whitening",
+                            "subOptions": [],
+                            "addOns": []
+                        },
+                        {
+                            "name": "Sensitive",
+                            "subOptions": [],
+                            "addOns": []
+                        }
+                    ],
+                    "addOns": []
+                }
+            ]
+        },
+        {
+            "name": "Daily Routines",
+            "options": [
+                {
+                    "name": "Morning",
+                    "subOptions": [
+                        {
+                            "name": "Breakfast",
+                            "subOptions": [],
+                            "addOns": []
+                        },
+                        {
+                            "name": "Exercise",
+                            "subOptions": [],
+                            "addOns": []
+                        }
+                    ],
+                    "addOns": []
+                },
+                {
+                    "name": "Evening",
+                    "subOptions": [
+                        {
+                            "name": "Dinner",
+                            "subOptions": [],
+                            "addOns": []
+                        },
+                        {
+                            "name": "Reading",
+                            "subOptions": [],
+                            "addOns": []
+                        }
+                    ],
+                    "addOns": []
+                }
+            ]
+        }
+    ]
+}

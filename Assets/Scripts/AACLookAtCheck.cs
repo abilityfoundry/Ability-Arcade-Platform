@@ -16,6 +16,7 @@ public class AACLookAtCheck : MonoBehaviour
     [SerializeField]
     public bool shouldShowPanel = false;// 追踪设置面板的当前状态
     public BaseButton firstSelectButton;
+    public GameObject currentHighlitedButton;
     public UIContainer firstSelectContainer;
     private void Awake()
     {
@@ -83,15 +84,22 @@ public class AACLookAtCheck : MonoBehaviour
         StartCoroutine(FadeTextToFullAlpha(showDuration));
         // 面板变为可见时的逻辑
         // 使用新方法查找第一个激活的、具有UIButton组件的物体
-        GameObject buttonObj = firstSelectButton.gameObject;
-        if (buttonObj != null)
+        if (currentHighlitedButton == null)
         {
-            Debug.Log("找到的UIButton对象：" + buttonObj.name);
-            GameManager.BufferButton(buttonObj);
+            GameObject buttonObj = firstSelectButton.gameObject;
+            if (buttonObj != null)
+            {
+                Debug.Log("找到的UIButton对象：" + buttonObj.name);
+                GameManager.BufferButton(buttonObj);
+            }
+            else
+            {
+                Debug.LogWarning("未找到激活的、具有UIButton组件的物体！");
+            }
         }
-        else
-        {
-            Debug.LogWarning("未找到激活的、具有UIButton组件的物体！");
+        else {
+            GameManager.BufferButton(currentHighlitedButton);
+
         }
         isPanelActive = true;
         GameManager.recenterOverrideInput = true;
@@ -102,6 +110,8 @@ public class AACLookAtCheck : MonoBehaviour
     
     public void HideText()
     {
+
+        currentHighlitedButton = GameManager.currentButton;
         StopAllCoroutines();
         StartCoroutine(FadeTextToZeroAlpha(hideDuration));
         // 面板变为不可见时的逻辑

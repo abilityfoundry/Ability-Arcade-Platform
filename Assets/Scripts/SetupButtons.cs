@@ -8,8 +8,17 @@ public class SetupButtons : MonoBehaviour
 
     void Start()
     {
-        // 获取所有ContentPanel下的子对象
-        Transform[] children = GetComponentsInChildren<Transform>();
+        //SetUpButtons();
+    }
+
+    public void SetUpButtons()
+    {
+        // 获取ContentPanel下的直接子对象
+        List<Transform> children = new List<Transform>();
+        foreach (Transform child in transform)
+        {
+            children.Add(child);
+        }
 
         // 创建一个列表来存储所有Transform组件
         List<Transform> allButtons = new List<Transform>();
@@ -34,14 +43,22 @@ public class SetupButtons : MonoBehaviour
 
         // 设置NextButton和LastButton
         int count = buttons.Count;
-        for (int i = 0; i < count; i++)
+        if (count > 1)
         {
-            BaseButton currentButton = buttons[i];
-            BaseButton nextButton = buttons[(i + 1) % count]; // 下一个按钮（循环到第一个）
-            BaseButton lastButton = buttons[(i - 1 + count) % count]; // 上一个按钮（循环到最后一个）
+            for (int i = 0; i < count; i++)
+            {
+                BaseButton currentButton = buttons[i];
+                BaseButton nextButton = buttons[(i + 1) % count]; // 下一个按钮（循环到第一个）
+                BaseButton lastButton = buttons[(i - 1 + count) % count]; // 上一个按钮（循环到最后一个）
 
-            currentButton.NextButton = nextButton.gameObject;
-            currentButton.LastButton = lastButton.gameObject;
+                currentButton.NextButton = nextButton.gameObject;
+                currentButton.LastButton = lastButton.gameObject;
+
+                // 调试输出当前按钮的NextButton和LastButton
+                Debug.Log($"Button {currentButton.gameObject.name}: NextButton is {nextButton.gameObject.name}, LastButton is {lastButton.gameObject.name}");
+            }
         }
     }
+
+
 }

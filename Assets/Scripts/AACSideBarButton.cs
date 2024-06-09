@@ -38,7 +38,7 @@ public class AACSideBarButton : BaseButton
 
     public void UpdatePanel()
     {
-        Debug.Log("更新内容");
+//        Debug.Log("更新内容"+TargetPanel.name+ TargetPanel.GetComponent<UIContainer>());
         TargetPanelBackground.GetComponent<AACPanelManager>().SwitchToPanel(TargetPanel.GetComponent<UIContainer>());
         TargetPanelBackground.GetComponent<AACPanelManager>().leftHighlightedButton = this.gameObject;
     }
@@ -46,6 +46,7 @@ public class AACSideBarButton : BaseButton
     public void GoPanel()
     {
         GameManager.currentButton = GetFirstActiveChild(TargetPanel).gameObject;
+        TargetPanel.GetComponent<SetupButtons>().SetUpButtons();
         Debug.Log("进入对应Panel，当前按钮为" + GameManager.currentButton.name);
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
