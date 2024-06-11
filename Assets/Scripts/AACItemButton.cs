@@ -45,7 +45,7 @@ public class AACItemButton : BaseButton
     }
     public void GoSideOption() {
 
-        if (SideOption == null)
+        if (SideOption.transform.Find("SidePanel").transform.childCount==0)
         {
             SpawnPrefabAsChild(this.gameObject);
             return;
@@ -64,14 +64,7 @@ public class AACItemButton : BaseButton
     public void GoChildPanel() {
         DeHighlighted();
         apm.GoChildPanel(childrenPanel.GetComponent<UIContainer>());
-        GameManager.currentButton = GetFirstActiveChild(childrenPanel).gameObject;
-        childrenPanel.GetComponent<SetupButtons>().SetUpButtons();
-        Debug.Log("进入对应Panel，当前按钮为" + GameManager.currentButton.name);
-        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-        GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-
-        if (GameManager.isTTSOn)
-            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+        
     }
     public void SpawnPrefabAsChild(GameObject parentObject)
     {

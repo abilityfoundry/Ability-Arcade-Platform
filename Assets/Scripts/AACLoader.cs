@@ -128,35 +128,23 @@ public class AACLoader : MonoBehaviour
                 });
                 // This is a leaf option, generate Add-On buttons
                 GameObject addOnPanel = optionButton.transform.Find("SidePanelBackground/SidePanel").gameObject;
-                GenerateAddOnButtons(option.addOns, addOnPanel);
+                GenerateAddOnButtons(option.addOns, addOnPanel,optionButton);
 
                
             }
         }
     }
 
-    private void GenerateAddOnButtons(List<AddOn> addOns, GameObject parentPanel)
+    private void GenerateAddOnButtons(List<AddOn> addOns, GameObject parentPanel,GameObject optionButton)
     {
         foreach (var addOn in addOns)
         {
             GameObject addOnButton = Instantiate(addOnButtonPrefab, parentPanel.transform);
             addOnButton.GetComponentInChildren<TextMeshProUGUI>().text = addOn.name;
+            addOnButton.GetComponent<AACSideOptionButton>().parentButton = optionButton;
         }
+        parentPanel.GetComponent<SetupButtons>().SetUpButtons();
+        
     }
 
-    private void OnCategoryButtonClick(Category category)
-    {
-        // Hide all category panels
-        foreach (Transform child in rightPanel.transform)
-        {
-            child.gameObject.SetActive(false);
-        }
-
-        // Show the selected category panel
-        Transform categoryPanel = rightPanel.transform.Find(category.name + "Panel");
-        if (categoryPanel != null)
-        {
-            categoryPanel.gameObject.SetActive(true);
-        }
-    }
 }

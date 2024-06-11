@@ -5506,6 +5506,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 1257597320}
   xROrigin: {fileID: 0}
 --- !u!114 &95656669
@@ -10108,6 +10109,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 1980321944}
   xROrigin: {fileID: 0}
 --- !u!114 &160200789
@@ -19856,8 +19858,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentContainer: {fileID: 0}
   leftHighlightedButton: {fileID: 0}
-  currentFatherPanel: {fileID: 0}
   rightPanelbackButton: {fileID: 0}
+  fatherPanelsList: []
   isSubPanel: 0
 --- !u!1 &322440274
 GameObject:
@@ -26244,6 +26246,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 1086146984}
   xROrigin: {fileID: 0}
 --- !u!1001 &411319142
@@ -43013,6 +43016,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 7258554}
   xROrigin: {fileID: 0}
 --- !u!114 &649659949
@@ -44660,6 +44664,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   normalBgColor: {r: 0.13333334, g: 0.10980393, b: 0.2509804, a: 1}
   highlightedBgColor: {r: 0.5058824, g: 0.94117653, b: 0.8352942, a: 1}
   normalTextColor: {r: 1, g: 1, b: 1, a: 1}
@@ -46090,6 +46095,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &693357686
@@ -48766,6 +48772,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 1112578173}
   xROrigin: {fileID: 0}
 --- !u!114 &736829981
@@ -50677,6 +50684,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 1967252752}
   xROrigin: {fileID: 0}
 --- !u!1001 &768960359
@@ -58220,6 +58228,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &881982563
@@ -66944,7 +66953,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1010943092
 RectTransform:
   m_ObjectHideFlags: 0
@@ -73995,6 +74004,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 288317300}
   xROrigin: {fileID: 0}
 --- !u!114 &1112967902
@@ -81916,6 +81926,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 762646870}
   xROrigin: {fileID: 0}
 --- !u!114 &1224014009
@@ -82983,6 +82994,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1238942087
@@ -84408,6 +84420,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1258372232
@@ -97594,6 +97607,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 1054609306}
   xROrigin: {fileID: 0}
 --- !u!114 &1454816572
@@ -105642,6 +105656,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 2076427514}
   xROrigin: {fileID: 0}
 --- !u!114 &1568889995
@@ -106442,6 +106457,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1578777736
@@ -129733,6 +129749,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1790509441

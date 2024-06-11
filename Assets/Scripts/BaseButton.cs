@@ -22,10 +22,14 @@ public class BaseButton : MonoBehaviour
     public float moveDistance = 0.4f; // 按钮按下时移动的距离
     public float animationDuration = 0.2f; // 动画持续时间
     public bool isCharging = false;
-
-    protected Vector3 originalScale; // 原始大小
-
     protected Vector2 initialPosition;
+
+    private LayoutGroup parentLayoutGroup;
+
+    protected Vector3 originalScale;
+    public float scaleFactor = 0.9f; // 缩小比例
+
+
     private void Awake()
     {
         if (this.transform.Find("HoldIndicator"))
@@ -41,6 +45,23 @@ public class BaseButton : MonoBehaviour
         ButtonParent = this.transform.parent.gameObject;
         originalScale = transform.localScale;
         initialPosition = GetComponent<RectTransform>().anchoredPosition;
+        parentLayoutGroup = GetComponentInParent<LayoutGroup>();
+    }
+    private void MoveButton(Vector3 targetLocalPosition)
+    {
+        RectTransform rectTransform = GetComponent<RectTransform>();
+
+        if (parentLayoutGroup != null)
+        {
+            parentLayoutGroup.enabled = false;
+        }
+
+        rectTransform.localPosition = targetLocalPosition;
+
+        if (parentLayoutGroup != null)
+        {
+            parentLayoutGroup.enabled = true;
+        }
     }
     private void Update()
     {
@@ -55,15 +76,32 @@ public class BaseButton : MonoBehaviour
             //提示已经充能完毕
         }
     }
+
     public void AnimateButtonUp()
     {
         Debug.Log("按钮返回");
-        GetComponent<RectTransform>().anchoredPosition = initialPosition;
+        if (parentLayoutGroup != null)
+        {
+            transform.localScale = originalScale;
+        }
+        else
+            // MoveButton(initialPosition);
+            transform.localScale = originalScale;
     }
+
     public void AnimateButtonDown()
     {
         Debug.Log("按钮按下");
-        GetComponent<RectTransform>().anchoredPosition = new Vector2(initialPosition.x, initialPosition.y - moveDistance);
+        if (parentLayoutGroup != null)
+        {
+            transform.localScale = originalScale * scaleFactor;
+        }
+        else {
+            // Vector2 targetPosition = new Vector2(initialPosition.x, initialPosition.y - moveDistance);
+            // MoveButton(targetPosition);
+            transform.localScale = originalScale * scaleFactor;
+        }
+       
     }
 
     public void BeginCharge()

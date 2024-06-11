@@ -515,6 +515,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 3412362695088726845}
     - target: {fileID: 5852758571870080449, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
+      propertyPath: LastButton
+      value: 
+      objectReference: {fileID: 2526444803697485242}
+    - target: {fileID: 5852758571870080449, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
+      propertyPath: NextButton
+      value: 
+      objectReference: {fileID: 2526444803697485242}
+    - target: {fileID: 5852758571870080449, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
       propertyPath: normalBgColor.b
       value: 0.26415092
       objectReference: {fileID: 0}
@@ -571,12 +579,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
+--- !u!1 &226394149130711920 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5587394419155489785, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
+  m_PrefabInstance: {fileID: 5669532587289927817}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &2276311436648688968 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5852758571870080449, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
   m_PrefabInstance: {fileID: 5669532587289927817}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 226394149130711920}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8724b0a1ae2845518b412b951e603f4, type: 3}
@@ -700,6 +713,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 3412362695088726845}
     - target: {fileID: 5852758571870080449, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
+      propertyPath: LastButton
+      value: 
+      objectReference: {fileID: 2526444803697485242}
+    - target: {fileID: 5852758571870080449, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
+      propertyPath: NextButton
+      value: 
+      objectReference: {fileID: 226394149130711920}
+    - target: {fileID: 5852758571870080449, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
       propertyPath: normalBgColor.b
       value: 0.2627451
       objectReference: {fileID: 0}
@@ -772,12 +793,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
+--- !u!1 &2526444803697485242 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5587394419155489785, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
+  m_PrefabInstance: {fileID: 7964006498982852163}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &4592819903353207682 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5852758571870080449, guid: cacc3e9f97998412eaa750a0cd655b4c, type: 3}
   m_PrefabInstance: {fileID: 7964006498982852163}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2526444803697485242}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8724b0a1ae2845518b412b951e603f4, type: 3}

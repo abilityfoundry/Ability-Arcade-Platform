@@ -352,9 +352,10 @@ MonoBehaviour:
   isCharging: 0
   normalBgColor: {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
   highlightedBgColor: {r: 0.50980395, g: 0.94117653, b: 0.8352942, a: 1}
-  normalTextColor: {r: 1, g: 1, b: 1, a: 0}
+  normalTextColor: {r: 1, g: 1, b: 1, a: 1}
   highlightedTextColor: {r: 0, g: 0, b: 0, a: 1}
   parentButton: {fileID: 0}
+  thisPanel: {fileID: 0}
 --- !u!1 &7402019359474024670
 GameObject:
   m_ObjectHideFlags: 0
