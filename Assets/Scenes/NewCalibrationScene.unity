@@ -3428,6 +3428,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &268544761
@@ -4063,6 +4064,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &300003148
@@ -4573,6 +4575,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &321949287
@@ -4718,7 +4721,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 349878743}
-  - component: {fileID: 349878742}
+  - component: {fileID: 349878745}
+  - component: {fileID: 349878744}
   m_Layer: 0
   m_Name: StreamManager
   m_TagString: Untagged
@@ -4726,22 +4730,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
---- !u!114 &349878742
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 349878741}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 696e6595debf34759b97581b1ff0a223, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  port: 8051
-  captureCamera: {fileID: 440988188}
-  captureInterval: 0.05
-  jpegQuality: 20
 --- !u!4 &349878743
 Transform:
   m_ObjectHideFlags: 0
@@ -4757,6 +4745,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &349878744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349878741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53be25028e324463682287fc05e43633, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  needKeyboard: 0
+  isEditingAAC: 0
+  inputField: {fileID: 0}
+  port: 8052
+  Games:
+  - Overwatch
+  - Valorant
+  - GTA5
+  controls:
+  - Keys:
+    - OW_Jump
+    - OW_Sprint
+  - Keys:
+    - Val_Jump
+    - Val_Fire
+    - Val_Aim
+  - Keys:
+    - GTA_Rob
+  CurrentPlaying: Valorant
+  Profiles:
+  - Ray
+  - Chee
+  - Jim
+  - Sara
+  CurrentProfiles: Ray
+  TodoList:
+  - I want to Eat Burger
+  - I need to use restroom
+  - Hows your day?
+  userVal: 
+--- !u!114 &349878745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349878741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b0d04ae992b342a0947eb971785e3eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  videoPort: 8051
+  discoveryPort: 8888
+  uniqueIdentifier: OculusHeadset_1
+  captureCamera: {fileID: 440988188}
+  captureInterval: 0.05
+  jpegQuality: 50
+  broadcastInterval: 3
 --- !u!1001 &353793132
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5514,6 +5563,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &420317619
@@ -6797,6 +6847,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &500275453
@@ -6977,6 +7028,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &505564464
@@ -8214,6 +8266,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &586327709
@@ -8532,6 +8585,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &602023740
@@ -9673,6 +9727,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &703204044
@@ -10629,6 +10684,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &734615746
@@ -11083,6 +11139,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &809434807
@@ -16480,6 +16537,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1208815017
@@ -16728,6 +16786,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1221304532
@@ -18214,6 +18273,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1309912525
@@ -18303,6 +18363,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameData:
+    MessageType: 
+    Games: []
+    Controls: []
+    CurrentPlaying: 
+    Profiles: []
+    CurrentProfiles: 
+    NeedKeyboard: 0
+    TodoList: []
     UserName: 
     saveDate: 
     MusicGameLevel: 0
@@ -25346,64 +25414,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 108225653778528902, guid: 3e2accafa3a5f1b40ba86cf39bcb49a7, type: 3}
   m_PrefabInstance: {fileID: 1710682216}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1717772170
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1717772171}
-  - component: {fileID: 1717772173}
-  - component: {fileID: 1717772174}
-  m_Layer: 0
-  m_Name: NetworkManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &1717772171
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1717772170}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.1779538, y: 6.410671, z: 8.899829}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1717772173
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1717772170}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2292b8e434caf4b848b7ad454f94c2f9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  port: 8053
---- !u!114 &1717772174
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1717772170}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9304ae8fc3b6640e4856dcbc9bf05c87, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &1725579451
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26897,6 +26907,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1888739537
@@ -27431,6 +27442,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1971295887
@@ -31372,6 +31384,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!4 &5097370189665075115
@@ -32812,7 +32825,6 @@ SceneRoots:
   - {fileID: 1461178795}
   - {fileID: 1337327388}
   - {fileID: 1326981741}
-  - {fileID: 1717772171}
   - {fileID: 599916905}
   - {fileID: 1657037646}
   - {fileID: 2047449723}

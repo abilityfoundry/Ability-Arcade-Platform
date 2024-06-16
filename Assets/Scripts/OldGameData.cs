@@ -1,5 +1,5 @@
 [System.Serializable]
-public class GameData
+public class OldGameData
 {
     public string UserName;
     public string saveDate;

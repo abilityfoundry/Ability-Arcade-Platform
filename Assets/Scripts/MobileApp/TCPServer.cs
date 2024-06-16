@@ -1,0 +1,349 @@
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+using TMPro;
+using Unity.VisualScripting;
+using UnityEngine;
+
+[Serializable]
+public class Command
+{
+    public string command;
+    public string text;
+    public string game_id;
+    public string profile_name;
+    public string game;
+    public string control;
+}
+
+[Serializable]
+
+public class TCPServer : MonoBehaviour
+{
+    private bool _needKeyboard = false;
+    public bool needKeyboard = false;
+    private bool _isEditingAAC = false;
+    public bool isEditingAAC = false;
+    public TMP_InputField inputField; // for testing purpose 
+    public int port = 8052;
+    public List<string> Games = new List<string> { "Overwatch", "Valorant", "GTA5" };
+    public List<GameControls> controls = new List<GameControls>
+    {
+        new GameControls { Keys = new List<string> { "OW_Jump", "OW_Sprint" } },
+        new GameControls { Keys = new List<string> { "Val_Jump", "Val_Fire", "Val_Aim" } },
+        new GameControls { Keys = new List<string> { "GTA_Rob" } }
+    };
+    public string CurrentPlaying = "Valorant";
+    public List<string> Profiles = new List<string> { "Ray", "Chee", "Jim", "Sara" };
+    public string CurrentProfiles = "Ray";
+    public List<String> TodoList = new List<String> { "I want to Eat Burger", "I need to use restroom", "Hows your day?" };
+    private TcpListener tcpListener;
+    private Thread tcpListenerThread;
+    private TcpClient connectedTcpClient;
+    private NetworkStream networkStream;
+    public string userVal;
+
+    void Start()
+    {
+
+        tcpListenerThread = new Thread(new ThreadStart(ListenForIncomingRequests));
+        tcpListenerThread.IsBackground = true;
+        tcpListenerThread.Start();
+    }
+
+    void Update()
+    {
+      //  inputField.text = userVal;
+
+        if (_needKeyboard != needKeyboard)
+        {
+            _needKeyboard = needKeyboard;
+            SendGameData();
+        }
+
+        if (_isEditingAAC != isEditingAAC)
+        {
+            if (!_isEditingAAC){
+                SendEditingTodoListTask("Editing to do list...");
+            }
+            _isEditingAAC = isEditingAAC;
+        }
+    }
+
+    private void ListenForIncomingRequests()
+    {
+        tcpListener = new TcpListener(IPAddress.Any, port);
+        tcpListener.Start();
+        Debug.Log("Server is listening on port " + port);
+
+        while (true)
+        {
+            using (connectedTcpClient = tcpListener.AcceptTcpClient())
+            {
+                networkStream = connectedTcpClient.GetStream();
+                Debug.Log("Client connected. Sending game data.");
+                SendGameData();  // Send game data right after the client connects
+
+                byte[] bytes = new byte[1024];
+                int length;
+
+                // Loop to handle incoming messages
+                while (true)  // This loop keeps running as long as the connection is open
+                {
+                    // Check if the client is still connected before trying to read
+                    if (!connectedTcpClient.Connected)
+                    {
+                        Debug.Log("Client disconnected.");
+                        break;  // Exit the loop if the client has disconnected
+                    }
+
+                    // Attempt to read data from the network stream
+                    if ((length = networkStream.Read(bytes, 0, bytes.Length)) != 0)
+                    {
+                        var incomingData = new byte[length];
+                        Array.Copy(bytes, 0, incomingData, 0, length);
+                        string clientMessage = Encoding.ASCII.GetString(incomingData);
+                        Debug.Log("Server Received message: " + clientMessage);
+
+                        // Handle the incoming message
+                        HandleIncomingMessage(clientMessage);
+                    }
+                    else
+                    {
+                        // No data read from the stream; the client may have disconnected
+                        Debug.Log("No data received; client may have disconnected.");
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    private void HandleIncomingMessage(string message)
+    {
+        try
+        {
+            Command command = JsonUtility.FromJson<Command>(message);
+
+            switch (command.command)
+            {
+                case "keyboard_input":
+                    HandleKeyboardInput(command.text);
+                    break;
+                case "switch_game":
+                    HandleGameSwitch(command.game_id);
+                    break;
+                case "switch_profile":
+                    HandleProfileSwitch(command.profile_name);
+                    break;
+                case "override_profile":
+                    HandleOverrideProfile();
+                    break;
+                case "recalibrate":
+                    HandleRecalibrate();
+                    break;
+                case "create_profile":
+                    HandleProfileCreate(command.profile_name);
+                    break;
+                case "pause_game":
+                    HandlePause();
+                    break;
+                case "recenter_game":
+                    HandleRecenter();
+                    break;
+                case "exit_game":
+                    HandleExit();
+                    break;
+                case "control_action":
+                    HandleControlAction(command.game, command.control);
+                    break;
+                default:
+                    Debug.LogWarning("Unknown command: " + command.command);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.Log("Error handling incoming message: " + ex.Message);
+        }
+    }
+
+    private void HandleKeyboardInput(string text)
+    {
+        Debug.Log("Keyboard Input: " + text);
+        userVal = text;
+    }
+
+    private void HandleGameSwitch(string gameId)
+    {
+        Debug.Log("Switching to game: " + gameId);
+        // Implement the handling logic for game switch
+        CurrentPlaying = gameId;
+        SendGameData();
+    }
+
+    private void HandleProfileSwitch(string profileName)
+    {
+        Debug.Log("Switching to profile: " + profileName);
+        // Implement the handling logic for profile switch
+        CurrentProfiles = profileName;
+        SendGameData();
+    }
+
+    private void HandleOverrideProfile()
+    {
+        Debug.Log("Overriding current profile.");
+        // Implement the handling logic for overriding the profile
+    }
+
+    private void HandleRecalibrate()
+    {
+        Debug.Log("Recalibrating.");
+        // Implement the handling logic for recalibrating
+    }
+
+    private void HandleProfileCreate(string profileName)
+    {
+        Debug.Log("Creating profile: " + profileName);
+        // Implement the handling logic for creating a new profile
+        if (!Profiles.Contains(profileName))
+        {
+            Profiles.Add(profileName);
+        }
+        SendGameData();
+    }
+
+    private void HandlePause()
+    {
+        Debug.Log("Pausing game.");
+        // Implement the handling logic for pausing the game
+    }
+
+    private void HandleRecenter()
+    {
+        Debug.Log("Recentering game.");
+        // Implement the handling logic for recentering the game
+    }
+
+    private void HandleExit()
+    {
+        Debug.Log("Exiting game.");
+        // Implement the handling logic for exiting the game
+    }
+
+    private void HandleControlAction(string game, string control)
+    {
+        Debug.Log("Control action in game " + game + ": " + control);
+        // Implement the handling logic for control actions
+    }
+
+    public void SendGameData()
+    {
+        try
+        {
+            GameData gameData = new GameData
+            {
+                Games = Games,
+                Controls = controls,
+                CurrentPlaying = CurrentPlaying,
+                Profiles = Profiles,
+                CurrentProfiles = CurrentProfiles,
+                NeedKeyboard = _needKeyboard,
+                // /TodoList = TodoList,
+            };
+            MessageData messageData = new MessageData
+            {
+                MessageType = "GameData",
+                GameData = gameData,
+            };
+            SendMessage(messageData);
+        }
+        catch (Exception ex)
+        {
+            Debug.Log("Error sending game data: " + ex.Message);
+        }
+
+    }
+
+    public void SendTodoListTask(string s)
+    {
+        try
+        {
+            MessageData messageData = new MessageData
+            {
+                MessageType = "AddTodoListTask",
+                Value = s,
+            };
+            SendMessage(messageData);
+        }
+        catch (Exception ex)
+        {
+            Debug.Log("Error sending SendTodoListTask: " + ex.Message);
+        }
+
+    }
+
+        public void SendEditingTodoListTask(string s)
+    {
+        try
+        {
+            MessageData messageData = new MessageData
+            {
+                MessageType = "EditingTodoListTask",
+                Value = s,
+            };
+            SendMessage(messageData);
+        }
+        catch (Exception ex)
+        {
+            Debug.Log("Error sending SendEditingTodoListTask: " + ex.Message);
+        }
+
+    }
+
+
+    public void SendMessage(MessageData messageData)
+    {
+        if (connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
+        {
+            string jsonData = JsonUtility.ToJson(messageData);
+            byte[] data = Encoding.ASCII.GetBytes(jsonData);
+            networkStream.Write(data, 0, data.Length);
+            Debug.Log("Sent game data to client: " + jsonData);
+        }
+
+    }
+
+    public void SendResponse(string message)
+    {
+        if (networkStream != null && networkStream.CanWrite)
+        {
+            byte[] serverMessageAsByteArray = Encoding.ASCII.GetBytes(message);
+            networkStream.Write(serverMessageAsByteArray, 0, serverMessageAsByteArray.Length);
+            Debug.Log("Server sent message to client: " + message);
+        }
+    }
+
+    void OnApplicationQuit()
+    {
+        if (tcpListener != null)
+        {
+            tcpListener.Stop();
+        }
+        if (tcpListenerThread != null)
+        {
+            tcpListenerThread.Abort();
+        }
+        if (networkStream != null)
+        {
+            networkStream.Close();
+        }
+        if (connectedTcpClient != null)
+        {
+            connectedTcpClient.Close();
+        }
+    }
+}
