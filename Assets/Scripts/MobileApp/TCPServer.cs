@@ -170,8 +170,7 @@ public class TCPServer : MonoBehaviour
                     HandleExit();
                     break;
                 case "control_action":
-                    HandleControlAction(command.game, command.control);
-                    break;
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(() => HandleControlAction(command.game, command.control)); break;
                 default:
                     Debug.LogWarning("Unknown command: " + command.command);
                     break;
@@ -253,13 +252,16 @@ public class TCPServer : MonoBehaviour
         switch (control)
         {
             case "Last":
-                GameManager.currentButton.GetComponent<BaseButton>().GoLast();
+                Debug.Log("遥控上一个");
+               GameManager.currentButton.GetComponent<BaseButton>().GoLast();
                 break;
             case "Next":
-                GameManager.currentButton.GetComponent<BaseButton>().GoNext();
+                Debug.Log("遥控下一个");
+              GameManager.currentButton.GetComponent<BaseButton>().GoNext();
                 break;
             case "Confirm":
-                DynamicInputManager.instance.SelectButton();
+                Debug.Log("遥控确认");
+              DynamicInputManager.instance.SelectButton();
                 break;
             
             default:
