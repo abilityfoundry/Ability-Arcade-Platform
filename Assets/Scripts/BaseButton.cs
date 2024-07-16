@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class BaseButton : MonoBehaviour
@@ -22,6 +23,7 @@ public class BaseButton : MonoBehaviour
     public float moveDistance = 0.4f; // 按钮按下时移动的距离
     public float animationDuration = 0.2f; // 动画持续时间
     public bool isCharging = false;
+    public bool isSelectable = true;
     protected Vector2 initialPosition;
 
     private LayoutGroup parentLayoutGroup;
@@ -159,4 +161,36 @@ public class BaseButton : MonoBehaviour
     {
 
     }
+    public virtual void GoNext()
+    {
+        if (NextButton.GetComponent<BaseButton>().isSelectable)
+        {
+            DeHighlighted();
+            GameManager.currentButton = NextButton;
+            EventSystem.current.SetSelectedGameObject(NextButton);
+            NextButton.GetComponent<BaseButton>().Highlighted();
+        }
+        else {
+            DeHighlighted();
+            NextButton.GetComponent<BaseButton>().GoNext();
+        }
+       
+    }
+    public virtual void GoLast()
+    {
+        if (LastButton.GetComponent<BaseButton>().isSelectable)
+        {
+            DeHighlighted();
+            GameManager.currentButton = LastButton;
+            EventSystem.current.SetSelectedGameObject(LastButton);
+            LastButton.GetComponent<BaseButton>().Highlighted();
+
+        }
+        else {
+            DeHighlighted();
+            LastButton.GetComponent<BaseButton>().GoLast();
+
+        }
+    }
+
 }

@@ -55,7 +55,7 @@ public class SetupButtons : MonoBehaviour
                 currentButton.LastButton = lastButton.gameObject;
 
                 // 调试输出当前按钮的NextButton和LastButton
-                Debug.Log($"Button {currentButton.gameObject.name}: NextButton is {nextButton.gameObject.name}, LastButton is {lastButton.gameObject.name}");
+//                Debug.Log($"Button {currentButton.gameObject.name}: NextButton is {nextButton.gameObject.name}, LastButton is {lastButton.gameObject.name}");
             }
         }
     }

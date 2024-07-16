@@ -4,11 +4,12 @@ using System.Net;
 using System.Net.Sockets;
 using System;
 using System.Text;
-using UnityEngine.Assertions;
 using System.Buffers.Binary;
 
 public class ScreenStreamerUDP : MonoBehaviour
 {
+    public static ScreenStreamerUDP Instance;
+
     public int videoPort = 8051;
     public int discoveryPort = 8888;
     private UdpClient udpVideoClient;
@@ -21,13 +22,23 @@ public class ScreenStreamerUDP : MonoBehaviour
     public int jpegQuality = 50; // JPEG quality (1-100)
     public float broadcastInterval = 3f;
     private const int MaxPacketSize = 1400; // Max size for each UDP packet
-    private uint currentFrameId = 0 ;
+    private uint currentFrameId = 0;
+
+    void Awake()
+    {
+        if (Instance != null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
 
     void Start()
     {
         try
         {
-
             uniqueIdentifier = NetworkUtils.GetLocalIPAddress(); // Get the local IP address
             udpVideoClient = new UdpClient();
             udpDiscoveryClient = new UdpClient();
@@ -77,7 +88,7 @@ public class ScreenStreamerUDP : MonoBehaviour
     {
         try
         {
-            UInt32 frameId = currentFrameId ++;
+            UInt32 frameId = currentFrameId++;
             // Capture the RenderTexture
             RenderTexture.active = captureCamera.targetTexture;
             capturedTexture.ReadPixels(new Rect(0, 0, capturedTexture.width, capturedTexture.height), 0, 0);
@@ -89,14 +100,11 @@ public class ScreenStreamerUDP : MonoBehaviour
             // Encode the texture into JPEG format with specified quality
             byte[] imageBytes = ImageConversion.EncodeToJPG(capturedTexture, jpegQuality);
 
-            //Debug.Log("Sending data, length: " + imageBytes.Length);
-
             // Split the data into smaller packets
             int totalPackets = (imageBytes.Length + MaxPacketSize - 1) / MaxPacketSize;
 
             byte[] identifierBytes = Encoding.UTF8.GetBytes(uniqueIdentifier.PadRight(16));
             int identifierLength = identifierBytes.Length;
-            //Assert.IsTrue(identifierLength == 16, $"Stupid Yifan not 16? {identifierLength}");
 
             for (int i = 0; i < totalPackets; i++)
             {
@@ -104,9 +112,8 @@ public class ScreenStreamerUDP : MonoBehaviour
                 int size = Mathf.Min(MaxPacketSize, imageBytes.Length - imageOffset);
                 byte[] packet = new byte[2 + 4 + size + identifierLength];
                 var packetOffset = 0;
-                packet[packetOffset ++] = (byte)i; // Packet index
-                packet[packetOffset ++] = (byte)totalPackets; // Total packets
-                // packet[2] = frameId; // Marker to indicate start of image data
+                packet[packetOffset++] = (byte)i; // Packet index
+                packet[packetOffset++] = (byte)totalPackets; // Total packets
                 BinaryPrimitives.WriteUInt32BigEndian(new Span<byte>(packet, packetOffset, 4), frameId);
                 packetOffset += 4;
 
@@ -116,11 +123,7 @@ public class ScreenStreamerUDP : MonoBehaviour
                 Array.Copy(imageBytes, imageOffset, packet, packetOffset, size);
 
                 udpVideoClient.Send(packet, packet.Length, new IPEndPoint(IPAddress.Broadcast, videoPort));
-
-                //Debug.Log($"Sent packet {i + 1}/{totalPackets} with size {packet.Length}");
             }
-
-           // Debug.Log("Data sent");
         }
         catch (Exception ex)
         {

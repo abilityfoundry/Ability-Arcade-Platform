@@ -11,7 +11,13 @@ public class AACSideOptionButton : BaseButton
   
     public Color normalBgColor, highlightedBgColor,normalTextColor, highlightedTextColor;
     public GameObject parentButton,thisPanel;
-  
+    public AACTextManager aacTextManager;
+
+
+    private void Start()
+    {
+        aacTextManager = GameObject.Find("TopInfo").GetComponent<AACTextManager>();
+    }
 
     public override void Highlighted()
     {
@@ -42,14 +48,26 @@ public class AACSideOptionButton : BaseButton
 
     public void Send()
     {
-       // parentButton.GetComponent<AACItemButton>().SpawnPrefabAsChild(this.gameObject);
+        TCPServer.Instance.SendTodoListTask(aacTextManager.AACText.text);
+        aacTextManager.OnBackButtonPressed();
+        GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
+        GameManager.currentButton = parentButton;
+
+       
+        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
+        GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
+
+        if (GameManager.isTTSOn)
+            GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
+        Destroy(thisPanel);
     }
 
     public void Cancel()
     {
+        aacTextManager.OnBackButtonPressed();
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = parentButton;
-        
+        parentButton.GetComponent<AACItemButton>().StopFocus();
         Debug.Log("进入对应Panel，当前按钮为" + GameManager.currentButton.name);
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();

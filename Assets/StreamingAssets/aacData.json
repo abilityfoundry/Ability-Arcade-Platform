@@ -1,207 +1,350 @@
 {
     "categories": [
         {
-            "name": "Food",
+            "name": "Food and Drink",
             "options": [
                 {
-                    "name": "Yogurt",
-                    "subOptions": [
-                        {
-                            "name": "Plain",
-                            "subOptions": [],
-                            "addOns": [
-                                {"name": "Extra sugar"},
-                                {"name": "No sugar"}
-                            ]
-                        },
-                        {
-                            "name": "Greek",
-                            "subOptions": [],
-                            "addOns": [
-                                {"name": "Honey"},
-                                {"name": "Fruit"}
-                            ]
-                        },
-                        {
-                            "name": "Strawberry",
-                            "subOptions": [],
-                            "addOns": [
-                                {"name": "Extra sugar"},
-                                {"name": "No sugar"}
-                            ]
-                        }
-                    ],
-                    "addOns": []
-                },
-                {
-                    "name": "Burger",
-                    "subOptions": [
-                        {
-                            "name": "Cheese Burger",
-                            "subOptions": [],
-                            "addOns": [
-                                {"name": "Extra cheese"},
-                                {"name": "No pickles"}
-                            ]
-                        },
-                        {
-                            "name": "Bacon Burger",
-                            "subOptions": [],
-                            "addOns": [
-                                {"name": "Extra bacon"},
-                                {"name": "No onions"}
-                            ]
-                        },
-                        {
-                            "name": "Veggie Burger",
-                            "subOptions": [],
-                            "addOns": [
-                                {"name": "Extra avocado"},
-                                {"name": "No mayo"}
-                            ]
-                        }
-                    ],
-                    "addOns": []
-                },
-                {
-                    "name": "Pizza",
-                    "subOptions": [
-                        {
-                            "name": "Pepperoni",
-                            "subOptions": [],
-                            "addOns": [
-                                {"name": "Extra pepperoni"},
-                                {"name": "No cheese"}
-                            ]
-                        },
-                        {
-                            "name": "Margherita",
-                            "subOptions": [],
-                            "addOns": [
-                                {"name": "Extra basil"},
-                                {"name": "No garlic"}
-                            ]
-                        },
-                        {
-                            "name": "BBQ Chicken",
-                            "subOptions": [],
-                            "addOns": [
-                                {"name": "Extra BBQ sauce"},
-                                {"name": "No onions"}
-                            ]
-                        }
-                    ],
-                    "addOns": []
-                }
-            ]
-        },
-        {
-            "name": "Medication",
-            "options": [
-                {
-                    "name": "Aspirin",
-                    "subOptions": [],
-                    "addOns": [
-                        {"name": "Extra dose"},
-                        {"name": "No caffeine"}
-                    ]
-                },
-                {
-                    "name": "Ibuprofen",
-                    "subOptions": [],
-                    "addOns": [
-                        {"name": "Extra dose"},
-                        {"name": "No alcohol"}
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Play",
-            "options": [
-                {
-                    "name": "Football",
-                    "subOptions": [],
-                    "addOns": []
-                },
-                {
-                    "name": "Basketball",
-                    "subOptions": [],
-                    "addOns": []
-                }
-            ]
-        },
-        {
-            "name": "Personal Care",
-            "options": [
-                {
-                    "name": "Shampoo",
-                    "subOptions": [
-                        {
-                            "name": "Anti-Dandruff",
-                            "subOptions": [],
-                            "addOns": []
-                        },
-                        {
-                            "name": "Moisturizing",
-                            "subOptions": [],
-                            "addOns": []
-                        }
-                    ],
-                    "addOns": []
-                },
-                {
-                    "name": "Toothpaste",
-                    "subOptions": [
-                        {
-                            "name": "Whitening",
-                            "subOptions": [],
-                            "addOns": []
-                        },
-                        {
-                            "name": "Sensitive",
-                            "subOptions": [],
-                            "addOns": []
-                        }
-                    ],
-                    "addOns": []
-                }
-            ]
-        },
-        {
-            "name": "Daily Routines",
-            "options": [
-                {
-                    "name": "Morning",
+                    "name": "Meals",
                     "subOptions": [
                         {
                             "name": "Breakfast",
-                            "subOptions": [],
-                            "addOns": []
+                            "subOptions": [
+                                {
+                                    "name": "Cereal",
+                                    "addOns": [
+                                        { "name": "Milk" },
+                                        { "name": "Fruit" }
+                                    ]
+                                },
+                                {
+                                    "name": "Pancakes",
+                                    "addOns": [
+                                        { "name": "Maple Syrup" },
+                                        { "name": "Butter" }
+                                    ]
+                                },
+                                {
+                                    "name": "Eggs",
+                                    "addOns": [
+                                        { "name": "Salt" },
+                                        { "name": "Pepper" }
+                                    ]
+                                },
+                                {
+                                    "name": "Bacon",
+                                    "addOns": [
+                                        { "name": "Crispy" },
+                                        { "name": "Soft" }
+                                    ]
+                                }
+                            ]
                         },
                         {
-                            "name": "Exercise",
-                            "subOptions": [],
-                            "addOns": []
-                        }
-                    ],
-                    "addOns": []
-                },
-                {
-                    "name": "Evening",
-                    "subOptions": [
+                            "name": "Lunch",
+                            "subOptions": [
+                                {
+                                    "name": "Sandwich",
+                                    "addOns": [
+                                        { "name": "Lettuce" },
+                                        { "name": "Tomato" }
+                                    ]
+                                },
+                                {
+                                    "name": "Salad",
+                                    "addOns": [
+                                        { "name": "Dressing" },
+                                        { "name": "Croutons" }
+                                    ]
+                                },
+                                {
+                                    "name": "Soup",
+                                    "addOns": [
+                                        { "name": "Bread" },
+                                        { "name": "Crackers" }
+                                    ]
+                                }
+                            ]
+                        },
                         {
                             "name": "Dinner",
-                            "subOptions": [],
-                            "addOns": []
+                            "subOptions": [
+                                {
+                                    "name": "Pasta",
+                                    "addOns": [
+                                        { "name": "Parmesan" },
+                                        { "name": "Garlic Bread" }
+                                    ]
+                                },
+                                {
+                                    "name": "Steak",
+                                    "addOns": [
+                                        { "name": "Sauce" },
+                                        { "name": "Vegetables" }
+                                    ]
+                                },
+                                {
+                                    "name": "Pizza",
+                                    "addOns": [
+                                        { "name": "Extra Cheese" },
+                                        { "name": "Pepperoni" }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Snacks",
+                    "subOptions": [
+                        {
+                            "name": "Fruit",
+                            "addOns": [
+                                { "name": "Yogurt" },
+                                { "name": "Honey" }
+                            ]
                         },
                         {
-                            "name": "Reading",
-                            "subOptions": [],
-                            "addOns": []
+                            "name": "Nuts",
+                            "addOns": [
+                                { "name": "Salted" },
+                                { "name": "Unsalted" }
+                            ]
+                        },
+                        {
+                            "name": "Chips",
+                            "addOns": [
+                                { "name": "Dip" },
+                                { "name": "Salsa" }
+                            ]
+                        },
+                        {
+                            "name": "Cookies",
+                            "addOns": [
+                                { "name": "Milk" },
+                                { "name": "Ice Cream" }
+                            ]
                         }
-                    ],
-                    "addOns": []
+                    ]
+                },
+                {
+                    "name": "Drinks",
+                    "subOptions": [
+                        {
+                            "name": "Water",
+                            "addOns": [
+                                { "name": "Cold" },
+                                { "name": "Room Temperature" }
+                            ]
+                        },
+                        {
+                            "name": "Juice",
+                            "addOns": [
+                                { "name": "Ice" },
+                                { "name": "Sugar" }
+                            ]
+                        },
+                        {
+                            "name": "Tea",
+                            "addOns": [
+                                { "name": "Lemon" },
+                                { "name": "Honey" }
+                            ]
+                        },
+                        {
+                            "name": "Coffee",
+                            "addOns": [
+                                { "name": "Milk" },
+                                { "name": "Sugar" }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Daily Activities",
+            "options": [
+                {
+                    "name": "Hygiene",
+                    "subOptions": [
+                        {
+                            "name": "Brush Teeth",
+                            "addOns": [
+                                { "name": "Toothpaste" },
+                                { "name": "Mouthwash" }
+                            ]
+                        },
+                        {
+                            "name": "Shower",
+                            "addOns": [
+                                { "name": "Shampoo" },
+                                { "name": "Conditioner" }
+                            ]
+                        },
+                        {
+                            "name": "Wash Hands",
+                            "addOns": [
+                                { "name": "Soap" },
+                                { "name": "Hand Sanitizer" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Chores",
+                    "subOptions": [
+                        {
+                            "name": "Make Bed",
+                            "addOns": [
+                                { "name": "Blanket" },
+                                { "name": "Pillow" }
+                            ]
+                        },
+                        {
+                            "name": "Clean Room",
+                            "addOns": [
+                                { "name": "Vacuum" },
+                                { "name": "Dusting Cloth" }
+                            ]
+                        },
+                        {
+                            "name": "Do Laundry",
+                            "addOns": [
+                                { "name": "Detergent" },
+                                { "name": "Fabric Softener" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Exercise",
+                    "subOptions": [
+                        {
+                            "name": "Running",
+                            "addOns": [
+                                { "name": "Shoes" },
+                                { "name": "Water Bottle" }
+                            ]
+                        },
+                        {
+                            "name": "Swimming",
+                            "addOns": [
+                                { "name": "Goggles" },
+                                { "name": "Swim Cap" }
+                            ]
+                        },
+                        {
+                            "name": "Yoga",
+                            "addOns": [
+                                { "name": "Mat" },
+                                { "name": "Blocks" }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Emotions",
+            "options": [
+                {
+                    "name": "Happy",
+                    "addOns": [
+                        { "name": "Excited" },
+                        { "name": "Joyful" }
+                    ]
+                },
+                {
+                    "name": "Sad",
+                    "addOns": [
+                        { "name": "Lonely" },
+                        { "name": "Disappointed" }
+                    ]
+                },
+                {
+                    "name": "Angry",
+                    "addOns": [
+                        { "name": "Frustrated" },
+                        { "name": "Annoyed" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Requests",
+            "options": [
+                {
+                    "name": "Help",
+                    "addOns": [
+                        { "name": "Assistance" },
+                        { "name": "Guidance" }
+                    ]
+                },
+                {
+                    "name": "Permission",
+                    "addOns": [
+                        { "name": "Go Outside" },
+                        { "name": "Watch TV" }
+                    ]
+                },
+                {
+                    "name": "Items",
+                    "addOns": [
+                        { "name": "Toy" },
+                        { "name": "Book" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Places",
+            "options": [
+                {
+                    "name": "Indoor",
+                    "addOns": [
+                        { "name": "Bedroom" },
+                        { "name": "Living Room" }
+                    ]
+                },
+                {
+                    "name": "Outdoor",
+                    "addOns": [
+                        { "name": "Park" },
+                        { "name": "Beach" }
+                    ]
+                },
+                {
+                    "name": "Travel",
+                    "addOns": [
+                        { "name": "Bus" },
+                        { "name": "Car" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "People",
+            "options": [
+                {
+                    "name": "Family",
+                    "addOns": [
+                        { "name": "Mother" },
+                        { "name": "Father" }
+                    ]
+                },
+                {
+                    "name": "Friends",
+                    "addOns": [
+                        { "name": "Best Friend" },
+                        { "name": "Classmate" }
+                    ]
+                },
+                {
+                    "name": "Others",
+                    "addOns": [
+                        { "name": "Teacher" },
+                        { "name": "Doctor" }
+                    ]
                 }
             ]
         }

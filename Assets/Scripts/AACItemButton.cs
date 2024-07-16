@@ -36,6 +36,7 @@ public class AACItemButton : BaseButton
 
     public void StopFocus() {
         GameObject.Find("PanelCover").GetComponent<Canvas>().sortingOrder = 0;
+        Debug.Log("遮挡面板已设置为0");
         this.GetComponent<Canvas>().sortingOrder = 1;
         if (SideOption != null)
         {
@@ -48,12 +49,14 @@ public class AACItemButton : BaseButton
         if (SideOption.transform.Find("SidePanel").transform.childCount==0)
         {
             SpawnPrefabAsChild(this.gameObject);
+            Debug.Log("准备发送了");
             return;
         }
+        Debug.Log("进入对应SideOption，当前按钮为" + GameManager.currentButton.name);
         SideOption.SetActive(true);
         FocusOnItem();
         GameManager.currentButton = GetFirstActiveChild(SideOption).gameObject;
-        Debug.Log("进入对应SideOption，当前按钮为" + GameManager.currentButton.name);
+       // Debug.Log("进入对应SideOption，当前按钮为" + GameManager.currentButton.name);
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
 

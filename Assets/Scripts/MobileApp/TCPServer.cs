@@ -7,6 +7,7 @@ using System.Threading;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+//using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 
 [Serializable]
 public class Command
@@ -23,6 +24,7 @@ public class Command
 
 public class TCPServer : MonoBehaviour
 {
+    public static TCPServer Instance;
     private bool _needKeyboard = false;
     public bool needKeyboard = false;
     private bool _isEditingAAC = false;
@@ -46,6 +48,16 @@ public class TCPServer : MonoBehaviour
     private NetworkStream networkStream;
     public string userVal;
 
+    private void Awake()
+    {
+        if (Instance != null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
     void Start()
     {
 
@@ -236,8 +248,25 @@ public class TCPServer : MonoBehaviour
 
     private void HandleControlAction(string game, string control)
     {
-        Debug.Log("Control action in game " + game + ": " + control);
+       
         // Implement the handling logic for control actions
+        switch (control)
+        {
+            case "Last":
+                GameManager.currentButton.GetComponent<BaseButton>().GoLast();
+                break;
+            case "Next":
+                GameManager.currentButton.GetComponent<BaseButton>().GoNext();
+                break;
+            case "Confirm":
+                DynamicInputManager.instance.SelectButton();
+                break;
+            
+            default:
+                Debug.LogWarning("Unknown control: " + control);
+                break;
+        }
+        Debug.Log("Control action in game " + game + ": " + control);
     }
 
     public void SendGameData()
@@ -270,6 +299,7 @@ public class TCPServer : MonoBehaviour
 
     public void SendTodoListTask(string s)
     {
+        Debug.Log("Try to send: " + s);
         try
         {
             MessageData messageData = new MessageData

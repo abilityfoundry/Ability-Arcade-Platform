@@ -12,6 +12,7 @@ using UnityEngine.UI;
 using InputIcons;
 using static System.Net.Mime.MediaTypeNames;
 using Unity.XR.CoreUtils;
+using DG.Tweening.Core.Easing;
 //using static UnityEditor.Timeline.TimelinePlaybackControls;
 //using static Unity.Tutorials.Core.Editor.TutorialWelcomePage;
 
@@ -180,6 +181,7 @@ public class DynamicInputManager : MonoBehaviour
         //        Debug.Log(firstPress);
         // Debug.Log(firstTapRegistered);
         // Debug.Log(isPrimaryPressed);
+//        Debug.Log("持续更新当前按钮"+GameManager.currentButton);
         if (isOneTapMode) {
 
             return;
@@ -829,18 +831,8 @@ public class DynamicInputManager : MonoBehaviour
                 currentSettingState = SettingState.Finished;
                 return;
             }
-            Debug.Log("切换前的按钮为" + GameManager.currentButton.name);
-
-            GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
-            
-            
-            GameManager.currentButton = GameManager.currentButton.GetComponent<BaseButton>().NextButton;
-            EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-            Debug.Log("切换后的按钮为"+GameManager.currentButton.name);
-           
-                GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-            
-            // GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
+            Debug.Log("从" + GameManager.currentButton + "进入下一个");
+            GameManager.currentButton.GetComponent<BaseButton>().GoNext();
             if (GameManager.isTTSOn&& !isTutorialMove)
                 GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         }
@@ -868,15 +860,8 @@ public class DynamicInputManager : MonoBehaviour
                 currentSettingState = SettingState.Finished;
                 return;
             }
+            GameManager.currentButton.GetComponent<BaseButton>().GoLast();
            
-                GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
-            
-            GameManager.currentButton = GameManager.currentButton.GetComponent<BaseButton>().LastButton;
-            EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-            
-                GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-            
-            //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
             if (GameManager.isTTSOn && !isTutorialMove)
                 GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         }
