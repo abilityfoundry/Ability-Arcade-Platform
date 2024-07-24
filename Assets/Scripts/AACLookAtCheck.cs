@@ -38,6 +38,7 @@ public class AACLookAtCheck : MonoBehaviour
                 {
                     shouldShowPanel = true; // 应当显示设置面板
                 }
+                /*
                 if (FlowerGameManager.Instance)
                 {
                     if (FlowerGameManager.Instance.FinishPanel.activeSelf)
@@ -52,6 +53,7 @@ public class AACLookAtCheck : MonoBehaviour
                         shouldShowPanel = false;
                     }
                 }
+                */
             }
             else
             {
@@ -73,6 +75,7 @@ public class AACLookAtCheck : MonoBehaviour
             }
             else
             {
+                Debug.Log("隐藏设置按钮");
                 HideText();
             }
             Debug.Log("面板显示状态" + isPanelActive);
@@ -80,6 +83,7 @@ public class AACLookAtCheck : MonoBehaviour
     }
     public void ShowText()
     {
+        isPanelActive = true;
         StopAllCoroutines();
         StartCoroutine(FadeTextToFullAlpha(showDuration));
         // 面板变为可见时的逻辑
@@ -101,7 +105,7 @@ public class AACLookAtCheck : MonoBehaviour
             GameManager.BufferButton(currentHighlitedButton);
 
         }
-        isPanelActive = true;
+        
         GameManager.recenterOverrideInput = true;
         DynamicInputManager.isGameMode = false;
         DynamicInputManager.isOneTapMode = false;
@@ -110,7 +114,7 @@ public class AACLookAtCheck : MonoBehaviour
     
     public void HideText()
     {
-
+        isPanelActive = false;
         currentHighlitedButton = GameManager.currentButton;
         StopAllCoroutines();
         StartCoroutine(FadeTextToZeroAlpha(hideDuration));
@@ -120,7 +124,7 @@ public class AACLookAtCheck : MonoBehaviour
             GameManager.ReleaseBuffer();
         }
         staringTime = 0;
-        isPanelActive = false;
+       
     }
     public IEnumerator FadeTextToFullAlpha(float time)
     {

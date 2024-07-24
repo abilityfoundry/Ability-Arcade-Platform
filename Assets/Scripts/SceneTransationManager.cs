@@ -1,13 +1,47 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.ProBuilder.MeshOperations;
 using UnityEngine.SceneManagement;
+
+
 public class SceneTransationManager : MonoBehaviour
 {
+
+    public static SceneTransationManager Instance;
+   
+
     public FadeScreenManager fadeScreen;
-  
+    void Awake()
+    {
+      
+        if (Instance != null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+      
     
+    }
+
+   
+
+    public void LoadSceneByName(string scene)
+    {
+        
+            
+            StartCoroutine(GoToSceneRoutine(scene));
+        
+       
+          
+        
+    }
     public void GoToSceneIndex(int sceneIndex) {
         DynamicInputManager.firstPress = true;
         DynamicInputManager.isGameMode = false;
@@ -22,9 +56,9 @@ public class SceneTransationManager : MonoBehaviour
         DynamicInputManager.firstPress = true;
         DynamicInputManager.isGameMode = false;
         GameManager.RecenterButtonBuffers.Clear();
-        StartCoroutine(GoToSceneNameRoutine(sceneName));
+        StartCoroutine(GoToSceneRoutine(sceneName));
     }
-
+    
     public void MusicGameNextLevel()
     {
 
@@ -63,11 +97,7 @@ public class SceneTransationManager : MonoBehaviour
         StartCoroutine(QuitFade());
     }
 
-    public void MusicGameGoLevel(int index)
-    {
-
-        StartCoroutine(MusicGameGoToLevel(index));
-    }
+  
     public void GoRaiseView()
     {
 
@@ -103,39 +133,41 @@ public class SceneTransationManager : MonoBehaviour
         SceneManager.LoadScene(sceneIndex);
     }
 
-    IEnumerator GoToSceneNameRoutine(string sceneName)
+    IEnumerator GoToSceneRoutine(string sceneName)
     {
 
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         SceneManager.LoadScene(sceneName);
+        Debug.Log("通过名字进入" + sceneName);
     }
 
+   
 
     IEnumerator MusicGameGoNextLevel()
     {
 
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
-        MusicManager.Instance.GoNextLevel();
+        MusicManager.Instance.LoadNextLevel();
         fadeScreen.FadeIn();
     }
-    IEnumerator MusicGameGoToLevel(int index)
+    public IEnumerator MusicGameGoToLevel(int level,int index)
     {
 
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
-        if (index == 1)
+        if (level == 1)
         {
             MusicManager.Instance.LoadLevelOne();
         }
-        else if (index == 2)
+        else if (level == 2)
         {
-            MusicManager.Instance.LoadLevelTwo(Random.Range(0, 2));
+            MusicManager.Instance.LoadLevelTwo(index);
         }
-        else if (index == 3)
+        else if (level == 3)
         {
-            MusicManager.Instance.LoadLevelThree(Random.Range(0, 2));
+            MusicManager.Instance.LoadLevelThree(index);
         }
       
         fadeScreen.FadeIn();
@@ -240,5 +272,18 @@ public class SceneTransationManager : MonoBehaviour
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         GameManager.DesaturateSwitch();
         fadeScreen.FadeIn();
+    }
+
+    public IEnumerator TransitionWithFade(Action action)  
+    {
+        Debug.Log("执行指令前FadeOut");
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+
+        action.Invoke();
+
+        //yield return null; // 保证场景加载完成后再执行FadeIn
+        fadeScreen.FadeIn();
+       
     }
 }

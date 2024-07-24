@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using TMPro;
 using UnityEngine.EventSystems;
 using System.Collections;
+using UnityEngine.Networking;
 
 public class AACLoader : MonoBehaviour
 {
@@ -26,27 +27,53 @@ public class AACLoader : MonoBehaviour
 
     private void Start()
     {
-        LoadJsonData();
+        StartCoroutine(LoadJsonData());
+    }
+
+    private IEnumerator LoadJsonData()
+    {
+        string filePath = System.IO.Path.Combine(Application.streamingAssetsPath, jsonFileName);
+        Debug.Log($"Loading JSON file from: {filePath}");
+
+        if (Application.platform == RuntimePlatform.Android)
+        {
+            UnityWebRequest request = UnityWebRequest.Get(filePath);
+            yield return request.SendWebRequest();
+
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                Debug.LogError($"Failed to load JSON file from {filePath}: {request.error}");
+            }
+            else
+            {
+                string jsonContent = request.downloadHandler.text;
+                Debug.Log($"JSON content loaded: {jsonContent}");
+                aacData = JsonUtility.FromJson<AACData>(jsonContent);
+                InitializeUI();
+            }
+        }
+        else
+        {
+            if (System.IO.File.Exists(filePath))
+            {
+                string jsonContent = System.IO.File.ReadAllText(filePath);
+                Debug.Log($"JSON content loaded: {jsonContent}");
+                aacData = JsonUtility.FromJson<AACData>(jsonContent);
+                InitializeUI();
+            }
+            else
+            {
+                Debug.LogError($"JSON file not found at path: {filePath}");
+            }
+        }
+    }
+
+    private void InitializeUI()
+    {
         ClearExistingUI();
         GenerateCategoryButtons();
         leftPanel.GetComponent<SetupButtons>().SetUpButtons();
         APM.SwitchToPanel(GetFirstActiveChild(leftPanel).gameObject.GetComponent<AACSideBarButton>().TargetPanel.GetComponent<UIContainer>());
-        // 初始化导航按钮
-      
-    }
-
-    private void LoadJsonData()
-    {
-        string filePath = System.IO.Path.Combine(Application.streamingAssetsPath, jsonFileName);
-        if (System.IO.File.Exists(filePath))
-        {
-            string jsonContent = System.IO.File.ReadAllText(filePath);
-            aacData = JsonUtility.FromJson<AACData>(jsonContent);
-        }
-        else
-        {
-            Debug.LogError($"JSON file not found at path: {filePath}");
-        }
     }
 
     private void ClearExistingUI()
@@ -84,7 +111,6 @@ public class AACLoader : MonoBehaviour
             GameObject categoryPanel = Instantiate(categoryPanelPrefab, rightPanel.transform);
             categoryPanel.name = category.name + "Panel";
             categoryPanel.SetActive(false);
-            //categoryPanel.GetComponent<SetupButtons>().SuffixButtons[0] = rightPanelBackButton.transform;
             categoryPanel.GetComponent<SetupButtons>().SuffixButtons[0] = lastPanelButton.transform;
             categoryPanel.GetComponent<SetupButtons>().SuffixButtons[1] = nextPanelButton.transform;
             categoryPanel.GetComponent<SetupButtons>().SuffixButtons[2] = rightPanelBackButton.transform;
@@ -106,8 +132,6 @@ public class AACLoader : MonoBehaviour
                 categoryButton.GetComponent<AACSideBarButton>().TargetPanel.SetActive(true);
             }
 
-           
-
             GenerateOptionButtons(category.options, categoryPanel);
         }
     }
@@ -116,7 +140,6 @@ public class AACLoader : MonoBehaviour
     {
         int itemCount = 0;
         GameObject currentPanel = parentPanel;
-        GameObject previousPanel = null;
 
         GridLayoutGroup gridLayoutGroup = currentPanel.GetComponent<GridLayoutGroup>();
         AdjustGridCellSize(gridLayoutGroup, maxItemsPerPage);
@@ -144,7 +167,6 @@ public class AACLoader : MonoBehaviour
                 }
                 newPanel.GetComponent<PanelInfo>().lastPanel = currentPanel;
 
-                previousPanel = currentPanel;
                 currentPanel = newPanel;
                 itemCount = 0; // 重置 itemCount 以开始填充新页面
             }
@@ -203,7 +225,6 @@ public class AACLoader : MonoBehaviour
         }
     }
 
-
     private void GenerateAddOnButtons(List<AddOn> addOns, GameObject parentPanel, GameObject optionButton)
     {
         foreach (var addOn in addOns)
@@ -230,6 +251,7 @@ public class AACLoader : MonoBehaviour
         // 应用新的大小
         rectTransform.sizeDelta = size;
     }
+
     public void ReloadUI()
     {
         Debug.Log("开始重新加载");
@@ -238,8 +260,8 @@ public class AACLoader : MonoBehaviour
         APM.currentContainer.gameObject.SetActive(false);
         ClearExistingUI();
         StartCoroutine(ReloadUICoroutine());
-
     }
+
     private IEnumerator ReloadUICoroutine()
     {
         // 等待一帧，确保所有对象都已被销毁
@@ -263,7 +285,6 @@ public class AACLoader : MonoBehaviour
                     AdjustGridCellSize(gridLayoutGroup, maxItemsPerPage);
                 }
             }
-          
         }
     }
 
@@ -289,7 +310,6 @@ public class AACLoader : MonoBehaviour
         return null;
     }
 
-
     private void AdjustGridCellSize(GridLayoutGroup gridLayoutGroup, int maxItemsPerPage)
     {
         Vector2 cellSize;
@@ -313,5 +333,4 @@ public class AACLoader : MonoBehaviour
 
         gridLayoutGroup.cellSize = cellSize;
     }
-
 }

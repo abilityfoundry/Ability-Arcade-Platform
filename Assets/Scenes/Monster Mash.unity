@@ -627,6 +627,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 193898160619260363, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_ClearFlags
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 878951508851725822, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: xROrigin
       value: 
@@ -726,6 +730,10 @@ PrefabInstance:
     - target: {fileID: 3461564782161135970, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4218554607416653056, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
       objectReference: {fileID: 0}
     - target: {fileID: 4712078678185687750, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
@@ -3239,6 +3247,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &563732944
@@ -3987,6 +3997,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &648708451
@@ -5154,6 +5166,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &848309596

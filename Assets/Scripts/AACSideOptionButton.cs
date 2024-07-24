@@ -52,8 +52,6 @@ public class AACSideOptionButton : BaseButton
         aacTextManager.OnBackButtonPressed();
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = parentButton;
-
-       
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
 

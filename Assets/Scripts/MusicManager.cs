@@ -122,6 +122,7 @@ public class MusicManager : MonoBehaviour
 //            Debug.Log("仍然在循环内");
             if (GameManager.isLookingAway||!isReady)
             {
+                Debug.Log("暂停状态");
                 yield return null; // 在玩家看向其他地方时暂停
                 nextNoteTime = Time.time + noteInterval; // 重新计算下一个音符应该生成的时间
                 continue; // 跳过当前循环的剩余部分，重新检查条件
@@ -131,7 +132,7 @@ public class MusicManager : MonoBehaviour
 //                Debug.Log("未暂停"); // 检查是否到达了生成下一个音符的时间
                 if (LastTuneFinished)
                 {
-                   // Debug.Log("可以生成了");
+                     Debug.Log("可以生成了");
                     if (i >= CurrentLevelSequence.Length)
                     {
                        
@@ -325,7 +326,7 @@ public class MusicManager : MonoBehaviour
         
         StartCoroutine(LoopSequence());
     }
-    public void GoNextLevel()
+    public void LoadNextLevel()
     {
         isReady = false;
         MissTune = false;
@@ -528,4 +529,30 @@ public class MusicManager : MonoBehaviour
         // 重新开始音符生成循环
         StartCoroutine(LoopSequence());
     }
-}
+
+    public void QuitMusicGame() {
+
+        SceneTransationManager.Instance.GoToSceneIndex(1);
+
+    }
+    public void GoToLevelOne()
+    {
+        StartCoroutine(SceneTransationManager.Instance.MusicGameGoToLevel(1,0));
+    }
+    public void GoToLevelTwo(int index)
+    {
+        StartCoroutine(SceneTransationManager.Instance.MusicGameGoToLevel(2, index));
+    }
+    public void GoToLevelThree(int index)
+    {
+        StartCoroutine(SceneTransationManager.Instance.MusicGameGoToLevel(3, index));
+    }
+    public void GoToNextLevel() {
+        StartCoroutine(SceneTransationManager.Instance.TransitionWithFade(() => LoadNextLevel()));
+    }
+    public void GoRestartLevel()
+    {
+        StartCoroutine(SceneTransationManager.Instance.TransitionWithFade(() => RestartLevel()));
+    }
+  
+} 

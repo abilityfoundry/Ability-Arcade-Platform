@@ -898,7 +898,7 @@ public class DynamicInputManager : MonoBehaviour
                 Debug.Log(GameManager.currentButton.name);
                 GameManager.currentButton.GetComponent<BaseButton>().HoldIndicator.GetComponent<Animator>().enabled = true;
                 GameManager.currentButton.GetComponent<BaseButton>().HoldIndicator.GetComponent<Animator>().Play("ButtonSelected");
-                //GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
+              //  GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
             }
 
 

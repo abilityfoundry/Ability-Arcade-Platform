@@ -13,6 +13,7 @@ public class FadeScreenManager : MonoBehaviour
 
     private void Start()
     {
+        SceneTransationManager.Instance.fadeScreen = this.GetComponent<FadeScreenManager>();
         if (fadeOnStart)
         {
             FadeIn();

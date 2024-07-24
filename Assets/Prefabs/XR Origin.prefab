@@ -146,6 +146,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -631,6 +632,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -1562,6 +1564,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -2206,6 +2209,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -2623,6 +2627,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -3211,6 +3216,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -4328,6 +4334,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -6167,6 +6174,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -6316,6 +6324,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -6690,6 +6699,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -6711,7 +6721,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4183098241081792643
 Transform:
   m_ObjectHideFlags: 0
@@ -7554,6 +7564,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -8944,6 +8955,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -9147,6 +9159,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 5594337001503151940}
@@ -9387,6 +9400,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -9647,6 +9661,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -10064,6 +10079,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -10213,6 +10229,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -10362,6 +10379,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -10756,6 +10774,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -11130,6 +11149,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -11558,6 +11578,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -12188,6 +12209,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -14114,6 +14136,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -14354,6 +14377,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -15109,6 +15133,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -15258,6 +15283,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
@@ -15978,6 +16004,7 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}

@@ -2952,10 +2952,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1708078759}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToSceneName
-        m_Mode: 5
+      - m_Target: {fileID: 1777114894}
+        m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
+        m_MethodName: QuitMusicGame
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -2992,6 +2992,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &34192880
@@ -7331,7 +7333,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelThree
+        m_MethodName: GoToLevelThree
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -7369,6 +7371,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &105579754
@@ -17174,7 +17178,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelThree
+        m_MethodName: GoToLevelThree
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -17212,6 +17216,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &274713308
@@ -28476,6 +28482,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &380085197
@@ -39793,6 +39801,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 193898160619260363, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_ClearFlags
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 878951508851725822, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: xROrigin
       value: 
@@ -39873,6 +39885,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4218554607416653056, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
+      objectReference: {fileID: 0}
     - target: {fileID: 4712078678185687750, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -39941,6 +39957,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7119273314987280533, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7279349355217612372, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.z
       value: -21.17
@@ -39970,7 +39990,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 3345617110142856683, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 6797190681585693692, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       insertIndex: -1
@@ -54475,6 +54496,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &824993988
@@ -60344,7 +60367,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelOne
+        m_MethodName: GoToLevelOne
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -60373,7 +60396,7 @@ MonoBehaviour:
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
-  LastButton: {fileID: 1920777802}
+  LastButton: {fileID: 2068768700}
   NextButton: {fileID: 1331144570}
   HoldIndicator: {fileID: 1707657471}
   BonusElement: {fileID: 0}
@@ -60382,6 +60405,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &905114100
@@ -65725,6 +65750,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &991525731
@@ -74198,7 +74225,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelThree
+        m_MethodName: GoToLevelThree
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -74236,6 +74263,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1056779913
@@ -87841,9 +87870,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1708078759}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: MusicGameRestartLevel
+      - m_Target: {fileID: 1777114894}
+        m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
+        m_MethodName: RestartLevel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -87881,6 +87910,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1283203276
@@ -91268,7 +91299,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelTwo
+        m_MethodName: GoToLevelTwo
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -91306,6 +91337,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1331144573
@@ -92317,6 +92350,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1351300335
@@ -94228,9 +94263,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1708078759}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: MusicGameNextLevel
+      - m_Target: {fileID: 1777114894}
+        m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
+        m_MethodName: GoToNextLevel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -94259,7 +94294,7 @@ MonoBehaviour:
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
-  LastButton: {fileID: 824993984}
+  LastButton: {fileID: 1771027277}
   NextButton: {fileID: 1819432225}
   HoldIndicator: {fileID: 1046352480}
   BonusElement: {fileID: 0}
@@ -94268,6 +94303,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!1001 &1378634226
@@ -95861,9 +95898,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1708078759}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: MusicGameNextLevel
+      - m_Target: {fileID: 1777114894}
+        m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
+        m_MethodName: GoNextLevel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -95892,7 +95929,7 @@ MonoBehaviour:
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
-  LastButton: {fileID: 2124692483}
+  LastButton: {fileID: 34192876}
   NextButton: {fileID: 1283203273}
   HoldIndicator: {fileID: 1777777508}
   BonusElement: {fileID: 0}
@@ -95901,6 +95938,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1401682439
@@ -97289,7 +97328,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelOne
+        m_MethodName: GoToLevelOne
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -97318,7 +97357,7 @@ MonoBehaviour:
   childrenPanel: {fileID: 0}
   fatherPanel: {fileID: 0}
   ButtonParent: {fileID: 0}
-  LastButton: {fileID: 105579751}
+  LastButton: {fileID: 991525727}
   NextButton: {fileID: 1650922965}
   HoldIndicator: {fileID: 30794490}
   BonusElement: {fileID: 0}
@@ -97327,6 +97366,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1412863710
@@ -111060,7 +111101,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelTwo
+        m_MethodName: GoToLevelTwo
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -111098,6 +111139,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1650922968
@@ -114926,6 +114969,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1715979419
@@ -118638,10 +118683,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1708078759}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToSceneName
-        m_Mode: 5
+      - m_Target: {fileID: 1777114894}
+        m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
+        m_MethodName: QuitMusicGame
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -118678,6 +118723,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1771027281
@@ -126946,9 +126993,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1708078759}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: MusicGameRestartLevel
+      - m_Target: {fileID: 1777114894}
+        m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
+        m_MethodName: GoRestartLevel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -126986,6 +127033,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1819432228
@@ -127114,7 +127163,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelTwo
+        m_MethodName: GoToLevelTwo
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -127152,6 +127201,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1820418245
@@ -133135,7 +133186,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelThree
+        m_MethodName: GoToLevelThree
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -133173,6 +133224,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &1920777805
@@ -141656,7 +141709,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1777114894}
         m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: LoadLevelTwo
+        m_MethodName: GoToLevelTwo
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -141694,6 +141747,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &2061796353
@@ -142331,6 +142386,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &2068768704
@@ -146132,6 +146189,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
 --- !u!114 &2124692486

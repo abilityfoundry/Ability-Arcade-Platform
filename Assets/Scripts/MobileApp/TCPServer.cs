@@ -146,8 +146,8 @@ public class TCPServer : MonoBehaviour
                     HandleKeyboardInput(command.text);
                     break;
                 case "switch_game":
-                    HandleGameSwitch(command.game_id);
-                    break;
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(() => HandleGameSwitch(command.game_id)); break;
+                  
                 case "switch_profile":
                     HandleProfileSwitch(command.profile_name);
                     break;
@@ -192,6 +192,9 @@ public class TCPServer : MonoBehaviour
     {
         Debug.Log("Switching to game: " + gameId);
         // Implement the handling logic for game switch
+        DynamicInputManager.isOneTapMode = false;
+        DynamicInputManager.isGameMode = false;
+        SceneTransationManager.Instance.LoadSceneByName(gameId);
         CurrentPlaying = gameId;
         SendGameData();
     }
@@ -252,18 +255,29 @@ public class TCPServer : MonoBehaviour
         switch (control)
         {
             case "Last":
-                Debug.Log("遥控上一个");
-               GameManager.currentButton.GetComponent<BaseButton>().GoLast();
+                Debug.Log("遥控上一个"); 
+                DynamicInputManager.instance.MoveLast();
                 break;
             case "Next":
                 Debug.Log("遥控下一个");
-              GameManager.currentButton.GetComponent<BaseButton>().GoNext();
+                DynamicInputManager.instance.MoveNext();
                 break;
-            case "Confirm":
+            case "Select":
                 Debug.Log("遥控确认");
-              DynamicInputManager.instance.SelectButton();
+                if (DynamicInputManager.isOneTapMode)
+                {     
+                    return;
+                }
+                DynamicInputManager.instance.SelectButton();
                 break;
-            
+            case "Hit":
+                if (DynamicInputManager.isOneTapMode)
+                {
+                    GameManager.currentButton.GetComponent<MusicButton>().AnimateButtonDown();
+                    DynamicInputManager.instance.SelectButton();
+                    GameManager.currentButton.GetComponent<MusicButton>().AnimateButtonUp();
+                }
+                break;
             default:
                 Debug.LogWarning("Unknown control: " + control);
                 break;
