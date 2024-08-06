@@ -7,17 +7,14 @@ using UnityEngine;
 using UnityEngine.ProBuilder.MeshOperations;
 using UnityEngine.SceneManagement;
 
-
 public class SceneTransationManager : MonoBehaviour
 {
-
     public static SceneTransationManager Instance;
-   
-
     public FadeScreenManager fadeScreen;
+
     void Awake()
     {
-      
+        // Ensure only one instance of the SceneTransationManager exists
         if (Instance != null)
         {
             Destroy(gameObject);
@@ -25,136 +22,103 @@ public class SceneTransationManager : MonoBehaviour
         }
         Instance = this;
         DontDestroyOnLoad(gameObject);
-
-      
-    
     }
 
-   
-
+    // Load scene by name with fade transition
     public void LoadSceneByName(string scene)
     {
-        
-            
-            StartCoroutine(GoToSceneRoutine(scene));
-        
-       
-          
-        
+        StartCoroutine(GoToSceneRoutine(scene));
     }
-    public void GoToSceneIndex(int sceneIndex) {
+
+    // Load scene by index with fade transition
+    public void GoToSceneIndex(int sceneIndex)
+    {
         DynamicInputManager.firstPress = true;
         DynamicInputManager.isGameMode = false;
         GameManager.RecenterButtonBuffers.Clear();
         StartCoroutine(GoToSceneRoutine(sceneIndex));
-           
-            
-
     }
+
+    // Load scene by name with fade transition and update current playing scene
     public void GoToSceneName(string sceneName)
     {
         DynamicInputManager.firstPress = true;
         DynamicInputManager.isGameMode = false;
         GameManager.RecenterButtonBuffers.Clear();
+        TCPServer.Instance.CurrentPlaying = sceneName;
         StartCoroutine(GoToSceneRoutine(sceneName));
     }
-    
-    public void MusicGameNextLevel()
-    {
 
-        StartCoroutine(MusicGameGoNextLevel());
-    }
-
-    public void MusicGameRestartLevel()
-    {
-
-        StartCoroutine(MusicGameGoRestartLevel());
-    }
-    public void FlowerGameNextLevel()
-    {
-
-        StartCoroutine(FlowerGameGoNextLevel());
-    }
-    public void FlowerGameLevel(int index)
-    {
-
-        StartCoroutine(FlowerGameGoLevel(index));
-    }
-    public void FlowerGameRestarLevel()
-    {
-
-        StartCoroutine(FlowerGameRestartLevel());
-    }
-
+    // Fade transitions for various actions
     public void GoARSwitchFade()
     {
-
         StartCoroutine(ARSwitchFade());
     }
+
     public void GoQuitFade()
     {
-
         StartCoroutine(QuitFade());
     }
 
-  
     public void GoRaiseView()
     {
-
         StartCoroutine(RaiseView());
     }
 
     public void GoLowerView()
     {
-
         StartCoroutine(LowerView());
     }
+
     public void GoZoomIn()
     {
-
         StartCoroutine(ZoomIn());
     }
 
     public void GoZoomOut()
     {
-
         StartCoroutine(ZoomOut());
     }
-    public void GoDesaturatedModeSwitch() {
 
+    public void GoDesaturatedModeSwitch()
+    {
         StartCoroutine(DesaturatedModeSwitch());
     }
 
+    // Coroutine to handle scene transition by index
     IEnumerator GoToSceneRoutine(int sceneIndex)
     {
-        
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        Scene scene = SceneManager.GetSceneByBuildIndex(sceneIndex);
+        TCPServer.Instance.CurrentPlaying = scene.name;
+        TCPServer.Instance.SendGameData();
+        Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
         SceneManager.LoadScene(sceneIndex);
     }
 
+    // Coroutine to handle scene transition by name
     IEnumerator GoToSceneRoutine(string sceneName)
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        TCPServer.Instance.CurrentPlaying = sceneName;
+        TCPServer.Instance.SendGameData();
+        Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
         SceneManager.LoadScene(sceneName);
-        Debug.Log("通过名字进入" + sceneName);
     }
 
-   
-
+    // Music game specific scene transitions
     IEnumerator MusicGameGoNextLevel()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         MusicManager.Instance.LoadNextLevel();
         fadeScreen.FadeIn();
     }
-    public IEnumerator MusicGameGoToLevel(int level,int index)
-    {
 
+    public IEnumerator MusicGameGoToLevel(int level, int index)
+    {
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         if (level == 1)
@@ -169,23 +133,24 @@ public class SceneTransationManager : MonoBehaviour
         {
             MusicManager.Instance.LoadLevelThree(index);
         }
-      
         fadeScreen.FadeIn();
     }
+
     IEnumerator MusicGameGoRestartLevel()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         MusicManager.Instance.RestartLevel();
         fadeScreen.FadeIn();
     }
-    IEnumerator FlowerGameGoNextLevel() {
+
+    // Flower game specific scene transitions
+    IEnumerator FlowerGameGoNextLevel()
+    {
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         FlowerGameManager.Instance.NextLevel();
         fadeScreen.FadeIn();
-
     }
 
     IEnumerator FlowerGameGoLevel(int index)
@@ -194,7 +159,6 @@ public class SceneTransationManager : MonoBehaviour
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         FlowerGameManager.Instance.GoLevel(index);
         fadeScreen.FadeIn();
-
     }
 
     IEnumerator FlowerGameRestartLevel()
@@ -203,28 +167,28 @@ public class SceneTransationManager : MonoBehaviour
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         FlowerGameManager.Instance.GoLevel(FlowerGameManager.Instance.currentLevelIndex);
         fadeScreen.FadeIn();
-
     }
+
+    // AR switch with fade transition
     IEnumerator ARSwitchFade()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         SceneObjectsManager.Instance.ARSwitcher();
         fadeScreen.FadeIn();
     }
 
+    // Quit application with fade transition
     IEnumerator QuitFade()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         Application.Quit();
-       // fadeScreen.FadeIn();
     }
+
+    // View adjustments with fade transitions
     IEnumerator RaiseView()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         GameManager.RaiseView();
@@ -233,15 +197,14 @@ public class SceneTransationManager : MonoBehaviour
 
     IEnumerator LowerView()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         GameManager.LowerView();
         fadeScreen.FadeIn();
     }
+
     IEnumerator ZoomIn()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         GameManager.ZoomIn();
@@ -250,7 +213,6 @@ public class SceneTransationManager : MonoBehaviour
 
     IEnumerator ZoomOut()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         GameManager.ZoomOut();
@@ -259,31 +221,29 @@ public class SceneTransationManager : MonoBehaviour
 
     IEnumerator ColorEnhanceModeSwitch()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         GameManager.instance.isColorEnhencedMode = !GameManager.instance.isColorEnhencedMode;
         fadeScreen.FadeIn();
     }
+
     IEnumerator DesaturatedModeSwitch()
     {
-
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         GameManager.DesaturateSwitch();
         fadeScreen.FadeIn();
     }
 
-    public IEnumerator TransitionWithFade(Action action)  
+    // General fade transition with custom action
+    public IEnumerator TransitionWithFade(Action action)
     {
-        Debug.Log("执行指令前FadeOut");
+        Debug.Log("Executing action before FadeOut");
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
 
         action.Invoke();
 
-        //yield return null; // 保证场景加载完成后再执行FadeIn
         fadeScreen.FadeIn();
-       
     }
 }

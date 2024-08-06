@@ -6,70 +6,56 @@ using TMPro;
 using UnityEngine.EventSystems;
 using DG.Tweening;
 using Unity.XR.CoreUtils;
+
 public class UIButton : BaseButton
 {
     public Animator GameIcon;
     public XROrigin xROrigin;
-   
 
-   
-
-    //   private Color defaultTextColor;
-    //  private Color defaultImageColor;
-    //  public Color highContrastTextColor = Color.black; // 示例颜色
-    //  public Color highContrastImageColor = Color.white; // 示例颜色
-    
     private void Start()
     {
-
         UpdateUIColor(GameManager.instance.isColorEnhencedMode);
-
-
         GameManager.instance.OnContrastChanged += HandleContrastChange;
     }
-  
-
-    
 
     public override void Highlighted()
     {
         ScaleUp();
-
     }
+
     public override void DeHighlighted()
     {
         ScaleDown();
-
     }
 
-
-
+    // Updates the button's color based on the contrast mode
     private void UpdateUIColor(bool isColorEnhenced)
     {
         if (isColorEnhenced)
         {
-            // 应用高对比度颜色
-            //      img.color = highContrastImageColor;
-            //   txt.color = highContrastTextColor;
+            // Apply high contrast colors
         }
         else
         {
-            // 恢复默认颜色
-            //   img.color = defaultImageColor;
-            //  txt.color = defaultTextColor;
+            // Restore default colors
         }
     }
+
+    // Handles contrast change event
     private void HandleContrastChange(bool isColorEnhenced)
     {
         UpdateUIColor(isColorEnhenced);
     }
+
     private void OnDestroy()
     {
-        // 注销事件，防止内存泄漏
+        // Unsubscribe from event to prevent memory leaks
         GameManager.instance.OnContrastChanged -= HandleContrastChange;
     }
 
-    public void ChangePanel(){
+    // Change the active panel to the child panel
+    public void ChangePanel()
+    {
         ButtonParent.GetComponent<UIContainer>().GoInvisible();
         childrenPanel.SetActive(true);
         childrenPanel.GetComponent<UIContainer>().GoVisible();
@@ -78,95 +64,80 @@ public class UIButton : BaseButton
         GameManager.currentButton = GetFirstActiveChild(childrenPanel).gameObject;
         if (GameManager.currentButton.GetComponent<UIContainer>())
         {
-            Debug.Log("不是Button，进入下一层");
             GameManager.CurrentPanel = GameManager.currentButton.GetComponent<UIContainer>();
             GameManager.currentButton = GetFirstActiveChild(GameManager.currentButton).gameObject;
-
         }
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         GameObject.Find("Background Panel").GetComponent<TutorialManager>().NextStep();
         if (GameManager.isTTSOn && !DynamicInputManager.isTutorialMove)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
-        //        Debug.Log("阅读下一个");
         if (DynamicInputManager.isTutorialMove)
         {
             GameObject.Find("TutorialPanelMove").GetComponent<ReadTutorial>().startReading();
-
         }
     }
 
-    
-    public void BrowseChildren() {
-        //  Debug.Log("进入下一层"+gameObject.name);
-
-
+    // Browse child elements in the panel
+    public void BrowseChildren()
+    {
         ButtonParent.GetComponent<UIContainer>().GoInvisible();
-        ButtonParent.GetComponent<UIContainer>().GoUp();        
+        ButtonParent.GetComponent<UIContainer>().GoUp();
         childrenPanel.SetActive(true);
         childrenPanel.GetComponent<UIContainer>().SetPositionDown(ButtonParent.GetComponent<UIContainer>().GetRectTransform());
         childrenPanel.GetComponent<UIContainer>().GoVisible();
         childrenPanel.GetComponent<UIContainer>().GoUp();
-        if (GameManager.currentButton!=null) 
-        GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
-        GameManager.currentButton =  GetFirstActiveChild(childrenPanel).gameObject;
+        if (GameManager.currentButton != null)
+            GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
+        GameManager.currentButton = GetFirstActiveChild(childrenPanel).gameObject;
         GameManager.CurrentPanel = GameManager.currentButton.GetComponent<BaseButton>().ButtonParent.GetComponent<UIContainer>();
         if (GameManager.currentButton.GetComponent<UIContainer>())
         {
-            Debug.Log("不是Button，进入下一层");
             GameManager.CurrentPanel = GameManager.currentButton.GetComponent<UIContainer>();
             GameManager.currentButton = GetFirstActiveChild(GameManager.currentButton).gameObject;
-            
         }
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-        //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
-//        Debug.Log("阅读下一个");
     }
 
-    public void ReturnBack() {
-      
+    // Return to the parent panel
+    public void ReturnBack()
+    {
         ButtonParent.GetComponent<UIContainer>().GoDown();
         ButtonParent.GetComponent<UIContainer>().GoInvisible();
         fatherPanel.SetActive(true);
         fatherPanel.GetComponent<UIContainer>().GoDown();
         fatherPanel.GetComponent<UIContainer>().GoVisible();
-       
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = fatherPanel.transform.GetChild(0).gameObject;
         GameManager.CurrentPanel = GameManager.currentButton.GetComponent<BaseButton>().ButtonParent.GetComponent<UIContainer>();
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-        //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
-
     }
 
+    // Scale up the button for highlight effect
     public void ScaleUp()
     {
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
-//            Debug.Log(this.gameObject.name + "放大");
-            // 当按钮被选中时放大
-          //  transform.DOKill(); // 停止所有DOTween动画
-            transform.DOScale(originalScale * scaleMultiplier, transitionDuration); // 开始放大动画
+            transform.DOScale(originalScale * scaleMultiplier, transitionDuration); // Start scale up animation
             if (GameIcon)
             {
-
                 GameIcon.enabled = true;
             }
-         
         }
     }
 
+    // Scale down the button to normal size
     public void ScaleDown()
     {
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
-            transform.DOScale(originalScale, transitionDuration); // 开始缩小动画
+            transform.DOScale(originalScale, transitionDuration); // Start scale down animation
             if (GameIcon)
             {
                 AnimatorStateInfo stateInfo = GameIcon.GetCurrentAnimatorStateInfo(0);
@@ -178,143 +149,128 @@ public class UIButton : BaseButton
         }
     }
 
-  
-    public void Recenter() {
-        // xROrigin = GameObject.Find("XR Origin").GetComponent<XROrigin>();
+    // Recenter the XR origin
+    public void Recenter()
+    {
         xROrigin.MoveCameraToWorldLocation(GameManager.playerOriginTransform.position);
         xROrigin.MatchOriginUpCameraForward(GameManager.playerOriginTransform.up, GameManager.playerOriginTransform.forward);
-        //  Debug.Log("chongxinjiaozhun");
-
     }
-  
 
-    // 按钮释放时调用此方法
- 
-
+    // Browse AAC children
     public void ACCBrowseChildren()
     {
-        //  Debug.Log("进入下一层"+gameObject.name);
-
-
         ButtonParent.GetComponent<UIContainer>().GoInvisible();
-      //  ButtonParent.GetComponent<UIContainer>().GoLeft();
         childrenPanel.SetActive(true);
         childrenPanel.GetComponent<UIContainer>().GoVisible();
-        //childrenPanel.GetComponent<UIContainer>().GoLeft();
         if (GameManager.currentButton != null)
             GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = childrenPanel.transform.GetChild(0).gameObject;
-      
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-        //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
-        Debug.Log("阅读下一个");
     }
 
+    // Return back in AAC browsing
     public void ACCReturnBack()
     {
-
-
-        //ButtonParent.GetComponent<UIContainer>().GoRight();
         ButtonParent.GetComponent<UIContainer>().GoInvisible();
         fatherPanel.SetActive(true);
-        //fatherPanel.GetComponent<UIContainer>().GoRight();
         fatherPanel.GetComponent<UIContainer>().GoVisible();
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = fatherPanel.transform.GetChild(0).gameObject;
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-        //  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (GameManager.isTTSOn)
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
-
     }
 
-    public void QuitFromMusicGame() {
+    // Quit from the music game and go to the main menu
+    public void QuitFromMusicGame()
+    {
         DynamicInputManager.isOneTapMode = false;
         GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("Main Menu");
     }
 
-     public void NarratorButton() {
+    // Toggle narrator on/off
+    public void NarratorButton()
+    {
         GameManager.SwitchNarrator();
         if (GameManager.isTTSOn)
         {
             txt.text = "Narrator:" + "\n" + "ON";
-
         }
-        else {
+        else
+        {
             txt.text = "Narrator:" + "\n" + "OFF";
-
         }
     }
-    public void DesaturateButton() 
+
+    // Toggle desaturation mode on/off
+    public void DesaturateButton()
     {
         GameManager.DesaturateSwitch();
         if (GameManager.instance.IsDesaturated)
         {
             txt.text = "Focus Mode:" + "\n" + "ON";
-
         }
         else
         {
             txt.text = "Focus Mode:" + "\n" + "OFF";
-
         }
     }
 
+    // Toggle high contrast mode on/off
     public void HighContrastButton()
     {
         GameManager.HighContrastSwitch();
         if (GameManager.instance.isColorEnhencedMode)
         {
             txt.text = "High Contrast:" + "\n" + "ON";
-
         }
         else
         {
             txt.text = "High Contrast:" + "\n" + "OFF";
-
         }
     }
+
     public void NarratorOn()
     {
         GameManager.SwitchNarrator(true);
-       
     }
 
     public void NarratorOff()
     {
         GameManager.SwitchNarrator(false);
-      
     }
-    public void NextPanelButton() {
+
+    // Navigate to the next panel
+    public void NextPanelButton()
+    {
         GameManager.CurrentPanel.GoInvisible();
         GameManager.CurrentPanel.GoUp();
         GameManager.CurrentPanel.nextContainer.SetPositionDown(GameManager.CurrentPanel.GetRectTransform());
         GameManager.CurrentPanel.nextContainer.gameObject.SetActive(true);
         GameManager.CurrentPanel.nextContainer.GoVisible();
         GameManager.CurrentPanel.nextContainer.GoUp();
-        
+
         GameManager.CurrentPanel = GameManager.CurrentPanel.nextContainer;
         NextButton = GameManager.CurrentPanel.transform.GetChild(0).gameObject;
-        LastButton.GetComponent<BaseButton>().LastButton = GameManager.CurrentPanel.transform.GetChild(GameManager.CurrentPanel.transform.childCount-1).gameObject;
-
+        LastButton.GetComponent<BaseButton>().LastButton = GameManager.CurrentPanel.transform.GetChild(GameManager.CurrentPanel.transform.childCount - 1).gameObject;
     }
 
-  
-
-    public void ContrastSwitch() {
-        Debug.Log("切换对比度");
-
-
+    // Placeholder for contrast switch
+    public void ContrastSwitch()
+    {
+        Debug.Log("Switching contrast");
     }
 
-    public void CheckTutorialMoveFinished() {
-        if (!DynamicInputManager.isTutorialMove) {
+    // Check if tutorial move is finished and change panel if so
+    public void CheckTutorialMoveFinished()
+    {
+        if (!DynamicInputManager.isTutorialMove)
+        {
             ChangePanel();
         }
     }
-
 }

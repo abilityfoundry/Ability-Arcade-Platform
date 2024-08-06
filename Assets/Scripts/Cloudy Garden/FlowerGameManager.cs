@@ -32,7 +32,7 @@ public class FlowerGameManager : MonoBehaviour
         GameManager.instance.SwitchBackgroundMusic(BackgroundMusic, 2f);
         PanelText.UpdateTutorialText();
         currentLevelIndex = GameManager.instance.gameData.FlowerGameLevel;
-      
+        
     }
     public void Register(StandUpAnimation animatable)
     {
@@ -193,5 +193,23 @@ public class FlowerGameManager : MonoBehaviour
     {
         LoadLevel(index);
         ResetFlowers(levels[currentLevelIndex].flowersLevelgameObject);
-    }  
+    }
+
+    public void GoToNextLevel()
+    {
+        StartCoroutine(SceneTransationManager.Instance.TransitionWithFade(() => NextLevel()));
+    }
+    public void GoRestartLevel()
+    {
+        StartCoroutine(SceneTransationManager.Instance.TransitionWithFade(() => RestartLevel()));
+    }
+    public void GoToLevel(int index)
+    {
+        StartCoroutine(SceneTransationManager.Instance.TransitionWithFade(() => GoLevel(index)));
+    }
+    public void QuitFlowerGame()
+    {
+        SceneTransationManager.Instance.GoToSceneIndex(1);
+
+    }
 }

@@ -31,6 +31,8 @@ public class MusicManager : MonoBehaviour
     public AudioClip backgroundMusic;
     public int levelIndex = 0;
     public GameObject ReadyPanel;
+
+   
     private void Awake()
     {
 
@@ -535,6 +537,7 @@ public class MusicManager : MonoBehaviour
         SceneTransationManager.Instance.GoToSceneIndex(1);
 
     }
+
     public void GoToLevelOne()
     {
         StartCoroutine(SceneTransationManager.Instance.MusicGameGoToLevel(1,0));

@@ -19,7 +19,7 @@ public class Cloud : GameItems
     {
         cloudMovement.SwitchMovement();
     }
-
+    
     public override void GoLast()
     {
         // 实现留空
@@ -31,7 +31,7 @@ public class Cloud : GameItems
         Debug.Log("Raining");
     }
 
-    void MakeRain()
+    public void MakeRain()
     {
         // 首先，使云彩变大然后变回原始大小
         transform.DOScale(originalScale * 1.2f, 0.5f).OnComplete(() =>

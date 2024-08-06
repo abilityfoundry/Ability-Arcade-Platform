@@ -278,6 +278,21 @@ public class TCPServer : MonoBehaviour
                     GameManager.currentButton.GetComponent<MusicButton>().AnimateButtonUp();
                 }
                 break;
+            case "Rain":
+                if (DynamicInputManager.isGameMode)
+                {
+
+                    FlowerGameManager.Instance.Cloud.GetComponent<Cloud>().MakeRain();
+                  
+                }
+                break;
+            case "Start/Pause Cloud":
+                if (DynamicInputManager.isGameMode)
+                {
+
+                    FlowerGameManager.Instance.Cloud.GetComponent<CloudMovement>().SwitchMovement();
+                }
+                break;
             default:
                 Debug.LogWarning("Unknown control: " + control);
                 break;

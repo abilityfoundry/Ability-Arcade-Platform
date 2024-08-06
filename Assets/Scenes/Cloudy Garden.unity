@@ -773,9 +773,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameRestarLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoRestartLevel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1467,9 +1467,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameNextLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToNextLevel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -2003,10 +2003,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 3
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: QuitFlowerGame
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -4917,9 +4917,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToLevel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5457,9 +5457,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToLevel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5802,9 +5802,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToLevel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -8415,6 +8415,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: XR Origin
       objectReference: {fileID: 0}
+    - target: {fileID: 2358363941717215236, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3345617110142856683, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -10395,9 +10399,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameNextLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToNextLevel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -12668,9 +12672,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToLevel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -16051,9 +16055,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToLevel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -17918,7 +17922,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4278190080
   m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -26812,9 +26816,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToLevel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -29323,10 +29327,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: GoToSceneName
-        m_Mode: 5
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: QuitFlowerGame
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -30565,9 +30569,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToLevel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -33162,9 +33166,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameRestarLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoRestartLevel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -34276,9 +34280,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 85284702}
-        m_TargetAssemblyTypeName: SceneTransationManager, Assembly-CSharp
-        m_MethodName: FlowerGameLevel
+      - m_Target: {fileID: 1988068455}
+        m_TargetAssemblyTypeName: FlowerGameManager, Assembly-CSharp
+        m_MethodName: GoToLevel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

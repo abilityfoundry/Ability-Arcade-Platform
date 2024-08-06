@@ -6,16 +6,18 @@ using UnityEngine.UI;
 
 public class UIContainer : MonoBehaviour
 {
-    [Range(0, 1)] public float alpha = 1; // 透明度控制
+    [Range(0, 1)] public float alpha = 1; // Transparency control
     [SerializeField] private RectTransform rectTransform;
-    private List<UIElementData> uiElementDatas = new List<UIElementData>();
+    private List<UIElementData> uiElementDatas = new List<UIElementData>(); // List to store UI elements' original data
     private Animator anim;
-    public UIContainer nextContainer;
+    public UIContainer nextContainer; // Reference to the next container in the sequence
 
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
         anim = this.GetComponent<Animator>();
+
+        // Store the original alpha values of all graphic elements
         foreach (var graphic in GetComponentsInChildren<Graphic>(true))
         {
             float originalAlpha = graphic.color.a;
@@ -26,7 +28,7 @@ public class UIContainer : MonoBehaviour
 
     private void Update()
     {
-       UpdateAlphas();
+        UpdateAlphas();
     }
 
     public RectTransform GetRectTransform()
@@ -34,6 +36,7 @@ public class UIContainer : MonoBehaviour
         return rectTransform;
     }
 
+    // Update the alpha values of all UI elements
     public void UpdateAlphas()
     {
         foreach (var data in uiElementDatas)
@@ -44,36 +47,43 @@ public class UIContainer : MonoBehaviour
         }
     }
 
+    // Move the UI container up
     public void GoUp()
     {
         StartCoroutine(Move(new Vector2(0f, 5f), 0.5f));
     }
 
+    // Move the UI container down
     public void GoDown()
     {
         StartCoroutine(Move(new Vector2(0f, -5f), 0.5f));
     }
 
+    // Move the UI container left
     public void GoLeft()
     {
         StartCoroutine(Move(new Vector2(-11f, 0f), 0.5f));
     }
 
+    // Move the UI container right
     public void GoRight()
     {
         StartCoroutine(Move(new Vector2(11f, 0f), 0.5f));
     }
 
+    // Set the position of the UI container above the given RectTransform
     public void SetPositionUp(RectTransform rt)
     {
         this.rectTransform.anchoredPosition = rt.anchoredPosition + new Vector2(0f, 5f);
     }
 
+    // Set the position of the UI container below the given RectTransform
     public void SetPositionDown(RectTransform rt)
     {
         this.rectTransform.anchoredPosition = rt.anchoredPosition + new Vector2(0f, -5f);
     }
 
+    // Coroutine to move the UI container by a specified offset over a duration
     private IEnumerator Move(Vector2 offset, float duration)
     {
         Vector2 initialPosition = rectTransform.anchoredPosition;
@@ -91,17 +101,20 @@ public class UIContainer : MonoBehaviour
         rectTransform.anchoredPosition = targetPosition;
     }
 
+    // Make the UI container invisible
     public void GoInvisible()
     {
         StartCoroutine(FadeToAlpha(0f, () => gameObject.SetActive(false)));
     }
 
+    // Make the UI container visible
     public void GoVisible()
     {
         alpha = 0f;
         StartCoroutine(FadeToAlpha(1f));
     }
 
+    // Coroutine to fade the UI container to a target alpha value
     private IEnumerator FadeToAlpha(float targetAlpha, System.Action onComplete = null)
     {
         float fadeTime = 0.5f;
@@ -112,7 +125,7 @@ public class UIContainer : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             alpha = Mathf.Lerp(startAlpha, targetAlpha, elapsed / fadeTime);
-            UpdateAlphas(); // 这将应用新的alpha值
+            UpdateAlphas(); // Apply the new alpha value
             yield return null;
         }
 

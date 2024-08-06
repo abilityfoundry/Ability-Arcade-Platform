@@ -584,6 +584,8 @@ MonoBehaviour:
   moveDistance: 0.4
   animationDuration: 0.2
   isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
   TargetPanelBackground: {fileID: 0}
   TargetPanel: {fileID: 0}
   normalBgColor: {r: 1, g: 1, b: 1, a: 0}

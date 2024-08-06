@@ -4,45 +4,45 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using Unity.XR.CoreUtils;
 using UnityEngine.SceneManagement;
-using UnityEngine.SocialPlatforms;
-//using static UnityEditor.VersionControl.Asset;
 using System.IO;
+
 public class GameManager : MonoBehaviour
 {
-    public GameData gameData;
-    public string[] saveSlots = new string[] { "saveSlot1.json", "saveSlot2.json", "saveSlot3.json" };
-    public int selectedSaveSlot = -1; 
-    public static GameManager instance;
-    public GameObject OvertonePrefab;
-    public static GameObject TTCControler;
+    public GameData gameData; // Game data to be saved/loaded
+    public string[] saveSlots = new string[] { "saveSlot1.json", "saveSlot2.json", "saveSlot3.json" }; // Save slots
+    public int selectedSaveSlot = -1; // Index of selected save slot
+    public static GameManager instance; // Singleton instance
+    public GameObject OvertonePrefab; // Prefab for Overtone
+    public static GameObject TTCControler; // TTC controller instance
 
-    public static List<GameObject> RecenterButtonBuffers =new List<GameObject>();
-    public static bool isLookingAway;
-    [SerializeField] public static GameObject currentButton;
+    public static List<GameObject> RecenterButtonBuffers = new List<GameObject>(); // List of buffered buttons
+    public static bool isLookingAway; // Boolean indicating if the player is looking away
+    [SerializeField] public static GameObject currentButton; // Current button selected
 
-    private AudioSource audioSource;
-    public static GameObject currentItem;
-    public static UIContainer CurrentPanel;
+    private AudioSource audioSource; // Audio source for background music
+    public static GameObject currentItem; // Current item selected
+    public static UIContainer CurrentPanel; // Current UI panel
 
-    public static bool recenterOverrideInput = false;
-    public static bool isTTSOn = true;
-    public static bool bufferedGameMode;
-   
-    public static GameObject playerOrigin;
-    public static Transform playerOriginTransform;
-    public static Vector3 initialForward;
-    public static bool isARMode = false;
+    public static bool recenterOverrideInput = false; // Boolean for recenter override input
+    public static bool isTTSOn = true; // Boolean indicating if TTS is on
+    public static bool bufferedGameMode; // Buffered game mode
 
+    public static GameObject playerOrigin; // Player origin game object
+    public static Transform playerOriginTransform; // Transform of player origin
+    public static Vector3 initialForward; // Initial forward vector of player origin
+    public static bool isARMode = false; // Boolean indicating if AR mode is on
 
-    //Offsets for View in different Games
+    // Offsets for view in different games
     public static float HeightOffset = 0;
     public static float DepthOffset = 0;
-    public static float MonsterMashOS=1f;
-    public static float MusicCafeOS=1f;
-    public static float CloudyGardenOS=1.5f;
+    public static float MonsterMashOS = 1f;
+    public static float MusicCafeOS = 1f;
+    public static float CloudyGardenOS = 1.5f;
     public static float currentOS = 1;
     public static float moveAmount = 0.3f;
     public static Vector3 initialPlayerOriginPosition;
+
+    // Desaturation property with change event
     private bool _isDesaturated = false;
     public bool IsDesaturated
     {
@@ -56,10 +56,10 @@ public class GameManager : MonoBehaviour
             }
         }
     }
-
     public delegate void DesaturationChange(bool isDesaturated);
     public event DesaturationChange OnDesaturationChanged;
 
+    // Color enhancement property with change event
     private bool _isColorEnhencedMode = false;
     public bool isColorEnhencedMode
     {
@@ -73,24 +73,21 @@ public class GameManager : MonoBehaviour
             }
         }
     }
-
     public delegate void ContrastChange(bool isColorEnhenced);
     public event ContrastChange OnContrastChanged;
+
     private void Awake()
     {
         if (instance == null)
         {
             instance = this;
             SceneManager.sceneLoaded += OnSceneLoaded;
-            // SceneManager.sceneUnloaded += OnSceneUnloaded;
             ResetOrigin();
             if (TTCControler == null)
             {
                 TTCControler = GameObject.Instantiate(OvertonePrefab);
             }
             gameData = new GameData();
-            // 初始化或加载保存的游戏数据
-           // LoadGameData();
             Debug.Log("Persistent Data Path: " + Application.persistentDataPath);
             audioSource = GetComponent<AudioSource>();
             DontDestroyOnLoad(TTCControler);
@@ -101,21 +98,12 @@ public class GameManager : MonoBehaviour
             Destroy(this.gameObject);
         }
         currentButton = EventSystem.current.firstSelectedGameObject;
-
     }
 
     private void Update()
     {
-        if (RecenterButtonBuffers.Count == 0)
-        {
-            recenterOverrideInput = false;
-        }
-        else {
-
-            recenterOverrideInput = true;
-
-        }
-
+        // Check if recenter override input should be active
+        recenterOverrideInput = RecenterButtonBuffers.Count > 0;
     }
 
     public void SetCurrentButton(GameObject newButton)
@@ -123,42 +111,33 @@ public class GameManager : MonoBehaviour
         currentButton = newButton;
     }
 
-
     public static void ResetOrigin()
     {
         playerOrigin = GameObject.Find("PlayerOrigin");
         playerOriginTransform = playerOrigin.transform;
         initialForward = playerOriginTransform.forward;
-        initialPlayerOriginPosition = playerOriginTransform.position-new Vector3(0,1.6f,0); // 存储初始位置
-        Debug.Log("重新绑定位置和存储初始位置");
+        initialPlayerOriginPosition = playerOriginTransform.position - new Vector3(0, 1.6f, 0); // Store initial position
+        Debug.Log("Reset and stored initial position");
     }
-
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         ResetOrigin();
         currentOS = 1;
-        
-       
     }
 
-    public static void BufferButton(GameObject button) {
-       
+    public static void BufferButton(GameObject button)
+    {
         bufferedGameMode = DynamicInputManager.isGameMode;
-        //Debug.Log("记录当前是否为游戏模式" + bufferedGameMode);
         DynamicInputManager.isGameMode = false;
-        Debug.Log("需要储存的按钮为：" + currentButton);
-        RecenterButtonBuffers.Add(currentButton.gameObject);
-        // currentButton.GetComponent<BaseButton>().DeHighlighted();
+        RecenterButtonBuffers.Add(currentButton);
         currentButton = button;
-        EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-        Debug.Log("设置完之后的当前按钮为：" + currentButton);
+        EventSystem.current.SetSelectedGameObject(currentButton);
         currentButton.GetComponent<BaseButton>().Highlighted();
-        //GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
         if (isTTSOn)
             TTCControler.GetComponent<OvertoneManager>().ReadText();
-        // currentButton.GetComponent<BaseButton>().Highlighted();
     }
+
     public static void ReleaseBuffer()
     {
         currentButton.GetComponent<BaseButton>().DeHighlighted();
@@ -167,34 +146,26 @@ public class GameManager : MonoBehaviour
             currentButton = RecenterButtonBuffers[RecenterButtonBuffers.Count - 1];
         }
         RecenterButtonBuffers.Remove(currentButton);
-        Debug.Log("当前按钮恢复为：" + currentButton);
         DynamicInputManager.isGameMode = bufferedGameMode;
         if (MusicManager.Instance)
         {
             DynamicInputManager.isOneTapMode = !MusicManager.Instance.completionPanel.activeSelf;
-            Debug.Log("恢复时音乐游戏active状态为：" + !MusicManager.Instance.completionPanel.activeSelf);
         }
         if (DynamicInputManager.isGameMode)
         {
-            Debug.Log(GameManager.currentItem);
-            EventSystem.current.SetSelectedGameObject(GameManager.currentItem);
-            Debug.Log("当前选择：" + EventSystem.current.currentSelectedGameObject.name);
+            EventSystem.current.SetSelectedGameObject(currentItem);
         }
-        else {
-            EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
-            Debug.Log("当前选择：" + EventSystem.current.currentSelectedGameObject.name);
+        else
+        {
+            EventSystem.current.SetSelectedGameObject(currentButton);
             currentButton.GetComponent<BaseButton>().Highlighted();
         }
-
         if (isTTSOn)
             TTCControler.GetComponent<OvertoneManager>().ReadText();
-        ////  GameManager.currentButton.GetComponent<UAP_BaseElement>().SelectItem();
-        //  OvertoneManager.instance.ReadText();
-        // currentButton.GetComponent<BaseButton>().Highlighted();
     }
 
-    public static void SwitchNarrator(){
-
+    public static void SwitchNarrator()
+    {
         if (isTTSOn)
         {
             TTCControler.GetComponent<OvertoneManager>().ttsPlayer.enabled = false;
@@ -206,9 +177,9 @@ public class GameManager : MonoBehaviour
             isTTSOn = true;
         }
     }
+
     public static void SwitchNarrator(bool narrator)
     {
-
         if (!narrator)
         {
             TTCControler.GetComponent<OvertoneManager>().ttsPlayer.enabled = false;
@@ -220,17 +191,17 @@ public class GameManager : MonoBehaviour
             isTTSOn = true;
         }
     }
+
     public void SwitchBackgroundMusic(AudioClip newClip, float fadeDuration = 1f)
     {
         if (newClip != audioSource.clip)
         {
             StartCoroutine(SwitchMusicCoroutine(newClip, fadeDuration));
         }
-        
     }
+
     private IEnumerator SwitchMusicCoroutine(AudioClip newClip, float fadeDuration)
     {
-        // 淡出当前音乐
         float startVolume = audioSource.volume;
         for (float t = 0; t < fadeDuration; t += Time.deltaTime)
         {
@@ -239,117 +210,103 @@ public class GameManager : MonoBehaviour
         }
         audioSource.Stop();
         audioSource.volume = startVolume;
-
-        // 更换音乐并播放
         audioSource.clip = newClip;
         audioSource.Play();
-
-        // 淡入新音乐
         audioSource.volume = 0;
         for (float t = 0; t < fadeDuration; t += Time.deltaTime)
         {
             audioSource.volume = Mathf.Lerp(0, startVolume, t / fadeDuration);
             yield return null;
         }
-
-        // 恢复原始音量
         audioSource.volume = startVolume;
     }
 
-    public static void RaiseView() {
+    public static void RaiseView()
+    {
         HeightOffset += moveAmount;
         if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
         {
-            Debug.Log("老位置" + playerOrigin.transform.position);
             DynamicInputManager.instance.xROrigin.transform.position += Vector3.up * moveAmount;
             playerOrigin.transform.position += Vector3.up * moveAmount;
-            Debug.Log("新位置" + playerOrigin.transform.position + "高度差" + HeightOffset);
         }
     }
-    public static void LowerView() {
+
+    public static void LowerView()
+    {
         HeightOffset -= moveAmount;
         if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
         {
-            Debug.Log("老位置" + playerOrigin.transform.position);
             DynamicInputManager.instance.xROrigin.transform.position -= Vector3.up * moveAmount;
             playerOrigin.transform.position -= Vector3.up * moveAmount;
-            Debug.Log("新位置" + playerOrigin.transform.position + "高度差" + HeightOffset);
         }
     }
+
     public static void ZoomIn()
     {
         DepthOffset += moveAmount;
         if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
         {
-            // 向上移动XR Origin和Player Origin
             DynamicInputManager.instance.xROrigin.transform.position += Vector3.forward * moveAmount;
             playerOrigin.transform.position += Vector3.forward * moveAmount;
         }
     }
+
     public static void ZoomOut()
     {
         DepthOffset -= moveAmount;
         if (DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
         {
-            // 向上移动XR Origin和Player Or=[\/
             DynamicInputManager.instance.xROrigin.transform.position -= Vector3.forward * moveAmount;
             playerOrigin.transform.position -= Vector3.forward * moveAmount;
         }
     }
+
     public static void AddOffset()
     {
         if (DynamicInputManager.instance != null && DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
         {
-            // 获取局部的向上和前进方向
-            Vector3 localUp = DynamicInputManager.instance.xROrigin.transform.up * HeightOffset*currentOS;
-            Vector3 localForward = DynamicInputManager.instance.xROrigin.transform.forward * DepthOffset*currentOS;
-
-            // 应用位置更新
+            Vector3 localUp = DynamicInputManager.instance.xROrigin.transform.up * HeightOffset * currentOS;
+            Vector3 localForward = DynamicInputManager.instance.xROrigin.transform.forward * DepthOffset * currentOS;
             DynamicInputManager.instance.xROrigin.transform.position += localUp + localForward;
             playerOrigin.transform.position += localUp + localForward;
         }
         else
         {
-            // 错误日志
             Debug.LogError("DynamicInputManager instance or origins are not set properly.");
         }
     }
-    public static void DesaturateSwitch() {
 
+    public static void DesaturateSwitch()
+    {
         GameManager.instance.IsDesaturated = !GameManager.instance.IsDesaturated;
     }
+
     public static void HighContrastSwitch()
     {
-
-        GameManager.instance.isColorEnhencedMode = ! GameManager.instance.isColorEnhencedMode;
+        GameManager.instance.isColorEnhencedMode = !GameManager.instance.isColorEnhencedMode;
     }
+
     public static void AdjustHeightBasedOnViewAngle()
     {
         if (DynamicInputManager.instance != null && DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
         {
-            // 获取摄像机的前向向量
             Vector3 cameraForward = Camera.main.transform.forward;
-            cameraForward.y = 0; // 移除Y分量以获取水平方向的向量
-
-            // 计算视线与水平方向的夹角
+            cameraForward.y = 0;
             float angle = Vector3.Angle(cameraForward, Camera.main.transform.forward);
 
-            // 检查视线是向上还是向下
-            //float heightOffset = 0;
-            if (Camera.main.transform.forward.y > 0) // 视线向上
+            if (Camera.main.transform.forward.y > 0)
             {
                 HeightOffset = -Mathf.Min(angle, 45.0f) / 45.0f * 1.8f;
             }
-            else // 视线向下
+            else
             {
                 HeightOffset = Mathf.Min(angle, 45.0f) / 45.0f * 1.8f;
             }
 
-            // 应用高度偏移，始终基于初始位置
-            Vector3 newPosition = initialPlayerOriginPosition + (DynamicInputManager.instance.xROrigin.transform.up * HeightOffset*currentOS);
+            Vector3 newPosition = initialPlayerOriginPosition + (DynamicInputManager.instance.xROrigin.transform.up * HeightOffset * currentOS);
             playerOrigin.transform.position = newPosition;
-            DynamicInputManager.instance.xROrigin.transform.position= newPosition;
-            Debug.Log("新位置:"+newPosition +"初始位置:"+ initialPlayerOriginPosition + "高度差:"+HeightOffset);
+            DynamicInputManager.instance.xROrigin.transform.position = newPosition;
+            Debug.Log("New position: " + newPosition + " Initial position: " + initialPlayerOriginPosition + " Height offset: " + HeightOffset);
         }
         else
         {
@@ -357,17 +314,14 @@ public class GameManager : MonoBehaviour
         }
     }
 
-
     public void SaveGameData()
     {
         if (selectedSaveSlot == -1 || AllSlotsEmpty())
         {
-            selectedSaveSlot = 0; // 默认保存到第一个存档槽
+            selectedSaveSlot = 0; // Default to first save slot
         }
 
-        // 更新保存日期为当前日期
         gameData.saveDate = System.DateTime.Now.ToString("yyMMddHHmm");
-
         string filePath = Application.persistentDataPath + "/" + saveSlots[selectedSaveSlot];
         string jsonData = JsonUtility.ToJson(gameData);
         File.WriteAllText(filePath, jsonData);
@@ -375,34 +329,36 @@ public class GameManager : MonoBehaviour
 
     public void LoadGameData(int slotIndex)
     {
-        if (slotIndex < 0 || slotIndex >= saveSlots.Length) return; // 检查存档槽索引是否有效
+        if (slotIndex < 0 || slotIndex >= saveSlots.Length) return;
 
         string filePath = Application.persistentDataPath + "/" + saveSlots[slotIndex];
         if (File.Exists(filePath))
         {
             string jsonData = File.ReadAllText(filePath);
             gameData = JsonUtility.FromJson<GameData>(jsonData);
-            selectedSaveSlot = slotIndex; // 更新当前选定的存档槽
+            selectedSaveSlot = slotIndex;
         }
         else
         {
-            gameData = new GameData(); // 如果文件不存在，则创建新的GameData实例
+            gameData = new GameData();
         }
     }
+
     public void SelectSaveSlotAndLoadData(int slotIndex)
     {
         LoadGameData(slotIndex);
-        // 这里可以添加加载后的逻辑，例如更新界面或通知玩家
+        // Add logic here for post-load actions, such as updating UI or notifying the player
     }
+
     private bool AllSlotsEmpty()
     {
         foreach (var slot in saveSlots)
         {
             if (File.Exists(Application.persistentDataPath + "/" + slot))
             {
-                return false; // 找到一个存在的文件，返回false
+                return false;
             }
         }
-        return true; // 所有槽位都空，返回true
+        return true;
     }
 }
