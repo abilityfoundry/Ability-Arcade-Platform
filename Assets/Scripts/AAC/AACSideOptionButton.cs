@@ -65,7 +65,7 @@ public class AACSideOptionButton : BaseButton
         aacTextManager.OnBackButtonPressed();
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = parentButton;
-        parentButton.GetComponent<AACItemButton>().StopFocus();
+        parentButton.GetComponent<AACSideOptionButton>().parentButton.GetComponent<AACItemButton>().StopFocus();
         Debug.Log("进入对应Panel，当前按钮为" + GameManager.currentButton.name);
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();

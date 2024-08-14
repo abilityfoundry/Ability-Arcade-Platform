@@ -93,6 +93,7 @@ public class SceneTransationManager : MonoBehaviour
         Scene scene = SceneManager.GetSceneByBuildIndex(sceneIndex);
         TCPServer.Instance.CurrentPlaying = scene.name;
         TCPServer.Instance.SendGameData();
+       // TCPServer.Instance.gameObject.GetComponent<WebRTCStreamer>().StartOfferProcess();
         Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
         SceneManager.LoadScene(sceneIndex);
     }
@@ -104,6 +105,7 @@ public class SceneTransationManager : MonoBehaviour
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         TCPServer.Instance.CurrentPlaying = sceneName;
         TCPServer.Instance.SendGameData();
+       // TCPServer.Instance.gameObject.GetComponent<WebRTCStreamer>().StartOfferProcess();
         Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
         SceneManager.LoadScene(sceneName);
     }

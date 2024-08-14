@@ -498,7 +498,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: -0.1
+  m_Spacing: 0
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 0
@@ -803,6 +803,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8238096811898348379}
     m_Modifications:
+    - target: {fileID: 1438858320752550514, guid: 23119224aad9744148be56d43267c095, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3076272689983146289, guid: 23119224aad9744148be56d43267c095, type: 3}
       propertyPath: m_Name
       value: BackButton
@@ -869,7 +873,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8614616747083636242, guid: 23119224aad9744148be56d43267c095, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0.5
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 8614616747083636242, guid: 23119224aad9744148be56d43267c095, type: 3}
       propertyPath: m_LocalPosition.x

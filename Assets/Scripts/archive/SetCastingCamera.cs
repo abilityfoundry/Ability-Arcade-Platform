@@ -7,7 +7,7 @@ public class SetCastingCamera : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        ScreenStreamerUDP.Instance.captureCamera = this.gameObject.GetComponent<Camera>(); 
+        WebRTCStreamer.Instance.CaptureCamera = this.gameObject.GetComponent<Camera>(); 
     }
 
    

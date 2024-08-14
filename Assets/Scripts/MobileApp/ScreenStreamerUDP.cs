@@ -17,7 +17,7 @@ public class ScreenStreamerUDP : MonoBehaviour
     private IPEndPoint discoveryEndPoint;
     public string uniqueIdentifier = "OculusHeadset_1"; // Ensure this identifier is exactly 16 bytes
     private Texture2D capturedTexture;
-    public Camera captureCamera; // Assign this in the Unity Editor
+    //public Camera captureCamera; // Assign this in the Unity Editor
     public float captureInterval = 0.05f; // Capture every 0.05 seconds
     public int jpegQuality = 50; // JPEG quality (1-100)
     public float broadcastInterval = 3f;
@@ -49,17 +49,17 @@ public class ScreenStreamerUDP : MonoBehaviour
             InvokeRepeating("SendBroadcast", 0f, broadcastInterval); // Broadcast every broadcastInterval seconds
 
             // Initialize the Texture2D to a reduced size for better performance
-            int width = captureCamera.pixelWidth / 2;
-            int height = captureCamera.pixelHeight / 2;
-
-            capturedTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
+     //       int width = captureCamera.pixelWidth / 2;
+        //    int height = captureCamera.pixelHeight / 2;
+        //
+          //  capturedTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
 
             // Set up a RenderTexture
-            RenderTexture renderTexture = new RenderTexture(width, height, 24);
-            captureCamera.targetTexture = renderTexture;
-
+          //  RenderTexture renderTexture = new RenderTexture(width, height, 24);
+           // captureCamera.targetTexture = renderTexture;
+//
             // Start the capture loop
-            StartCoroutine(CaptureLoop());
+        //    StartCoroutine(CaptureLoop());
         }
         catch (Exception ex)
         {
@@ -90,7 +90,7 @@ public class ScreenStreamerUDP : MonoBehaviour
         {
             UInt32 frameId = currentFrameId++;
             // Capture the RenderTexture
-            RenderTexture.active = captureCamera.targetTexture;
+          //  RenderTexture.active = captureCamera.targetTexture;
             capturedTexture.ReadPixels(new Rect(0, 0, capturedTexture.width, capturedTexture.height), 0, 0);
             capturedTexture.Apply();
 
@@ -136,11 +136,11 @@ public class ScreenStreamerUDP : MonoBehaviour
     void OnDestroy()
     {
         // Clean up
-        udpVideoClient.Close();
-        udpDiscoveryClient.Close();
-        if (captureCamera.targetTexture != null)
-        {
-            captureCamera.targetTexture.Release();
-        }
+//        udpVideoClient.Close();
+       // udpDiscoveryClient.Close();
+      ////  if (captureCamera.targetTexture != null)
+      //  {
+      //      captureCamera.targetTexture.Release();
+      //  }
     }
 }
