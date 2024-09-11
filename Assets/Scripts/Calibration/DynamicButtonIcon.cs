@@ -69,20 +69,28 @@ public class DynamicButtonIcon : MonoBehaviour
             case "xbox":
                 middleValue = $"<sprite=\"XBOX\" name=\"{buttonName}\">";
                 break;
+            case "ps5":
+                middleValue = $"<sprite=\"PS5\" name=\"{buttonName}\">";
+                break;
             case "ps4":
                 middleValue = $"<sprite=\"PS4\" name=\"{buttonName}\">";
                 break;
             case "quest":
                 middleValue = $"<sprite=\"QUEST\" name=\"{buttonName}\">";
                 break;
+            case "switch":
+                middleValue = $"<sprite=\"Nintendo Switch\" name=\"{buttonName}\">";
+                break;
             default:
+
+              
                 middleValue = $"<sprite=\"Default\" name=\"{buttonName}\">";
                 break;
         }
 
         // 根据选择的中间值构建格式化文本字符串
          formattedText = prefix + middleValue + suffix;
-
+        Debug.Log("Device Name is " + deviceType+", input is "+ buttonName);
         // 更新按钮文本
         textMeshProComponent.text = formattedText;
     }

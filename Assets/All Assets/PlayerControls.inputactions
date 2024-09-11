@@ -36,17 +36,6 @@
             "bindings": [
                 {
                     "name": "",
-                    "id": "982df32c-6fd7-41aa-a080-d9ad3f3838fb",
-                    "path": "<DualShockGamepad>/buttonNorth",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "PrimaryAction",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "f49f6358-055f-43d9-8c08-a4e24ccd997c",
                     "path": "<XRController>{LeftHand}/primaryButton",
                     "interactions": "",
@@ -443,12 +432,23 @@
                 },
                 {
                     "name": "",
-                    "id": "f32e68d9-0163-45d4-a0c2-4775dc1c9029",
-                    "path": "<DualShockGamepad>/buttonNorth",
+                    "id": "b5660b63-fe46-4ec2-9258-88fcf0b71f55",
+                    "path": "<Gamepad>/rightStickPress",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "SecondaryAction",
+                    "action": "PrimaryAction",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "81a676fd-73be-4f46-9ab6-33fe606a213e",
+                    "path": "<Gamepad>/leftStickPress",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PrimaryAction",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1065,6 +1065,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "AdditionalAction",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "74ca11f8-4484-447a-b62f-bb65626b9636",
+                    "path": "<Gamepad>/leftStickPress",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SecondaryAction",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ccdad30f-1e39-4dcb-8422-cd2045a9c80c",
+                    "path": "<Gamepad>/rightStickPress",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SecondaryAction",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -478,27 +478,8 @@
     ]
   },
   "num_symbols": 256,
-  "num_speakers": 18,
-  "speaker_id_map": {
-    "awb": 0,
-    "rms": 1,
-    "slt": 2,
-    "ksp": 3,
-    "clb": 4,
-    "lnh": 5,
-    "aew": 6,
-    "bdl": 7,
-    "jmk": 8,
-    "rxr": 9,
-    "fem": 10,
-    "ljm": 11,
-    "slp": 12,
-    "aup": 13,
-    "ahw": 14,
-    "axb": 15,
-    "eey": 16,
-    "gka": 17
-  },
+  "num_speakers": 1,
+  "speaker_id_map": {},
   "piper_version": "1.0.0",
   "language": {
     "code": "en_US",
@@ -508,5 +489,5 @@
     "name_english": "English",
     "country_english": "United States"
   },
-  "dataset": "arctic"
+  "dataset": "amy"
 }

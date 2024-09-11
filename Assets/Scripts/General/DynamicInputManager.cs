@@ -125,7 +125,9 @@ public class DynamicInputManager : MonoBehaviour
     {
         // xROrigin.MoveCameraToWorldLocation(playerOrigin.position);
         //   xROrigin.MatchOriginUpCameraForward(playerOrigin.up, playerOrigin.forward);
-        GameManager.AddOffset();// OvertoneManager.instance.ReadText();
+        GameManager.AddOffset();//
+
+        GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
 
     }
     private void OnEnable()
@@ -1241,31 +1243,41 @@ public class DynamicInputManager : MonoBehaviour
         bool isRightController = input.ToLower().Contains("oculustouchcontrolleropenxr1");
         bool isLeftController = input.ToLower().Contains("oculustouchcontrolleropenxr");
 
-        // 查找最后一个“/”的位置
-        int lastSlashIndex = input.LastIndexOf('/');
+        // 查找第一个“/”的位置
+        int firstSlashIndex = input.IndexOf('/');
 
-        // 如果没有找到“/”，或者“/”是字符串的最后一个字符，则返回根据检测结果添加前缀的大写形式
-        if (lastSlashIndex == -1 || lastSlashIndex == input.Length - 1)
+        // 如果第一个斜杠不存在，直接返回
+        if (firstSlashIndex == -1)
         {
             if (isRightController)
-                return "RIGHT " + input.ToUpper();
+                return "RIGHT" + input.ToUpper();
             else if (isLeftController)
-                return "LEFT " + input.ToUpper();
+                return "LEFT" + input.ToUpper();
             else
                 return input.ToUpper();
         }
 
-        // 提取最后一个“/”之后的子字符串，并转换为大写
-        string processedString = input.Substring(lastSlashIndex + 1).ToUpper();
+        // 查找第二个“/”的位置
+        int secondSlashIndex = input.IndexOf('/', firstSlashIndex + 1);
+
+        // 如果第二个斜杠不存在，处理第一个斜杠之后的内容
+        if (secondSlashIndex == -1)
+        {
+            secondSlashIndex = firstSlashIndex;
+        }
+
+        // 提取第二个“/”之后的子字符串，并转换为大写
+        string processedString = input.Substring(secondSlashIndex + 1).ToUpper();
 
         // 根据检测结果添加前缀的大写形式
         if (isRightController)
-            processedString = "RIGHT " + processedString;
+            processedString = "RIGHT" + processedString;
         else if (isLeftController)
-            processedString = "LEFT " + processedString;
+            processedString = "LEFT" + processedString;
 
         return processedString;
     }
+
 
     public static string DetectDeviceType(string input)
     {
@@ -1300,6 +1312,15 @@ public class DynamicInputManager : MonoBehaviour
         {
             return "Switch";
         }
+        if (input.ToLower().Contains("dualsense"))
+        {
+            return "PS5";
+        }
+        if (input.ToLower().Contains("playstation"))
+        {
+            return "PS5";
+        }
+       
         // 如果未检测到任何关键字，默认返回空字符串
         return "";
     }

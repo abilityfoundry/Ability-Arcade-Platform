@@ -47,19 +47,6 @@ public class ScreenStreamerUDP : MonoBehaviour
 
             discoveryEndPoint = new IPEndPoint(IPAddress.Broadcast, discoveryPort);
             InvokeRepeating("SendBroadcast", 0f, broadcastInterval); // Broadcast every broadcastInterval seconds
-
-            // Initialize the Texture2D to a reduced size for better performance
-     //       int width = captureCamera.pixelWidth / 2;
-        //    int height = captureCamera.pixelHeight / 2;
-        //
-          //  capturedTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
-
-            // Set up a RenderTexture
-          //  RenderTexture renderTexture = new RenderTexture(width, height, 24);
-           // captureCamera.targetTexture = renderTexture;
-//
-            // Start the capture loop
-        //    StartCoroutine(CaptureLoop());
         }
         catch (Exception ex)
         {

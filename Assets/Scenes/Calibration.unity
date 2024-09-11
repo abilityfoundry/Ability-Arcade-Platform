@@ -4739,7 +4739,6 @@ MonoBehaviour:
   webrtc_stream: {fileID: 349878741}
   needKeyboard: 0
   isEditingAAC: 0
-  inputField: {fileID: 0}
   port: 8052
   Games:
   - Calibration
@@ -5800,7 +5799,7 @@ GameObject:
   - component: {fileID: 440988189}
   - component: {fileID: 440988191}
   m_Layer: 0
-  m_Name: 'Casting Camera '
+  m_Name: Casting Camera
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
