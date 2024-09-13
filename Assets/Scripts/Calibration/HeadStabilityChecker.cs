@@ -18,6 +18,10 @@ public class HeadStabilityChecker : MonoBehaviour
     private bool isCounting = false;
     private bool isComplete = false;
 
+    private void Awake()
+    {
+        sceneTransationManager = GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>();
+    }
     void Start()
     {
         ResetChecker();
@@ -66,6 +70,7 @@ public class HeadStabilityChecker : MonoBehaviour
 
     void ResetChecker()
     {
+     
         preStillCounter = 0f;
         stillTimeCounter = requiredStillTime;
         statusText.text = "Please sit still in a comfortable way";
