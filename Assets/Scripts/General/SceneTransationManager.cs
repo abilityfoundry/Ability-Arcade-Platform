@@ -45,7 +45,10 @@ public class SceneTransationManager : MonoBehaviour
         DynamicInputManager.firstPress = true;
         DynamicInputManager.isGameMode = false;
         GameManager.RecenterButtonBuffers.Clear();
-        TCPServer.Instance.CurrentPlaying = sceneName;
+        if (TCPServer.Instance != null) {
+            TCPServer.Instance.CurrentPlaying = sceneName;
+        }
+     
         StartCoroutine(GoToSceneRoutine(sceneName));
     }
 
@@ -91,10 +94,14 @@ public class SceneTransationManager : MonoBehaviour
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         Scene scene = SceneManager.GetSceneByBuildIndex(sceneIndex);
-        TCPServer.Instance.CurrentPlaying = scene.name;
-        TCPServer.Instance.SendGameData();
-       // TCPServer.Instance.gameObject.GetComponent<WebRTCStreamer>().StartOfferProcess();
-        Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
+        if (TCPServer.Instance != null)
+        {
+            TCPServer.Instance.CurrentPlaying = scene.name;
+            TCPServer.Instance.SendGameData();
+            Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
+        }
+        // TCPServer.Instance.gameObject.GetComponent<WebRTCStreamer>().StartOfferProcess();
+        
         SceneManager.LoadScene(sceneIndex);
     }
 
@@ -103,10 +110,14 @@ public class SceneTransationManager : MonoBehaviour
     {
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
-        TCPServer.Instance.CurrentPlaying = sceneName;
-        TCPServer.Instance.SendGameData();
+        if (TCPServer.Instance != null) {
+            TCPServer.Instance.CurrentPlaying = sceneName;
+            TCPServer.Instance.SendGameData();
+            Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
+        }
+     
        // TCPServer.Instance.gameObject.GetComponent<WebRTCStreamer>().StartOfferProcess();
-        Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
+   
         SceneManager.LoadScene(sceneName);
     }
 

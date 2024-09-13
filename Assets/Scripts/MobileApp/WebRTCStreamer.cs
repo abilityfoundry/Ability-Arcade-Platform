@@ -24,7 +24,7 @@ public class WebRTCStreamer : MonoBehaviour
         if (Instance != null)
         {
             Destroy(gameObject);
-            return;
+            
         }
         Instance = this;
         DontDestroyOnLoad(gameObject);
@@ -346,6 +346,7 @@ public class WebRTCStreamer : MonoBehaviour
 
     void OnDestroy()
     {
+       
         StopVideoStream();
         if (_peerConnection != null)
         {

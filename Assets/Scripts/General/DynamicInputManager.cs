@@ -1086,6 +1086,8 @@ public class DynamicInputManager : MonoBehaviour
         currentSettingState = SettingState.None;
         CanPerformHoldAction = true;
         buttonDownTimestamp = 0;
+        moveLastFinished = false;
+        moveNextFinished = false;
     }
     private void OnSceneUnloaded(Scene scene)
     {
