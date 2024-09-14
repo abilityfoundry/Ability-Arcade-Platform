@@ -24,7 +24,8 @@ public class WebRTCStreamer : MonoBehaviour
         if (Instance != null)
         {
             Destroy(gameObject);
-            
+            return;
+
         }
         Instance = this;
         DontDestroyOnLoad(gameObject);
@@ -32,8 +33,11 @@ public class WebRTCStreamer : MonoBehaviour
 
     void OnEnable()
     {
+        // Unsubscribe before subscribing to avoid multiple subscriptions
+        SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
+
 
     void OnDisable()
     {
@@ -49,30 +53,36 @@ public class WebRTCStreamer : MonoBehaviour
     {
         if (startOfferProcess && !_offerStarted)
         {
-            _offerStarted = true;
-            if (CaptureCamera != null)
-            {
-                StartCoroutine(CreateOffer());
-                _webrtcConnected = true; // Set the flag to true after the first connection
-            }
-            else
-            {
-                Debug.LogError("CaptureCamera is not assigned.");
-            }
-        }
-        else if (!startOfferProcess && _offerStarted)
-        {
-            _offerStarted = false;
+            StartOffer();
         }
 
         if (sendMessageViaDataChannel && _dataChannel != null && _dataChannel.ReadyState == RTCDataChannelState.Open)
         {
-            // sent data channel message 
-            _dataChannel.Send("Hello from Unity!");
-            Debug.Log("sent data channel message ");
-            sendMessageViaDataChannel = false; // Reset the flag
+            SendMessageViaDataChannel();
         }
     }
+
+    private void StartOffer()
+    {
+        _offerStarted = true;
+        if (CaptureCamera != null)
+        {
+            StartCoroutine(CreateOffer());
+            _webrtcConnected = true;
+        }
+        else
+        {
+            Debug.LogError("CaptureCamera is not assigned.");
+        }
+    }
+
+    private void SendMessageViaDataChannel()
+    {
+        _dataChannel.Send("Hello from Unity!");
+        Debug.Log("Sent data channel message");
+        sendMessageViaDataChannel = false;
+    }
+
 
     private IEnumerator CreateOffer()
     {
@@ -162,8 +172,6 @@ public class WebRTCStreamer : MonoBehaviour
                 Debug.Log("CaptureCamera successfully assigned.");
 
                 RecreateVideoTrack();
-
-
             }
         }
         else
@@ -215,6 +223,14 @@ public class WebRTCStreamer : MonoBehaviour
 
     public void RecreateVideoTrack()
     {
+        // Dispose of the previous track if it exists
+        if (videoStreamTrack != null)
+        {
+            videoStreamTrack.Dispose();
+            videoStreamTrack = null;
+            Debug.Log("Disposed of previous video stream track.");
+        }
+
         // Create a new video stream track from the camera
         videoStreamTrack = CaptureCamera.CaptureStreamTrack(1280, 720);
         if (videoStreamTrack == null)
@@ -224,7 +240,7 @@ public class WebRTCStreamer : MonoBehaviour
         }
 
         // Replace the existing video track in each sender
-         var senders = _peerConnection.GetSenders();
+        var senders = _peerConnection.GetSenders();
         foreach (var sender in senders)
         {
             if (sender.Track is VideoStreamTrack)
@@ -234,6 +250,7 @@ public class WebRTCStreamer : MonoBehaviour
             }
         }
     }
+
 
 
     public void StopVideoStream()
@@ -346,7 +363,7 @@ public class WebRTCStreamer : MonoBehaviour
 
     void OnDestroy()
     {
-       
+
         StopVideoStream();
         if (_peerConnection != null)
         {
