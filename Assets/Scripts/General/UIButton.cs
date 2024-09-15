@@ -152,8 +152,9 @@ public class UIButton : BaseButton
     // Recenter the XR origin
     public void Recenter()
     {
-        xROrigin.MoveCameraToWorldLocation(GameManager.playerOriginTransform.position);
-        xROrigin.MatchOriginUpCameraForward(GameManager.playerOriginTransform.up, GameManager.playerOriginTransform.forward);
+        Debug.Log("Starting Recenter");
+       xROrigin.MoveCameraToWorldLocation(GameManager.playerOriginTransform.position);
+       xROrigin.MatchOriginUpCameraForward(GameManager.playerOriginTransform.up, GameManager.playerOriginTransform.forward);
     }
 
     // Browse AAC children

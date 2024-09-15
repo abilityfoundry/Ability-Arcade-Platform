@@ -99,14 +99,14 @@ public class AACLoader : MonoBehaviour
 
     private void GenerateCategoryButtons()
     {
-        Debug.Log("生成新按键");
+     //   Debug.Log("生成新按键");
         foreach (var category in aacData.categories)
         {
             GameObject categoryButton = Instantiate(categoryButtonPrefab, leftPanel.transform);
             categoryButton.GetComponentInChildren<TextMeshProUGUI>().text = category.name;
             categoryButton.name = category.name + " button";
             categoryButton.GetComponent<BaseButton>().tag = category.name;
-            Debug.Log("生成" + categoryButton.name);
+//            Debug.Log("生成" + categoryButton.name);
             // Create a panel for each category's options in the right panel using the prefab
             GameObject categoryPanel = Instantiate(categoryPanelPrefab, rightPanel.transform);
             categoryPanel.name = category.name + "Panel";

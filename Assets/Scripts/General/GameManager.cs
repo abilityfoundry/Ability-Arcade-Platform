@@ -40,6 +40,7 @@ public class GameManager : MonoBehaviour
     public static float CloudyGardenOS = 1.5f;
     public static float currentOS = 1;
     public static float moveAmount = 0.3f;
+
     public static Vector3 initialPlayerOriginPosition;
 
     // Desaturation property with change event
@@ -82,7 +83,8 @@ public class GameManager : MonoBehaviour
         {
             instance = this;
             SceneManager.sceneLoaded += OnSceneLoaded;
-            ResetOrigin();
+            Debug.Log("SceneManager.sceneLoaded event subscribed");  
+          ResetOrigin();
             if (TTCControler == null)
             {
                 TTCControler = GameObject.Instantiate(OvertonePrefab);
@@ -115,14 +117,25 @@ public class GameManager : MonoBehaviour
     {
         playerOrigin = GameObject.Find("PlayerOrigin");
         playerOriginTransform = playerOrigin.transform;
+        Debug.Log("New PlayerOrigin is" + playerOriginTransform.localPosition);
         initialForward = playerOriginTransform.forward;
         initialPlayerOriginPosition = playerOriginTransform.position - new Vector3(0, 1.6f, 0); // Store initial position
-        Debug.Log("Reset and stored initial position");
+      
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        ResetOrigin();
+        Debug.Log("GameManager OnsceneLoaded");
+        playerOrigin = GameObject.Find("PlayerOrigin");
+        if (playerOrigin != null)
+        {
+            ResetOrigin();
+            Debug.Log("ResetOrigin successfully called after loading scene: " + scene.name);
+        }
+        else
+        {
+            Debug.LogError("PlayerOrigin not found in the new scene: " + scene.name);
+        }
         currentOS = 1;
     }
 
@@ -263,18 +276,27 @@ public class GameManager : MonoBehaviour
 
     public static void AddOffset()
     {
-        if (DynamicInputManager.instance != null && DynamicInputManager.instance.xROrigin != null && playerOrigin != null)
+        if (DynamicInputManager.instance == null)
+        {
+            Debug.LogError("DynamicInputManager.instance is null.");
+        }
+        else if (DynamicInputManager.instance.xROrigin == null)
+        {
+            Debug.LogError("DynamicInputManager.instance.xROrigin is null.");
+        }
+        else if (playerOrigin == null)
+        {
+            Debug.LogError("playerOrigin is null.");
+        }
+        else
         {
             Vector3 localUp = DynamicInputManager.instance.xROrigin.transform.up * HeightOffset * currentOS;
             Vector3 localForward = DynamicInputManager.instance.xROrigin.transform.forward * DepthOffset * currentOS;
             DynamicInputManager.instance.xROrigin.transform.position += localUp + localForward;
             playerOrigin.transform.position += localUp + localForward;
         }
-        else
-        {
-            Debug.LogError("DynamicInputManager instance or origins are not set properly.");
-        }
     }
+
 
     public static void DesaturateSwitch()
     {

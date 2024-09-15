@@ -248,7 +248,7 @@ public class Accessibility_EditorFunctions
 			AccessibilityIcon = AssetDatabase.LoadAssetAtPath(iconPath, typeof(Texture2D)) as Texture2D;
 			if (AccessibilityIcon == null)
 			{
-				Debug.LogWarning("[Accessibility] Could not load accessibility icon at '" + iconPath + "'");
+//				Debug.LogWarning("[Accessibility] Could not load accessibility icon at '" + iconPath + "'");
 				return;
 			}
 		}

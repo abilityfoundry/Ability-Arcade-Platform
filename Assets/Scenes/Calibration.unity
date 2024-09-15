@@ -4707,7 +4707,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &349878743
 Transform:
   m_ObjectHideFlags: 0
@@ -4791,11 +4791,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b0d04ae992b342a0947eb971785e3eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  videoPort: 8051
   discoveryPort: 8888
   uniqueIdentifier: OculusHeadset_1
-  captureInterval: 0.05
-  jpegQuality: 50
   broadcastInterval: 3
 --- !u!114 &349878746
 MonoBehaviour:
@@ -21231,7 +21228,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   isAnimating: 0
   xROrigin: {fileID: 184060171}
-  playerOrigin: {fileID: 1843987096}
   currentInputMode: 0
   currentSettingState: 0
   FrogAnimator: {fileID: 1744012943}

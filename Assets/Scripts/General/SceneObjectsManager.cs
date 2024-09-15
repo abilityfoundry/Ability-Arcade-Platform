@@ -90,10 +90,12 @@ public class SceneObjectsManager : MonoBehaviour
         if (GameManager.isARMode)
         {
             SwitchToVR();
+            Debug.Log("Switched to VR");
         }
         else
         {
             SwitchToAR();
+            Debug.Log("Switched to AR");
         }
     }
     public void SwitchToAR() {

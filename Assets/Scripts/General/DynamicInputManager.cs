@@ -46,7 +46,7 @@ public class DynamicInputManager : MonoBehaviour
     private bool secondaryActionBound = false;
     public static bool isTutorialMove, moveNextFinished, moveLastFinished;
     public XROrigin xROrigin;
-    public Transform playerOrigin;
+   // public Transform playerOrigin;
 
     [SerializeField]
     public InputMode currentInputMode = InputMode.Uninitialized;
@@ -1102,7 +1102,7 @@ public class DynamicInputManager : MonoBehaviour
         // 检查是否是你的绑定场景
         if (scene.name == "Calibration") // 替换为你的绑定场景的名称
         {
-
+            Debug.Log("重置绑定按键");
             ResetToDefaultBindings();
             FrogAnimator = GameObject.Find("Frog").GetComponent<Animator>();
             // controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
@@ -1118,6 +1118,8 @@ public class DynamicInputManager : MonoBehaviour
             isGameMode = true;
 
         }
+        Debug.Log("加载新场景");
+        GameManager.ResetOrigin();
     }
 
 

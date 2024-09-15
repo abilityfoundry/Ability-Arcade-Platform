@@ -10,6 +10,7 @@ public class setCurrentXROrigin : MonoBehaviour
     void Awake()
     {
         DynamicInputManager.instance.xROrigin = this.gameObject.GetComponent<XROrigin>();
+        Debug.Log("设置XROrigin");
     }
 
     

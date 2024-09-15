@@ -157033,6 +157033,10 @@ PrefabInstance:
       propertyPath: UICanvasGameobject
       value: 
       objectReference: {fileID: 1165059628}
+    - target: {fileID: 2241497757298044568, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2358363941717215236, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_Name
       value: XR Origin
@@ -157040,6 +157044,10 @@ PrefabInstance:
     - target: {fileID: 2358363941717215236, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817419587991293664, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 3345617110142856683, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
@@ -157051,7 +157059,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.31
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3378037252231890419, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_LocalPosition.z
@@ -157097,6 +157105,10 @@ PrefabInstance:
       propertyPath: m_CameraYOffset
       value: 1.6
       objectReference: {fileID: 0}
+    - target: {fileID: 5594337001503151940, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_OriginBaseGameObject
+      value: 
+      objectReference: {fileID: 1641479733878037828}
     - target: {fileID: 5821441165877581746, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -157135,6 +157147,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2e455161ade5498dbee6b0e3b0db942, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &1641479733878037828 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2358363941717215236, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+  m_PrefabInstance: {fileID: 1641479733878037825}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1665862266521170121
 MonoBehaviour:
   m_ObjectHideFlags: 0

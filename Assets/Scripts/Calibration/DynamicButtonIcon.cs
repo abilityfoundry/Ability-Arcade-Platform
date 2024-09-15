@@ -90,7 +90,7 @@ public class DynamicButtonIcon : MonoBehaviour
 
         // 根据选择的中间值构建格式化文本字符串
          formattedText = prefix + middleValue + suffix;
-        Debug.Log("Device Name is " + deviceType+", input is "+ buttonName);
+//        Debug.Log("Device Name is " + deviceType+", input is "+ buttonName);
         // 更新按钮文本
         textMeshProComponent.text = formattedText;
     }

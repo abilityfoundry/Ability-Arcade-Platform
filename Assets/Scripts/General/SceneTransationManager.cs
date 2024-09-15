@@ -119,6 +119,7 @@ public class SceneTransationManager : MonoBehaviour
        // TCPServer.Instance.gameObject.GetComponent<WebRTCStreamer>().StartOfferProcess();
    
         SceneManager.LoadScene(sceneName);
+        
     }
 
     // Music game specific scene transitions
