@@ -12,7 +12,8 @@ public class GameControls
 
 [System.Serializable]
 public class GameData
-{   public string MessageType;
+{
+    public string MessageType;
     public List<string> Games;
     public List<GameControls> Controls;
     public string CurrentPlaying;
@@ -20,6 +21,7 @@ public class GameData
     public string CurrentProfiles;
     public bool NeedKeyboard;
     public List<string> TodoList;
+    public int Timer;
     //
     public string UserName;
     public string saveDate;
@@ -48,5 +50,5 @@ public class MessageData
 {
     public string MessageType;
     public GameData GameData;
-    public String Value; 
+    public String Value;
 }

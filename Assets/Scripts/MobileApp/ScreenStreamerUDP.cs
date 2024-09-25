@@ -1,42 +1,26 @@
-using System.Collections;
 using UnityEngine;
 using System.Net;
 using System.Net.Sockets;
-using System;
 using System.Text;
-using System.Buffers.Binary;
+using System;
 
 public class ScreenStreamerUDP : MonoBehaviour
 {
-    public static ScreenStreamerUDP Instance;
     public int discoveryPort = 8888;
     private UdpClient udpDiscoveryClient;
     private IPEndPoint discoveryEndPoint;
-    public string uniqueIdentifier = "OculusHeadset_1"; // Ensure this identifier is exactly 16 bytes
-
+    public string deviceName = "OculusHeadset_1";
     public float broadcastInterval = 3f;
-
-    void Awake()
-    {
-        if (Instance != null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
-    }
 
     void Start()
     {
         try
         {
-            uniqueIdentifier = NetworkUtils.GetLocalIPAddress(); // Get the local IP address
+            deviceName = SystemInfo.deviceName;
             udpDiscoveryClient = new UdpClient();
             udpDiscoveryClient.EnableBroadcast = true;
-            Debug.Log("UDP Clients initialized");
             discoveryEndPoint = new IPEndPoint(IPAddress.Broadcast, discoveryPort);
-            InvokeRepeating("SendBroadcast", 0f, broadcastInterval); // Broadcast every broadcastInterval seconds
+            InvokeRepeating("SendBroadcast", 0f, broadcastInterval);
         }
         catch (Exception ex)
         {
@@ -46,17 +30,13 @@ public class ScreenStreamerUDP : MonoBehaviour
 
     void SendBroadcast()
     {
-        byte[] data = Encoding.UTF8.GetBytes(uniqueIdentifier.PadRight(16));
+        string message = deviceName;
+        byte[] data = Encoding.UTF8.GetBytes(message);
         udpDiscoveryClient.Send(data, data.Length, discoveryEndPoint);
-        Debug.Log("Broadcast sent: " + uniqueIdentifier.PadRight(16));
     }
-
-
 
     void OnDestroy()
     {
-
         udpDiscoveryClient.Close();
-
     }
 }

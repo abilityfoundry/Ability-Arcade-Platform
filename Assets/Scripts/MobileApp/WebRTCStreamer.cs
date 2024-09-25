@@ -223,6 +223,13 @@ public class WebRTCStreamer : MonoBehaviour
 
     public void RecreateVideoTrack()
     {
+        // Check if _peerConnection is initialized
+        if (_peerConnection == null)
+        {
+            Debug.LogWarning("_peerConnection is null. Cannot replace video track in senders.");
+            return;
+        }
+
         // Dispose of the previous track if it exists
         if (videoStreamTrack != null)
         {
@@ -232,6 +239,12 @@ public class WebRTCStreamer : MonoBehaviour
         }
 
         // Create a new video stream track from the camera
+        if (CaptureCamera == null)
+        {
+            Debug.LogError("CaptureCamera is not assigned. Cannot recreate video track.");
+            return;
+        }
+
         videoStreamTrack = CaptureCamera.CaptureStreamTrack(1280, 720);
         if (videoStreamTrack == null)
         {
@@ -250,6 +263,7 @@ public class WebRTCStreamer : MonoBehaviour
             }
         }
     }
+
 
 
 
@@ -351,28 +365,62 @@ public class WebRTCStreamer : MonoBehaviour
 
     public void StartOfferProcess()
     {
-        StartCoroutine(ResetStartOfferTrigger());
-    }
-
-    private IEnumerator ResetStartOfferTrigger()
-    {
-        startOfferProcess = false;
-        yield return new WaitForSeconds(0.5f); // Wait for 1 second
-        startOfferProcess = true;
-    }
-
-    void OnDestroy()
-    {
-
-        StopVideoStream();
+        // Clean up old peer connection if it exists
         if (_peerConnection != null)
         {
-            Debug.Log("Closing peer connection.");
+            Debug.Log("Closing existing peer connection.");
+            _peerConnection.OnIceCandidate = null;
+            _peerConnection.OnIceConnectionChange = null;
             _peerConnection.Close();
+            _peerConnection = null;
         }
+
+        // Dispose of video tracks if they exist
         if (videoStreamTrack != null)
         {
             videoStreamTrack.Dispose();
+            videoStreamTrack = null;
+        }
+
+        // Reset state variables
+        _offerStarted = false;
+        startOfferProcess = false;
+
+        // Start the offer process
+        StartCoroutine(ResetStartOfferTrigger());
+    }
+
+
+    private IEnumerator ResetStartOfferTrigger()
+    {
+        yield return new WaitForSeconds(0.5f); // Wait for 0.5 seconds
+        startOfferProcess = true;
+    }
+
+
+    void OnDestroy()
+    {
+        Debug.Log("OnDestroy called in WebRTCStreamer.");
+
+        // Stop the video stream
+        StopVideoStream();
+
+        // Close the peer connection
+        if (_peerConnection != null)
+        {
+            Debug.Log("Closing peer connection in OnDestroy.");
+            _peerConnection.OnIceCandidate = null;
+            _peerConnection.OnIceConnectionChange = null;
+            _peerConnection.Close();
+            _peerConnection = null;
+        }
+
+        // Dispose of the video stream track
+        if (videoStreamTrack != null)
+        {
+            videoStreamTrack.Dispose();
+            videoStreamTrack = null;
         }
     }
+
 }

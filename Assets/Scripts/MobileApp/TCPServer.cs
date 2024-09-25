@@ -34,7 +34,7 @@ public class TCPServer : MonoBehaviour
     public bool needKeyboard = false;
     private bool _isEditingAAC = false;
     public bool isEditingAAC = false;
-   // public TMP_InputField inputField; // for testing purpose 
+    // public TMP_InputField inputField; // for testing purpose 
     public int port = 8052;
     public List<string> Games = new List<string> { "Overwatch", "Valorant", "GTA5" };
     public List<GameControls> controls = new List<GameControls>
@@ -53,6 +53,7 @@ public class TCPServer : MonoBehaviour
     private NetworkStream networkStream;
     private SynchronizationContext mainThreadContext;
     public string userVal;
+    public int timer;
 
     private StringBuilder messageBuilder = new StringBuilder();
     private void Awake()
@@ -186,7 +187,7 @@ public class TCPServer : MonoBehaviour
                 case "switch_game":
                     UnityMainThreadDispatcher.ExecuteOnMainThread(() => HandleGameSwitch(command.game_id)); break;
 
-                    
+
                 case "switch_profile":
                     HandleProfileSwitch(command.profile_name);
                     break;
@@ -261,7 +262,7 @@ public class TCPServer : MonoBehaviour
         // Implement the handling logic for game switch
         DynamicInputManager.isOneTapMode = false;
         DynamicInputManager.isGameMode = false;
-   
+
         SceneTransationManager.Instance.LoadSceneByName(gameId);
         CurrentPlaying = gameId;
         SendGameData();
@@ -407,6 +408,7 @@ public class TCPServer : MonoBehaviour
     {
         try
         {
+            int currentTimerInSeconds = Mathf.FloorToInt(SceneTimer.Instance.timer);
             GameData gameData = new GameData
             {
                 Games = Games,
@@ -415,6 +417,7 @@ public class TCPServer : MonoBehaviour
                 Profiles = Profiles,
                 CurrentProfiles = CurrentProfiles,
                 NeedKeyboard = _needKeyboard,
+                Timer = timer,
             };
             MessageData messageData = new MessageData
             {
@@ -472,11 +475,20 @@ public class TCPServer : MonoBehaviour
         if (connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
         {
             string jsonData = JsonUtility.ToJson(messageData);
-            byte[] data = Encoding.ASCII.GetBytes(jsonData + "\n"); // Appending newline as delimiter
-            networkStream.Write(data, 0, data.Length);
+            byte[] messageBytes = Encoding.UTF8.GetBytes(jsonData);
+            int messageLength = messageBytes.Length;
+
+            // Convert the length to a 4-byte array in big-endian order
+            byte[] lengthBytes = BitConverter.GetBytes(IPAddress.HostToNetworkOrder(messageLength));
+
+            // Send the length and the message
+            networkStream.Write(lengthBytes, 0, lengthBytes.Length);
+            networkStream.Write(messageBytes, 0, messageBytes.Length);
+
             Debug.Log("Sent message to client: " + jsonData);
         }
     }
+
 
 
     public void SendResponse(string message)
