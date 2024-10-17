@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class SetupButtons : MonoBehaviour
 {
@@ -8,11 +9,13 @@ public class SetupButtons : MonoBehaviour
 
     void Start()
     {
-        //SetUpButtons();
+        SetUpButtons();
     }
 
     public void SetUpButtons()
     {
+  
+
         // 获取ContentPanel下的直接子对象
         List<Transform> children = new List<Transform>();
         foreach (Transform child in transform)
@@ -41,24 +44,84 @@ public class SetupButtons : MonoBehaviour
             }
         }
 
-        // 设置NextButton和LastButton
-        int count = buttons.Count;
-        if (count > 1)
+        // 检查布局类型并根据类型动态设置导航
+        LayoutGroup layout = GetComponent<LayoutGroup>();
+        int numColumns = GetColumnCount(layout, buttons.Count);
+
+        if (numColumns <= 0)
         {
-            for (int i = 0; i < count; i++)
+            Debug.LogError("Failed to determine the number of columns. Layout might be incompatible.");
+            return;
+        }
+
+        // 设置导航
+        int count = buttons.Count;
+        for (int i = 0; i < count; i++)
+        {
+            BaseButton currentButton = buttons[i];
+            Navigation nav = new Navigation();
+            nav.mode = Navigation.Mode.Explicit;
+
+            // 左边按钮
+            if (i % numColumns != 0)
             {
-                BaseButton currentButton = buttons[i];
-                BaseButton nextButton = buttons[(i + 1) % count]; // 下一个按钮（循环到第一个）
-                BaseButton lastButton = buttons[(i - 1 + count) % count]; // 上一个按钮（循环到最后一个）
-
-                currentButton.NextButton = nextButton.gameObject;
-                currentButton.LastButton = lastButton.gameObject;
-
-                // 调试输出当前按钮的NextButton和LastButton
-//                Debug.Log($"Button {currentButton.gameObject.name}: NextButton is {nextButton.gameObject.name}, LastButton is {lastButton.gameObject.name}");
+                nav.selectOnLeft = buttons[i - 1].GetComponent<Button>();
             }
+
+            // 右边按钮
+            if (i % numColumns != numColumns - 1 && i + 1 < count)
+            {
+                nav.selectOnRight = buttons[i + 1].GetComponent<Button>();
+            }
+
+            // 上方按钮
+            if (i - numColumns >= 0)
+            {
+                nav.selectOnUp = buttons[i - numColumns].GetComponent<Button>();
+            }
+
+            // 下方按钮
+            if (i + numColumns < count)
+            {
+                nav.selectOnDown = buttons[i + numColumns].GetComponent<Button>();
+            }
+
+            // 应用导航设置
+            currentButton.GetComponent<Button>().navigation = nav;
         }
     }
 
-
+    // 动态获取列数，适配不同的LayoutGroup
+    private int GetColumnCount(LayoutGroup layout, int buttonCount)
+    {
+        if (layout is GridLayoutGroup gridLayout)
+        {
+            if (gridLayout.constraint == GridLayoutGroup.Constraint.FixedColumnCount)
+            {
+                return gridLayout.constraintCount;
+            }
+            else
+            {
+                // 根据子元素数量和按钮宽度来估计列数
+                float totalWidth = gridLayout.GetComponent<RectTransform>().rect.width;
+                float cellWidth = gridLayout.cellSize.x + gridLayout.spacing.x;
+                return Mathf.Max(1, Mathf.FloorToInt(totalWidth / cellWidth));
+            }
+        }
+        else if (layout is VerticalLayoutGroup)
+        {
+            // 对于垂直布局，列数为1
+            return 1;
+        }
+        else if (layout is HorizontalLayoutGroup)
+        {
+            // 对于水平布局，列数为按钮总数（单行）
+            return buttonCount;
+        }
+        else
+        {
+            // 如果没有匹配的布局类型，返回-1作为错误标志
+            return -1;
+        }
+    }
 }
