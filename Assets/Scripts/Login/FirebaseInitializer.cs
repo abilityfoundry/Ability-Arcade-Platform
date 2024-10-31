@@ -9,7 +9,7 @@ public class FirebaseInitializer : MonoBehaviour
     FirebaseAuth auth;
     FirebaseFirestore db;
 
-    
+
 
     void Start()
     {
@@ -22,16 +22,16 @@ public class FirebaseInitializer : MonoBehaviour
             // Firebase Firestore
             db = FirebaseFirestore.DefaultInstance;
             var dependencyStatus = task.Result;
-        if (dependencyStatus == DependencyStatus.Available)
-        {
-            // Firebase is ready to use
-            Debug.Log("Firebase has been initialized successfully.");
-        }
-        else
-        {
-            Debug.LogError($"Could not resolve all Firebase dependencies: {dependencyStatus}");
-        }
-            
+            if (dependencyStatus == DependencyStatus.Available)
+            {
+                // Firebase is ready to use
+                Debug.Log("Firebase has been initialized successfully.");
+            }
+            else
+            {
+                Debug.LogError($"Could not resolve all Firebase dependencies: {dependencyStatus}");
+            }
+
         });
     }
 }

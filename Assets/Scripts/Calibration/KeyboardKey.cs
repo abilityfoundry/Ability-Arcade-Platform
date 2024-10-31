@@ -5,8 +5,7 @@ using UnityEngine.UI;
 public class KeyboardKey : BaseButton
 {
     public TextMeshProUGUI keyText;
-    private TMP_InputField inputField; // 私有的 InputField 引用
-
+    public TMP_InputField inputField; 
     public Color normalBgColor, highlightedBgColor, normalTextColor, highlightedTextColor;
 
     private void Start()
@@ -19,20 +18,20 @@ public class KeyboardKey : BaseButton
     public override void Highlighted()
     {
 
-        bgImage.color = highlightedBgColor;
-        txt.color = highlightedTextColor;
+       bgImage.color = highlightedBgColor;
+       txt.color = highlightedTextColor;
         Debug.Log("高亮当前选项");
     }
 
     public override void DeHighlighted()
     {
-        bgImage.color = normalBgColor;
-        txt.color = normalTextColor;
+       bgImage.color = normalBgColor;
+       txt.color = normalTextColor;
         Debug.Log("取消高亮当前选项");
     }
     public void SetInputField(TMP_InputField field)
     {
-        inputField = field; // 通过 VirtualKeyboardController 设置 InputField 引用
+        inputField = field; 
     }
 
     public void OnKeyPress()

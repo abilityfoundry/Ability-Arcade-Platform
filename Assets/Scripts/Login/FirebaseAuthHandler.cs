@@ -15,10 +15,11 @@ public class FirebaseAuthHandler : MonoBehaviour
     private FirebaseAuth auth;
     private FirebaseFirestore db;
     private FirebaseFunctions functions;
-
+    public SaveGameManager SaveGameManager;
+    public LoginManager loginManager;
+    public LoginRequestHandler loginRequestHandler;
     void Awake()
     {
-        // Singleton pattern to ensure only one instance exists
         if (Instance == null)
         {
             Instance = this;
@@ -28,12 +29,19 @@ public class FirebaseAuthHandler : MonoBehaviour
             auth = FirebaseAuth.DefaultInstance;
             db = FirebaseFirestore.DefaultInstance;
             functions = FirebaseFunctions.DefaultInstance;
+
+            // 检查 db 是否成功初始化
+            if (db == null)
+            {
+                Debug.LogError("FirebaseFirestore initialization failed.");
+            }
         }
         else
         {
             Destroy(gameObject);
         }
     }
+
 
     // Start polling or listening for approval
     public void StartPollingForApproval(string loginToken)
@@ -44,35 +52,45 @@ public class FirebaseAuthHandler : MonoBehaviour
     // Coroutine to poll Firestore for approval status
     IEnumerator PollForApproval(string loginToken)
     {
+        if (db == null)
+        {
+            Debug.LogError("Firestore instance (db) is null.");
+            yield break;
+        }
+
         DocumentReference docRef = db.Collection("loginSessions").Document(loginToken);
+        if (docRef == null)
+        {
+            Debug.LogError("Document reference is null.");
+            yield break;
+        }
 
         while (true)
         {
             Task<DocumentSnapshot> task = docRef.GetSnapshotAsync();
             yield return new WaitUntil(() => task.IsCompleted);
 
-            if (task.Result.Exists)
+            if (task.IsFaulted || task.IsCanceled)
             {
-                Dictionary<string, object> data = task.Result.ToDictionary();
-                bool approved = false;
-                if (data.ContainsKey("approved"))
-                {
-                    approved = (bool)data["approved"];
-                }
+                Debug.LogError("Error retrieving Firestore document: " + task.Exception?.ToString());
+                yield break;
+            }
 
-                if (approved)
+            if (task.Result != null && task.Result.Exists)
+            {
+                // 检查数据是否包含 "approved" 键
+                var data = task.Result.ToDictionary();
+                if (data != null && data.ContainsKey("approved") && (bool)data["approved"])
                 {
-                    // Approval detected, proceed to get the custom token
                     Debug.Log("Approval detected. Getting custom token...");
                     GetCustomToken(loginToken);
                     yield break;
                 }
             }
-
-            // Wait before polling again
             yield return new WaitForSeconds(5);
         }
     }
+
 
     void GetCustomToken(string loginToken)
     {
@@ -128,16 +146,27 @@ public class FirebaseAuthHandler : MonoBehaviour
             if (task.IsCanceled)
             {
                 Debug.LogError("SignInWithCustomTokenAsync was canceled.");
+                loginRequestHandler.feedbackText.text = "SignInWithCustomTokenAsync was canceled.";
                 return;
             }
             if (task.IsFaulted)
             {
                 Debug.LogError("SignInWithCustomTokenAsync encountered an error: " + task.Exception);
+                loginRequestHandler.feedbackText.text = "SignInWithCustomTokenAsync encountered an error: " + task.Exception;
                 return;
             }
 
             FirebaseUser newUser = task.Result.User;
             Debug.LogFormat("User signed in successfully: {0} ({1})", newUser.Email, newUser.UserId);
+            SaveGameAndChangePanel();
         });
+    }
+
+    public void SaveGameAndChangePanel() {
+
+        loginManager.FinishLogin();
+        TCPServer.Instance.needKeyboard = false;
+        //Save Date here;
+
     }
 }

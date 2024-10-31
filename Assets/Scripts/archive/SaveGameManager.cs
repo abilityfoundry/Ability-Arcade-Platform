@@ -37,6 +37,8 @@ public class SaveGameManager : MonoBehaviour
             btn.onClick.AddListener(() => HandleSlotClick(index, fileExists));
             btn.onClick.AddListener(() => saveSlotButtons[index].GetComponent<UIButton>().ChangePanel());
         }
+
+        DeleteAllSaves();
     }
 
     private void HandleSlotClick(int slotIndex, bool isLoad)
@@ -80,4 +82,29 @@ public class SaveGameManager : MonoBehaviour
         if (GameManager.isTTSOn)
             await GameManager.TTCControler.GetComponent<OvertoneManager>().ttsPlayer.Speak("Select your profile:");
     }
+
+    public void DeleteAllSaves()
+    {
+        for (int i = 0; i < saveSlotTexts.Length; i++)
+        {
+            string saveFilePath = Application.persistentDataPath + "/saveSlot" + (i + 1) + ".json";
+            if (File.Exists(saveFilePath))
+            {
+                File.Delete(saveFilePath);
+                Debug.Log($"Deleted save file in slot {i + 1}");
+            }
+            else
+            {
+                Debug.Log($"No save file found in slot {i + 1} to delete");
+            }
+
+            // 更新 UI 显示
+            saveSlotTexts[i].text = "New Profile " + (i + 1);
+            saveSlotButtons[i].GetComponent<BaseButton>().childrenPanel = NewGameChildrenPanel;
+        }
+
+    
+       
+    }
+
 }

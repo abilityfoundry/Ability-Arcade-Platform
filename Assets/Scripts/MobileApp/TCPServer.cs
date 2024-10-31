@@ -34,7 +34,7 @@ public class TCPServer : MonoBehaviour
     public bool needKeyboard = false;
     private bool _isEditingAAC = false;
     public bool isEditingAAC = false;
-    // public TMP_InputField inputField; // for testing purpose 
+     public TMP_InputField inputField; // for testing purpose 
     public int port = 8052;
     public List<string> Games = new List<string> { "Overwatch", "Valorant", "GTA5" };
     public List<GameControls> controls = new List<GameControls>
@@ -77,7 +77,7 @@ public class TCPServer : MonoBehaviour
 
     void Update()
     {
-        //inputField.text = userVal;
+        inputField.text = userVal;
 
         if (_needKeyboard != needKeyboard)
         {

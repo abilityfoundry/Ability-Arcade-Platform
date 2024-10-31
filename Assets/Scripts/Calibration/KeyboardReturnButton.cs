@@ -2,9 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class KeyboardBackspaceButton : BaseButton
+public class KeyboardReturnButton : BaseButton
 {
-    // Start is called before the first frame update
+    public Color normalBgColor, highlightedBgColor, normalTextColor, highlightedTextColor;
     void Start()
     {
         
