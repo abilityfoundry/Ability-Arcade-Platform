@@ -34,7 +34,7 @@ public class TCPServer : MonoBehaviour
     public bool needKeyboard = false;
     private bool _isEditingAAC = false;
     public bool isEditingAAC = false;
-     public TMP_InputField inputField; // for testing purpose 
+    public TMP_InputField inputField; // for testing purpose 
     public int port = 8052;
     public List<string> Games = new List<string> { "Overwatch", "Valorant", "GTA5" };
     public List<GameControls> controls = new List<GameControls>
@@ -77,7 +77,7 @@ public class TCPServer : MonoBehaviour
 
     void Update()
     {
-        inputField.text = userVal;
+       
 
         if (_needKeyboard != needKeyboard)
         {
@@ -182,8 +182,8 @@ public class TCPServer : MonoBehaviour
                     mainThreadContext.Post(_ => HandleIceCandidate(command.candidate), null);
                     break;
                 case "keyboard_input":
-                    HandleKeyboardInput(command.text);
-                    break;
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(() => HandleKeyboardInput(command.text)); break;
+                    
                 case "switch_game":
                     UnityMainThreadDispatcher.ExecuteOnMainThread(() => HandleGameSwitch(command.game_id)); break;
 
@@ -254,7 +254,13 @@ public class TCPServer : MonoBehaviour
     {
         Debug.Log("Keyboard Input: " + text);
         userVal = text;
+        inputField.text = userVal;
+
+        // Force TextMeshPro InputField to refresh
+        inputField.ForceLabelUpdate();
+        inputField.onValueChanged.Invoke(inputField.text); // This will simulate a user change event
     }
+
 
     private void HandleGameSwitch(string gameId)
     {

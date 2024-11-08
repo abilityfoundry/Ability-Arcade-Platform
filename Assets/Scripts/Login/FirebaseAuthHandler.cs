@@ -146,19 +146,34 @@ public class FirebaseAuthHandler : MonoBehaviour
             if (task.IsCanceled)
             {
                 Debug.LogError("SignInWithCustomTokenAsync was canceled.");
-                loginRequestHandler.feedbackText.text = "SignInWithCustomTokenAsync was canceled.";
                 return;
             }
             if (task.IsFaulted)
             {
                 Debug.LogError("SignInWithCustomTokenAsync encountered an error: " + task.Exception);
-                loginRequestHandler.feedbackText.text = "SignInWithCustomTokenAsync encountered an error: " + task.Exception;
                 return;
             }
 
             FirebaseUser newUser = task.Result.User;
             Debug.LogFormat("User signed in successfully: {0} ({1})", newUser.Email, newUser.UserId);
-            SaveGameAndChangePanel();
+
+           /* AccountManager accountManager = FindObjectOfType<AccountManager>();
+            if (accountManager != null)
+            {
+                accountManager.AddAccount(auth.CurrentUser.UserId);
+            }
+           */
+
+            // Fetch data after successful login
+            DataSyncHandler dataSyncHandler = FindObjectOfType<DataSyncHandler>();
+            if (dataSyncHandler != null)
+            {
+                dataSyncHandler.FetchDataFromFirestore();
+            }
+            else
+            {
+                Debug.LogError("DataSyncHandler not found in the scene.");
+            }
         });
     }
 
