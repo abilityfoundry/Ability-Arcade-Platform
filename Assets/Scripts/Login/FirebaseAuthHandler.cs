@@ -157,12 +157,12 @@ public class FirebaseAuthHandler : MonoBehaviour
             FirebaseUser newUser = task.Result.User;
             Debug.LogFormat("User signed in successfully: {0} ({1})", newUser.Email, newUser.UserId);
 
-           /* AccountManager accountManager = FindObjectOfType<AccountManager>();
+            AccountManager accountManager = FindObjectOfType<AccountManager>();
             if (accountManager != null)
             {
                 accountManager.AddAccount(auth.CurrentUser.UserId);
             }
-           */
+
 
             // Fetch data after successful login
             DataSyncHandler dataSyncHandler = FindObjectOfType<DataSyncHandler>();
@@ -177,7 +177,8 @@ public class FirebaseAuthHandler : MonoBehaviour
         });
     }
 
-    public void SaveGameAndChangePanel() {
+    public void SaveGameAndChangePanel()
+    {
 
         loginManager.FinishLogin();
         TCPServer.Instance.needKeyboard = false;

@@ -209,6 +209,9 @@ public class TCPServer : MonoBehaviour
                 case "exit_game":
                     HandleExit();
                     break;
+                case "submit_email":
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(() => LoginRequestHandler.Instance.OnXogoKeyboardSendEmail()) ; break;// handle submit 
+                    
                 case "control_action":
                     UnityMainThreadDispatcher.ExecuteOnMainThread(() => HandleControlAction(command.game, command.control)); break;
                 default:

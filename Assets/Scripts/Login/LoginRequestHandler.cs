@@ -10,10 +10,24 @@ public class LoginRequestHandler : MonoBehaviour
     public TMP_InputField emailInputField;  // Reference to the TMP InputField for email input
     public Button sendLoginRequestButton;   // Reference to the button
     public TextMeshProUGUI feedbackText;    // Reference to display feedback to the user
-
+    public static LoginRequestHandler Instance;
     // Replace with your Firebase Cloud Function URL for login request
     private string loginRequestUrl = "https://loginrequest-pqqffneoia-uc.a.run.app"; // Replace with your URL
+    private void Awake()
+    {
+        if (Instance == null) {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
 
+    public void OnXogoKeyboardSendEmail() {
+
+        OnSendLoginRequestButtonClick();
+    }
     void Start()
     {
         // Add listener to the button
