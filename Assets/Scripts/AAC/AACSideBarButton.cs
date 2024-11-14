@@ -1,13 +1,13 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-
+using TMPro;
 public class AACSideBarButton : BaseButton
 {
     public GameObject TargetPanelBackground;
     public GameObject TargetPanel;
     public Color normalBgColor, highlightedBgColor;
-   
+    
     void Start()
     {
         bgImage = GetComponent<Image>();
