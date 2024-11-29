@@ -6,7 +6,7 @@ public class Jelly : GameItems
 {
     public AudioSource audioSource;
     public AudioClip currentClip;
-
+    public Animator anim;
 
     private void Awake()
     {
@@ -51,7 +51,7 @@ public class Jelly : GameItems
         }
        
 
-            PotGameManager.potGameManager.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.52f, 0.52f, 0.52f);
+            PotGameManager.instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.52f, 0.52f, 0.52f);
         
     }
 
@@ -95,14 +95,18 @@ public class Jelly : GameItems
             Pointer.transform.position = LastItem.transform.position + new Vector3(0, 2.5f, -0.1f);
         }
 
-        PotGameManager.potGameManager.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.52f, 0.52f, 0.52f);
+        PotGameManager.instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.52f, 0.52f, 0.52f);
 
     }
 
     public void PlayNoise() {
-        int randomIndex = Random.Range(1, PotGameManager.potGameManager.jellyClips.Length);
-        audioSource.clip = PotGameManager.potGameManager.jellyClips[randomIndex-1];
+        int randomIndex = Random.Range(1, PotGameManager.instance.jellyClips.Length);
+        audioSource.clip = PotGameManager.instance.jellyClips[randomIndex-1];
         audioSource.Play();
 
+    }
+    public void ReSetJelly() {
+
+        anim.Play("Default");
     }
 }

@@ -5,40 +5,19 @@ using TMPro;
 
 public class SaveGameManager : MonoBehaviour
 {
-    public TextMeshProUGUI[] saveSlotTexts; // Text components for display
+   /* public TextMeshProUGUI[] saveSlotTexts; // Text components for display
     public GameObject[] saveSlotButtons; // Corresponding buttons for each slot
     public GameObject NewGameChildrenPanel, LoadGameChildrenPanel;
 
     private void Start()
     {
-        InitializeSaveSlots();
+       // InitializeSaveSlots();
         ReadSlotsText();
     }
 
     private void InitializeSaveSlots()
     {
-        for (int i = 0; i < saveSlotTexts.Length; i++)
-        {
-            int index = i;
-            string saveFilePath = Application.persistentDataPath + "/saveSlot" + (index + 1) + ".json";
-            bool fileExists = File.Exists(saveFilePath);
-
-            // Update text based on file existence
-            saveSlotTexts[index].text = fileExists ? $" {JsonUtility.FromJson<GameData>(File.ReadAllText(saveFilePath)).saveDate}"
-                                                   : "New Profile " + (index + 1);
-
-            // Update children panel based on file existence
-            saveSlotButtons[index].GetComponent<BaseButton>().childrenPanel = fileExists ? LoadGameChildrenPanel
-                                                                                      : NewGameChildrenPanel;
-
-            // Remove any existing listeners and add new ones
-            Button btn = saveSlotButtons[index].GetComponent<Button>();
-            btn.onClick.RemoveAllListeners();
-            btn.onClick.AddListener(() => HandleSlotClick(index, fileExists));
-            btn.onClick.AddListener(() => saveSlotButtons[index].GetComponent<UIButton>().ChangePanel());
-        }
-
-        DeleteAllSaves();
+       
     }
 
     private void HandleSlotClick(int slotIndex, bool isLoad)
@@ -74,7 +53,7 @@ public class SaveGameManager : MonoBehaviour
         Debug.Log($"Starting new game in slot {slotIndex + 1}");
         GameManager.instance.selectedSaveSlot = slotIndex;
         GameManager.instance.gameData = new GameData();
-        GameManager.instance.SaveGameData();
+       // GameManager.instance.SaveGameData();
         // Additional logic to initialize new game state
     }
     public async void ReadSlotsText() {
@@ -106,5 +85,5 @@ public class SaveGameManager : MonoBehaviour
     
        
     }
-
+   */
 }

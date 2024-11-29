@@ -23,17 +23,20 @@ public class Potion : GameItems
     }
     void changeJelly() {
 
-        GameManager.currentItem = PotGameManager.potGameManager.book.gameObject;
+        GameManager.currentItem = PotGameManager.instance.book.gameObject;
         GameManager.currentButton.GetComponent<InfoPanelUpdate>().PotionUsed();
         if (GameManager.isTTSOn)
         {
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         }
-        PotGameManager.potGameManager.currentJelly.GetComponent<Animator>().Play(PotGameManager.potGameManager.jellyBufferMonster.name);
-        PotGameManager.potGameManager.currentJelly.itemSprite = PotGameManager.potGameManager.jellyBufferSprite;
-        PotGameManager.potGameManager.currentJelly.itemColor = PotGameManager.potGameManager.jellyBufferColor;
-        PotGameManager.potGameManager.currentJelly.itemTag = "Your Monster";
-        PotGameManager.potGameManager.currentJelly.PlayNoise();
+        PotGameManager.instance.currentJelly.GetComponent<Animator>().Play(PotGameManager.instance.jellyBufferMonster.name);
+        PotGameManager.instance.currentJelly.itemSprite = PotGameManager.instance.jellyBufferSprite;
+        PotGameManager.instance.currentJelly.itemColor = PotGameManager.instance.jellyBufferColor;
+        PotGameManager.instance.MixResult.GetComponent<Image>().sprite = PotGameManager.instance.jellyBufferSprite;
+        PotGameManager.instance.currentJelly.itemTag = "Your Monster";
+        PotGameManager.instance.currentJelly.PlayNoise();
+        PotGameManager.instance.CheckLevelFinished();
+
     }
 
 }

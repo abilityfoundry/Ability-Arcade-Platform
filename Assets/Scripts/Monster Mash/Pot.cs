@@ -20,12 +20,12 @@ public class Pot : GameItems
     public void CreatePotion()
     {
 
-        PotGameManager.potGameManager.currentPotion.GetComponent<MeshRenderer>().enabled = true;
-        PotGameManager.potGameManager.currentPotion.Pointer.SetActive(true);
-        GameManager.currentItem = PotGameManager.potGameManager.currentPotion.gameObject;
+        PotGameManager.instance.currentPotion.GetComponent<MeshRenderer>().enabled = true;
+        PotGameManager.instance.currentPotion.Pointer.SetActive(true);
+        GameManager.currentItem = PotGameManager.instance.currentPotion.gameObject;
         Pointer.SetActive(false);
         GameManager.currentButton.GetComponent<InfoPanelUpdate>().PotionReady();
-        PotGameManager.potGameManager.currentPotion.audioSource.Play();
+        PotGameManager.instance.currentPotion.audioSource.Play();
         if (GameManager.isTTSOn)
         {
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();

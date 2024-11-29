@@ -257,7 +257,7 @@ public class DynamicInputManager : MonoBehaviour
             GameObject.Find("HoldButton").GetComponent<BaseButton>().HoldIndicator.SetActive(true);
             //需要显示已经完成。
 
-            Debug.Log("开始按下时间" + buttonDownTimestamp);
+//           Debug.Log("开始按下时间" + buttonDownTimestamp);
         }
 
         else if (currentSettingState == SettingState.SettingTapDuration)
@@ -276,7 +276,7 @@ public class DynamicInputManager : MonoBehaviour
 
                 // 结束设置并开始绑定第二个按键
                 currentSettingState = SettingState.WaitingSecondButton;
-                Debug.Log("等待输入第二按钮");
+//               Debug.Log("等待输入第二按钮");
                 //firstTapRegistered = false;
                 GameObject.Find("DoubleTapButton").GetComponent<BaseButton>().HoldIndicator.SetActive(true);
                 // currentInputMode = InputMode.SingleButton;
@@ -285,7 +285,7 @@ public class DynamicInputManager : MonoBehaviour
                 controls.DynamicControls.SecondaryAction.Enable();
                 controls.DynamicControls.SecondaryAction.performed += OnSecondaryPressed;
                 controls.DynamicControls.SecondaryAction.canceled += OnSecondaryReleased;
-                Debug.Log("允许检测第二个输入");
+            //    Debug.Log("允许检测第二个输入");
                 FrogAnimator.Play("Dance");
 
             }
@@ -318,7 +318,7 @@ public class DynamicInputManager : MonoBehaviour
             HoldTime = ((Time.time - buttonDownTimestamp) < 0.8f) ? (Time.time - buttonDownTimestamp) : 0.8f;
             GameObject.Find("HoldButton").GetComponent<BaseButton>().HoldIndicator.GetComponent<Animator>().Play("ButtonChargeFinish");
             GameObject.Find("HoldButton").GetComponent<Button>().onClick.Invoke();
-            Debug.Log("结束时间" + Time.time + "按下时间" + buttonDownTimestamp);
+//            Debug.Log("结束时间" + Time.time + "按下时间" + buttonDownTimestamp);
             // 开始设置tapDuration
             if (HoldTime < 0.25f)
             {
@@ -431,7 +431,7 @@ public class DynamicInputManager : MonoBehaviour
                 GameObject.Find("Skip").GetComponent<BaseButton>().childrenPanel.SetActive(false);
                 GameObject.Find("AnotherButton").GetComponent<BaseButton>().childrenPanel.SetActive(false);
                 GameObject.Find("AnotherButton").GetComponent<BaseButton>().HoldIndicator.SetActive(true);
-                Debug.Log("开始检测额外设备");
+//                Debug.Log("开始检测额外设备");
                 controls.DynamicControls.AdditionalAction.Enable();
                 controls.DynamicControls.AdditionalAction.performed += OnAdditionalPressed;
                 controls.DynamicControls.AdditionalAction.canceled += OnAdditionalReleased;
@@ -909,7 +909,7 @@ public class DynamicInputManager : MonoBehaviour
                 currentSettingState = SettingState.Finished;
                 return;
             }
-            Debug.Log("从" + GameManager.currentButton + "进入下一个");
+//            Debug.Log("从" + GameManager.currentButton + "进入下一个");
             GameManager.currentButton.GetComponent<BaseButton>().GoNext();
             if (GameManager.isTTSOn && !isTutorialMove)
                 GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
@@ -959,7 +959,7 @@ public class DynamicInputManager : MonoBehaviour
 
     public void SelectButton()
     {
-        Debug.Log("选择");
+//        Debug.Log("选择");
         if (isOneTapMode)
         {
 
@@ -973,7 +973,7 @@ public class DynamicInputManager : MonoBehaviour
         }
         else
         {
-            Debug.Log("选择");
+//            Debug.Log("选择");
             isPrimaryPressed = false;
             if (GameManager.currentButton.GetComponent<BaseButton>())
             {
@@ -1024,7 +1024,7 @@ public class DynamicInputManager : MonoBehaviour
         }
         if (!isTutorialMove)
         {
-            Debug.Log("测试移动完成");
+//            Debug.Log("测试移动完成");
         }
     }
 
@@ -1118,16 +1118,16 @@ public class DynamicInputManager : MonoBehaviour
             isGameMode = true;
 
         }
-        Debug.Log("加载新场景");
+      //  Debug.Log("加载新场景");
         GameManager.ResetOrigin();
     }
 
 
     private void UpdateTutorialText()
     {
-        Debug.Log("开始更新" + tutorialText1.prefix);
-        Debug.Log("开始更新2" + tutorialText2.prefix);
-        Debug.Log("开始更新3" + tutorialText3.prefix);
+//        Debug.Log("开始更新" + tutorialText1.prefix);
+      //  Debug.Log("开始更新2" + tutorialText2.prefix);
+//Debug.Log("开始更新3" + tutorialText3.prefix);
         switch (currentInputMode)
         {
 

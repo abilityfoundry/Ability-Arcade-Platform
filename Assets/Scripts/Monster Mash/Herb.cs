@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Herb : GameItems
 {
@@ -9,7 +10,7 @@ public class Herb : GameItems
 
 
     public string herbColor;
-   
+    public Sprite herbImage;
     public Animator Anim;
     private void Awake()
     {
@@ -55,7 +56,7 @@ public class Herb : GameItems
         if (NextItem.GetComponent<Jelly>())
         {
 
-            PotGameManager.potGameManager.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
+            PotGameManager.instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
         }
         else
         {
@@ -102,7 +103,7 @@ public class Herb : GameItems
         if (LastItem.GetComponent<Jelly>())
         {
 
-            PotGameManager.potGameManager.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
+            PotGameManager.instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
         }
         else
         {
@@ -136,7 +137,8 @@ public class Herb : GameItems
             PotGameManager.isSecondInPot = true;
             PotGameManager.secondColor = herbColor;
             GameManager.currentButton.GetComponent<InfoPanelUpdate>().ItemInPot();
-            PotGameManager.potGameManager.MixedInPot();
+            PotGameManager.instance.MixElement2.GetComponent<Image>().sprite = herbImage;
+            PotGameManager.instance.MixedInPot();
             Pointer.SetActive(false);
             if (GameManager.isTTSOn)
             {
@@ -148,13 +150,14 @@ public class Herb : GameItems
         {
             PotGameManager.isFirstInPot = true;
             PotGameManager.firstColor = herbColor;
+            PotGameManager.instance.MixElement1.GetComponent<Image>().sprite = herbImage;
             GameManager.currentButton.GetComponent<InfoPanelUpdate>().ItemInPot();
             if (GameManager.isTTSOn)
             {
                 GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
             }
         }
-        PotGameManager.potGameManager.pot.audioSource.Play();
+        PotGameManager.instance.pot.audioSource.Play();
     }
 
     public void ResetHerb() {

@@ -8,7 +8,7 @@ public class LoginManager : MonoBehaviour
     public UIButton UIButton;
 
     public void FinishLogin() {
-
+        GameManager.isGuestMode = false;
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         Keyboard.SetActive(false);
         UIButton.ChangePanel();

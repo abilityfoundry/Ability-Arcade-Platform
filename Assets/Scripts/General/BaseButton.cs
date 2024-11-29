@@ -10,6 +10,7 @@ public class BaseButton : MonoBehaviour
     // UI elements
     public TextMeshProUGUI txt;
     public Image img, bgImage;
+
     public new string tag;
     public GameObject childrenPanel;
     public GameObject fatherPanel;
@@ -47,7 +48,10 @@ public class BaseButton : MonoBehaviour
         }
 
         // Assign parent and initial positions
-        ButtonParent = this.transform.parent.gameObject;
+        if (ButtonParent == null) {
+            ButtonParent = this.transform.parent.gameObject;
+        }
+      
         originalScale = transform.localScale;
         initialPosition = GetComponent<RectTransform>().anchoredPosition;
         parentLayoutGroup = GetComponentInParent<LayoutGroup>();
@@ -132,7 +136,7 @@ public class BaseButton : MonoBehaviour
         // Handle charge cancellation
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
-            Debug.Log("Stop charging");
+//            Debug.Log("Stop charging");
             progressCircle.fillAmount = 0;
         }
     }

@@ -33,7 +33,7 @@ public class ReadTutorial : MonoBehaviour
         }
 
         tutorialText= stringBuilder.ToString();
-        Debug.Log(tutorialText);
+////        Debug.Log(tutorialText);
       
     }
 

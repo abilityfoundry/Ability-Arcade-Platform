@@ -11,21 +11,53 @@ public class UIButton : BaseButton
 {
     public Animator GameIcon;
     public XROrigin xROrigin;
-
-    private void Start()
+    public Color OptionalHighlightColor,defaultColor;
+  
+    public bool hasHighlightedColor = false;
+    private void Awake()
     {
-        UpdateUIColor(GameManager.instance.isColorEnhencedMode);
-        GameManager.instance.OnContrastChanged += HandleContrastChange;
+        // Find and assign HoldIndicator and progressCircle if they exist
+        if (this.transform.Find("HoldIndicator"))
+        {
+            HoldIndicator = this.transform.Find("HoldIndicator").gameObject;
+        }
+
+        if (HoldIndicator)
+        {
+            progressCircle = HoldIndicator.GetComponent<Image>();
+        }
+
+        // Assign parent and initial positions
+        if (ButtonParent == null)
+        {
+            ButtonParent = this.transform.parent.gameObject;
+        }
+
+        originalScale = transform.localScale;
+        initialPosition = GetComponent<RectTransform>().anchoredPosition;
+        if (hasHighlightedColor) {
+            defaultColor = img.color;
+        }
+      
     }
 
     public override void Highlighted()
     {
         ScaleUp();
+        if (hasHighlightedColor) {
+            img.color = OptionalHighlightColor;
+        }
     }
 
     public override void DeHighlighted()
     {
         ScaleDown();
+        if (hasHighlightedColor)
+        {
+            img.color = defaultColor;
+        }
+        
+       
     }
 
     // Updates the button's color based on the contrast mode

@@ -66,11 +66,11 @@ public class RecenterCheck : MonoBehaviour
             {
                 ShowRecenterText();
                 GameManager.BufferButton(firstHUDButton);
-                Debug.Log("触发重新校准panel");
+               
                 isTextShown = true;
                 DynamicInputManager.isGameMode = false;
                 DynamicInputManager.isOneTapMode = false;
-                GameManager.recenterOverrideInput = true;
+               
             }
         }
         else

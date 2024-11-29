@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Networking;
@@ -5,51 +6,180 @@ using System.Collections;
 using TMPro;
 using System.Collections.Generic;
 
+using Firebase.Firestore; // Import Firebase Firestore
+using Firebase.Extensions; // For ContinueWithOnMainThread
+using Unity.VisualScripting;
+
 public class LoginRequestHandler : MonoBehaviour
 {
+    public static LoginRequestHandler Instance;
     public TMP_InputField emailInputField;  // Reference to the TMP InputField for email input
     public Button sendLoginRequestButton;   // Reference to the button
+    public Button HideKeyboardButton;
     public TextMeshProUGUI feedbackText;    // Reference to display feedback to the user
-    public static LoginRequestHandler Instance;
+    public GameObject ErrorBoader;
+    public TextMeshProUGUI ErrorText;
+    public Animator FeedbackAnim;
+    public Image feedbackIcon;
+    public Sprite check, error;
+    private Coroutine hideCoroutine;
+
+    public GameObject GuestModeButton;
+    public Animator anim;
+    public GameObject keyboardPanel;
     // Replace with your Firebase Cloud Function URL for login request
     private string loginRequestUrl = "https://loginrequest-pqqffneoia-uc.a.run.app"; // Replace with your URL
     private void Awake()
     {
-        if (Instance == null) {
+        if (Instance == null)
+        {
             Instance = this;
+            DontDestroyOnLoad(gameObject);
         }
         else
         {
-            Destroy(gameObject);
+            Destroy(this.gameObject);
         }
-    }
-
-    public void OnXogoKeyboardSendEmail() {
-
-        OnSendLoginRequestButtonClick();
     }
     void Start()
     {
         // Add listener to the button
         sendLoginRequestButton.onClick.AddListener(OnSendLoginRequestButtonClick);
+        HideKeyboardButton.onClick.AddListener(OnHideKeyboardButtonClick);
+    }
+    public void OnXogoKeyboardSendEmail()
+    {
+        Debug.Log("Phone Send Email");
+        OnSendLoginRequestButtonClick();
+    }
+    public void InputFieldValueChange()
+    {
+
+        ErrorBoader.SetActive(false);
+        ErrorText.gameObject.SetActive(false);
+    }
+    private bool IsValidEmail(string email)
+    {
+
+        return System.Text.RegularExpressions.Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+    }
+    // This method is called when the button is clicked
+   
+
+    // Method to check if the email exists in caretaker_accounts
+    void CheckIfEmailIsInCaretakerAccounts(string email)
+    {
+        FirebaseFirestore db = FirebaseFirestore.DefaultInstance;
+
+        // Query the 'caretaker_accounts' collection where 'email' equals the provided email
+        Query query = db.Collection("caretaker_accounts").WhereEqualTo("email", email);
+
+        // Execute the query
+        query.GetSnapshotAsync().ContinueWithOnMainThread(task =>
+        {
+            if (task.IsFaulted)
+            {
+                // Handle the error
+                ErrorBoader.SetActive(true);
+                ErrorText.gameObject.SetActive(true);
+                ErrorText.text = "Error checking email: " + task.Exception.Message;
+                Debug.LogError("Error checking email in caretaker_accounts: " + task.Exception);
+            }
+            else if (task.IsCompleted)
+            {
+                QuerySnapshot snapshot = task.Result;
+
+                if (snapshot.Count > 0)
+                {
+                    // The email exists in caretaker_accounts
+                    ErrorBoader.SetActive(true);
+                    ErrorText.gameObject.SetActive(true);
+                    ErrorText.text = "This email is associated with a caretaker account. Please use a different email.";
+                    Debug.Log("Email found in caretaker_accounts.");
+                }
+                else
+                {
+                    FeedbackAnim.gameObject.SetActive(true);
+                    feedbackIcon.gameObject.SetActive(false);
+                    feedbackText.text = "Sending email...";
+                    FeedbackAnim.Play("FeedbackPopUp");// The email does not exist in caretaker_accounts, proceed to send the login request
+                    StartCoroutine(SendLoginRequest(email));
+                }
+            }
+        });
     }
 
-    // This method is called when the button is clicked
+    // Coroutine to send HTTP POST request to Firebase Cloud Function
+
+    public void ShowPopup(string newContent, int iconIndex)
+    {
+        switch (iconIndex)
+        {
+            case 0:
+                feedbackIcon.gameObject.SetActive(false);
+                break;
+            case 1:
+                feedbackIcon.gameObject.SetActive(true);
+                feedbackIcon.sprite = check;
+                break;
+            case 2:
+                feedbackIcon.gameObject.SetActive(true);
+                feedbackIcon.sprite = error;
+                break;
+            default:
+                feedbackIcon.gameObject.SetActive(false);
+                break;
+
+
+        }
+
+        feedbackText.text = newContent;
+        if (hideCoroutine != null)
+        {
+            StopCoroutine(hideCoroutine);
+        }
+
+        // 确保弹窗可见
+        FeedbackAnim.gameObject.SetActive(true);
+        FeedbackAnim.Play("FeedbackPopUp");
+
+        // 启动新的隐藏协程
+        hideCoroutine = StartCoroutine(HideAfterDelay(3f)); // 3秒后隐藏
+    }
+
+    private IEnumerator HideAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay); // 等待指定时间
+        FeedbackAnim.gameObject.SetActive(false); // 隐藏弹窗
+    }
+
     void OnSendLoginRequestButtonClick()
     {
-        string email = emailInputField.text;  // Get the email from the input field
+        string email = emailInputField.text.Trim();  // Get the email from the input field and trim whitespace
 
         // Check if the email is not empty
-        if (string.IsNullOrEmpty(email))
+        if (!IsValidEmail(email))
         {
-            feedbackText.text = "Please enter a valid email.";
+            ErrorBoader.SetActive(true);
+            ErrorText.text = "Please enter a valid email.";
+            ShowPopup("Error: Please enter a valid email.", 2);
+            ErrorText.gameObject.SetActive(true);
             return;
         }
 
-        // Call the coroutine to send the request
-        StartCoroutine(SendLoginRequest(email));
+     
+        CheckIfEmailIsInCaretakerAccounts(email);
+      
     }
+    void OnHideKeyboardButtonClick() {
+        TCPServer.Instance.needKeyboard = false;
+        emailInputField.gameObject.SetActive(false);
+        keyboardPanel.SetActive(false);
+        anim.Play("HideKeyboard");
+        GameManager.currentButton = GuestModeButton;
+        GuestModeButton.GetComponent<BaseButton>().Highlighted();
 
+    }
     // Coroutine to send HTTP POST request to Firebase Cloud Function
     IEnumerator SendLoginRequest(string email)
     {
@@ -67,7 +197,7 @@ public class LoginRequestHandler : MonoBehaviour
             if (www.result == UnityWebRequest.Result.ConnectionError || www.result == UnityWebRequest.Result.ProtocolError)
             {
                 // Show error message in feedback text
-                feedbackText.text = "Error: " + www.error;
+                ShowPopup("Error: " + www.error, 2);
                 Debug.LogError("Error sending login request: " + www.error);
             }
             else
@@ -81,7 +211,7 @@ public class LoginRequestHandler : MonoBehaviour
                 if (!string.IsNullOrEmpty(response.loginToken))
                 {
                     // Start polling for approval using the loginToken
-                    feedbackText.text = "Login request sent! Check your email.";
+                    ShowPopup("Login request sent! Check your email.", 1);
                     Debug.Log("Login Token: " + response.loginToken);
 
                     // Start polling or listening for approval
@@ -89,13 +219,17 @@ public class LoginRequestHandler : MonoBehaviour
                 }
                 else
                 {
-                    feedbackText.text = "Error: Login token not received.";
+                    ShowPopup("Error: Login token not received.", 2);
                     Debug.LogError("Login token not received.");
                 }
             }
         }
     }
+
+
 }
+
+
 
 // Class to parse the JSON response from loginRequest function
 [System.Serializable]

@@ -3,12 +3,18 @@ using System.Collections.Generic;
 using DG.Tweening.Core.Easing;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
 public class PotGameManager : MonoBehaviour
 {
 
-    public static PotGameManager potGameManager;
+    public static PotGameManager instance;
     public GameObject InfoPanel;
+    public GameObject targetBoard,TargetMonster,checkmark;
+    
+    public GameObject MixElement1, MixElement2, MixResult;
     public Animator potAnim;
+    public FadeScreenManager fadeScreen;
     bool checkedFirstSelected = false;
     public static bool isFirstInPot;
     public static bool isSecondInPot;
@@ -22,33 +28,41 @@ public class PotGameManager : MonoBehaviour
     public Material[] potionMaterial;
     public AnimationClip[] jellyMonster;
     public Sprite[] jellySprites;
+    public Sprite MixDefaultSprite;
     public Sprite jellyBufferSprite;
     public AnimationClip jellyBufferMonster;
     public Color jellyBufferColor;
-    public Color[] pcolor;
+    public Color[] pcolor; 
     public AudioClip[] jellyClips;
     public AudioClip jellyBufferClip;
     public AudioClip backgroundMusic;
+    public MonsterMashLevel[] Levels;
+
+    private MonsterMashLevel currentLevel;
+
     string[] baseColors = new string[] { "Red", "Yellow", "Blue", "Green" };
     string[] resultColors = new string[] { "Brown", "Light Green", "Cyan", "Orange", "Purple", "Dark Green" };
-
+    public string currentResultColor = "";
+    public int currentResultNumber = 0;
+    public string targetResultColor = "";
+    public int targetResultNumber = 0;
     Dictionary<(string, string), string> colorMixes = new Dictionary<(string, string), string>();
 
     void InitializeColorMixes()
     {
         colorMixes.Add(("Green", "Red"), "Brown");
         colorMixes.Add(("Green", "Yellow"), "Light Green");
-        colorMixes.Add(("Blue", "Green"), "Cyan");       // 修改为正确顺序
+        colorMixes.Add(("Blue", "Green"), "Cyan");       
         colorMixes.Add(("Red", "Yellow"), "Orange");
-        colorMixes.Add(("Blue", "Red"), "Purple");       // 修改为正确顺序
-        colorMixes.Add(("Blue", "Yellow"), "Dark Green"); // 确认顺序正确
-        Debug.Log("初始化颜色混合");                                                 // 注意：没有添加相同颜色的组合，因为它们不会产生新颜色
+        colorMixes.Add(("Blue", "Red"), "Purple");       
+        colorMixes.Add(("Blue", "Yellow"), "Dark Green"); 
+        Debug.Log("Initializing color combinations");                                                 
     }
 
     public string MixColors(string color1, string color2)
     {
         var colors = new List<string> { color1, color2 };
-        colors.Sort(); // 确保顺序一致
+        colors.Sort();
         switch (colorMixes[(colors[0], colors[1])]) {
             case "Brown":
                 currentPotion.currentColor = pcolor[0];
@@ -56,12 +70,14 @@ public class PotGameManager : MonoBehaviour
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[0];
                 jellyBufferMonster = jellyMonster[1];
                 jellyBufferSprite = jellySprites[1];
+               // MixResult.GetComponent<Image>().sprite = jellySprites[1];
                 jellyBufferColor = pcolor[0];
                 break;
             case "Light Green":
                 currentPotion.currentColor = pcolor[1];
                 currentPotion.currentSprite = potionSprites[1];
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[1];
+              //  MixResult.GetComponent<Image>().sprite = jellySprites[2];
                 jellyBufferMonster = jellyMonster[2];
                 jellyBufferSprite = jellySprites[2];
                 jellyBufferColor = pcolor[1];
@@ -73,11 +89,13 @@ public class PotGameManager : MonoBehaviour
                 jellyBufferMonster = jellyMonster[3];
                 jellyBufferSprite = jellySprites[3];
                 jellyBufferColor = pcolor[2];
+               // MixResult.GetComponent<Image>().sprite = jellySprites[3];
                 break;
             case "Orange":
                 currentPotion.currentColor = pcolor[3];
                 currentPotion.currentSprite = potionSprites[3];
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[3];
+               // MixResult.GetComponent<Image>().sprite = jellySprites[4];
                 jellyBufferMonster = jellyMonster[4];
                 jellyBufferSprite = jellySprites[4];
                 jellyBufferColor = pcolor[3];
@@ -88,6 +106,7 @@ public class PotGameManager : MonoBehaviour
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[4];
                 jellyBufferMonster = jellyMonster[5];
                 jellyBufferSprite = jellySprites[5];
+               // MixResult.GetComponent<Image>().sprite = jellySprites[5];
                 jellyBufferColor = pcolor[4];
                 break;
             case "Dark Green":
@@ -96,6 +115,7 @@ public class PotGameManager : MonoBehaviour
                 currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[5];
                 jellyBufferMonster = jellyMonster[6];
                 jellyBufferSprite = jellySprites[6];
+                //MixResult.GetComponent<Image>().sprite = jellySprites[6];
                 jellyBufferColor = pcolor[5];
                 break;
 
@@ -105,15 +125,16 @@ public class PotGameManager : MonoBehaviour
     }
     private void Awake()
     {
+        InitializeColorMixes();
         Debug.Log(EventSystem.current.currentSelectedGameObject);
         GameManager.currentButton = InfoPanel;
         GameManager.currentItem = Green.gameObject;
         DynamicInputManager.isGameMode = true;
-        potGameManager = this.gameObject.GetComponent<PotGameManager>();
+        instance = this.gameObject.GetComponent<PotGameManager>();
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
-        
-        
-        InitializeColorMixes();
+        LoadLevel(GameManager.instance.gameData.MonsterMashLevel);
+        Debug.Log("game data level" + GameManager.instance.gameData.MonsterMashLevel);
+      
     }
 
     private void Start()
@@ -139,12 +160,56 @@ public class PotGameManager : MonoBehaviour
             checkedFirstSelected = true;
         }
     }
+    public void LoadLevel(int levelIndex) {
 
+        if (levelIndex == 0) {
+            Debug.Log("CurrentLevelIndex is 0,set targetboard to inactive");
+            currentLevel = Levels[0];
+            targetBoard.SetActive(false);
+            TargetMonster.GetComponent<SpriteRenderer>().sprite = currentLevel.levelSprite;
+            targetResultColor = currentLevel.levelTargetColor;
+            targetResultNumber = currentLevel.levelTargetNumber;
+            return;
+        }
+        if (levelIndex > 3) {
+            LoadLevel(3);
+            return;
+        }
+        currentLevel = Levels[levelIndex];
+        Debug.Log("CurrentLevelIndex:" + levelIndex+"activate targetvoard");
+        targetBoard.SetActive(true);
+            TargetMonster.GetComponent<SpriteRenderer>().sprite = currentLevel.levelSprite;
+            targetResultColor = currentLevel.levelTargetColor;
+            targetResultNumber = currentLevel.levelTargetNumber;
+        
+ 
+ 
+    }
     public void MixedInPot() {
-        potAnim.Play(MixColors(firstColor, secondColor));
+        currentResultColor = MixColors(firstColor, secondColor);
+        potAnim.Play(currentResultColor);
         GameManager.currentItem = pot.gameObject;
         pot.Pointer.SetActive(true);
         
+    }
+    public void CheckLevelFinished() {
+        if (currentLevel.levelIndex == 0)
+        {
+            GoNextLevel();
+            Debug.Log("Tutorial Level Finished");
+            return;
+        }
+        if (currentResultColor == targetResultColor && currentResultNumber == targetResultNumber)
+        {
+           
+            checkmark.SetActive(true);
+            checkmark.GetComponent<Animator>().Play("checkMark");
+            GoNextLevel();
+        }
+        else {
+            return;
+        }
+
     }
     public void ResetPotGame()
     {
@@ -159,15 +224,36 @@ public class PotGameManager : MonoBehaviour
         {
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         }
-     
+        checkmark.SetActive(false);
+        currentResultColor = "";
         Green.ResetHerb();
         Yellow.ResetHerb();
         Blue.ResetHerb();
         Red.ResetHerb();
+        currentJelly.ReSetJelly();
+        MixResult.GetComponent<Image>().sprite = MixDefaultSprite;
+        MixElement1.GetComponent<Image>().sprite = MixDefaultSprite;
+        MixElement2.GetComponent<Image>().sprite = MixDefaultSprite;
         InfoPanel.GetComponent<InfoPanelUpdate>().UpdateTitle();
 
 
     }
-
+    public void GoNextLevel() {
+       
+        StartCoroutine(MonsterMashGoNextLevel());
+    }
+    IEnumerator MonsterMashGoNextLevel()
+    {
+        
+        yield return new WaitForSeconds(1.5f);
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        ResetPotGame();
+        LoadLevel(currentLevel.levelIndex + 1);
+        GameManager.instance.gameData.MonsterMashLevel = currentLevel.levelIndex;
+        GameManager.instance.SaveGameData();
+        Debug.Log("Go Next level");
+        fadeScreen.FadeIn();
+    }
 
 }

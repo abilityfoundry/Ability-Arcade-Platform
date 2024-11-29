@@ -10,7 +10,7 @@ public class AACItemButton : BaseButton
     
     public Color normalBgColor,highlightedBgColor,normalTextColor, highlightedTextColor;
     public GameObject SideOption,SendPanelPrefab,currentSendPanel;
-    
+    public TextMeshProUGUI Unicode,OptionName;
     public AACPanelManager apm;
     
     public override void Highlighted() {

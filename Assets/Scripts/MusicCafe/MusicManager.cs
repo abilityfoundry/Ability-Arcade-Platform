@@ -281,7 +281,7 @@ public class MusicManager : MonoBehaviour
         DynamicInputManager.isGameMode = false;// 假设你有一个完成窗口的GameObject
         completionPanel.SetActive(true);
 
-        if (GameManager.recenterOverrideInput)
+        if (GameManager.instance.checkRecenterOverrideInput())
         {
             if (GameManager.RecenterButtonBuffers.Count > 0)
             {

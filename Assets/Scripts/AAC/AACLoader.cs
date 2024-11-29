@@ -5,10 +5,12 @@ using TMPro;
 using UnityEngine.EventSystems;
 using System.Collections;
 using UnityEngine.Networking;
+using UnityEngine.Playables;
 
 public class AACLoader : MonoBehaviour
 {
     public string jsonFileName = "aacData.json";
+    public static AACLoader Instance;
     public AACData aacData;
     public AACLookAtCheck alc;
     public GameObject leftPanel;
@@ -24,7 +26,13 @@ public class AACLoader : MonoBehaviour
     public GameObject nextPanelButton; // 引用Next Panel按钮
     public GameObject lastPanelButton; // 引用Last Panel按钮
     public AACPanelManager APM;
-
+    private void Awake()
+    {
+        if (Instance == null) {
+            Instance = this;
+            DontDestroyOnLoad(this.gameObject);
+        }
+    }
     private void Start()
     {
         StartCoroutine(LoadJsonData());
@@ -32,8 +40,21 @@ public class AACLoader : MonoBehaviour
 
     private IEnumerator LoadJsonData()
     {
+        if (GameManager.instance.aacData != null)
+        {
+         
+            aacData = GameManager.instance.aacData;
+            InitializeUI();
+            yield break;
+        }
+        else {
+
+            Debug.Log("aacData in GameManager is null");
+        }
+      /*
+       
         string filePath = System.IO.Path.Combine(Application.streamingAssetsPath, jsonFileName);
-        Debug.Log($"Loading JSON file from: {filePath}");
+        Debug.Log($"No data in cloud, Loading JSON file from: {filePath}");
 
         if (Application.platform == RuntimePlatform.Android)
         {
@@ -66,10 +87,14 @@ public class AACLoader : MonoBehaviour
                 Debug.LogError($"JSON file not found at path: {filePath}");
             }
         }
+      */
     }
+
 
     private void InitializeUI()
     {
+       // DataSyncHandler.Instance.UpdateGameData(aacData.ToDictionary());
+       // Debug.Log("上传aac文档到云端");
         ClearExistingUI();
         GenerateCategoryButtons();
         leftPanel.GetComponent<SetupButtons>().SetUpButtons();
@@ -110,6 +135,20 @@ public class AACLoader : MonoBehaviour
             // Create a panel for each category's options in the right panel using the prefab
             GameObject categoryPanel = Instantiate(categoryPanelPrefab, rightPanel.transform);
             categoryPanel.name = category.name + "Panel";
+            TextMeshProUGUI iconText = categoryButton.transform.Find("IconText")?.GetComponent<TextMeshProUGUI>();
+            if (iconText != null)
+            {
+                if (!string.IsNullOrEmpty(category.unicode))
+                {
+                    string fullUnicode = category.unicode.Length == 4 ? "0000" + category.unicode : category.unicode;
+                    int unicodeValue = int.Parse(fullUnicode, System.Globalization.NumberStyles.HexNumber);
+                    iconText.text = char.ConvertFromUtf32(unicodeValue);
+                }
+                else
+                {
+                    iconText.text = "\U0000f5fd";
+                }
+            }
             categoryPanel.SetActive(false);
             categoryPanel.GetComponent<SetupButtons>().SuffixButtons[0] = lastPanelButton.transform;
             categoryPanel.GetComponent<SetupButtons>().SuffixButtons[1] = nextPanelButton.transform;
@@ -148,7 +187,7 @@ public class AACLoader : MonoBehaviour
         {
             if (itemCount >= maxItemsPerPage)
             {
-                // 创建新页面
+                
                 GameObject newPanel = Instantiate(optionPanelPrefab, rightPanel.transform);
                 newPanel.name = parentPanel.name + "_Page" + (itemCount / maxItemsPerPage + 1);
                 newPanel.SetActive(false);
@@ -170,13 +209,27 @@ public class AACLoader : MonoBehaviour
                 currentPanel = newPanel;
                 itemCount = 0; // 重置 itemCount 以开始填充新页面
             }
-
+            
             GameObject optionButton = Instantiate(optionButtonPrefab, currentPanel.transform);
             optionButton.GetComponentInChildren<TextMeshProUGUI>().text = option.name;
             optionButton.name = option.name + "Button";
             optionButton.GetComponent<AACItemButton>().tag = option.name;
             optionButton.GetComponent<AACItemButton>().apm = rightPanel.GetComponent<AACPanelManager>();
 
+            if (!string.IsNullOrEmpty(option.unicode))
+            {
+
+                string fullUnicode = option.unicode.Length == 4 ? "0000" + option.unicode : option.unicode;
+                int unicodeValue = int.Parse(fullUnicode, System.Globalization.NumberStyles.HexNumber);
+                optionButton.GetComponent<AACItemButton>().Unicode.text = char.ConvertFromUtf32(unicodeValue);
+
+
+            }
+            else
+            {
+                // default icon
+                optionButton.GetComponent<AACItemButton>().Unicode.text = "\U0000e4c6";
+            }
             // Check if the option has sub-options
             if (option.subOptions != null && option.subOptions.Count > 0)
             {
@@ -195,6 +248,7 @@ public class AACLoader : MonoBehaviour
                 {
                     optionButton.GetComponent<AACItemButton>().GoChildPanel();
                     aacTextManager.AddToSelection(option.name); // 添加选项到AACTextManager
+                    aacTextManager.UpdateOption(option.name);
                 });
 
                 optionButton.GetComponent<AACItemButton>().childrenPanel = subOptionPanel;
@@ -207,7 +261,8 @@ public class AACLoader : MonoBehaviour
                 optionButton.GetComponent<Button>().onClick.AddListener(() =>
                 {
                     optionButton.GetComponent<AACItemButton>().GoSideOption();
-                    aacTextManager.AddToSelection(option.name); // 添加选项到AACTextManager
+                    aacTextManager.AddToSelection(option.name);
+                    aacTextManager.UpdateOption(option.name);// 添加选项到AACTextManager
                 });
 
                 // This is a leaf option, generate Add-On buttons
@@ -235,7 +290,8 @@ public class AACLoader : MonoBehaviour
             addOnButton.GetComponent<AACSideOptionButton>().parentButton = optionButton;
             addOnButton.GetComponent<Button>().onClick.AddListener(() =>
             {
-                aacTextManager.AddToSelection(addOn.name); // 添加Add-On到AACTextManager
+                aacTextManager.AddToSelection(addOn.name);
+                aacTextManager.UpdateAddon(addOn.name);// 添加Add-On到AACTextManager
             });
         }
         parentPanel.GetComponent<SetupButtons>().SetUpButtons();
@@ -264,17 +320,17 @@ public class AACLoader : MonoBehaviour
 
     private IEnumerator ReloadUICoroutine()
     {
-        // 等待一帧，确保所有对象都已被销毁
+       
         yield return null;
 
         GenerateCategoryButtons();
         leftPanel.GetComponent<SetupButtons>().SetUpButtons();
 
         GameManager.currentButton = GetFirstActiveChild(leftPanel).gameObject;
-        Debug.Log("获得左面板第一个子物体: " + GameManager.currentButton.name);
+       
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<AACSideBarButton>().Highlighted();
-        Debug.Log("重设结束后的当前按钮: " + GameManager.currentButton.name);
+       
         foreach (Transform child in rightPanel.transform)
         {
             if (child.tag != "Persistent")
@@ -294,12 +350,12 @@ public class AACLoader : MonoBehaviour
         {
             if (child.gameObject.activeSelf)
             {
-                // 检查当前子物体是否拥有BaseButton组件
+              
                 if (child.GetComponent<BaseButton>() != null)
                 {
                     return child;
                 }
-                // 递归检查子物体的子物体
+               
                 Transform result = GetFirstActiveChild(child.gameObject);
                 if (result != null)
                 {

@@ -17,7 +17,7 @@ public class Door : GameItems
     public override void SelectItem()
     {
         GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("Main Menu");
-       // PotGameManager.potGameManager.ResetPotGame();
+       // PotGameManager.instance.ResetPotGame();
         DynamicInputManager.isGameMode = false;
       
 
@@ -47,7 +47,7 @@ public class Door : GameItems
         if (NextItem.GetComponent<Jelly>())
         {
 
-            PotGameManager.potGameManager.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
+            PotGameManager.instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
         }
         else {
             Pointer.transform.position = NextItem.transform.position + new Vector3(0, 2.5f, -0.1f);
@@ -81,7 +81,7 @@ public class Door : GameItems
         if (LastItem.GetComponent<Jelly>())
         {
 
-            PotGameManager.potGameManager.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
+            PotGameManager.instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
         }
         else
         {

@@ -20,14 +20,14 @@ public class KeyboardKey : BaseButton
 
        bgImage.color = highlightedBgColor;
        txt.color = highlightedTextColor;
-        Debug.Log("高亮当前选项");
+       
     }
 
     public override void DeHighlighted()
     {
        bgImage.color = normalBgColor;
        txt.color = normalTextColor;
-        Debug.Log("取消高亮当前选项");
+       
     }
     public void SetInputField(TMP_InputField field)
     {

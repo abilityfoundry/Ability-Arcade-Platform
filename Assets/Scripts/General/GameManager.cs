@@ -5,11 +5,16 @@ using UnityEngine.EventSystems;
 using Unity.XR.CoreUtils;
 using UnityEngine.SceneManagement;
 using System.IO;
+using System;
+using System.Text;
+
 
 public class GameManager : MonoBehaviour
 {
-    public GameData gameData; // Game data to be saved/loaded
-    public string[] saveSlots = new string[] { "saveSlot1.json", "saveSlot2.json", "saveSlot3.json" }; // Save slots
+    public GameData gameData;
+    public static string currentClientId;
+    public AACData aacData;
+    public string[] saveSlots; // Save slots
     public int selectedSaveSlot = -1; // Index of selected save slot
     public static GameManager instance; // Singleton instance
     public GameObject OvertonePrefab; // Prefab for Overtone
@@ -43,6 +48,7 @@ public class GameManager : MonoBehaviour
 
     public static Vector3 initialPlayerOriginPosition;
 
+    public static bool isGuestMode = true;
     // Desaturation property with change event
     private bool _isDesaturated = false;
     public bool IsDesaturated
@@ -89,7 +95,7 @@ public class GameManager : MonoBehaviour
             {
                 TTCControler = GameObject.Instantiate(OvertonePrefab);
             }
-            gameData = new GameData();
+            //gameData = new GameData();
             Debug.Log("Persistent Data Path: " + Application.persistentDataPath);
             audioSource = GetComponent<AudioSource>();
             DontDestroyOnLoad(TTCControler);
@@ -102,12 +108,11 @@ public class GameManager : MonoBehaviour
         currentButton = EventSystem.current.firstSelectedGameObject;
     }
 
-    private void Update()
-    {
-        // Check if recenter override input should be active
-        recenterOverrideInput = RecenterButtonBuffers.Count > 0;
-    }
+  
+    public bool checkRecenterOverrideInput() {
 
+        return (RecenterButtonBuffers.Count > 0);
+    }
     public void SetCurrentButton(GameObject newButton)
     {
         currentButton = newButton;
@@ -297,7 +302,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-
     public static void DesaturateSwitch()
     {
         GameManager.instance.IsDesaturated = !GameManager.instance.IsDesaturated;
@@ -338,39 +342,54 @@ public class GameManager : MonoBehaviour
 
     public void SaveGameData()
     {
-        if (selectedSaveSlot == -1 || AllSlotsEmpty())
+       
+        if (isGuestMode)
         {
-            selectedSaveSlot = 0; // Default to first save slot
+            Debug.Log("Guest mode: Game data will not be saved.");
+            return;
         }
 
-        gameData.saveDate = System.DateTime.Now.ToString("yyMMddHHmm");
-        string filePath = Application.persistentDataPath + "/" + saveSlots[selectedSaveSlot];
-        string jsonData = JsonUtility.ToJson(gameData);
-        File.WriteAllText(filePath, jsonData);
+       
+        string localFilePath = Application.persistentDataPath + "/" + currentClientId + ".json";
+
+      
+        gameData.SaveTime = DateTime.UtcNow.ToString("o");;
+
+       
+        try
+        {
+            string localJson = JsonUtility.ToJson(gameData, true); 
+            System.IO.File.WriteAllText(localFilePath, localJson); 
+            Debug.Log($"Game data saved locally at {localFilePath}");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"Failed to save game data locally: {e.Message}");
+            return;
+        }
+
+      
+        try
+        {
+            byte[] jsonData = Encoding.UTF8.GetBytes(JsonUtility.ToJson(gameData)); 
+            DataSyncHandler.instance.UploadGameData(jsonData);
+            Debug.Log("Game data uploaded to the server.");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"Failed to upload game data to the server: {e.Message}");
+        }
     }
 
-    public void LoadGameData(int slotIndex)
+
+    public void LoadGameData()
     {
-        if (slotIndex < 0 || slotIndex >= saveSlots.Length) return;
-
-        string filePath = Application.persistentDataPath + "/" + saveSlots[slotIndex];
-        if (File.Exists(filePath))
-        {
-            string jsonData = File.ReadAllText(filePath);
-            gameData = JsonUtility.FromJson<GameData>(jsonData);
-            selectedSaveSlot = slotIndex;
-        }
-        else
-        {
-            gameData = new GameData();
-        }
+     //archived now gameData will auto load when login
     }
 
-    public void SelectSaveSlotAndLoadData(int slotIndex)
-    {
-        LoadGameData(slotIndex);
-        // Add logic here for post-load actions, such as updating UI or notifying the player
-    }
+
+   
+    
 
     private bool AllSlotsEmpty()
     {

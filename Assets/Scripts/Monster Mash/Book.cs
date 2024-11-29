@@ -15,6 +15,6 @@ public class Book : GameItems
 
     public void ResetPotGame() {
 
-        PotGameManager.potGameManager.ResetPotGame();
+        PotGameManager.instance.ResetPotGame();
     }
 }

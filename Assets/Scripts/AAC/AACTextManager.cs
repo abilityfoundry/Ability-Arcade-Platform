@@ -8,13 +8,24 @@ public class AACTextManager : MonoBehaviour
 
     private List<string> currentSelection = new List<string>();
 
+    public string category, detail, notes;
     public void AddToSelection(string selection)
     {
         Debug.Log("增加显示："+selection);
         currentSelection.Add(selection);
         UpdateAACText();
     }
+    public void UpdateCategory(string selection) {
+        category = selection;
+    }
+    public void UpdateOption(string selection)
+    {
+       detail = selection;
+    }
+    public void UpdateAddon(string selection) {
+        notes = selection;
 
+    }
     public void RemoveLastSelection()
     {
         if (currentSelection.Count > 0)
@@ -23,7 +34,12 @@ public class AACTextManager : MonoBehaviour
             UpdateAACText();
         }
     }
+    public void ResetDetail()
+    {
+        detail = "";
+        notes = "";
 
+    }
     private void UpdateAACText()
     {
         AACText.text = string.Join(" > ", currentSelection);

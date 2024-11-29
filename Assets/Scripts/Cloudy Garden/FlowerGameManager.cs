@@ -88,7 +88,7 @@ public class FlowerGameManager : MonoBehaviour
         FinishPanel.SetActive(true);
        
         DynamicInputManager.isGameMode = false;
-        if (GameManager.recenterOverrideInput)
+        if (GameManager.instance.checkRecenterOverrideInput())
         {
             if (GameManager.RecenterButtonBuffers.Count > 0)
             {
@@ -144,7 +144,7 @@ public class FlowerGameManager : MonoBehaviour
             LevelPanels.SetActive(false);
             
             
-            if (GameManager.recenterOverrideInput)
+            if (GameManager.instance.checkRecenterOverrideInput())
             {
                 GameManager.RecenterButtonBuffers.Clear();
                 GameManager.RecenterButtonBuffers.Add(InfoPanel);

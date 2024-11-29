@@ -13,38 +13,50 @@ public class GameControls
 [System.Serializable]
 public class GameData
 {
-    public string MessageType;
-    public List<string> Games;
-    public List<GameControls> Controls;
-    public string CurrentPlaying;
-    public List<string> Profiles;
-    public string CurrentProfiles;
-    public bool NeedKeyboard;
-    public List<string> TodoList;
-    public int Timer;
-    //
-    public string UserName;
-    public string saveDate;
+    
+    public string MessageType = ""; 
+    public List<string> Games = new List<string>(); 
+    public List<GameControls> Controls = new List<GameControls>(); 
+    public string CurrentPlaying = ""; 
+    public List<string> Profiles = new List<string>(); 
+    public string CurrentProfiles = ""; 
+    public bool NeedKeyboard = false; 
+    public List<string> TodoList = new List<string>();
+    public int Timer = 0;
 
-    public int MusicGameLevel = 0;
-    public int[] MusicGameSequence;
-    public float[] MusicGameInterval;
-    public int MusicLevelVariant;
+    public string UserId = ""; 
+
+    public int MonsterMashLevel = 0;
+
+    public int MusicGameLevel = 0; 
+    public int[] MusicGameSequence = new int[0]; 
+    public float[] MusicGameInterval = new float[0]; 
+    public int MusicLevelVariant = 0;
 
     public int FlowerGameLevel = 0;
-    public string primaryDevice = "";
-    public string secondaryDevice = "";
-    public bool CanPerformHoldAction;
-    public float HoldTime;
-    public float tapDuration;
-    public bool isTTSOn;
-    public bool isARMode;
-    public float HeightOffset = 0;
-    public float DepthOffset = 0;
-    public DynamicInputManager.InputMode savedInputMode;
-    public bool isDesaturated;
-    public bool isColorEnhenced;
+    public string primaryDevice = ""; 
+    public string secondaryDevice = ""; 
+    public bool CanPerformHoldAction = false;
+    public float HoldTime = 0f; 
+    public float tapDuration = 0f;
+    public bool isTTSOn = false;       
+    public bool isARMode = false;  
+    public float HeightOffset = 0f; 
+    public float DepthOffset = 0f;
+   
+    public bool isDesaturated = false; 
+    public bool isColorEnhenced = false;
+    public string SaveTime;
+
+    public GameData()
+    {
+        SaveTime = DateTime.UtcNow.ToString("o");
+
+    }
+
 }
+
+
 [System.Serializable]
 public class MessageData
 {

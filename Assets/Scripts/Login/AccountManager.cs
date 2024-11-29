@@ -1,18 +1,21 @@
-using UnityEngine;
-using Firebase.Auth;
-using Firebase;
-using Firebase.Extensions;
-using Firebase.Functions;
-using System.Collections.Generic;
-using System.Linq;
-using UnityEngine.Networking;
+using System;
 using System.Collections;
-using System.Threading.Tasks; // Added this line
-using System; // For Exception
+using System.Collections.Generic;
+using System.IO; // For file handling
+using System.Linq;
+using System.Threading.Tasks;
+using Firebase.Auth;
+using Firebase.Extensions;
+using Firebase.Firestore;
+using Firebase.Functions;
+using Firebase.Storage;
+//using UnityEditor.PackageManager;
+//using UnityEditor.SceneManagement;
+using UnityEngine;
 
-[ExecuteAlways] // Enables the dropdown to be shown in edit mode as well
 public class AccountManager : MonoBehaviour
 {
+    public static AccountManager instance;
     private FirebaseAuth auth;
     private FirebaseFunctions functions;
 
@@ -22,21 +25,36 @@ public class AccountManager : MonoBehaviour
     [SerializeField]
     private int selectedAccountIndex = 0; // Index to keep track of the selected account in the dropdown
 
-    private int previousSelectedIndex = -1;
+    private string saveFilePath; // Path for savedAccounts JSON file
 
     private void Awake()
     {
         auth = FirebaseAuth.DefaultInstance;
         functions = FirebaseFunctions.DefaultInstance;
-    }
-
-    private void OnValidate()
-    {
-        if (selectedAccountIndex != previousSelectedIndex)
+        saveFilePath = Path.Combine(Application.persistentDataPath, "savedAccounts.json");
+        if (instance == null)
         {
-            previousSelectedIndex = selectedAccountIndex;
-            SwitchAccount(selectedAccountIndex);
+            instance = this;
+            DontDestroyOnLoad(this);
         }
+        else
+        {
+            Destroy(this);
+        }
+        LoadAccounts();
+        if (auth.CurrentUser != null)
+        {
+
+            AddAccount(auth.CurrentUser);
+        }
+         
+           
+
+        // Load saved accounts from local storage
+      
+        Debug.Log("savedAccounts count" + savedAccounts.Count);
+      ClientAvatarDisplay.instance.accountSelector.SetupUI();
+
     }
 
     public void AddAccount(FirebaseUser user)
@@ -50,7 +68,60 @@ public class AccountManager : MonoBehaviour
             };
 
             savedAccounts.Add(tokenInfo);
-            Debug.Log("Account added: " + user.UserId);
+            Debug.Log("Account added: " + user.UserId+"current count:"+savedAccounts.Count);
+
+            // Save accounts to local storage
+            SaveAccounts();
+        }
+    }
+
+    private void SaveAccounts()
+    {
+
+
+        try
+        {
+            // Convert the list to JSON
+            string json = JsonUtility.ToJson(new UserAccountListWrapper { accounts = savedAccounts }, true);
+
+            // Save to file
+            File.WriteAllText(saveFilePath, json);
+
+            Debug.Log("Accounts saved successfully to " + saveFilePath);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Failed to save accounts: " + ex.Message);
+        }
+    }
+
+    private void LoadAccounts()
+    {
+        try
+        {
+            // Check if the file exists
+            if (File.Exists(saveFilePath))
+            {
+                // Read JSON from file
+                string json = File.ReadAllText(saveFilePath);
+
+                // Deserialize JSON to savedAccounts
+                UserAccountListWrapper wrapper = JsonUtility.FromJson<UserAccountListWrapper>(json);
+                if (wrapper != null && wrapper.accounts != null)
+                {
+                    savedAccounts = wrapper.accounts;
+                }
+
+                Debug.Log("Accounts loaded successfully. SavedAccounts count"+ savedAccounts.Count);
+            }
+            else
+            {
+                Debug.Log("No saved accounts file found. Starting with an empty list.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Failed to load accounts: " + ex.Message);
         }
     }
 
@@ -60,6 +131,7 @@ public class AccountManager : MonoBehaviour
         if (index < 0 || index >= savedAccounts.Count)
         {
             Debug.LogError("Selected account index is out of range.");
+        
             return;
         }
 
@@ -67,6 +139,8 @@ public class AccountManager : MonoBehaviour
 
         if (auth.CurrentUser != null && auth.CurrentUser.UserId == account.userId)
         {
+            DataSyncHandler.instance.SelectAACData();
+            DataSyncHandler.instance.SelectGameData();
             Debug.Log("Already signed in as this user: " + account.userId);
             return;
         }
@@ -135,6 +209,15 @@ public class AccountManager : MonoBehaviour
             AddAccount(newUser);
         });
     }
+}
+
+
+
+// Wrapper class for serializing a list of UserAccount
+[System.Serializable]
+public class UserAccountListWrapper
+{
+    public List<UserAccount> accounts;
 }
 
 [System.Serializable]

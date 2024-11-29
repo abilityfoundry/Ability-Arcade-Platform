@@ -8,6 +8,7 @@ using Firebase.Functions;
 using System.Threading.Tasks;
 using Firebase.Extensions; // Ensure this namespace is included
 
+
 public class FirebaseAuthHandler : MonoBehaviour
 {
     public static FirebaseAuthHandler Instance;
@@ -30,7 +31,7 @@ public class FirebaseAuthHandler : MonoBehaviour
             db = FirebaseFirestore.DefaultInstance;
             functions = FirebaseFunctions.DefaultInstance;
 
-            // 检查 db 是否成功初始化
+            
             if (db == null)
             {
                 Debug.LogError("FirebaseFirestore initialization failed.");
@@ -78,7 +79,7 @@ public class FirebaseAuthHandler : MonoBehaviour
 
             if (task.Result != null && task.Result.Exists)
             {
-                // 检查数据是否包含 "approved" 键
+               
                 var data = task.Result.ToDictionary();
                 if (data != null && data.ContainsKey("approved") && (bool)data["approved"])
                 {
@@ -168,16 +169,19 @@ public class FirebaseAuthHandler : MonoBehaviour
                 Debug.LogError("AccountManager not found in the scene.");
             }
 
-            // Fetch data after successful login
+            
+          
+            //ClientAvatarDisplay.instance.UpdateAvatar();
             DataSyncHandler dataSyncHandler = FindObjectOfType<DataSyncHandler>();
             if (dataSyncHandler != null)
             {
-                dataSyncHandler.FetchDataFromFirestore();
+            
             }
             else
             {
                 Debug.LogError("DataSyncHandler not found in the scene.");
             }
+            SaveGameAndChangePanel();
         });
     }
 
@@ -187,7 +191,8 @@ public class FirebaseAuthHandler : MonoBehaviour
 
         loginManager.FinishLogin();
         TCPServer.Instance.needKeyboard = false;
-        //Save Date here;
+        DataSyncHandler.instance.SelectAACData();
+        DataSyncHandler.instance.SelectGameData();
 
     }
 }

@@ -45,10 +45,14 @@ public class AACSideOptionButton : BaseButton
     public void GoSend() {
         parentButton.GetComponent<AACItemButton>().SpawnPrefabAsChild(this.gameObject);
     }
+ 
 
     public void Send()
     {
-        TCPServer.Instance.SendTodoListTask(aacTextManager.AACText.text);
+
+         TCPServer.Instance.SendTodoListTask(aacTextManager.AACText.text);
+        FirestoreService.Instance.AddTaskForClient(FirestoreService.Instance.GetClientId(),aacTextManager.category, aacTextManager.detail, aacTextManager.notes);
+        aacTextManager.ResetDetail();
         aacTextManager.OnBackButtonPressed();
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = parentButton;

@@ -7,10 +7,12 @@ public class AACSideBarButton : BaseButton
     public GameObject TargetPanelBackground;
     public GameObject TargetPanel;
     public Color normalBgColor, highlightedBgColor;
-    
+    public AACTextManager aacTextManager;
     void Start()
     {
         bgImage = GetComponent<Image>();
+        aacTextManager = GameObject.Find("TopInfo").GetComponent<AACTextManager>();
+        
     }
 
     public override void Highlighted()
@@ -45,6 +47,7 @@ public class AACSideBarButton : BaseButton
 
     public void GoPanel()
     {
+        aacTextManager.UpdateCategory(tag);
         GameManager.currentButton = GetFirstActiveChild(TargetPanel).gameObject;
         TargetPanel.GetComponent<SetupButtons>().SetUpButtons();
         Debug.Log("进入对应Panel，当前按钮为" + GameManager.currentButton.name);

@@ -8,7 +8,7 @@ public class AnimationFinish : MonoBehaviour
     public GameObject fatherButton;
 
     public void ClickButton() {
-        Debug.Log("动画完成");
+//        Debug.Log("动画完成");
         fatherButton.GetComponent<Button>().onClick.Invoke();
         if (fatherButton.GetComponent<BaseButton>())
         {

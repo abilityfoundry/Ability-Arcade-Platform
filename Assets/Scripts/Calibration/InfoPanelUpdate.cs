@@ -67,8 +67,8 @@ public class InfoPanelUpdate : MonoBehaviour
         Title.text = "Use it!";
         PotTalk.text = "Press confirm to transform the monster with your potion!";
         uIButton.tag = "Press confirm to transform the monster with your potion!";
-        itemImage.sprite = PotGameManager.potGameManager.currentPotion.currentSprite;
-        backgroud.color = new Color(PotGameManager.potGameManager.currentPotion.currentColor.r, PotGameManager.potGameManager.currentPotion.currentColor.g, PotGameManager.potGameManager.currentPotion.currentColor.b, backgroud.color.a);
+        itemImage.sprite = PotGameManager.instance.currentPotion.currentSprite;
+        backgroud.color = new Color(PotGameManager.instance.currentPotion.currentColor.r, PotGameManager.instance.currentPotion.currentColor.g, PotGameManager.instance.currentPotion.currentColor.b, backgroud.color.a);
 
     }
 
@@ -77,7 +77,7 @@ public class InfoPanelUpdate : MonoBehaviour
         Title.text = "Start Over!";
         PotTalk.text = "Press confirm to start the game again!";
         uIButton.tag = "Press confirm to start the game again!";
-        itemImage.sprite = PotGameManager.potGameManager.book.itemSprite;
+        itemImage.sprite = PotGameManager.instance.book.itemSprite;
 
     }
 

@@ -106,7 +106,7 @@ public class AACLookAtCheck : MonoBehaviour
 
         }
         
-        GameManager.recenterOverrideInput = true;
+      
         DynamicInputManager.isGameMode = false;
         DynamicInputManager.isOneTapMode = false;
     }
