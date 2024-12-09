@@ -13,6 +13,8 @@ public class GameManager : MonoBehaviour
 {
     public GameData gameData;
     public static string currentClientId;
+    public static string currentClientName;
+    public static Sprite currentClientSprite;
     public AACData aacData;
     public string[] saveSlots; // Save slots
     public int selectedSaveSlot = -1; // Index of selected save slot
@@ -382,24 +384,24 @@ public class GameManager : MonoBehaviour
     }
 
 
-    public void LoadGameData()
-    {
-     //archived now gameData will auto load when login
-    }
-
-
-   
-    
-
-    private bool AllSlotsEmpty()
-    {
-        foreach (var slot in saveSlots)
+        public static void UpdateCurrentUser(string clientId, string clientName, Sprite clientSprite)
         {
-            if (File.Exists(Application.persistentDataPath + "/" + slot))
+            currentClientId = clientId;
+            currentClientName = clientName;
+            currentClientSprite = clientSprite;
+
+            // 通知所有 UI 更新
+            if (UserProfileManager.instance != null)
             {
-                return false;
+                UserProfileManager.instance.UpdateAllUIElements();
             }
         }
-        return true;
-    }
+    
+
+
+
+
+
+
+
 }

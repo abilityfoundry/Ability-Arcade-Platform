@@ -13,7 +13,7 @@ public class InfoPanelUpdate : MonoBehaviour
     void Start()
     {
         uIButton = this.GetComponent<BaseButton>();
-
+        UpdateTitle();
     }
     
     // Update is called once per frame

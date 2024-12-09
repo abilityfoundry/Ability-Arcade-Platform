@@ -20,7 +20,7 @@ public class Pot : GameItems
     public void CreatePotion()
     {
 
-        PotGameManager.instance.currentPotion.GetComponent<MeshRenderer>().enabled = true;
+        PotGameManager.instance.currentPotion.GetComponent<SpriteRenderer>().enabled = true;
         PotGameManager.instance.currentPotion.Pointer.SetActive(true);
         GameManager.currentItem = PotGameManager.instance.currentPotion.gameObject;
         Pointer.SetActive(false);

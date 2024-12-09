@@ -16,7 +16,7 @@ public class TutorialManager : MonoBehaviour
         int currentStep = progressBar.currentStep;
         progressBar.SetCurrentStep(currentStep + 1);
         progressText.text = "Step " + progressBar.currentStep + "/"+ progressBar.totalSteps;
-//        Debug.Log("当前步骤" + progressBar.currentStep);
+
     }
 
     public void PreviousStep()

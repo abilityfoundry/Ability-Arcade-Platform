@@ -12,13 +12,14 @@ using Firebase.Storage;
 //using UnityEditor.PackageManager;
 //using UnityEditor.SceneManagement;
 using UnityEngine;
+using static UnityEngine.UIElements.UxmlAttributeDescription;
 
 public class AccountManager : MonoBehaviour
 {
     public static AccountManager instance;
     private FirebaseAuth auth;
     private FirebaseFunctions functions;
-
+    public UserAccount currentAccount;
     [SerializeField]
     public List<UserAccount> savedAccounts = new List<UserAccount>(); // Store logged-in accounts with tokens
 
@@ -66,15 +67,15 @@ public class AccountManager : MonoBehaviour
                 userId = user.UserId,
                 email = user.Email
             };
-
             savedAccounts.Add(tokenInfo);
             Debug.Log("Account added: " + user.UserId+"current count:"+savedAccounts.Count);
-
-            // Save accounts to local storage
+            currentAccount = GetCurrentAccount();
             SaveAccounts();
         }
     }
-
+    public UserAccount GetCurrentAccount() {
+    return new UserAccount { email = auth.CurrentUser.Email, userId = auth.CurrentUser.UserId };
+    }
     private void SaveAccounts()
     {
 
@@ -141,6 +142,7 @@ public class AccountManager : MonoBehaviour
         {
             DataSyncHandler.instance.SelectAACData();
             DataSyncHandler.instance.SelectGameData();
+            currentAccount = account;
             Debug.Log("Already signed in as this user: " + account.userId);
             return;
         }
@@ -161,6 +163,52 @@ public class AccountManager : MonoBehaviour
             SignInWithCustomToken(customToken);
         });
     }
+
+    public void SwitchAccountByEmail(string email)
+    {
+        
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogError("Email is empty or null. Please provide a valid email.");
+            return;
+        }
+
+       
+        UserAccount account = savedAccounts.FirstOrDefault(acc => acc.email == email);
+
+        if (account == null)
+        {
+            Debug.LogError("No account found with the provided email: " + email);
+            return;
+        }
+
+        
+        if (auth.CurrentUser != null && auth.CurrentUser.UserId == account.userId)
+        {
+            DataSyncHandler.instance.SelectAACData();
+            DataSyncHandler.instance.SelectGameData();
+            currentAccount = account;
+            Debug.Log("Already signed in as this user: " + account.userId);
+            return;
+        }
+
+        
+        auth.SignOut();
+
+   
+        GetCustomTokenFromServer(account.userId).ContinueWithOnMainThread(task =>
+        {
+            if (task.IsFaulted || task.IsCanceled)
+            {
+                Debug.LogError("Failed to get custom token for email: " + email + ". Error: " + task.Exception);
+                return;
+            }
+
+            string customToken = task.Result;
+            SignInWithCustomToken(customToken);
+        });
+    }
+
 
     private Task<string> GetCustomTokenFromServer(string userId)
     {
@@ -209,6 +257,20 @@ public class AccountManager : MonoBehaviour
             AddAccount(newUser);
         });
     }
+
+
+    public List<string> AccountsToString(List<UserAccount> userAccounts)
+    {
+       
+        if (userAccounts == null || userAccounts.Count == 0)
+        {
+            return new List<string>();
+        }
+
+      
+        return userAccounts.Select(account => account.email).ToList();
+    }
+
 }
 
 

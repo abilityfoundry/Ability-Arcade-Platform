@@ -17,7 +17,7 @@ public class Potion : GameItems
 
     public override void SelectItem()
     {
-        this.GetComponent<MeshRenderer>().enabled = false;
+        this.GetComponent<SpriteRenderer>().enabled = false;
         Pointer.SetActive(false);
         changeJelly();
     }
@@ -29,8 +29,10 @@ public class Potion : GameItems
         {
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
         }
-        PotGameManager.instance.currentJelly.GetComponent<Animator>().Play(PotGameManager.instance.jellyBufferMonster.name);
+        PotGameManager.instance.currentJelly.GetComponent<SpriteRenderer>().sprite= PotGameManager.instance.jellyBufferSprite;
         PotGameManager.instance.currentJelly.itemSprite = PotGameManager.instance.jellyBufferSprite;
+        PotGameManager.instance.MixResult.GetComponent<Image>().sprite = PotGameManager.instance.jellyBufferSprite;
+
         PotGameManager.instance.currentJelly.itemColor = PotGameManager.instance.jellyBufferColor;
         PotGameManager.instance.MixResult.GetComponent<Image>().sprite = PotGameManager.instance.jellyBufferSprite;
         PotGameManager.instance.currentJelly.itemTag = "Your Monster";

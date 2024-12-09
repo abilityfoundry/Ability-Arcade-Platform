@@ -2,14 +2,33 @@
   "project_info": {
     "project_number": "1035672669052",
     "project_id": "xogo-test",
-    "storage_bucket": "xogo-test.appspot.com"
+    "storage_bucket": "xogo-test.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1035672669052:android:3c5f1dc832d6b85cc8b2f9",
+        "mobilesdk_app_id": "1:1035672669052:android:edb298085d9f7d38c8b2f9",
         "android_client_info": {
           "package_name": "com.BansenLabs.VRRehabilitation"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOWh-yf93qa3LcsfmUGbRVeaWQ2ThyTqg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1035672669052:android:3c5f1dc832d6b85cc8b2f9",
+        "android_client_info": {
+          "package_name": "com.example.xogo_mobile_app"
         }
       },
       "oauth_client": [],

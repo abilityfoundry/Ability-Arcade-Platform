@@ -10,7 +10,7 @@ public class PotGameManager : MonoBehaviour
 
     public static PotGameManager instance;
     public GameObject InfoPanel;
-    public GameObject targetBoard,TargetMonster,checkmark;
+    public GameObject targetBoard,TargetMonster,checkmark,ColorsParent;
     
     public GameObject MixElement1, MixElement2, MixResult;
     public Animator potAnim;
@@ -19,18 +19,19 @@ public class PotGameManager : MonoBehaviour
     public static bool isFirstInPot;
     public static bool isSecondInPot;
     public static string firstColor,secondColor;
-    public Herb Green, Red, Blue, Yellow;
+    public Colors Slot1, Slot2, Slot3, Slot4;
+    public Colors Red, Yellow, Blue, White, Black;
     public Potion currentPotion;
     public Jelly currentJelly;
     public Pot pot;
     public Book book;
     public Sprite[] potionSprites;
-    public Material[] potionMaterial;
-    public AnimationClip[] jellyMonster;
+    //public Material[] potionMaterial;
+  //  public AnimationClip[] jellyMonster;
     public Sprite[] jellySprites;
     public Sprite MixDefaultSprite;
     public Sprite jellyBufferSprite;
-    public AnimationClip jellyBufferMonster;
+   // public AnimationClip jellyBufferMonster;
     public Color jellyBufferColor;
     public Color[] pcolor; 
     public AudioClip[] jellyClips;
@@ -40,95 +41,85 @@ public class PotGameManager : MonoBehaviour
 
     private MonsterMashLevel currentLevel;
 
-    string[] baseColors = new string[] { "Red", "Yellow", "Blue", "Green" };
-    string[] resultColors = new string[] { "Brown", "Light Green", "Cyan", "Orange", "Purple", "Dark Green" };
+  
     public string currentResultColor = "";
     public int currentResultNumber = 0;
     public string targetResultColor = "";
     public int targetResultNumber = 0;
     Dictionary<(string, string), string> colorMixes = new Dictionary<(string, string), string>();
+   
+    private Dictionary<string, int> colorToIndex = new Dictionary<string, int>();
+
+ 
+    void InitializeColorToSpriteMap()
+    {
+
+        colorToIndex.Add("Orange",1);
+        colorToIndex.Add("Purple", 2);
+        colorToIndex.Add("Green", 3);
+        colorToIndex.Add("Pink", 4);
+        colorToIndex.Add("Light Blue", 5);
+        colorToIndex.Add("Light Yellow", 6);
+        colorToIndex.Add("Dark Red", 7);
+        colorToIndex.Add("Dark Blue",8);
+        colorToIndex.Add("Dark Yellow", 9);
+        colorToIndex.Add("Grey", 10);
+    }
+
+   
+    int GetIndexByColor(string color)
+    {
+        if (colorToIndex.TryGetValue(color, out var index))
+        {
+            return index;
+        }
+        else
+        {
+           
+            return 0; 
+        }
+    }
 
     void InitializeColorMixes()
     {
-        colorMixes.Add(("Green", "Red"), "Brown");
-        colorMixes.Add(("Green", "Yellow"), "Light Green");
-        colorMixes.Add(("Blue", "Green"), "Cyan");       
-        colorMixes.Add(("Red", "Yellow"), "Orange");
-        colorMixes.Add(("Blue", "Red"), "Purple");       
-        colorMixes.Add(("Blue", "Yellow"), "Dark Green"); 
-        Debug.Log("Initializing color combinations");                                                 
-    }
+        colorMixes.Clear(); 
 
+        
+        colorMixes.Add(("Red", "Yellow"), "Orange"); 
+        colorMixes.Add(("Blue", "Red"), "Purple");  
+        colorMixes.Add(("Blue", "Yellow"), "Green"); 
+
+     
+        colorMixes.Add(("Red", "White"), "Pink");
+        colorMixes.Add(("Blue", "White"), "Light Blue");
+        colorMixes.Add(("White", "Yellow"), "Light Yellow"); 
+
+     
+        colorMixes.Add(("Black", "Red"), "Dark Red"); 
+        colorMixes.Add(("Black", "Blue"), "Dark Blue"); 
+        colorMixes.Add(("Black", "Yellow"), "Dark Yellow");
+        colorMixes.Add(("Black", "White"), "Grey");
+
+
+    }
     public string MixColors(string color1, string color2)
     {
         var colors = new List<string> { color1, color2 };
-        colors.Sort();
-        switch (colorMixes[(colors[0], colors[1])]) {
-            case "Brown":
-                currentPotion.currentColor = pcolor[0];
-                currentPotion.currentSprite = potionSprites[0];
-                currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[0];
-                jellyBufferMonster = jellyMonster[1];
-                jellyBufferSprite = jellySprites[1];
-               // MixResult.GetComponent<Image>().sprite = jellySprites[1];
-                jellyBufferColor = pcolor[0];
-                break;
-            case "Light Green":
-                currentPotion.currentColor = pcolor[1];
-                currentPotion.currentSprite = potionSprites[1];
-                currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[1];
-              //  MixResult.GetComponent<Image>().sprite = jellySprites[2];
-                jellyBufferMonster = jellyMonster[2];
-                jellyBufferSprite = jellySprites[2];
-                jellyBufferColor = pcolor[1];
-                break;
-            case "Cyan":
-                currentPotion.currentColor = pcolor[2];
-                currentPotion.currentSprite = potionSprites[2];
-                currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[2];
-                jellyBufferMonster = jellyMonster[3];
-                jellyBufferSprite = jellySprites[3];
-                jellyBufferColor = pcolor[2];
-               // MixResult.GetComponent<Image>().sprite = jellySprites[3];
-                break;
-            case "Orange":
-                currentPotion.currentColor = pcolor[3];
-                currentPotion.currentSprite = potionSprites[3];
-                currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[3];
-               // MixResult.GetComponent<Image>().sprite = jellySprites[4];
-                jellyBufferMonster = jellyMonster[4];
-                jellyBufferSprite = jellySprites[4];
-                jellyBufferColor = pcolor[3];
-                break;
-            case "Purple":
-                currentPotion.currentColor = pcolor[4];
-                currentPotion.currentSprite = potionSprites[4];
-                currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[4];
-                jellyBufferMonster = jellyMonster[5];
-                jellyBufferSprite = jellySprites[5];
-               // MixResult.GetComponent<Image>().sprite = jellySprites[5];
-                jellyBufferColor = pcolor[4];
-                break;
-            case "Dark Green":
-                currentPotion.currentColor = pcolor[5];
-                currentPotion.currentSprite = potionSprites[5];
-                currentPotion.GetComponent<MeshRenderer>().material = potionMaterial[5];
-                jellyBufferMonster = jellyMonster[6];
-                jellyBufferSprite = jellySprites[6];
-                //MixResult.GetComponent<Image>().sprite = jellySprites[6];
-                jellyBufferColor = pcolor[5];
-                break;
-
-        }
-        
+        colors.Sort();   
+        currentPotion.currentColor = pcolor[GetIndexByColor(colorMixes[(colors[0], colors[1])])-1];
+        currentPotion.currentSprite = potionSprites[GetIndexByColor(colorMixes[(colors[0], colors[1])]) - 1];
+        jellyBufferSprite = jellySprites[GetIndexByColor(colorMixes[(colors[0], colors[1])])];
+        currentPotion.GetComponent<SpriteRenderer>().sprite = potionSprites[GetIndexByColor(colorMixes[(colors[0], colors[1])]) - 1];
+        jellyBufferColor = pcolor[GetIndexByColor(colorMixes[(colors[0], colors[1])]) - 1];
         return colorMixes[(colors[0], colors[1])];
     }
     private void Awake()
     {
         InitializeColorMixes();
+        InitializeColorToSpriteMap();
         Debug.Log(EventSystem.current.currentSelectedGameObject);
         GameManager.currentButton = InfoPanel;
-        GameManager.currentItem = Green.gameObject;
+       GameManager.currentItem = Slot1.gameObject;
         DynamicInputManager.isGameMode = true;
         instance = this.gameObject.GetComponent<PotGameManager>();
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
@@ -160,8 +151,52 @@ public class PotGameManager : MonoBehaviour
             checkedFirstSelected = true;
         }
     }
+
+    private void CopyValue(Colors color,Colors colorPrefab) {
+        color.itemTag = colorPrefab.itemTag;
+        color.itemSprite = colorPrefab.itemSprite;
+        color.itemColor = colorPrefab.itemColor;
+        color.MonsterColor = colorPrefab.MonsterColor;
+        color.MonsterImage = colorPrefab.MonsterImage;
+        color.Anim = colorPrefab.Anim;
+        color.gameObject.GetComponent<SpriteRenderer>().sprite = color.itemSprite;
+    }
+    private void AssignSlot(Colors slot, Colors slotPrefab)
+    {
+        if (slotPrefab == null)
+        {
+            slot.GetComponent<SpriteRenderer>().enabled = false;
+            slot.GetComponent<GameItems>().enabled = false;
+            slot.enabled = false;
+        }
+        else
+        {
+            slot.GetComponent<SpriteRenderer>().enabled = true;
+            slot.GetComponent<GameItems>().enabled = true;
+            slot.enabled = true;
+
+            CopyValue(slot, slotPrefab);
+        }
+    }
+    private void AssignSlots(int levelIndex)
+    {
+        if (levelIndex > 3)
+        {
+            levelIndex = 3;
+        }
+        AssignSlot(Slot1, Levels[levelIndex].slot1);
+        AssignSlot(Slot2, Levels[levelIndex].slot2);
+        AssignSlot(Slot3, Levels[levelIndex].slot3);
+        AssignSlot(Slot4, Levels[levelIndex].slot4);
+    }
+
+
+
+
     public void LoadLevel(int levelIndex) {
 
+        AssignSlots(levelIndex);
+        ColorsParent.GetComponent<SetupButtons>().SetUpButtons();
         if (levelIndex == 0) {
             Debug.Log("CurrentLevelIndex is 0,set targetboard to inactive");
             currentLevel = Levels[0];
@@ -187,7 +222,8 @@ public class PotGameManager : MonoBehaviour
     }
     public void MixedInPot() {
         currentResultColor = MixColors(firstColor, secondColor);
-        potAnim.Play(currentResultColor);
+        potAnim.Play("Dark Green");
+        
         GameManager.currentItem = pot.gameObject;
         pot.Pointer.SetActive(true);
         
@@ -217,8 +253,8 @@ public class PotGameManager : MonoBehaviour
         
         isFirstInPot = false;
         isSecondInPot = false;
-        GameManager.currentItem = Green.gameObject;
-        Green.Pointer.SetActive(true);
+        GameManager.currentItem = Slot1.gameObject;
+        Slot1.Pointer.SetActive(true);
         GameManager.currentButton.GetComponent<InfoPanelUpdate>().GameReset();
         if (GameManager.isTTSOn)
         {
@@ -226,10 +262,11 @@ public class PotGameManager : MonoBehaviour
         }
         checkmark.SetActive(false);
         currentResultColor = "";
-        Green.ResetHerb();
-        Yellow.ResetHerb();
-        Blue.ResetHerb();
-        Red.ResetHerb();
+        Slot1.ResetColor();
+        Slot2.ResetColor();
+        Slot3.ResetColor();
+        Slot4.ResetColor();
+        ColorsParent.GetComponent<SetupButtons>().SetUpButtons();
         currentJelly.ReSetJelly();
         MixResult.GetComponent<Image>().sprite = MixDefaultSprite;
         MixElement1.GetComponent<Image>().sprite = MixDefaultSprite;

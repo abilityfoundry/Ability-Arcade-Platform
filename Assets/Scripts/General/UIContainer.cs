@@ -24,8 +24,12 @@ public class UIContainer : MonoBehaviour
             UIElementData data = new UIElementData(graphic, originalAlpha);
             uiElementDatas.Add(data);
         }
+        UpdateAlphas();
     }
-
+    private void Start()
+    {
+        UpdateAlphas();
+    }
     private void Update()
     {
         UpdateAlphas();
@@ -102,17 +106,31 @@ public class UIContainer : MonoBehaviour
     }
 
     // Make the UI container invisible
+    public void GoInvisibleAndShowNext(UIContainer nextContainer)
+    {
+        nextContainer.gameObject.SetActive(true);
+        StartCoroutine(FadeToAlpha(0f, () =>
+        {
+            gameObject.SetActive(false); // 完全透明后禁用当前面板
+            if (nextContainer != null)
+            {
+               nextContainer.GoVisible(); // 显示下一个面板
+            }
+        }));
+    }
     public void GoInvisible()
     {
         StartCoroutine(FadeToAlpha(0f, () => gameObject.SetActive(false)));
     }
-
-    // Make the UI container visible
     public void GoVisible()
     {
         alpha = 0f;
-        StartCoroutine(FadeToAlpha(1f));
+         // 确保面板在显示时是激活状态
+        StartCoroutine(FadeToAlpha(1f)); // 开始淡入
     }
+
+
+   
 
     // Coroutine to fade the UI container to a target alpha value
     private IEnumerator FadeToAlpha(float targetAlpha, System.Action onComplete = null)

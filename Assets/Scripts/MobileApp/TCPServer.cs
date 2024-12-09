@@ -44,8 +44,8 @@ public class TCPServer : MonoBehaviour
         new GameControls { Keys = new List<string> { "GTA_Rob" } }
     };
     public string CurrentPlaying = "Valorant";
-    public List<string> Profiles = new List<string> { "Ray", "Chee", "Jim", "Sara" };
-    public string CurrentProfiles = "Ray";
+   // public List<string> Profiles;
+    public string CurrentProfiles;
     public List<string> TodoList = new List<string> { "I want to Eat Burger", "I need to use restroom", "Hows your day?" };
     private TcpListener tcpListener;
     private Thread tcpListenerThread;
@@ -69,6 +69,7 @@ public class TCPServer : MonoBehaviour
 
     void Start()
     {
+       
         mainThreadContext = SynchronizationContext.Current;
         tcpListenerThread = new Thread(new ThreadStart(ListenForIncomingRequests));
         tcpListenerThread.IsBackground = true;
@@ -198,7 +199,7 @@ public class TCPServer : MonoBehaviour
                     HandleRecalibrate();
                     break;
                 case "create_profile":
-                    HandleProfileCreate(command.profile_name);
+                    //HandleProfileCreate(command.profile_name);
                     break;
                 case "pause_game":
                     HandlePause();
@@ -277,11 +278,12 @@ public class TCPServer : MonoBehaviour
         SendGameData();
     }
 
-    private void HandleProfileSwitch(string profileName)
+    private void HandleProfileSwitch(string email)
     {
-        Debug.Log("Switching to profile: " + profileName);
-        // Implement the handling logic for profile switch
-        CurrentProfiles = profileName;
+       
+        
+        AccountManager.instance.SwitchAccountByEmail(email);
+        CurrentProfiles = AccountManager.instance.GetCurrentAccount().email;
         SendGameData();
     }
 
@@ -297,7 +299,7 @@ public class TCPServer : MonoBehaviour
         // Implement the handling logic for recalibrating
     }
 
-    private void HandleProfileCreate(string profileName)
+ /*   private void HandleProfileCreate(string profileName)
     {
         Debug.Log("Creating profile: " + profileName);
         // Implement the handling logic for creating a new profile
@@ -307,7 +309,7 @@ public class TCPServer : MonoBehaviour
         }
         SendGameData();
     }
-
+ */
     private void HandlePause()
     {
         Debug.Log("Pausing game.");
@@ -423,8 +425,8 @@ public class TCPServer : MonoBehaviour
                 Games = Games,
                 Controls = controls,
                 CurrentPlaying = CurrentPlaying,
-                Profiles = Profiles,
-                CurrentProfiles = CurrentProfiles,
+                Profiles = AccountManager.instance.AccountsToString(AccountManager.instance.savedAccounts),
+                CurrentProfiles = AccountManager.instance.GetCurrentAccount().email,
                 NeedKeyboard = _needKeyboard,
                 Timer = timer,
             };

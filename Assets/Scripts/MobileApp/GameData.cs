@@ -18,8 +18,8 @@ public class GameData
     public List<string> Games = new List<string>(); 
     public List<GameControls> Controls = new List<GameControls>(); 
     public string CurrentPlaying = ""; 
-    public List<string> Profiles = new List<string>(); 
-    public string CurrentProfiles = ""; 
+    public List<String> Profiles = new List<String>(); 
+    public string CurrentProfiles; 
     public bool NeedKeyboard = false; 
     public List<string> TodoList = new List<string>();
     public int Timer = 0;

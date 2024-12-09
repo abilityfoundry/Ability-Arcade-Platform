@@ -34,9 +34,8 @@ public class ProfileButton : BaseButton
     }
     public void ChangePanel()
     {
-        ButtonParent.GetComponent<UIContainer>().GoInvisible();
-        childrenPanel.SetActive(true);
-        childrenPanel.GetComponent<UIContainer>().GoVisible();
+        ButtonParent.GetComponent<UIContainer>().GoInvisibleAndShowNext(childrenPanel.GetComponent<UIContainer>());
+
         if (GameManager.currentButton != null)
             GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = GetFirstActiveChild(childrenPanel).gameObject;
@@ -55,6 +54,10 @@ public class ProfileButton : BaseButton
 
     public void SelectProfile() {
         AccountManager.instance.SwitchAccount(index);
+        GameManager.isGuestMode = false;
+        GameManager.currentClientName = txt.text;
+        GameManager.currentClientSprite = img.sprite;
+        UserProfileManager.instance.UpdateAllUIElements();
         ChangePanel();
     }
 

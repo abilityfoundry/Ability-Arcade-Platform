@@ -5,6 +5,7 @@ using Firebase.Auth;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TMPro;
 
 public class ClientAvatarDisplay : MonoBehaviour
 {
@@ -77,6 +78,40 @@ public class ClientAvatarDisplay : MonoBehaviour
             SetDefaultAvatar(avatar);
         }
     }
+    public async void LoadClientName(string clientId, TextMeshProUGUI text)
+    {
+        Dictionary<string, object> clientData = await firestoreService.GetClientData(clientId);
+
+        if (clientData != null)
+        {
+            if (clientData.TryGetValue("nickname", out object nicknameObj))
+            {
+                string nickname = nicknameObj as string;
+
+                if (!string.IsNullOrEmpty(nickname))
+                {
+                    Debug.Log("nickname is:" + nickname);
+                    text.text = nickname;
+                }
+                else
+                {
+                    Debug.Log("nickname is empty. Using default nickname.");
+                    text.text = "User";
+                }
+            }
+            else
+            {
+                Debug.Log("nickname not found in client data. Using default nickname.");
+                text.text = "User";
+            }
+        }
+        else
+        {
+            Debug.LogError("Failed to get client data.");
+            text.text = "User";
+        }
+    }
+
 
     private async Task DownloadAndSetAvatar(string url, Image avatar)
     {

@@ -40,6 +40,7 @@ public class DataSyncHandler : MonoBehaviour
         {
             clientId = auth.CurrentUser.UserId;
             GameManager.currentClientId = clientId;
+            GameManager.currentClientName = auth.CurrentUser.DisplayName;
             Debug.Log($"User is already signed in: {auth.CurrentUser.Email} ({clientId})");
            AccountManager.instance.AddAccount(auth.CurrentUser);
             auth.StateChanged += OnAuthStateChanged;
@@ -62,8 +63,8 @@ public class DataSyncHandler : MonoBehaviour
     {
         if (auth.CurrentUser != null && clientId != auth.CurrentUser.UserId)
         {
-            clientId = auth.CurrentUser.UserId;
-            GameManager.currentClientId = clientId;
+            clientId = auth.CurrentUser.UserId;      
+            GameManager.currentClientId = clientId;           
             Debug.Log("Update ClientID");
 
             SelectAACData();

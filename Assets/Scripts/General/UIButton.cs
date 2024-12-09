@@ -88,9 +88,7 @@ public class UIButton : BaseButton
     // Change the active panel to the child panel
     public void ChangePanel()
     {
-        ButtonParent.GetComponent<UIContainer>().GoInvisible();
-        childrenPanel.SetActive(true);
-        childrenPanel.GetComponent<UIContainer>().GoVisible();
+        ButtonParent.GetComponent<UIContainer>().GoInvisibleAndShowNext(childrenPanel.GetComponent<UIContainer>());
         if (GameManager.currentButton != null)
             GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         GameManager.currentButton = GetFirstActiveChild(childrenPanel).gameObject;
