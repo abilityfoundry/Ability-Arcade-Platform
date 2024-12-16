@@ -160,6 +160,7 @@ public class GameManager : MonoBehaviour
 
     public static void ReleaseBuffer()
     {
+        Debug.Log("ReleaseBuffer,current button is" + RecenterButtonBuffers[RecenterButtonBuffers.Count - 1]);
         currentButton.GetComponent<BaseButton>().DeHighlighted();
         if (RecenterButtonBuffers.Count > 0)
         {

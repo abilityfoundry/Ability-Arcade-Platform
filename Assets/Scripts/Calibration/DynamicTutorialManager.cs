@@ -29,7 +29,7 @@ public class DynamicTutorialManager : MonoBehaviour
                         TutorialText.prefix = "Press";
                         TutorialText.suffix = "to control cloud";
                         TutorialText.isPrimary = true;
-                        DynamicInputManager.TutorialTag(TutorialText);
+                        
                         // Debug.Log("Update Tutorial Icon");
 
                         break;
@@ -37,7 +37,7 @@ public class DynamicTutorialManager : MonoBehaviour
                         TutorialText.prefix = "Press";
                         TutorialText.suffix = "to control cloud";
                         TutorialText.isPrimary = true;
-                        DynamicInputManager.TutorialTag(TutorialText);
+                  
                         // Debug.Log("Update Tutorial Icon");
 
                         break;
@@ -45,14 +45,14 @@ public class DynamicTutorialManager : MonoBehaviour
                         TutorialText.prefix = "Press";
                         TutorialText.suffix = "to control cloud";
                         TutorialText.isPrimary = true;
-                        DynamicInputManager.TutorialTag(TutorialText);
+                    
                         // Debug.Log("Update Tutorial Icon");
                         break;
                     case DynamicInputManager.InputMode.DualButtonLite:
                         TutorialText.prefix = "Click";
                         TutorialText.suffix = "to control cloud";
                         TutorialText.isPrimary = true;
-                        DynamicInputManager.TutorialTag(TutorialText);
+                   
                         // Debug.Log("Update Tutorial Icon");
                         break;
                 }
@@ -71,7 +71,7 @@ public class DynamicTutorialManager : MonoBehaviour
                     TutorialText.prefix = "Hold";
                     TutorialText.suffix = "to make it rain";
                     TutorialText.isPrimary = true;
-                    DynamicInputManager.TutorialTag(TutorialText);
+                 
                     // Debug.Log("Update Tutorial Icon");
 
                     break;
@@ -79,7 +79,7 @@ public class DynamicTutorialManager : MonoBehaviour
                     TutorialText.prefix = "Double click";
                     TutorialText.suffix = "to make it rain";
                     TutorialText.isPrimary = true;
-                    DynamicInputManager.TutorialTag(TutorialText);
+                  
                     // Debug.Log("Update Tutorial Icon");
 
                     break;
@@ -87,14 +87,14 @@ public class DynamicTutorialManager : MonoBehaviour
                     TutorialText.prefix = "Hold";
                     TutorialText.suffix = "to make it rain";
                     TutorialText.isPrimary = true;
-                    DynamicInputManager.TutorialTag(TutorialText);
+                 
                     // Debug.Log("Update Tutorial Icon");
                     break;
                 case DynamicInputManager.InputMode.DualButtonLite:
                     TutorialText.prefix = "Click";
                     TutorialText.suffix = "to make it rain";
                     TutorialText.isPrimary = false;
-                    DynamicInputManager.TutorialTag(TutorialText);
+               
                     // Debug.Log("Update Tutorial Icon");
                     break;
             }

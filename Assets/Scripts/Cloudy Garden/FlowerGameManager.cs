@@ -209,7 +209,7 @@ public class FlowerGameManager : MonoBehaviour
     }
     public void QuitFlowerGame()
     {
-        SceneTransationManager.Instance.GoToSceneIndex(1);
+        SceneTransationManager.Instance.LoadSceneByName("Main Menu");
 
     }
 }

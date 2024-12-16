@@ -14,7 +14,7 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 9
-  m_Fog: 0
+  m_Fog: 1
   m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   m_FogMode: 3
   m_FogDensity: 0.023
@@ -23,10 +23,10 @@ RenderSettings:
   m_AmbientSkyColor: {r: 0.6603774, g: 0.6603774, b: 0.6603774, a: 1}
   m_AmbientEquatorColor: {r: 0.08654324, g: 0.05946956, b: 0.122641504, a: 1}
   m_AmbientGroundColor: {r: 0.022016274, g: 0.011534344, b: 0.03773582, a: 1}
-  m_AmbientIntensity: 0.93
-  m_AmbientMode: 0
-  m_SubtractiveShadowColor: {r: 0, g: 0, b: 0, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 0f1401d983cde1c49a7f687a57e62c5a, type: 2}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 3
+  m_SubtractiveShadowColor: {r: 0.5188679, g: 0.5188679, b: 0.5188679, a: 1}
+  m_SkyboxMaterial: {fileID: 0}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -37,8 +37,8 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 1786938460}
-  m_IndirectSpecularColor: {r: 0.54947543, g: 0.79400843, b: 0.9686075, a: 1}
+  m_Sun: {fileID: 0}
+  m_IndirectSpecularColor: {r: 0, g: 0, b: 0, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -97,7 +97,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 0}
+  m_LightingDataAsset: {fileID: 112000000, guid: 1ea4a96e5032b8a4dabc71b299c1ba21, type: 2}
   m_LightingSettings: {fileID: 4890085278179872738, guid: c41a915fccf7b6e4688162d5dec8254c, type: 2}
 --- !u!196 &4
 NavMeshSettings:
@@ -731,10 +731,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 847290347, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2421412379970885786, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_Name
       value: Chandelier (3)
@@ -786,14 +782,6 @@ PrefabInstance:
     - target: {fileID: 3085323182133314080, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4939088317235881965, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728143563436125221, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7678,10 +7666,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 2041530389998355536, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2782086121675120141, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
       propertyPath: m_Name
       value: Floor_lamp (5)
@@ -7732,10 +7716,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3301178362454410423, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8713725500891493807, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -8562,7 +8542,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &140367367
 Transform:
   m_ObjectHideFlags: 0
@@ -9771,18 +9751,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (23)
@@ -11355,7 +11323,7 @@ Transform:
   m_GameObject: {fileID: 210609582}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.192, y: 1.5, z: -4.79}
+  m_LocalPosition: {x: 0, y: 1.5, z: -1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11525,18 +11493,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (1)
@@ -12372,7 +12328,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885540, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885541, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_RootOrder
@@ -13508,10 +13464,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 2041530389998355536, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2782086121675120141, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
       propertyPath: m_Name
       value: Floor_lamp (4)
@@ -13562,10 +13514,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3301178362454410423, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8713725500891493807, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -15051,18 +14999,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (9)
@@ -18144,7 +18080,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885540, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885541, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_RootOrder
@@ -18290,7 +18226,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &415241003
 Transform:
   m_ObjectHideFlags: 0
@@ -20730,14 +20666,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 1165551464653339189, guid: a732d8c302eeb6f459db1b72be35f5ff, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 5829457110677731752, guid: a732d8c302eeb6f459db1b72be35f5ff, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 6089921591454919813, guid: a732d8c302eeb6f459db1b72be35f5ff, type: 3}
       propertyPath: m_Name
       value: Table_lamp (2)
@@ -20878,18 +20806,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (6)
@@ -25920,18 +25836,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (10)
@@ -26476,18 +26380,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (24)
@@ -26870,7 +26762,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &644172417
 Transform:
   m_ObjectHideFlags: 0
@@ -27484,10 +27376,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 847290347, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2421412379970885786, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_Name
       value: Chandelier (8)
@@ -27538,10 +27426,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3085323182133314080, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4939088317235881965, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -30502,18 +30386,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (13)
@@ -30584,18 +30456,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (22)
@@ -30942,10 +30802,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5181128421826535247, guid: 5bbf3a2aeda20b4418aab94932af41b9, type: 3}
       propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6907333075847654291, guid: 5bbf3a2aeda20b4418aab94932af41b9, type: 3}
-      propertyPath: m_ReceiveShadows
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8195505693255560540, guid: 5bbf3a2aeda20b4418aab94932af41b9, type: 3}
@@ -31601,10 +31457,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 2041530389998355536, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2782086121675120141, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
       propertyPath: m_Name
       value: Floor_lamp (3)
@@ -31655,10 +31507,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3301178362454410423, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8713725500891493807, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -33942,7 +33790,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -33954,7 +33802,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.01
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -34491,7 +34339,7 @@ Transform:
   m_GameObject: {fileID: 846027789}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.99, y: 0, z: 2.82}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -35099,76 +34947,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4196258998999287933, guid: bb47803ecdb4d9b4b84236510cd350da, type: 3}
   m_PrefabInstance: {fileID: 872292303}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &872754605
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1277528031}
-    m_Modifications:
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_RootOrder
-      value: 16
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 2.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 1.57
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.70710784
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.70710576
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: -90.00001
-      objectReference: {fileID: 0}
-    - target: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3377634878183741246, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_Name
-      value: Sofa (2)
-      objectReference: {fileID: 0}
-    - target: {fileID: 3377634878183741246, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
---- !u!4 &872754606 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1766709432618214701, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
-  m_PrefabInstance: {fileID: 872754605}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &874323486
 PrefabInstance:
@@ -38622,7 +38400,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &984510428
 Transform:
   m_ObjectHideFlags: 0
@@ -38708,18 +38486,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp
@@ -39273,14 +39039,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 1165551464653339189, guid: a732d8c302eeb6f459db1b72be35f5ff, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 5829457110677731752, guid: a732d8c302eeb6f459db1b72be35f5ff, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 6089921591454919813, guid: a732d8c302eeb6f459db1b72be35f5ff, type: 3}
       propertyPath: m_Name
       value: Table_lamp (1)
@@ -39577,18 +39335,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (15)
@@ -41946,7 +41692,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5253982807453456274, guid: 2699ae1d4dc547f4c840c8f3c899e337, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5253982807453456274, guid: 2699ae1d4dc547f4c840c8f3c899e337, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -42605,10 +42351,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 847290347, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2421412379970885786, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_Name
       value: Chandelier (5)
@@ -42659,10 +42401,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3085323182133314080, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4939088317235881965, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -44782,71 +44520,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4196258998999287933, guid: 5245fd08e060bc445ba8563afbfa7beb, type: 3}
   m_PrefabInstance: {fileID: 1154398941}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1156226970
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1156226971}
-  - component: {fileID: 1156226972}
-  m_Layer: 0
-  m_Name: Reflection Probe  (1)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1156226971
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1156226970}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.5, z: 8.208}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1967596384}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!215 &1156226972
-ReflectionProbe:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1156226970}
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Type: 0
-  m_Mode: 0
-  m_RefreshMode: 2
-  m_TimeSlicingMode: 0
-  m_Resolution: 128
-  m_UpdateFrequency: 0
-  m_BoxSize: {x: 15, y: 4, z: 20}
-  m_BoxOffset: {x: 0, y: 0, z: 1.75}
-  m_NearClip: 0.3
-  m_FarClip: 1000
-  m_ShadowDistance: 100
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IntensityMultiplier: 1
-  m_BlendDistance: 0
-  m_HDR: 1
-  m_BoxProjection: 0
-  m_RenderDynamicObjects: 0
-  m_UseOcclusionCulling: 1
-  m_Importance: 1
-  m_CustomBakedTexture: {fileID: 0}
 --- !u!1001 &1156290142
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -45208,7 +44881,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -45220,11 +44893,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.99
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -45525,7 +45198,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -45537,7 +45210,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.01
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -48612,7 +48285,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2573950580979162335, guid: 2cb6c127d44d9824896c06d9538beed2, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2573950580979162335, guid: 2cb6c127d44d9824896c06d9538beed2, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -48896,18 +48569,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (11)
@@ -49110,7 +48771,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5253982807453456274, guid: 2699ae1d4dc547f4c840c8f3c899e337, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5253982807453456274, guid: 2699ae1d4dc547f4c840c8f3c899e337, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -49188,7 +48849,6 @@ Transform:
   - {fileID: 1163558456}
   - {fileID: 1916649823}
   - {fileID: 6772894943006741560}
-  - {fileID: 872754606}
   - {fileID: 1177902621}
   - {fileID: 1756187641}
   - {fileID: 669206209}
@@ -49581,7 +49241,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5253982807453456274, guid: 2699ae1d4dc547f4c840c8f3c899e337, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5253982807453456274, guid: 2699ae1d4dc547f4c840c8f3c899e337, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -51730,18 +51390,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (16)
@@ -63649,7 +63297,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885540, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885541, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_RootOrder
@@ -65371,18 +65019,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (19)
@@ -65936,10 +65572,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 847290347, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2421412379970885786, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_Name
       value: Chandelier (4)
@@ -65990,10 +65622,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3085323182133314080, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4939088317235881965, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -68695,10 +68323,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 2041530389998355536, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2782086121675120141, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
       propertyPath: m_Name
       value: Floor_lamp (6)
@@ -68749,10 +68373,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3301178362454410423, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8713725500891493807, guid: 77e767642dbbf304cb1911915df80a92, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -69151,10 +68771,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 847290347, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2421412379970885786, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_Name
       value: Chandelier (9)
@@ -69205,10 +68821,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3085323182133314080, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4939088317235881965, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -70105,7 +69717,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885540, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885541, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_RootOrder
@@ -71554,7 +71166,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -71566,7 +71178,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.99
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -72115,10 +71727,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 847290347, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2421412379970885786, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_Name
       value: Chandelier (6)
@@ -72169,10 +71777,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3085323182133314080, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4939088317235881965, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -73048,13 +72652,13 @@ Light:
   m_Type: 1
   m_Shape: 0
   m_Color: {r: 0.50787646, g: 0.69390225, b: 0.9528302, a: 1}
-  m_Intensity: 1
+  m_Intensity: 1.6
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 2
+    m_Type: 1
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -73087,7 +72691,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 4
+  m_Lightmapping: 2
   m_LightShadowCasterMode: 2
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
@@ -74721,7 +74325,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885540, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885541, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_RootOrder
@@ -75917,18 +75521,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (3)
@@ -76684,18 +76276,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (14)
@@ -77506,7 +77086,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -77518,7 +77098,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.00999999
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -78592,18 +78172,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (7)
@@ -79327,7 +78895,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 210609583}
-  - {fileID: 1156226971}
   - {fileID: 801177798}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -79417,18 +78984,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (8)
@@ -82631,7 +82186,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8967233544636674678, guid: 4476dccb45a699941bf6406bae71ac49, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -82725,18 +82280,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (2)
@@ -83099,18 +82642,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 265222252986805437, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 684200938126200139, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4547035956986493190, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 4696863885470847402, guid: 25b418f05be624547b4512359a89a8a8, type: 3}
       propertyPath: m_Name
       value: Wall_lamp (12)
@@ -83438,10 +82969,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 847290347, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2421412379970885786, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_Name
       value: Chandelier (1)
@@ -83492,10 +83019,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3085323182133314080, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4939088317235881965, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -84946,7 +84469,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3267370605710972737, guid: 338d460f428511f4d877d514fc55fdd7, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -86117,7 +85640,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885540, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 351698420057885541, guid: 6932ed87aebfefa4d91bdab7bac14d49, type: 3}
       propertyPath: m_RootOrder
@@ -86670,7 +86193,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1837682552132730156, guid: 5cf1a286f9953f141b65bff7f2649ae7, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -86685,10 +86208,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 847290347, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2421412379970885786, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_Name
       value: Chandelier
@@ -86739,10 +86258,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3085323182133314080, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4939088317235881965, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -87059,10 +86574,6 @@ PrefabInstance:
     - target: {fileID: 3277148464350785030, guid: 4b1d1df2f17541d47a56a4d948736d14, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 4294967295
-      objectReference: {fileID: 0}
-    - target: {fileID: 3838776790475234010, guid: 4b1d1df2f17541d47a56a4d948736d14, type: 3}
-      propertyPath: m_ReceiveGI
-      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -87891,10 +87402,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 847290347, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2421412379970885786, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_Name
       value: Chandelier (2)
@@ -87946,18 +87453,6 @@ PrefabInstance:
     - target: {fileID: 3085323182133314080, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4939088317235881965, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7728143563436125221, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 9039364226207558747, guid: fe3b2706f1ae6a84c8164191a02262b1, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -88279,6 +87774,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3377634878183741246, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
       propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3955025831474930658, guid: cdbab7e05f6209a4ba9c821d9e5621c6, type: 3}
+      propertyPath: m_ReflectionProbeUsage
       value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -89257,14 +88756,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 320737151}
     m_Modifications:
-    - target: {fileID: 1165551464653339189, guid: a732d8c302eeb6f459db1b72be35f5ff, type: 3}
-      propertyPath: m_Lightmapping
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 5829457110677731752, guid: a732d8c302eeb6f459db1b72be35f5ff, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 6089921591454919813, guid: a732d8c302eeb6f459db1b72be35f5ff, type: 3}
       propertyPath: m_Name
       value: Table_lamp
@@ -89497,7 +88988,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 871430139204128036, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -89509,7 +89000,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.00999999
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4200918098678791991, guid: 28111e8445c0c974a8407fba9f8b756c, type: 3}
       propertyPath: m_LocalPosition.y

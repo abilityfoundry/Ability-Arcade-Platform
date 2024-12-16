@@ -408,7 +408,7 @@ public class DataSyncHandler : MonoBehaviour
             else if (cloudGameData != null && localGameData == null)
             {
                 // Case 3: localGamedata is null
-                SaveAndUploadGameData(localFilePath, localGameData);
+                SaveAndUploadGameData(localFilePath, cloudGameData);
                 Debug.Log("Downloaded cloud GameData and saved it locally.");
                 GameManager.instance.gameData = cloudGameData;
             }

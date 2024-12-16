@@ -220,7 +220,7 @@ public class UIButton : BaseButton
     public void QuitFromMusicGame()
     {
         DynamicInputManager.isOneTapMode = false;
-        GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("Main Menu");
+        SceneTransationManager.Instance.LoadSceneByName("Main Menu");
     }
 
     // Toggle narrator on/off

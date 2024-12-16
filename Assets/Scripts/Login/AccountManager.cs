@@ -46,7 +46,7 @@ public class AccountManager : MonoBehaviour
         if (auth.CurrentUser != null)
         {
 
-            AddAccount(auth.CurrentUser);
+           // AddAccount(auth.CurrentUser);
         }
          
            
@@ -55,7 +55,7 @@ public class AccountManager : MonoBehaviour
       
         Debug.Log("savedAccounts count" + savedAccounts.Count);
       ClientAvatarDisplay.instance.accountSelector.SetupUI();
-
+        Debug.Log("SetUp UI for current AccountList");
     }
 
     public void AddAccount(FirebaseUser user)

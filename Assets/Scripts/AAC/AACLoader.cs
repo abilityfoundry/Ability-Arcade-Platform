@@ -6,10 +6,13 @@ using UnityEngine.EventSystems;
 using System.Collections;
 using UnityEngine.Networking;
 using UnityEngine.Playables;
+using System;
 
 public class AACLoader : MonoBehaviour
 {
     public string jsonFileName = "aacData.json";
+    string defaultFilePath = System.IO.Path.Combine(Application.streamingAssetsPath, "defaultAacData.json");
+
     public static AACLoader Instance;
     public AACData aacData;
     public AACLookAtCheck alc;
@@ -42,7 +45,18 @@ public class AACLoader : MonoBehaviour
     {
         if (GameManager.instance.aacData != null)
         {
-         
+            if (GameManager.isGuestMode) {
+
+                if (System.IO.File.Exists(defaultFilePath))
+                {
+                    string defaultJson = System.IO.File.ReadAllText(defaultFilePath);
+                    AACData defaultAACData = JsonUtility.FromJson<AACData>(defaultJson);
+                    defaultAACData.SaveTime = DateTime.UtcNow.ToString("o"); // Update save time
+                   
+                    Debug.Log("Guest mode,Default AACData loaded from StreamingAssets");
+                    GameManager.instance.aacData = defaultAACData;
+                }
+            }
             aacData = GameManager.instance.aacData;
             InitializeUI();
             yield break;
@@ -93,8 +107,7 @@ public class AACLoader : MonoBehaviour
 
     private void InitializeUI()
     {
-       // DataSyncHandler.Instance.UpdateGameData(aacData.ToDictionary());
-       // Debug.Log("上传aac文档到云端");
+     
         ClearExistingUI();
         GenerateCategoryButtons();
         leftPanel.GetComponent<SetupButtons>().SetUpButtons();

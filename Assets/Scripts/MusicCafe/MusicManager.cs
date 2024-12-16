@@ -534,7 +534,7 @@ public class MusicManager : MonoBehaviour
 
     public void QuitMusicGame() {
 
-        SceneTransationManager.Instance.GoToSceneIndex(1);
+        SceneTransationManager.Instance.LoadSceneByName("Main Menu");
 
     }
 

@@ -16,8 +16,8 @@ public class Door : GameItems
     }
     public override void SelectItem()
     {
-        GameObject.Find("Transation Manager").GetComponent<SceneTransationManager>().GoToSceneName("Main Menu");
-       // PotGameManager.instance.ResetPotGame();
+        SceneTransationManager.Instance.LoadSceneByName("Main Menu");
+       
         DynamicInputManager.isGameMode = false;
       
 

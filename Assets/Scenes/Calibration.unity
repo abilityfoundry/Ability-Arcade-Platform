@@ -3272,6 +3272,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 2067067558}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -3612,6 +3613,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   SuffixButtons: []
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &185428683
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4580,6 +4582,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -5177,6 +5180,7 @@ MonoBehaviour:
   progressBarFill: {fileID: 2017003790}
   currentStep: 1
   totalSteps: 10
+  transitionSpeed: 5
 --- !u!114 &243262287
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5611,6 +5615,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 2103992253}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 2103992257}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -6327,6 +6332,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -6583,6 +6589,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 419302146}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 419302150}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -7114,6 +7121,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 721233091}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -7660,11 +7668,6 @@ MonoBehaviour:
     - Next
     - Select
   CurrentPlaying: Calibration
-  Profiles:
-  - Ray
-  - Chee
-  - Jim
-  - Sara
   CurrentProfiles: Ray
   TodoList:
   - I want to Eat Burger
@@ -7850,6 +7853,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -8588,6 +8592,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 1707306416}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -9091,6 +9096,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -11286,6 +11292,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 1886399591}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -11487,6 +11494,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 508981539}
   BonusElement: {fileID: 1189616853}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -12845,11 +12853,11 @@ RectTransform:
   - {fileID: 1119721022}
   m_Father: {fileID: 1802825169}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2.2, y: 0.01999998}
-  m_SizeDelta: {x: 12, y: 1.5}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 4.57, y: -0.105}
+  m_SizeDelta: {x: 15.118, y: 1.665}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &587586040
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12889,7 +12897,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 0
+  m_Interactable: 1
   m_TargetGraphic: {fileID: 587586041}
   m_TextViewport: {fileID: 1119721022}
   m_TextComponent: {fileID: 627247823}
@@ -12904,7 +12912,7 @@ MonoBehaviour:
   m_KeyboardType: 0
   m_LineType: 0
   m_HideMobileInput: 0
-  m_HideSoftKeyboard: 0
+  m_HideSoftKeyboard: 1
   m_CharacterValidation: 0
   m_RegexValue: 
   m_GlobalPointSize: 14
@@ -12945,8 +12953,8 @@ MonoBehaviour:
   m_OnTouchScreenKeyboardStatusChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
-  m_CustomCaretColor: 0
+  m_CaretColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 0}
+  m_CustomCaretColor: 1
   m_SelectionColor: {r: 0.65882355, g: 0.80784315, b: 1, a: 0.7529412}
   m_Text: 
   m_CaretBlinkRate: 0.85
@@ -13163,112 +13171,7 @@ MonoBehaviour:
   PrefixButtons:
   - {fileID: 226919778}
   - {fileID: 857125755}
---- !u!1 &599916901
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 599916905}
-  - component: {fileID: 599916904}
-  - component: {fileID: 599916903}
-  - component: {fileID: 599916902}
-  m_Layer: 0
-  m_Name: Plane
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!64 &599916902
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 599916901}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &599916903
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 599916901}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 3f9336a53d1d2ea43895699cc52cb411, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &599916904
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 599916901}
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &599916905
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 599916901}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 10, y: 10, z: 10}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  isGameItems: 0
 --- !u!1 &600801649
 GameObject:
   m_ObjectHideFlags: 0
@@ -13413,6 +13316,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54a85c43eef1943b59773f28b24a10df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  currentAccount:
+    userId: 
+    email: 
   savedAccounts: []
   selectedAccountIndex: 0
 --- !u!1 &602023736
@@ -13481,6 +13387,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 1261211229}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 1261211230}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -13907,8 +13814,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.018000126, y: 0}
-  m_SizeDelta: {x: 2.66, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &627247823
 MonoBehaviour:
@@ -15179,6 +15086,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 461583146}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 461583147}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -16081,6 +15989,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 679159952}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -16619,6 +16528,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -17514,6 +17424,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -23291,8 +23202,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.006000042, y: 0}
-  m_SizeDelta: {x: -0.424, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1119721023
 MonoBehaviour:
@@ -24793,6 +24704,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 1495170126}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -25050,6 +24962,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 122104409}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -26565,6 +26478,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 1486840986}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -30369,6 +30283,7 @@ MonoBehaviour:
   currentInputMode: 0
   currentSettingState: 0
   FrogAnimator: {fileID: 1744012943}
+  ConfirmOneButtonText: {fileID: 1505226053}
   tutorialText1: {fileID: 123147885}
   tutorialText2: {fileID: 832629316}
   tutorialText3: {fileID: 548437170}
@@ -30739,7 +30654,7 @@ Animator:
   m_GameObject: {fileID: 1486840986}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: b7ec4a4dccf2a44e6906faffa8dcbe32, type: 2}
+  m_Controller: {fileID: 9100000, guid: 8d69c4825eff64d03961d4a85470a49a, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -36222,6 +36137,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   SuffixButtons: []
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1751919001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39194,15 +39110,15 @@ RectTransform:
   m_GameObject: {fileID: 1969429253}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.02, y: 1.02, z: 1.02}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.99, y: 0.99, z: 0.99}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1802825169}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2.1999998, y: 0.025}
-  m_SizeDelta: {x: 12, y: 1.686}
+  m_AnchoredPosition: {x: 1.863, y: -0.105}
+  m_SizeDelta: {x: 15.462, y: 1.869}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1969429255
 MonoBehaviour:
@@ -39284,6 +39200,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 997574533}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -40382,6 +40299,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fadeScreen: {fileID: 2083969647}
+  loadingSceneName: LoadingScene
+  targetSceneName: 
 --- !u!4 &2047449723
 Transform:
   m_ObjectHideFlags: 0
@@ -44180,6 +44099,7 @@ MonoBehaviour:
   HoldIndicator: {fileID: 6358622245980940291}
   BonusElement: {fileID: 0}
   progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.2
   moveDistance: 0.4
   animationDuration: 0.2
@@ -45823,7 +45743,6 @@ SceneRoots:
   - {fileID: 1337327388}
   - {fileID: 1326981741}
   - {fileID: 1206864403}
-  - {fileID: 599916905}
   - {fileID: 1657037646}
   - {fileID: 2047449723}
   - {fileID: 1843987096}

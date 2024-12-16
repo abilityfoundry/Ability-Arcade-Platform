@@ -58,7 +58,6 @@ public class DynamicButtonIcon : MonoBehaviour
             deviceType = DynamicInputManager.secondaryDevice;
         }
 
-        // 根据设备类型选择对应的中间值
         string middleValue;
         switch (deviceType.ToLower())
         {
@@ -88,10 +87,8 @@ public class DynamicButtonIcon : MonoBehaviour
                 break;
         }
 
-        // 根据选择的中间值构建格式化文本字符串
+    
          formattedText = prefix + middleValue + suffix;
-//        Debug.Log("Device Name is " + deviceType+", input is "+ buttonName);
-        // 更新按钮文本
         textMeshProComponent.text = formattedText;
     }
 

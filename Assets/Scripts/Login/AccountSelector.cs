@@ -43,7 +43,7 @@ public class AccountSelector : MonoBehaviour
         for (int i = 0; i < accountList.Count; i++)
         {
             GameObject accountIcon = Instantiate(accountPrefab, parentContainer);
-           // accountIcon.GetComponent<BaseButton>().txt.text = accountList[i].email;
+           
             accountIcon.GetComponent<BaseButton>().ButtonParent = ButtonParent;
             accountIcon.GetComponent<BaseButton>().childrenPanel = childrenPanel;
             accountIcon.GetComponent<ProfileButton>().accountSelector = this;
@@ -60,6 +60,7 @@ public class AccountSelector : MonoBehaviour
      
         GameObject addIcon = Instantiate(addButtonPrefab, parentContainer);
         buttonList.Add(addIcon);
+        Debug.Log("Add Icon for add account");
         addIcon.GetComponent<AddAccountButton>().accountSelector = this;
         addIcon.GetComponent<AddAccountButton>().ButtonParent = ButtonParent;
         addIcon.GetComponent<AddAccountButton>().childrenPanel = LoginPanel;
@@ -71,7 +72,7 @@ public class AccountSelector : MonoBehaviour
     void SetupNavigation()
     {
         int buttonCount = buttonList.Count;
-
+        Debug.Log("Setup navigation");
        
         for (int i = 0; i < buttonCount; i++)
         {

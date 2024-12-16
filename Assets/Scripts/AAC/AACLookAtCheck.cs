@@ -86,8 +86,7 @@ public class AACLookAtCheck : MonoBehaviour
         isPanelActive = true;
         StopAllCoroutines();
         StartCoroutine(FadeTextToFullAlpha(showDuration));
-        // 面板变为可见时的逻辑
-        // 使用新方法查找第一个激活的、具有UIButton组件的物体
+      
         if (currentHighlitedButton == null)
         {
             GameObject buttonObj = firstSelectButton.gameObject;
@@ -118,11 +117,10 @@ public class AACLookAtCheck : MonoBehaviour
         currentHighlitedButton = GameManager.currentButton;
         StopAllCoroutines();
         StartCoroutine(FadeTextToZeroAlpha(hideDuration));
-        // 面板变为不可见时的逻辑
-        if (GameManager.recenterOverrideInput)
-        {
+       // Debug.Log("recenterOverrideInput" + GameManager.recenterOverrideInput);
+     
             GameManager.ReleaseBuffer();
-        }
+        
         staringTime = 0;
        
     }

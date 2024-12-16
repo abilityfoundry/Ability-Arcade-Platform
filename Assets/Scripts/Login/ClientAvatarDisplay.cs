@@ -137,7 +137,7 @@ public class ClientAvatarDisplay : MonoBehaviour
             Texture2D texture = DownloadHandlerTexture.GetContent(request);
             avatar.sprite = SpriteFromTexture(texture);
             avatar.preserveAspect = true;
-            avatar.rectTransform.localEulerAngles = new Vector3(0, 0, -90);
+         
         }
     }
 

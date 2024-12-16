@@ -11,10 +11,11 @@ public class SceneTransationManager : MonoBehaviour
 {
     public static SceneTransationManager Instance;
     public FadeScreenManager fadeScreen;
-
+    public string loadingSceneName = "LoadingScene";
+    public string targetSceneName;
     void Awake()
     {
-        // Ensure only one instance of the SceneTransationManager exists
+      
         if (Instance != null)
         {
             Destroy(gameObject);
@@ -24,13 +25,69 @@ public class SceneTransationManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // Load scene by name with fade transition
-    public void LoadSceneByName(string scene)
+
+    /*  public void LoadSceneByName(string scene)
+      {
+          StartCoroutine(GoToSceneRoutine(scene));
+      }
+    */
+    public void LoadSceneByName(string sceneName)
     {
-        StartCoroutine(GoToSceneRoutine(scene));
+
+        targetSceneName = sceneName;
+        StartCoroutine(LoadingSceneRoutine(sceneName)); 
     }
 
-    // Load scene by index with fade transition
+    public void LoadSceneByIndex(int sceneIndex)
+    {
+        targetSceneName = SceneUtility.GetScenePathByBuildIndex(sceneIndex); // 保存目标场景名称
+        StartCoroutine(LoadingSceneRoutine(targetSceneName));
+    }
+    public void LoadTargetScene()
+    {
+        if (string.IsNullOrEmpty(targetSceneName))
+        {
+            Debug.LogError("Target scene name is not set!");
+            return;
+        }
+
+        StartCoroutine(LoadSceneAsync(targetSceneName));
+    }
+
+    private IEnumerator LoadSceneAsync(string sceneName)
+    {
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+
+        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
+        operation.allowSceneActivation = false;
+
+        while (!operation.isDone)
+        {
+            if (operation.progress >= 0.9f)
+            {
+                operation.allowSceneActivation = true;
+            }
+            yield return null;
+        }
+    }
+
+    IEnumerator LoadingSceneRoutine(string scnenName)
+    {
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+
+        if (TCPServer.Instance != null)
+        {
+            TCPServer.Instance.CurrentPlaying = scnenName;
+            TCPServer.Instance.SendGameData();
+            Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
+        }
+
+
+        SceneManager.LoadScene(loadingSceneName);
+    }
+    /*
     public void GoToSceneIndex(int sceneIndex)
     {
         DynamicInputManager.firstPress = true;
@@ -38,8 +95,8 @@ public class SceneTransationManager : MonoBehaviour
         GameManager.RecenterButtonBuffers.Clear();
         StartCoroutine(GoToSceneRoutine(sceneIndex));
     }
-
-    // Load scene by name with fade transition and update current playing scene
+    /*
+   
     public void GoToSceneName(string sceneName)
     {
         DynamicInputManager.firstPress = true;
@@ -51,7 +108,7 @@ public class SceneTransationManager : MonoBehaviour
      
         StartCoroutine(GoToSceneRoutine(sceneName));
     }
-
+    */
     // Fade transitions for various actions
     public void GoARSwitchFade()
     {
@@ -88,40 +145,11 @@ public class SceneTransationManager : MonoBehaviour
         StartCoroutine(DesaturatedModeSwitch());
     }
 
-    // Coroutine to handle scene transition by index
-    IEnumerator GoToSceneRoutine(int sceneIndex)
-    {
-        fadeScreen.FadeOut();
-        yield return new WaitForSeconds(fadeScreen.fadeDuration);
-        Scene scene = SceneManager.GetSceneByBuildIndex(sceneIndex);
-        if (TCPServer.Instance != null)
-        {
-            TCPServer.Instance.CurrentPlaying = scene.name;
-            TCPServer.Instance.SendGameData();
-            Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
-        }
-        // TCPServer.Instance.gameObject.GetComponent<WebRTCStreamer>().StartOfferProcess();
-        
-        SceneManager.LoadScene(sceneIndex);
-    }
-
-    // Coroutine to handle scene transition by name
-    IEnumerator GoToSceneRoutine(string sceneName)
-    {
-        fadeScreen.FadeOut();
-        yield return new WaitForSeconds(fadeScreen.fadeDuration);
-        if (TCPServer.Instance != null) {
-            TCPServer.Instance.CurrentPlaying = sceneName;
-            TCPServer.Instance.SendGameData();
-            Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
-        }
-     
-       // TCPServer.Instance.gameObject.GetComponent<WebRTCStreamer>().StartOfferProcess();
    
-        SceneManager.LoadScene(sceneName);
-        
-    }
+  
 
+   
+   
     // Music game specific scene transitions
     IEnumerator MusicGameGoNextLevel()
     {
@@ -252,7 +280,7 @@ public class SceneTransationManager : MonoBehaviour
     // General fade transition with custom action
     public IEnumerator TransitionWithFade(Action action)
     {
-        Debug.Log("Executing action before FadeOut");
+        
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
 

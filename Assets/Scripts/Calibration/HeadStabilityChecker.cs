@@ -107,6 +107,6 @@ public class HeadStabilityChecker : MonoBehaviour
         {
             GameManager.HeightOffset = Mathf.Min(angle, 45.0f) / 45.0f * 1.8f;
         }
-        sceneTransationManager.GoToSceneName("Main Menu");
+        SceneTransationManager.Instance.LoadSceneByName("Main Menu");
     }
 }
