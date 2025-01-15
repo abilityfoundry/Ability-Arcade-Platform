@@ -26,11 +26,7 @@ public class SceneTransationManager : MonoBehaviour
     }
 
 
-    /*  public void LoadSceneByName(string scene)
-      {
-          StartCoroutine(GoToSceneRoutine(scene));
-      }
-    */
+   
     public void LoadSceneByName(string sceneName)
     {
 

@@ -262,7 +262,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 2
   m_TargetDisplay: 0
 --- !u!114 &4256462037430454857
 MonoBehaviour:
@@ -287,7 +287,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2

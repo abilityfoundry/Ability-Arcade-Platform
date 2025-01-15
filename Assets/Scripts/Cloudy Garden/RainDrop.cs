@@ -19,17 +19,19 @@ public class RainDrop : MonoBehaviour
             
             other.gameObject.GetComponent<Flower>().GetWatered();
             Debug.Log("浇花");
-            // 调用花的GetWatered方法使其变大
+            
             StartCoroutine(FadeOutAndDestroy());
         }
         else if (other.gameObject.CompareTag("Terrain"))
         {
-            isFalling = false;// 如果是地形，直接销毁雨滴
+            isFalling = false;
+            FlowerGameManager.Instance.AddWasteAttempts();
             StartCoroutine(FadeOutAndDestroy());
         }
         else if (other.gameObject.CompareTag("PauseUI"))
         {
-            isFalling = false;// 如果是地形，直接销毁雨滴
+            isFalling = false;
+            FlowerGameManager.Instance.AddWasteAttempts();
             StartCoroutine(FadeOutAndDestroy());
         }
     }

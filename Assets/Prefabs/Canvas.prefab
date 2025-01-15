@@ -715,7 +715,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 5107655748963682518}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -729,6 +729,8 @@ MonoBehaviour:
   SideOption: {fileID: 3716272299228942667}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &5400855825269517448
 Canvas:
@@ -816,6 +818,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 9078868622762600192}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &8428123671627922176
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1641,7 +1644,7 @@ MonoBehaviour:
   NextButton: {fileID: 5387988709351664107}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -2929,6 +2932,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 4993673877952642843}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2768071232467030186
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3359,6 +3363,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6964643202029783720}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &8447099831288779847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3619,7 +3624,7 @@ MonoBehaviour:
   NextButton: {fileID: 9115676661987604375}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1254340481739234922}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -3926,7 +3931,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -4630,7 +4635,7 @@ MonoBehaviour:
   NextButton: {fileID: 4130226982812872994}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -4843,6 +4848,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 1624939209454331010}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2044405158702809550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5178,7 +5184,7 @@ MonoBehaviour:
   NextButton: {fileID: 2742477214378327251}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -5904,6 +5910,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &5531742802877077804
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6384,6 +6391,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 8087768643118482195}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &4552089591410327248
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6569,7 +6577,7 @@ MonoBehaviour:
   NextButton: {fileID: 635277947423799623}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6757322438445206016}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -7114,7 +7122,7 @@ MonoBehaviour:
   NextButton: {fileID: 1471560639251471823}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -7288,7 +7296,7 @@ MonoBehaviour:
   NextButton: {fileID: 3255969554823020122}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 4099647609010731987}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -7601,6 +7609,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6096908695410096920}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3168507022721583929
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7776,7 +7785,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 9012372071019621055}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -7790,6 +7799,8 @@ MonoBehaviour:
   SideOption: {fileID: 8431825791679705121}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &294488451983167146
 Canvas:
@@ -7877,6 +7888,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6885695076432630465}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3334817914720144645
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8682,7 +8694,7 @@ MonoBehaviour:
   NextButton: {fileID: 7400335187997596592}
   HoldIndicator: {fileID: 8169136583112840714}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 9155987432999447761}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -8965,7 +8977,7 @@ MonoBehaviour:
   NextButton: {fileID: 4540326008598679847}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -9139,7 +9151,7 @@ MonoBehaviour:
   NextButton: {fileID: 2816355551749196811}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 3942367790064977680}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -9312,7 +9324,7 @@ MonoBehaviour:
   NextButton: {fileID: 7591812457725247729}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6408162483901737998}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -9865,7 +9877,7 @@ MonoBehaviour:
   NextButton: {fileID: 887200203447183866}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 354485831568482287}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -10149,7 +10161,7 @@ MonoBehaviour:
   NextButton: {fileID: 1692033857343102858}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 4268946806971930978}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -10322,7 +10334,7 @@ MonoBehaviour:
   NextButton: {fileID: 3350877878053350903}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -10598,7 +10610,7 @@ MonoBehaviour:
   NextButton: {fileID: 5731635793825864971}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -11403,7 +11415,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 7933824397244903794}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -11417,6 +11429,8 @@ MonoBehaviour:
   SideOption: {fileID: 4739011350550550492}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &8624999731625265163
 Canvas:
@@ -11897,7 +11911,7 @@ MonoBehaviour:
   NextButton: {fileID: 1909209183196235628}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1250348328841194571}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -12060,7 +12074,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 1259477569913663854}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -12074,6 +12088,8 @@ MonoBehaviour:
   SideOption: {fileID: 6476306293721446598}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &7013079638373939479
 Canvas:
@@ -12368,7 +12384,7 @@ MonoBehaviour:
   NextButton: {fileID: 5500721903069668485}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -12542,7 +12558,7 @@ MonoBehaviour:
   NextButton: {fileID: 4451381217905946667}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6014957141320617090}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -12641,6 +12657,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6852323962696511687}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2180164404488394202
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13443,7 +13460,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -13607,7 +13624,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 5807053885543537300}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -13621,6 +13638,8 @@ MonoBehaviour:
   SideOption: {fileID: 761548011886203487}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &6813160604059529266
 Canvas:
@@ -13804,7 +13823,7 @@ MonoBehaviour:
   NextButton: {fileID: 3756600358999698963}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 5620987938352498751}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -14715,6 +14734,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6470797890732040136}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &8840288716468181973
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15106,6 +15126,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 5902036267899331113}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &6973904347986237784
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15329,6 +15350,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 8798400757040148684}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3530856734657441009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15515,7 +15537,7 @@ MonoBehaviour:
   NextButton: {fileID: 6586128095313736132}
   HoldIndicator: {fileID: 2009486316095271859}
   BonusElement: {fileID: 7424998241503372183}
-  progressCircle: {fileID: 4053194633643616845}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -15526,6 +15548,7 @@ MonoBehaviour:
   TargetPanel: {fileID: 8010210482066338641}
   normalBgColor: {r: 1, g: 1, b: 1, a: 0}
   highlightedBgColor: {r: 0.34117648, g: 0.29803923, b: 0.8352942, a: 1}
+  aacTextManager: {fileID: 0}
 --- !u!1 &1397027645465236477
 GameObject:
   m_ObjectHideFlags: 0
@@ -16029,7 +16052,7 @@ MonoBehaviour:
   NextButton: {fileID: 7177688624500707605}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 449534821891148095}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -16202,7 +16225,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -16376,7 +16399,7 @@ MonoBehaviour:
   NextButton: {fileID: 599051797500835283}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6834770417988085815}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -16828,7 +16851,7 @@ MonoBehaviour:
   NextButton: {fileID: 4274271853510670833}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 7668341332820631686}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -17178,7 +17201,7 @@ MonoBehaviour:
   NextButton: {fileID: 1077738410940160453}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -17256,6 +17279,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 8153580730601283945}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3752230794293983865
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17836,6 +17860,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 3325225588973689709}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &8277131413200468800
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18011,7 +18036,7 @@ MonoBehaviour:
   NextButton: {fileID: 5728639747853810119}
   HoldIndicator: {fileID: 2204474250485420773}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 3811205931604291558}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -18025,6 +18050,8 @@ MonoBehaviour:
   SideOption: {fileID: 5784487955373909986}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &6025350394988932662
 Canvas:
@@ -18208,7 +18235,7 @@ MonoBehaviour:
   NextButton: {fileID: 2219599477155865365}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -19046,7 +19073,7 @@ MonoBehaviour:
   NextButton: {fileID: 1390999175963135649}
   HoldIndicator: {fileID: 8296512061029549540}
   BonusElement: {fileID: 5754342721470934904}
-  progressCircle: {fileID: 5063795207345075892}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -19057,6 +19084,7 @@ MonoBehaviour:
   TargetPanel: {fileID: 3201601291239243489}
   normalBgColor: {r: 1, g: 1, b: 1, a: 0}
   highlightedBgColor: {r: 0.34117648, g: 0.29803923, b: 0.8352942, a: 1}
+  aacTextManager: {fileID: 0}
 --- !u!1 &1678513125857456455
 GameObject:
   m_ObjectHideFlags: 0
@@ -19350,7 +19378,7 @@ MonoBehaviour:
   NextButton: {fileID: 861330840672082813}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -21027,7 +21055,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 9053293537074470770}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -21041,6 +21069,8 @@ MonoBehaviour:
   SideOption: {fileID: 961608590520872772}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &5495748679078731459
 Canvas:
@@ -21416,6 +21446,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &8875460220638765232
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21604,7 +21635,7 @@ MonoBehaviour:
   NextButton: {fileID: 4422336677112861719}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 5990208933614923612}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -22113,7 +22144,7 @@ MonoBehaviour:
   NextButton: {fileID: 1567018020440043519}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 5768347100322498928}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -22949,7 +22980,7 @@ MonoBehaviour:
   NextButton: {fileID: 5267583862955849000}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6569661636551874115}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -23332,7 +23363,7 @@ MonoBehaviour:
   NextButton: {fileID: 4510338713536998352}
   HoldIndicator: {fileID: 1823133946059061474}
   BonusElement: {fileID: 6504358640002259565}
-  progressCircle: {fileID: 2351620814395605495}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -24260,7 +24291,7 @@ MonoBehaviour:
   NextButton: {fileID: 4526753978843582487}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 8397293077906240862}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -24802,7 +24833,7 @@ MonoBehaviour:
   NextButton: {fileID: 6980380389757998452}
   HoldIndicator: {fileID: 6589058203247836420}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 530851687849637992}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -24816,6 +24847,8 @@ MonoBehaviour:
   SideOption: {fileID: 7112618471210428568}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &8388096285770623011
 Canvas:
@@ -24924,6 +24957,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3751802269843822739
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25102,7 +25136,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 4281334991748518060}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 8758768397987837768}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -25116,6 +25150,8 @@ MonoBehaviour:
   SideOption: {fileID: 3435321145061611607}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &6962296269011527782
 Canvas:
@@ -25289,7 +25325,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 6049422993733058452}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 8733171546343063811}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -25303,6 +25339,8 @@ MonoBehaviour:
   SideOption: {fileID: 7115612894927503219}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &8204868939506549169
 Canvas:
@@ -25524,6 +25562,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6264183715957963773}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1430342622055654393
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25811,7 +25850,7 @@ MonoBehaviour:
   NextButton: {fileID: 159439301782336865}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6859344877323155019}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -26253,7 +26292,7 @@ MonoBehaviour:
   NextButton: {fileID: 7669744220429311144}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 3564698286357303228}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -26898,7 +26937,7 @@ MonoBehaviour:
   NextButton: {fileID: 2021418871212802242}
   HoldIndicator: {fileID: 854075107004047441}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 7485361330243878413}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -27758,7 +27797,7 @@ MonoBehaviour:
   NextButton: {fileID: 805084770255308645}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 8013062295339920574}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -28042,7 +28081,7 @@ MonoBehaviour:
   NextButton: {fileID: 2098587096426277240}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 4272622794996115968}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -29175,7 +29214,7 @@ MonoBehaviour:
   NextButton: {fileID: 8960523885423243765}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -29577,7 +29616,7 @@ MonoBehaviour:
   NextButton: {fileID: 801328561414251860}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1719922913942858028}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -29654,6 +29693,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 5060601587934806320}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1857675817263358611
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29829,7 +29869,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 6929648212994268083}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -29843,6 +29883,8 @@ MonoBehaviour:
   SideOption: {fileID: 4113603105613607920}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &7679071675052092507
 Canvas:
@@ -30101,7 +30143,7 @@ MonoBehaviour:
   NextButton: {fileID: 4726130789170215339}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 5325680151395392945}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -30349,7 +30391,7 @@ MonoBehaviour:
   NextButton: {fileID: 1873469212840333356}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -30425,6 +30467,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6540780558111053295}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &8840392752417467978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30796,6 +30839,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 3974468700665487435}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3033242113819006948
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30981,7 +31025,7 @@ MonoBehaviour:
   NextButton: {fileID: 363311623962150060}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 7983534447674581859}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -31366,7 +31410,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 4795876456695198222}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -31380,6 +31424,8 @@ MonoBehaviour:
   SideOption: {fileID: 8165549093456739026}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &8045072946180683016
 Canvas:
@@ -31467,6 +31513,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 3126659956002249553}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &4114898261078715073
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31667,6 +31714,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 3978307413526970562}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3212086469043026964
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31842,7 +31890,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 4095165859564955050}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 5817324065991457159}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -31856,6 +31904,8 @@ MonoBehaviour:
   SideOption: {fileID: 3479857940376342067}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &1662033373668994319
 Canvas:
@@ -32039,7 +32089,7 @@ MonoBehaviour:
   NextButton: {fileID: 1532465246583085633}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -32213,7 +32263,7 @@ MonoBehaviour:
   NextButton: {fileID: 7584670331146044498}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 5591856448128274581}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -32667,6 +32717,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 3047200523819215859}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1788300363253615653
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33296,7 +33347,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 5293381671339075702}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 8134456466999816693}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -33310,6 +33361,8 @@ MonoBehaviour:
   SideOption: {fileID: 7476623955237040598}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &2922131577681249482
 Canvas:
@@ -33568,7 +33621,7 @@ MonoBehaviour:
   NextButton: {fileID: 2287486760051806418}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -33928,7 +33981,7 @@ MonoBehaviour:
   NextButton: {fileID: 2540232350758699165}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -34301,7 +34354,7 @@ MonoBehaviour:
   NextButton: {fileID: 7405856856524150653}
   HoldIndicator: {fileID: 993342466360897867}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 3633143658355011235}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -34315,6 +34368,8 @@ MonoBehaviour:
   SideOption: {fileID: 6276029398247561602}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &693853024757883935
 Canvas:
@@ -34488,7 +34543,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 4267602204639231737}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 103155325257927161}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -34502,6 +34557,8 @@ MonoBehaviour:
   SideOption: {fileID: 6565819586173518054}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &8716134276442563103
 Canvas:
@@ -34819,6 +34876,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &366841885607006455
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35083,7 +35141,7 @@ MonoBehaviour:
   NextButton: {fileID: 1677672133640629761}
   HoldIndicator: {fileID: 4634348621231400564}
   BonusElement: {fileID: 3572225588211375145}
-  progressCircle: {fileID: 8434951134755303009}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -35094,6 +35152,7 @@ MonoBehaviour:
   TargetPanel: {fileID: 3709371540516935767}
   normalBgColor: {r: 1, g: 1, b: 1, a: 0}
   highlightedBgColor: {r: 0.34117648, g: 0.29803923, b: 0.8352942, a: 1}
+  aacTextManager: {fileID: 0}
 --- !u!1 &2957564495524863241
 GameObject:
   m_ObjectHideFlags: 0
@@ -35253,7 +35312,7 @@ MonoBehaviour:
   NextButton: {fileID: 5911493509244404283}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6822486006132576676}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -35961,6 +36020,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   AACText: {fileID: 7781964214614093226}
+  category: 
+  detail: 
+  notes: 
 --- !u!1 &3046165829235178164
 GameObject:
   m_ObjectHideFlags: 0
@@ -36892,7 +36954,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 4673463358052119492}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -36906,6 +36968,8 @@ MonoBehaviour:
   SideOption: {fileID: 1483245435359277236}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &7060913621618077207
 Canvas:
@@ -37164,7 +37228,7 @@ MonoBehaviour:
   NextButton: {fileID: 1456877414518174236}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 4354040931076505898}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -38244,6 +38308,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1091935557816992912
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38878,7 +38943,7 @@ MonoBehaviour:
   NextButton: {fileID: 5700354689174944679}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1659582727352473066}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -39260,7 +39325,7 @@ MonoBehaviour:
   NextButton: {fileID: 5538576724005681964}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -39434,7 +39499,7 @@ MonoBehaviour:
   NextButton: {fileID: 2957564495524863241}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 192305163993351035}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -39607,7 +39672,7 @@ MonoBehaviour:
   NextButton: {fileID: 1959983299409599572}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -39685,6 +39750,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 7394998492540802487}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &5050171205798118913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40213,7 +40279,7 @@ MonoBehaviour:
   NextButton: {fileID: 4086208599245317318}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6495838075045406086}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -40487,7 +40553,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 4943024352345913405}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -40501,6 +40567,8 @@ MonoBehaviour:
   SideOption: {fileID: 2189066487591851700}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &2074941447750076594
 Canvas:
@@ -41058,6 +41126,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 7368138378412585427}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &105452863372834720
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41247,6 +41316,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 7188453722213569820}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3339406951258830656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42066,7 +42136,7 @@ MonoBehaviour:
   NextButton: {fileID: 7153815162916680226}
   HoldIndicator: {fileID: 3063163568464754289}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 2959313453679210270}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -42080,6 +42150,8 @@ MonoBehaviour:
   SideOption: {fileID: 555847419535538979}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &909958042686940225
 Canvas:
@@ -42298,6 +42370,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &4327627214156770298
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43281,7 +43354,7 @@ MonoBehaviour:
   NextButton: {fileID: 1103014403228894971}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6850785979008643596}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -43798,7 +43871,7 @@ MonoBehaviour:
   NextButton: {fileID: 1677672133640629761}
   HoldIndicator: {fileID: 3218651341779527221}
   BonusElement: {fileID: 2018954007162104686}
-  progressCircle: {fileID: 2192621409245535781}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -43809,6 +43882,7 @@ MonoBehaviour:
   TargetPanel: {fileID: 1869872240926426518}
   normalBgColor: {r: 1, g: 1, b: 1, a: 0}
   highlightedBgColor: {r: 0.34117648, g: 0.29803923, b: 0.8352942, a: 1}
+  aacTextManager: {fileID: 0}
 --- !u!1 &3670822511499773246
 GameObject:
   m_ObjectHideFlags: 0
@@ -43992,7 +44066,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 1591724672515926292}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 8824736394571865608}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -44242,7 +44316,7 @@ MonoBehaviour:
   NextButton: {fileID: 5054760136408242302}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -44340,6 +44414,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &5950183078383253088
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45064,7 +45139,7 @@ MonoBehaviour:
   NextButton: {fileID: 7560248170924901074}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 8285227564560629566}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -45955,7 +46030,7 @@ MonoBehaviour:
   NextButton: {fileID: 1112455396310758290}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1185974502191211399}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -47289,6 +47364,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 4424089376097466030}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1457982462288399933
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47817,7 +47893,7 @@ MonoBehaviour:
   NextButton: {fileID: 4692303290042853933}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -48179,6 +48255,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 3382828579230620726}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &5900868112205998200
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48934,7 +49011,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 6860031782080134283}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -48948,6 +49025,8 @@ MonoBehaviour:
   SideOption: {fileID: 1504317808286123857}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &5616406151440653210
 Canvas:
@@ -49156,7 +49235,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 3854843453409531660}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 827001245125315916}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -49566,7 +49645,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 5997279306734241199}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -49580,6 +49659,8 @@ MonoBehaviour:
   SideOption: {fileID: 8326780748347174393}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &7218613979635623069
 Canvas:
@@ -49667,6 +49748,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 1896579077791957218}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2622208519509478831
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49756,6 +49838,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 7717477660660384234}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &5508791464082742842
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50401,7 +50484,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 3547585439685985639}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -50415,6 +50498,8 @@ MonoBehaviour:
   SideOption: {fileID: 6958787349934895474}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &9149221882792007910
 Canvas:
@@ -50598,7 +50683,7 @@ MonoBehaviour:
   NextButton: {fileID: 915291826973402100}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 7214379729149118574}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -51983,7 +52068,7 @@ MonoBehaviour:
   NextButton: {fileID: 5815453881472925713}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 3768941531240491869}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -52294,6 +52379,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 4816198056880547533}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3406357562388467300
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -53408,7 +53494,7 @@ MonoBehaviour:
   NextButton: {fileID: 2739523911912242430}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1899123441816167382}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -54430,7 +54516,7 @@ MonoBehaviour:
   NextButton: {fileID: 2557679762600122543}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 8696094410109747395}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -54603,7 +54689,7 @@ MonoBehaviour:
   NextButton: {fileID: 3821370995561039853}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -55371,7 +55457,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 6890510725901026625}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 7466531311841767156}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -55385,6 +55471,8 @@ MonoBehaviour:
   SideOption: {fileID: 4106942281300220441}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &5637234823437730751
 Canvas:
@@ -55568,7 +55656,7 @@ MonoBehaviour:
   NextButton: {fileID: 2249375722196008219}
   HoldIndicator: {fileID: 5602452614603827166}
   BonusElement: {fileID: 1339433041231304291}
-  progressCircle: {fileID: 4685360835325472375}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -55875,7 +55963,7 @@ MonoBehaviour:
   NextButton: {fileID: 2310066344724972119}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -55953,6 +56041,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 5641927915010676717}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &7842253631998765395
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56138,7 +56227,7 @@ MonoBehaviour:
   NextButton: {fileID: 2464913151735136246}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1951096177990525859}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -56376,7 +56465,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 851674871030796790}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -56390,6 +56479,8 @@ MonoBehaviour:
   SideOption: {fileID: 4565086271033875312}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &5386407040293938658
 Canvas:
@@ -57084,7 +57175,7 @@ MonoBehaviour:
   NextButton: {fileID: 782030539533621143}
   HoldIndicator: {fileID: 230680651052926012}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 7764719644990064677}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -57314,6 +57405,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3304789302114010037
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57406,6 +57498,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 2548385743586947388}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2754147808879102034
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57629,6 +57722,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6277876686267645859}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &7018001497959918936
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58060,6 +58154,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 5807544518844076750}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &109206581919974166
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58504,7 +58599,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 5311281719871853310}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 1892242119909055042}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -58518,6 +58613,8 @@ MonoBehaviour:
   SideOption: {fileID: 4421769120788017646}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &4283982354019517478
 Canvas:
@@ -58812,7 +58909,7 @@ MonoBehaviour:
   NextButton: {fileID: 6116761414735610870}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6720143124918265039}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -59096,7 +59193,7 @@ MonoBehaviour:
   NextButton: {fileID: 9011313667023076066}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -59456,7 +59553,7 @@ MonoBehaviour:
   NextButton: {fileID: 2842963172453847838}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6960034255298337455}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -59865,7 +59962,7 @@ MonoBehaviour:
   NextButton: {fileID: 4806037462745975475}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -60576,7 +60673,7 @@ MonoBehaviour:
   NextButton: {fileID: 9167466647387662707}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 8696297667588809041}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -60673,6 +60770,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &3639250737722738761
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61045,6 +61143,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 8607957746065897158}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2447672162502216436
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61648,7 +61747,7 @@ MonoBehaviour:
   NextButton: {fileID: 7269874959074166001}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -61897,7 +61996,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -63000,7 +63099,7 @@ MonoBehaviour:
   NextButton: {fileID: 6781908306094845296}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -63174,7 +63273,7 @@ MonoBehaviour:
   NextButton: {fileID: 2391676739444378525}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1755278669986712990}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -63271,6 +63370,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 1780335759415494539}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1355216962082443337
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63520,7 +63620,7 @@ MonoBehaviour:
   NextButton: {fileID: 5374265779168248972}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 4846055885410423049}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -63729,6 +63829,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 2528078655342714202}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1676114197240916317
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63914,7 +64015,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -64127,6 +64228,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 1711014630761384961}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2614284344943873796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65350,7 +65452,7 @@ MonoBehaviour:
   NextButton: {fileID: 3292542675479503905}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 5739622852665338120}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -66650,7 +66752,7 @@ MonoBehaviour:
   NextButton: {fileID: 3700118258317817412}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 423783605086536285}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -66898,7 +67000,7 @@ MonoBehaviour:
   NextButton: {fileID: 2189607428875358063}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1063531620473140754}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -67525,7 +67627,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -67833,7 +67935,7 @@ MonoBehaviour:
   NextButton: {fileID: 3614792893721934645}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6980358221726824163}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -68363,7 +68465,7 @@ MonoBehaviour:
   NextButton: {fileID: 3285351525781605060}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 5192116841364835344}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -68611,7 +68713,7 @@ MonoBehaviour:
   NextButton: {fileID: 5523872095535455593}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6546660706448715488}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -68784,7 +68886,7 @@ MonoBehaviour:
   NextButton: {fileID: 5034165419705524031}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 3907653559508558315}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -69272,6 +69374,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 2945134596157983403}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1205142611614199806
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69986,7 +70089,7 @@ MonoBehaviour:
   NextButton: {fileID: 8800849775370701419}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1791535038245578570}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -70404,7 +70507,7 @@ MonoBehaviour:
   NextButton: {fileID: 635387772718486627}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -70702,7 +70805,7 @@ MonoBehaviour:
   NextButton: {fileID: 4584190308630678522}
   HoldIndicator: {fileID: 8185303761810498129}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 6030875738918607164}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -70716,6 +70819,8 @@ MonoBehaviour:
   SideOption: {fileID: 7132291788567295931}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &2022347080426966136
 Canvas:
@@ -70899,7 +71004,7 @@ MonoBehaviour:
   NextButton: {fileID: 6396029825478027482}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 9058660043880071946}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -71819,7 +71924,7 @@ MonoBehaviour:
   NextButton: {fileID: 434633248874558157}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 212350894197970601}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -72730,7 +72835,7 @@ MonoBehaviour:
   NextButton: {fileID: 6483151183041652661}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -73283,7 +73388,7 @@ MonoBehaviour:
   NextButton: {fileID: 3288094187594384605}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -73607,6 +73712,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 2372664131523653266}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &7588631390752003410
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74115,6 +74221,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6897388681298602666}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &5988375897428089624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74703,7 +74810,7 @@ MonoBehaviour:
   NextButton: {fileID: 6667405152158324779}
   HoldIndicator: {fileID: 1655645959293327683}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 5587635109990951497}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -74867,7 +74974,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 8462118154853846536}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 199136749571292422}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -74881,6 +74988,8 @@ MonoBehaviour:
   SideOption: {fileID: 8034950496404952511}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &5865928609509998552
 Canvas:
@@ -75273,7 +75382,7 @@ MonoBehaviour:
   NextButton: {fileID: 3930634867455511903}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 2255708279050657898}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -75446,7 +75555,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -76225,7 +76334,7 @@ MonoBehaviour:
   NextButton: {fileID: 7216444371269721289}
   HoldIndicator: {fileID: 2029714164405606498}
   BonusElement: {fileID: 4099257783177412202}
-  progressCircle: {fileID: 4771208898793327138}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -76236,6 +76345,7 @@ MonoBehaviour:
   TargetPanel: {fileID: 5046793753245496266}
   normalBgColor: {r: 1, g: 1, b: 1, a: 0}
   highlightedBgColor: {r: 0.34117648, g: 0.29803923, b: 0.8352942, a: 1}
+  aacTextManager: {fileID: 0}
 --- !u!1 &6162897632779128719
 GameObject:
   m_ObjectHideFlags: 0
@@ -76617,7 +76727,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -77345,7 +77455,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 6774880800806562020}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 3656987409105603929}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -77444,6 +77554,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &4438773834459452277
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -77622,7 +77733,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 7710451187291698786}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 2413333367464435784}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -77636,6 +77747,8 @@ MonoBehaviour:
   SideOption: {fileID: 6682061319878805395}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &3113290103302093490
 Canvas:
@@ -77723,6 +77836,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 7961536719991765581}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1369927904487636203
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -78405,7 +78519,7 @@ MonoBehaviour:
   NextButton: {fileID: 6056422956078628211}
   HoldIndicator: {fileID: 1032715992671512359}
   BonusElement: {fileID: 6812800503811926723}
-  progressCircle: {fileID: 4717864592556860746}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -78502,6 +78616,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1542297022772275027
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -78872,7 +78987,7 @@ MonoBehaviour:
   NextButton: {fileID: 978430935986828865}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 7202964685675407269}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -79868,7 +79983,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 5940764253621621350}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 5696485599405776218}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -79882,6 +79997,8 @@ MonoBehaviour:
   SideOption: {fileID: 2221918210181661118}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &8703446001976613238
 Canvas:
@@ -80167,7 +80284,7 @@ MonoBehaviour:
   NextButton: {fileID: 7445634304129321662}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 7334964192769932175}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -80751,7 +80868,7 @@ MonoBehaviour:
   NextButton: {fileID: 6823698721827902883}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -81655,7 +81772,7 @@ MonoBehaviour:
   NextButton: {fileID: 6151787465924138485}
   HoldIndicator: {fileID: 226709175789263446}
   BonusElement: {fileID: 286426803088807690}
-  progressCircle: {fileID: 338028417724360409}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -81666,6 +81783,7 @@ MonoBehaviour:
   TargetPanel: {fileID: 6245342475716523168}
   normalBgColor: {r: 1, g: 1, b: 1, a: 0}
   highlightedBgColor: {r: 0.34117648, g: 0.29803923, b: 0.8352942, a: 1}
+  aacTextManager: {fileID: 0}
 --- !u!1 &6589058203247836420
 GameObject:
   m_ObjectHideFlags: 0
@@ -81960,7 +82078,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -82529,7 +82647,7 @@ MonoBehaviour:
   NextButton: {fileID: 6308344782877138569}
   HoldIndicator: {fileID: 2798345632801883491}
   BonusElement: {fileID: 7304599417543635476}
-  progressCircle: {fileID: 8084831716158152781}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -82944,6 +83062,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 9016872015319095016}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &6857733563281552460
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -84078,7 +84197,7 @@ MonoBehaviour:
   NextButton: {fileID: 5540329053723606833}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 2975773131051317706}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -84422,6 +84541,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 1696767729527011683}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &5964892176846058628
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -84832,7 +84952,7 @@ MonoBehaviour:
   NextButton: {fileID: 7427775676599738707}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 2833753908315749660}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -85574,7 +85694,7 @@ MonoBehaviour:
   NextButton: {fileID: 8565770189573123825}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 3815406842965807076}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -86441,7 +86561,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 6742158784655853011}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 5443528413990302067}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -86455,6 +86575,8 @@ MonoBehaviour:
   SideOption: {fileID: 1795621884071003685}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &7489377607566631736
 Canvas:
@@ -86792,6 +86914,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 9038449569261684432}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &6097147571050499685
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87287,7 +87410,7 @@ MonoBehaviour:
   NextButton: {fileID: 4584190308630678522}
   HoldIndicator: {fileID: 33348863193145347}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 6369610281446924744}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -87301,6 +87424,8 @@ MonoBehaviour:
   SideOption: {fileID: 4134585962104392257}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &4430975346636082029
 Canvas:
@@ -88074,7 +88199,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 437912088988656764}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 5050699647878293983}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -88500,7 +88625,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 7155206394796177237}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 6059802499054335846}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -88514,6 +88639,8 @@ MonoBehaviour:
   SideOption: {fileID: 4264579410168291833}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &8891537631837866450
 Canvas:
@@ -89014,6 +89141,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 8740137632703975851}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1865656947537885763
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89559,7 +89687,7 @@ MonoBehaviour:
   NextButton: {fileID: 2120039911034784806}
   HoldIndicator: {fileID: 7664274006683682067}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 4794152796563796280}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -89573,6 +89701,8 @@ MonoBehaviour:
   SideOption: {fileID: 3049786920286310471}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &6702132812497343093
 Canvas:
@@ -89816,6 +89946,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &142700631213448096
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89908,6 +90039,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 1125481896919630785}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &4693022267964454498
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -90093,7 +90225,7 @@ MonoBehaviour:
   NextButton: {fileID: 3140579320692568316}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -90466,7 +90598,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 1433749918983515487}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -90480,6 +90612,8 @@ MonoBehaviour:
   SideOption: {fileID: 3204649825129972631}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &827012457989551723
 Canvas:
@@ -90850,7 +90984,7 @@ MonoBehaviour:
   NextButton: {fileID: 3660250344509748771}
   HoldIndicator: {fileID: 5356416760366773385}
   BonusElement: {fileID: 5006930791305193994}
-  progressCircle: {fileID: 6386791446120132785}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -90861,6 +90995,7 @@ MonoBehaviour:
   TargetPanel: {fileID: 537141034141766730}
   normalBgColor: {r: 1, g: 1, b: 1, a: 0}
   highlightedBgColor: {r: 0.34117648, g: 0.29803923, b: 0.8352942, a: 1}
+  aacTextManager: {fileID: 0}
 --- !u!1 &7249788514167585290
 GameObject:
   m_ObjectHideFlags: 0
@@ -91786,7 +91921,7 @@ MonoBehaviour:
   NextButton: {fileID: 7945637496808104265}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1734478554301025824}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -92293,7 +92428,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 7277367645440619352}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 8641028681847585168}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -92307,6 +92442,8 @@ MonoBehaviour:
   SideOption: {fileID: 6690483855242108459}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &2142347722737967360
 Canvas:
@@ -92592,7 +92729,7 @@ MonoBehaviour:
   NextButton: {fileID: 5639713971342917881}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -93252,7 +93389,7 @@ MonoBehaviour:
   NextButton: {fileID: 8445741087160705860}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -93661,7 +93798,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 8593673573464310982}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -93675,6 +93812,8 @@ MonoBehaviour:
   SideOption: {fileID: 1285727762167058053}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &362448914008653736
 Canvas:
@@ -93782,6 +93921,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &8057010085619590535
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93907,7 +94047,7 @@ MonoBehaviour:
   NextButton: {fileID: 8130103217495054861}
   HoldIndicator: {fileID: 7264407558180866719}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 6675757865023654079}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -94127,7 +94267,7 @@ MonoBehaviour:
   NextButton: {fileID: 4584190308630678522}
   HoldIndicator: {fileID: 1749323825011131493}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 6303375213279854768}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -94141,6 +94281,8 @@ MonoBehaviour:
   SideOption: {fileID: 6399547088319724102}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &2210100798811680812
 Canvas:
@@ -94533,7 +94675,7 @@ MonoBehaviour:
   NextButton: {fileID: 6547273312242771839}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 8726750538526480617}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -94892,7 +95034,7 @@ MonoBehaviour:
   NextButton: {fileID: 5849839149242901606}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 3829819917313946080}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -95259,7 +95401,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 493148166003710231}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -95273,6 +95415,8 @@ MonoBehaviour:
   SideOption: {fileID: 4575795199542092631}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &6585280415573876941
 Canvas:
@@ -95567,7 +95711,7 @@ MonoBehaviour:
   NextButton: {fileID: 1226221134199271112}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -95843,7 +95987,7 @@ MonoBehaviour:
   NextButton: {fileID: 487690795019199611}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1401220364904136137}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -96300,7 +96444,7 @@ MonoBehaviour:
   NextButton: {fileID: 7735100766511789371}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 5849632142468065098}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -96905,7 +97049,7 @@ MonoBehaviour:
   NextButton: {fileID: 1649184797003420409}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 3172906671751547343}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -97683,6 +97827,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 5076040167512903556}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2315522968665497319
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97979,7 +98124,7 @@ MonoBehaviour:
   NextButton: {fileID: 832782394537505125}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -98992,7 +99137,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 409692471195742784}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 868108756234015800}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -99006,6 +99151,8 @@ MonoBehaviour:
   SideOption: {fileID: 2239328892732021563}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &5670645992728237488
 Canvas:
@@ -99313,7 +99460,7 @@ MonoBehaviour:
   NextButton: {fileID: 1642297204824195393}
   HoldIndicator: {fileID: 4088809543378511360}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 73381933474273359}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -99327,6 +99474,8 @@ MonoBehaviour:
   SideOption: {fileID: 562599880887592193}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &8665697745157097972
 Canvas:
@@ -99831,7 +99980,7 @@ MonoBehaviour:
   NextButton: {fileID: 4933757990721143577}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1286733888502636716}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -100473,6 +100622,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &1366045531317868673
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -100811,7 +100961,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -101119,7 +101269,7 @@ MonoBehaviour:
   NextButton: {fileID: 4710839674877023767}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 3104700938826030680}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -101743,7 +101893,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 5502167522975384083}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -101757,6 +101907,8 @@ MonoBehaviour:
   SideOption: {fileID: 7253447820255307078}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &7966657077980740427
 Canvas:
@@ -101930,7 +102082,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 4289540449587206318}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 1664961926806812249}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -101944,6 +102096,8 @@ MonoBehaviour:
   SideOption: {fileID: 7289786308045898731}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &6888236690094100484
 Canvas:
@@ -102465,7 +102619,7 @@ MonoBehaviour:
   NextButton: {fileID: 2883090134464550970}
   HoldIndicator: {fileID: 1168011256481587168}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 4367385419021099693}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -102479,6 +102633,8 @@ MonoBehaviour:
   SideOption: {fileID: 666311990604256148}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &1995080503691679951
 Canvas:
@@ -103844,7 +104000,7 @@ MonoBehaviour:
   NextButton: {fileID: 7335319072054591168}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 9011288605598860905}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -104007,7 +104163,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 3991899141779528082}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -104021,6 +104177,8 @@ MonoBehaviour:
   SideOption: {fileID: 3577449149716765124}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &6957561303069504987
 Canvas:
@@ -104883,6 +105041,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6313326860884660369}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2989539257659596287
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -105058,7 +105217,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 8832415354908820531}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -105072,6 +105231,8 @@ MonoBehaviour:
   SideOption: {fileID: 7583732956240414746}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &1233219629079393811
 Canvas:
@@ -105357,7 +105518,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -105531,7 +105692,7 @@ MonoBehaviour:
   NextButton: {fileID: 6865322875754205228}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6602081355350830765}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -106276,7 +106437,7 @@ MonoBehaviour:
   NextButton: {fileID: 8225673240431301605}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 5216674929581402859}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -106622,6 +106783,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6274929867602735715}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2382066383276735551
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -106711,6 +106873,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 4475756348132529934}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &541330446934322166
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -106911,6 +107074,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 1772743360169697734}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &6412214159822852426
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -107308,7 +107472,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 7683362447890753794}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -107322,6 +107486,8 @@ MonoBehaviour:
   SideOption: {fileID: 1543921040757819910}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &1139233215377275617
 Canvas:
@@ -107505,7 +107671,7 @@ MonoBehaviour:
   NextButton: {fileID: 8381672400970046353}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -107970,6 +108136,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 6589865998967868365}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &7311414144477145115
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109375,6 +109542,7 @@ MonoBehaviour:
   - {fileID: 9046802950163361426}
   - {fileID: 9001666632704378744}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &979716324053339756
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109467,6 +109635,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 8331411839301358979}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &7809241980049260168
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109727,7 +109896,7 @@ MonoBehaviour:
   NextButton: {fileID: 7294597525435331770}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 284170126934057388}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -111312,7 +111481,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 8130092487734111558}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -111326,6 +111495,8 @@ MonoBehaviour:
   SideOption: {fileID: 3992027643567912581}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &4471296266450383075
 Canvas:
@@ -111509,7 +111680,7 @@ MonoBehaviour:
   NextButton: {fileID: 5040926763280986791}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 6150854022896810654}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -112136,7 +112307,7 @@ MonoBehaviour:
   NextButton: {fileID: 8034356873670460773}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 1832799974702043383}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -112568,7 +112739,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 6788456278124301329}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -112582,6 +112753,8 @@ MonoBehaviour:
   SideOption: {fileID: 7528352678110261261}
   SendPanelPrefab: {fileID: 3412362695088726845, guid: 57f595ae00c5d455cb4010cc7304bea1, type: 3}
   currentSendPanel: {fileID: 0}
+  Unicode: {fileID: 0}
+  OptionName: {fileID: 0}
   apm: {fileID: 6099960666503368737}
 --- !u!223 &5415713078339857040
 Canvas:
@@ -113013,6 +113186,7 @@ MonoBehaviour:
   SuffixButtons:
   - {fileID: 7494341159237066875}
   PrefixButtons: []
+  isGameItems: 0
 --- !u!114 &2715846236018683250
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113332,7 +113506,7 @@ MonoBehaviour:
   NextButton: {fileID: 0}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -113715,7 +113889,7 @@ MonoBehaviour:
   NextButton: {fileID: 2652752609333007621}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -114209,7 +114383,7 @@ MonoBehaviour:
   NextButton: {fileID: 4754167887001877725}
   HoldIndicator: {fileID: 0}
   BonusElement: {fileID: 3969310452794867401}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2

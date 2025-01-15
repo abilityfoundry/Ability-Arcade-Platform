@@ -9,7 +9,7 @@ public class InfoPanelUpdate : MonoBehaviour
     public TextMeshProUGUI Title,PotTalk;
     public Image itemImage, backgroud;
     public Sprite empty, pot;
-    
+    public GameObject restartArrow;
     void Start()
     {
         uIButton = this.GetComponent<BaseButton>();
@@ -73,7 +73,7 @@ public class InfoPanelUpdate : MonoBehaviour
     }
 
     public void PotionUsed() {
-
+        restartArrow.SetActive(true);
         Title.text = "Start Over!";
         PotTalk.text = "Press confirm to start the game again!";
         uIButton.tag = "Press confirm to start the game again!";
@@ -82,6 +82,7 @@ public class InfoPanelUpdate : MonoBehaviour
     }
 
     public void GameReset() {
+        restartArrow.SetActive(false);
         UpdateTitle();
         PotTalk.text = "Choose an Ingredient and press confirm!";
         uIButton.tag = "Choose an Ingredient and press confirm!";

@@ -7,14 +7,28 @@ using UnityEngine.SceneManagement;
 using System.IO;
 using System;
 using System.Text;
+using DG.Tweening.Core.Easing;
 
 
 public class GameManager : MonoBehaviour
 {
     public GameData gameData;
+    
     public static string currentClientId;
     public static string currentClientName;
     public static Sprite currentClientSprite;
+
+    public int CurrentUserXogold
+    {
+        get => gameData.Xogold;
+        set
+        {
+            gameData.Xogold = Mathf.Max(0, value); 
+            OnCurrencyChanged?.Invoke(gameData.Xogold);
+        }
+    }
+
+
     public AACData aacData;
     public string[] saveSlots; // Save slots
     public int selectedSaveSlot = -1; // Index of selected save slot
@@ -385,7 +399,7 @@ public class GameManager : MonoBehaviour
     }
 
 
-        public static void UpdateCurrentUser(string clientId, string clientName, Sprite clientSprite)
+   public static void UpdateCurrentUser(string clientId, string clientName, Sprite clientSprite)
         {
             currentClientId = clientId;
             currentClientName = clientName;
@@ -397,12 +411,25 @@ public class GameManager : MonoBehaviour
                 UserProfileManager.instance.UpdateAllUIElements();
             }
         }
-    
 
 
 
+    public event Action<int> OnCurrencyChanged;
+    public void UpdateCurrency(int amount)
+    {
+        CurrentUserXogold += amount;
+    }
 
-
-
-
+    public bool IsItemUnlocked(string itemId)
+    {
+        return gameData.unlockedItems.Contains(itemId);
+    }
+    public void UnlockItem(string itemId)
+    {
+        if (!gameData.unlockedItems.Contains(itemId))
+        {
+            gameData.unlockedItems.Add(itemId);
+            SaveGameData();
+        }
+    }
 }

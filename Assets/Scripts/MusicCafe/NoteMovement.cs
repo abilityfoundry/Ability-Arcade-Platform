@@ -17,6 +17,15 @@ public class NoteMovement : MonoBehaviour
     public bool isActive = false;
     public bool isFinished = false;
     public float requiredTime;
+    private RectTransform rectTransform;
+
+    [Header("Grade Threshold Ratios")]
+    public float perfectRatio = 0.2f; 
+    public float greatRatio = 0.6f;   
+    public float goodRatio = 1f;  
+
+    private float activationLength;  
+    private float perfectY;
     public void SetContentPanel(Transform panel)
     {
         contentPanel = panel;
@@ -28,27 +37,15 @@ public class NoteMovement : MonoBehaviour
         noteImage = GetComponentInChildren<Image>();
         activationPoint = MusicManager.Instance.activePosition;
         inactivationPoint = MusicManager.Instance.inactivePosition;
-       
+        rectTransform = GetComponent<RectTransform>();
         noteImage.DOFade(0, 0f);
-        noteImage.DOFade(1, 0.3f); 
-    }
-    public void HitEffect()
-    {
-        if (GameManager.currentItem == this.gameObject)
-        {
-            GameManager.currentItem = null;
-        }
-        transform.DOScale(200f, 0.2f);
-        noteImage.sprite = splashSprite;
-        noteImage.color = noteColor;
-        noteImage.DOFade(0, 0.3f).OnComplete(() => Destroy(gameObject));
+        noteImage.DOFade(1, 0.3f);
+        float activationY = activationPoint.GetComponent<RectTransform>().anchoredPosition.y;
+        float inactivationY = inactivationPoint.GetComponent<RectTransform>().anchoredPosition.y;
+        activationLength = Mathf.Abs(activationY - inactivationY);
+        perfectY = (activationY + inactivationY) / 2f;
     }
 
-    public void MissEffect()
-    {
-       
-      noteImage.DOFade(0, 0.5f).OnComplete(() => Destroy(gameObject));
-    }
     private void Start()
     {
         
@@ -67,75 +64,151 @@ public class NoteMovement : MonoBehaviour
         transform.localEulerAngles = Vector3.zero;
 
     }
-
     void Update()
     {
 
-        if (GameManager.isLookingAway|| GameManager.instance.checkRecenterOverrideInput())
-        {
-           
-            return;
-
-        }
+        if (ShouldSkipUpdate()) return;
+        MoveNote();
+        CheckActivation();
+        CheckOutOfBounds();
+    }
+    bool ShouldSkipUpdate()
+    {
+        return GameManager.isLookingAway || GameManager.instance.checkRecenterOverrideInput();
+    }
+    void MoveNote()
+    {
         Vector3 moveDirection = -transform.parent.up;
-
-       
         transform.Translate(moveDirection * moveSpeed * Time.deltaTime, Space.World);
-        if (ActiveCondition()){
-            if (!isFinished&&!isActive)
+    }
+ 
+
+    void CheckActivation()
+    {
+        if (ActiveCondition() && !isFinished && !isActive)
+        {
+            if (!isActive)
             {
                 ActiveTone();
             }
           
           
         }
-       
-        if (OutOfBoundCondition())
+    }
+
+    void CheckOutOfBounds()
+    {
+        if (OutOfBoundCondition() && isActive && !isFinished)
         {
-            if (isActive&&!isFinished)
-            {
-                Debug.Log(gameObject.name + "Out of bound！");
-                MissTone();
-               
-            }
-          
-          //  
+            Debug.Log(gameObject.name + " Out of bound！");
+            MissTone();
         }
     }
 
     bool OutOfBoundCondition()
     {
-       
-       return this.GetComponent<RectTransform>().anchoredPosition.y < inactivationPoint.GetComponent<RectTransform>().anchoredPosition.y;
+        return rectTransform.anchoredPosition.y < inactivationPoint.GetComponent<RectTransform>().anchoredPosition.y;
     }
-    bool ActiveCondition() {
-        return (GetComponent<RectTransform>().anchoredPosition.y < activationPoint.GetComponent<RectTransform>().anchoredPosition.y) && (transform.GetComponent<RectTransform>().anchoredPosition.y > inactivationPoint.GetComponent<RectTransform>().anchoredPosition.y);
-    }
-  public void ActiveTone()
-    {
 
+    bool ActiveCondition()
+    {
+        float positionY = rectTransform.anchoredPosition.y;
+        return positionY < activationPoint.GetComponent<RectTransform>().anchoredPosition.y &&
+               positionY > inactivationPoint.GetComponent<RectTransform>().anchoredPosition.y;
+    }
+
+    public void ActiveTone()
+    {
         GameManager.currentItem = this.gameObject;
         isActive = true;
-       
-       
-       
     }
+
     public void MissTone()
     {
-     
-        if (GameManager.currentItem == this.gameObject) {
+
+        EvaluateGrade();
+        if (GameManager.currentItem == this.gameObject)
+        {
             GameManager.currentItem = null;
         }
         isActive = false;
-        Debug.Log(this.gameObject.name+"can not be hit,LastTuneFinished set to true");
+        Debug.Log(this.gameObject.name + " cannot be hit, LastTuneFinished set to true");
         MissEffect();
         MusicManager.Instance.MissTune = true;
         MusicManager.Instance.LastTuneFinished = true;
-
-       
-       
     }
 
+   public int EvaluateGrade()
+    {
+        float positionY = rectTransform.anchoredPosition.y;
+        int feedback;
+       
+        float relativePosition = Mathf.Abs(positionY - perfectY) / (activationLength / 2f);
+
+        if (relativePosition <= perfectRatio)
+        {
+            feedback = 3;
+            Debug.Log("Perfect Hit!");
+            HandlePerfectHit();
+        }
+        else if (relativePosition <= greatRatio)
+        {
+            feedback = 2;
+            HandleGreatHit();
+        }
+        else if (relativePosition <= goodRatio)
+        {
+            feedback = 1;
+            HandleGoodHit();
+        }
+        else
+        {
+            feedback = 0;
+            Debug.Log(relativePosition+"/"+goodRatio);
+            HandleMissHit();
+        }
+        return feedback;
+    }
+
+    void HandlePerfectHit()
+    {
+     
+        Debug.Log("Perfect hit processing...");
+    }
+
+    void HandleGreatHit()
+    {
+       
+        Debug.Log("Great hit processing...");
+    }
+
+    void HandleGoodHit()
+    {
+       
+        Debug.Log("Good hit processing...");
+    }
+    void HandleMissHit()
+    {
+
+        Debug.Log("Miss hit ");
+    }
+    public void HitEffect()
+    {
+        if (GameManager.currentItem == this.gameObject)
+        {
+            GameManager.currentItem = null;
+        }
+        transform.DOScale(200f, 0.2f);
+        noteImage.sprite = splashSprite;
+        noteImage.color = noteColor;
+        noteImage.DOFade(0, 0.3f).OnComplete(() => Destroy(gameObject));
+    }
+
+    public void MissEffect()
+    {
+
+        noteImage.DOFade(0, 0.5f).OnComplete(() => Destroy(gameObject));
+    }
     Note FindDisplayNoteByIndex(int index)
     {
         foreach (Transform child in contentPanel)
@@ -158,12 +231,11 @@ public class NoteMovement : MonoBehaviour
         Note displayNote = FindDisplayNoteByIndex(noteIndex);
         if (displayNote != null)
         {
-            
             displayNote.RestoreOriginalColor();
             displayNote.isCompleted = true;
             MusicManager.Instance.CheckCompletionAndShowResults();
         }
-       // Destroy(gameObject);
+     
     }
 }
 

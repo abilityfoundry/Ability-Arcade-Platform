@@ -10,10 +10,16 @@ public class FlowerGameManager : MonoBehaviour
     public GameObject Cloud;
     public AudioClip BackgroundMusic;
     public DynamicTutorialManager PanelText;
-    public FlowerLevel[] levels; // 存储所有关卡信息
-    public GameObject[] currentLevelFlowers; // 存储当前关卡所有花朵的引用
-    public int currentLevelIndex = 0; // 当前关卡索引
+    public FlowerLevel[] levels;
+    public GameObject[] currentLevelFlowers; 
+    public int currentLevelIndex = 0;
     public List<StandUpAnimation> animatables;
+    private bool canRecordTimer = false;
+    private float Timer;
+    private int Attempts,WastedAttempts;
+    private GameData gameData;
+
+
     private void Awake()
     {
         if (Instance == null)
@@ -25,13 +31,13 @@ public class FlowerGameManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
-
+        gameData = GameManager.instance.gameData;
         GameManager.currentButton = InfoPanel;
         GameManager.currentItem = Cloud;
         DynamicInputManager.isGameMode = true;
         GameManager.instance.SwitchBackgroundMusic(BackgroundMusic, 2f);
         PanelText.UpdateTutorialText();
-        currentLevelIndex = GameManager.instance.gameData.FlowerGameLevel;
+        currentLevelIndex = gameData.CloudyGardenData.CurrentLevel;
         
     }
     public void Register(StandUpAnimation animatable)
@@ -47,7 +53,9 @@ public class FlowerGameManager : MonoBehaviour
 
     private void Update()
     {
-       
+        if (canRecordTimer) {
+            Timer += Time.deltaTime;
+        }
     }
     public void ResetAllAnimatables()
     {
@@ -59,7 +67,7 @@ public class FlowerGameManager : MonoBehaviour
     }
     public bool AllFlowersBloomed()
     {
-        Debug.Log("检测是否花朵全部盛开");
+       
         foreach (GameObject flower in currentLevelFlowers)
         {
             Flower flowerScript = flower.GetComponentInChildren<Flower>();
@@ -74,14 +82,18 @@ public class FlowerGameManager : MonoBehaviour
     {
         if (AllFlowersBloomed())
         {
-            StartCoroutine(ShowCompletionPanelAfterDelay(3f)); // 延时显示
+            canRecordTimer = false;
+            StartCoroutine(ShowCompletionPanelAfterDelay(3f)); 
         }
+
+
+
     }
 
     private IEnumerator ShowCompletionPanelAfterDelay(float delay)
     {
-        yield return new WaitForSeconds(delay); // 等待指定时间
-        ShowCompletionPanel(); // 然后调用展示结束面板的方法
+        yield return new WaitForSeconds(delay);
+        ShowCompletionPanel(); 
     }
     public void ShowCompletionPanel()
     {
@@ -95,8 +107,10 @@ public class FlowerGameManager : MonoBehaviour
                 GameManager.RecenterButtonBuffers[GameManager.RecenterButtonBuffers.Count - 1] = FinishPanel.transform.Find("NextLevel").gameObject;
                 Debug.Log("在看外面，rencenterBuffer是" + GameManager.RecenterButtonBuffers[GameManager.RecenterButtonBuffers.Count - 1]);
             }
-        
+            var levelData = gameData.CloudyGardenData.GetLevelData(currentLevelIndex);
+            levelData.SessionRecords.Add(new CloudyGardenSessionRecord(Timer, Attempts, WastedAttempts));
             GameManager.bufferedGameMode = false;
+            canRecordTimer = false;
             LookAtObjectToShowUI.Instance.HideText();
             LookAtObjectToShowUI.Instance.shouldShowPanel = false;
         }
@@ -113,7 +127,7 @@ public class FlowerGameManager : MonoBehaviour
             currentLevelIndex = levelIndex;
             GameObject flowersLevelgameObject = levels[levelIndex].flowersLevelgameObject;
             currentLevelFlowers = new GameObject[flowersLevelgameObject.transform.childCount];
-            GameManager.instance.gameData.FlowerGameLevel = levelIndex;
+            gameData.CloudyGardenData.CurrentLevel = levelIndex;
             GameManager.instance.SaveGameData();
             foreach (var level in levels)
             {
@@ -134,12 +148,8 @@ public class FlowerGameManager : MonoBehaviour
                 }
             }
 
-          
-
             FinishPanel.SetActive(false);
-
-            FinishPanel.GetComponent<UIContainer>().alpha = 1;
-            
+            FinishPanel.GetComponent<UIContainer>().alpha = 1;        
             LevelPanels.GetComponent<UIContainer>().alpha = 0;
             LevelPanels.SetActive(false);
             
@@ -154,13 +164,13 @@ public class FlowerGameManager : MonoBehaviour
                 GameManager.currentButton = InfoPanel;
                 DynamicInputManager.isGameMode = true;
             }
-            Cloud.GetComponent<CloudMovement>().UpdateCloudMove(); // 确保云可以重新开始移动
-            PanelText.UpdateTutorialText(); // 更新教程文本
+            Cloud.GetComponent<CloudMovement>().UpdateCloudMove(); 
+            PanelText.UpdateTutorialText();
 
-            // 更换天空盒
+            canRecordTimer = true;
             RenderSettings.skybox = levels[levelIndex].skyboxMaterial;
             ResetAllAnimatables();
-            DynamicGI.UpdateEnvironment(); // 更新全局光照环境
+            DynamicGI.UpdateEnvironment(); 
         }
     }
     private void ResetFlowers(GameObject flowersLevelGameObject)
@@ -179,7 +189,7 @@ public class FlowerGameManager : MonoBehaviour
 
     public void NextLevel()
     {       
-        int nextLevelIndex = (currentLevelIndex + 1) % levels.Length; // 循环关卡
+        int nextLevelIndex = (currentLevelIndex + 1) % levels.Length; 
         LoadLevel(nextLevelIndex);
         ResetFlowers(levels[currentLevelIndex].flowersLevelgameObject);
     }
@@ -188,13 +198,11 @@ public class FlowerGameManager : MonoBehaviour
         LoadLevel(currentLevelIndex);
        ResetFlowers(levels[currentLevelIndex].flowersLevelgameObject);
     }
-
     public void GoLevel(int index)
     {
         LoadLevel(index);
         ResetFlowers(levels[currentLevelIndex].flowersLevelgameObject);
     }
-
     public void GoToNextLevel()
     {
         StartCoroutine(SceneTransationManager.Instance.TransitionWithFade(() => NextLevel()));
@@ -210,6 +218,15 @@ public class FlowerGameManager : MonoBehaviour
     public void QuitFlowerGame()
     {
         SceneTransationManager.Instance.LoadSceneByName("Main Menu");
-
     }
+
+    public void AddAttempts() {
+        Attempts++;
+    }
+
+    public void AddWasteAttempts() {
+
+        WastedAttempts++;
+    }
+    
 }

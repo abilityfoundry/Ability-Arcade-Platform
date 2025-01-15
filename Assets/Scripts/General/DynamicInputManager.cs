@@ -22,8 +22,8 @@ public class DynamicInputManager : MonoBehaviour
     public static DynamicInputManager instance;
     public bool isAnimating = false;
 
-    private int testTimes = 0;
-
+    private float ActualHoldTime= 0;
+    private float ActualInterval = 0;
     public PlayerControls controls;
 
     private string rawPrimaryButtonPath = "";
@@ -135,33 +135,7 @@ public class DynamicInputManager : MonoBehaviour
       
     }
 
-  /*  private void ButtonPressed(InputControl ctrl)
-    {
-
-
-      
-        if (!primaryActionBound && currentSettingState == SettingState.None)
-        {
-          
-            string pressedButtonPath = ctrl.path;
-            Debug.Log("Primary action triggered by: " + pressedButtonPath);
-            HandlePrimaryButtonBind(pressedButtonPath);
-            primaryActionBound = true; 
-
-            return;
-        }
-        if (!secondaryActionBound && currentSettingState == SettingState.WaitingSecondButton)
-        {
-
-
-            controls.DynamicControls.SecondaryAction.Disable();
-            // controls.DynamicControls.SecondaryAction.RemoveAllBindingOverrides();
-            controls.DynamicControls.SecondaryAction.AddBinding(ctrl.path);
-            controls.DynamicControls.SecondaryAction.Enable();
-        }
-
-    }
-  */
+ 
     private void OnDisable()
     {
         onAnyButtonPressSubscription?.Dispose();
@@ -356,7 +330,7 @@ public class DynamicInputManager : MonoBehaviour
         }
         }
         if (isAnimating) return;
-        testTimes++;
+        
         HandleSecondaryButtonPressed();
 
     }
@@ -474,14 +448,14 @@ public class DynamicInputManager : MonoBehaviour
             return;
         }
         else {
-            Debug.Log("额外按键 按下" + context.control.path);
+         
             if (context.control.path.Contains("dpad/right")) {
-                Debug.Log("额外按键 按下" +"右");
+              
 
             }
              else if (context.control.path.Contains("dpad/left"))
             {
-                Debug.Log("额外按键 按下" + "左");
+              
             }
         }
        
@@ -570,6 +544,7 @@ public class DynamicInputManager : MonoBehaviour
                 }
                 if (!firstPress & timeReleased < tapDuration && !isQuickResponseMode)
                 {
+                    ActualInterval = timeReleased;
                     isDoubleClick = true;
                     isOneClick = false;
                 }
@@ -662,7 +637,7 @@ public class DynamicInputManager : MonoBehaviour
 
                 break;
             case InputMode.DualButtonLite:
-                // 双按键模式的输入处理逻辑
+               
 
                 break;
 
@@ -694,9 +669,17 @@ public class DynamicInputManager : MonoBehaviour
         }
         if (!isQuickResponseMode)
         {
-            if (!isPrimaryPressed && timeReleased > tapDuration)
-            {
+            if (isDoubleClick) {
+                if (!isPrimaryPressed) {
 
+                    MoveLast();
+                    isDoubleClick = false;
+                    isOneClick = false;
+                }
+
+            }
+            else if (!isPrimaryPressed && timeReleased > tapDuration)
+            {
                 if (isOneClick)
                 {
                     MoveNext();
@@ -704,15 +687,6 @@ public class DynamicInputManager : MonoBehaviour
                     isDoubleClick = false;
 
                 }
-                else if (isDoubleClick)
-                {
-                    MoveLast();//双击下一个
-                    isDoubleClick = false;
-                    isOneClick = false;
-                }
-
-
-
             }
         }
         else

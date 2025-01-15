@@ -22,7 +22,7 @@ public class Cloud : GameItems
     
     public override void GoLast()
     {
-        // 实现留空
+        
     }
 
     public override void SelectItem()
@@ -33,19 +33,21 @@ public class Cloud : GameItems
 
     public void MakeRain()
     {
-        // 首先，使云彩变大然后变回原始大小
+        FlowerGameManager.Instance.AddAttempts();
         transform.DOScale(originalScale * 1.2f, 0.5f).OnComplete(() =>
             {
                 Debug.Log("Enlarged");
-                audioSource.Play(); // 在变大动画完成后，播放音效
+                audioSource.Play(); 
 
-                // 使用保存的初始值来缩小云彩
+               
                 transform.DOScale(originalScale, 0.5f).OnComplete(() =>
                 {
                     Debug.Log("back");
-                    // 在云彩回到原始大小后生成雨滴
+                   
                     Instantiate(rainPrefab, transform.position-new Vector3(0,0,0.01f), Quaternion.identity);
                 });
             });
+
+
     }
 }

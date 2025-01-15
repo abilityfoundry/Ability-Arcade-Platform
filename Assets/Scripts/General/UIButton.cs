@@ -304,4 +304,10 @@ public class UIButton : BaseButton
             ChangePanel();
         }
     }
+
+
+    public void ChangeScene(string scene) {
+
+        SceneTransationManager.Instance.LoadSceneByName(scene);
+    }
 }

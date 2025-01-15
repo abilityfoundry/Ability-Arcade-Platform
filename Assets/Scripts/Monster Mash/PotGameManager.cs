@@ -1,8 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using DG.Tweening.Core.Easing;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Playables;
 using UnityEngine.UI;
 
 public class PotGameManager : MonoBehaviour
@@ -11,7 +14,8 @@ public class PotGameManager : MonoBehaviour
     public static PotGameManager instance;
     public GameObject InfoPanel;
     public GameObject targetBoard,TargetMonster,checkmark,ColorsParent;
-    
+    public GameObject FinishPanel;
+    public TextMeshProUGUI TimerText, AttemptsText, RewardText, XogoldText;
     public GameObject MixElement1, MixElement2, MixResult;
     public Animator potAnim;
     public FadeScreenManager fadeScreen;
@@ -20,18 +24,16 @@ public class PotGameManager : MonoBehaviour
     public static bool isSecondInPot;
     public static string firstColor,secondColor;
     public Colors Slot1, Slot2, Slot3, Slot4;
-    public Colors Red, Yellow, Blue, White, Black;
+    public List<Colors> ColorPrefabList;
     public Potion currentPotion;
     public Jelly currentJelly;
     public Pot pot;
     public Book book;
     public Sprite[] potionSprites;
-    //public Material[] potionMaterial;
-  //  public AnimationClip[] jellyMonster;
     public Sprite[] jellySprites;
     public Sprite MixDefaultSprite;
     public Sprite jellyBufferSprite;
-   // public AnimationClip jellyBufferMonster;
+  
     public Color jellyBufferColor;
     public Color[] pcolor; 
     public AudioClip[] jellyClips;
@@ -40,8 +42,13 @@ public class PotGameManager : MonoBehaviour
     public MonsterMashLevel[] Levels;
 
     private MonsterMashLevel currentLevel;
+    private float Timer = 0;
+    private int Attempt = 0;
+    private List<string> failureColors;
+    private bool isCounting = false;
 
-  
+
+    public static bool isFreeStyle = false;
     public string currentResultColor = "";
     public int currentResultNumber = 0;
     public string targetResultColor = "";
@@ -49,8 +56,8 @@ public class PotGameManager : MonoBehaviour
     Dictionary<(string, string), string> colorMixes = new Dictionary<(string, string), string>();
    
     private Dictionary<string, int> colorToIndex = new Dictionary<string, int>();
+    public LineChartDrawer chartDrawer;
 
- 
     void InitializeColorToSpriteMap()
     {
 
@@ -117,15 +124,16 @@ public class PotGameManager : MonoBehaviour
     {
         InitializeColorMixes();
         InitializeColorToSpriteMap();
+        failureColors = new List<string>();
         Debug.Log(EventSystem.current.currentSelectedGameObject);
         GameManager.currentButton = InfoPanel;
        GameManager.currentItem = Slot1.gameObject;
         DynamicInputManager.isGameMode = true;
         instance = this.gameObject.GetComponent<PotGameManager>();
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
-        LoadLevel(GameManager.instance.gameData.MonsterMashLevel);
-        Debug.Log("game data level" + GameManager.instance.gameData.MonsterMashLevel);
-      
+        LoadLevel(GameManager.instance.gameData.MonsterMashData.CurrentLevel);
+        Debug.Log("game data level" + GameManager.instance.gameData.MonsterMashData.CurrentLevel);
+        isCounting = true;
     }
 
     private void Start()
@@ -135,7 +143,7 @@ public class PotGameManager : MonoBehaviour
     }
     private void Update()
     {
-//        Debug.Log(EventSystem.current.currentSelectedGameObject);
+
         if (!checkedFirstSelected)
         {
             if (EventSystem.current.currentSelectedGameObject != null)
@@ -149,6 +157,10 @@ public class PotGameManager : MonoBehaviour
             }
             
             checkedFirstSelected = true;
+        }
+
+        if (isCounting) {
+            Timer += Time.deltaTime;
         }
     }
 
@@ -178,17 +190,51 @@ public class PotGameManager : MonoBehaviour
             CopyValue(slot, slotPrefab);
         }
     }
+
     private void AssignSlots(int levelIndex)
     {
         if (levelIndex > 3)
         {
             levelIndex = 3;
         }
-        AssignSlot(Slot1, Levels[levelIndex].slot1);
-        AssignSlot(Slot2, Levels[levelIndex].slot2);
-        AssignSlot(Slot3, Levels[levelIndex].slot3);
-        AssignSlot(Slot4, Levels[levelIndex].slot4);
+
+       
+        var color1 = Levels[levelIndex].color1;
+        var color2 = Levels[levelIndex].color2;
+        var optionCount = Levels[levelIndex].OptionCount;
+
+      
+        var slots = new List<Colors> { Slot1, Slot2, Slot3, Slot4 };
+
+     
+        if (optionCount < 4)
+        {
+            for (int i = optionCount; i < slots.Count; i++)
+            {
+                AssignSlot(slots[i], null);
+            }
+            slots = slots.Take(optionCount).ToList();
+        }
+
+        var random = new System.Random();
+
+      
+        var shuffledSlots = slots.OrderBy(x => random.Next()).ToList();
+        AssignSlot(shuffledSlots[0], color1);
+        AssignSlot(shuffledSlots[1], color2);
+
+    
+        if (optionCount > 2)
+        {
+            var availableColors = ColorPrefabList.Where(prefab => prefab != color1 && prefab != color2).OrderBy(x => random.Next()).Take(optionCount - 2).ToList();
+
+            for (int i = 2; i < optionCount; i++)
+            {
+                AssignSlot(shuffledSlots[i], availableColors[i - 2]);
+            }
+        }
     }
+
 
 
 
@@ -206,8 +252,8 @@ public class PotGameManager : MonoBehaviour
             targetResultNumber = currentLevel.levelTargetNumber;
             return;
         }
-        if (levelIndex > 3) {
-            LoadLevel(3);
+        if (levelIndex > Levels.Length-1) {
+            LoadLevel(1);
             return;
         }
         currentLevel = Levels[levelIndex];
@@ -216,9 +262,6 @@ public class PotGameManager : MonoBehaviour
             TargetMonster.GetComponent<SpriteRenderer>().sprite = currentLevel.levelSprite;
             targetResultColor = currentLevel.levelTargetColor;
             targetResultNumber = currentLevel.levelTargetNumber;
-        
- 
- 
     }
     public void MixedInPot() {
         currentResultColor = MixColors(firstColor, secondColor);
@@ -237,12 +280,21 @@ public class PotGameManager : MonoBehaviour
         }
         if (currentResultColor == targetResultColor && currentResultNumber == targetResultNumber)
         {
-           
+            Attempt++;
             checkmark.SetActive(true);
+            var levelData = GameManager.instance.gameData.MonsterMashData.GetLevelData(currentLevel.levelIndex);
+            levelData.SessionRecords.Add(new MonsterMashSessionRecord(Timer, Attempt,failureColors));
             checkmark.GetComponent<Animator>().Play("checkMark");
-            GoNextLevel();
+            GameManager.instance.UpdateCurrency(10);
+            GameManager.instance.gameData.MonsterMashData.CurrentLevel=currentLevel.levelIndex+1;
+            failureColors.Clear();
+            ShowFinishPanel();
         }
         else {
+            GameManager.currentButton.GetComponent<InfoPanelUpdate>().PotionUsed();
+            Attempt++;
+            Debug.Log("currentResultColor:" + currentResultColor);
+            failureColors.Add(currentResultColor);
             return;
         }
 
@@ -275,9 +327,50 @@ public class PotGameManager : MonoBehaviour
 
 
     }
-    public void GoNextLevel() {
+    public void ShowFinishPanel() {
+        isCounting = false;
        
+        TimerText.text = "Time:"+FormatTime(Timer);
+        Timer = 0;
+        AttemptsText.text = "Attempts:"+Attempt+"";
+        Attempt = 0;
+        RewardText.text = "Reward:10 Xogold";
+        XogoldText.text = GameManager.instance.CurrentUserXogold+"Xogold";
+        FinishPanel.SetActive(true);
+        var levelData = GameManager.instance.gameData.MonsterMashData.GetLevelData(currentLevel.levelIndex);
+        var attemptDataList = MonsterMashDataProcessor.CalculateMonsterMashAttemptData(levelData.SessionRecords);
+       // chartDrawer.DrawChart("CompletionTime", attemptDataList, dp => dp.CompletionTime);
+       // chartDrawer.DrawChart("Accuracy", attemptDataList, dp => dp.Accuracy);
+
+        DynamicInputManager.isGameMode = false;
+        GameManager.currentButton = GameObject.Find("Next Level");
+        GameManager.currentButton.GetComponent<UIButton>().Highlighted();
+    }
+    public string FormatTime(float totalSeconds)
+    {
+        int minutes = Mathf.FloorToInt(totalSeconds / 60); // 计算分钟
+        int seconds = Mathf.FloorToInt(totalSeconds % 60); // 计算剩余秒数
+        return $"{minutes:D2}:{seconds:D2}"; // 格式化为 MM:SS
+    }
+
+
+    public void GoNextLevel() {
+        GameManager.currentButton.GetComponent<UIButton>().DeHighlighted();
+        FinishPanel.SetActive(false);
+        DynamicInputManager.isGameMode = true;
+        GameManager.currentButton = InfoPanel;
         StartCoroutine(MonsterMashGoNextLevel());
+
+    }
+
+    public void ReplayLevel()
+    {
+        GameManager.currentButton.GetComponent<UIButton>().DeHighlighted();
+        FinishPanel.SetActive(false);
+        DynamicInputManager.isGameMode = true;
+        GameManager.currentButton = InfoPanel;
+        StartCoroutine(MonsterMashGoLevel(currentLevel.levelIndex));
+
     }
     IEnumerator MonsterMashGoNextLevel()
     {
@@ -287,10 +380,34 @@ public class PotGameManager : MonoBehaviour
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
         ResetPotGame();
         LoadLevel(currentLevel.levelIndex + 1);
-        GameManager.instance.gameData.MonsterMashLevel = currentLevel.levelIndex;
+        GameManager.instance.gameData.MonsterMashData.CurrentLevel = currentLevel.levelIndex;
         GameManager.instance.SaveGameData();
         Debug.Log("Go Next level");
         fadeScreen.FadeIn();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        Timer = 0;
+        isCounting = true;
     }
 
+    IEnumerator MonsterMashGoLevel(int levelIndex)
+    {
+
+        yield return new WaitForSeconds(1.5f);
+        fadeScreen.FadeOut();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        ResetPotGame();
+        LoadLevel(levelIndex);
+        GameManager.instance.gameData.MonsterMashData.CurrentLevel = currentLevel.levelIndex;
+        GameManager.instance.SaveGameData();
+        Debug.Log($"Go level {levelIndex}");
+        fadeScreen.FadeIn();
+        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        Timer = 0;
+        isCounting = true;
+    }
+    public void QuitGame() {
+        SceneTransationManager.Instance.LoadSceneByName("Main Menu");
+        DynamicInputManager.isGameMode = false;
+
+    }
 }

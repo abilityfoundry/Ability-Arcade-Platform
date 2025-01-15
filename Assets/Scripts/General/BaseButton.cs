@@ -19,7 +19,7 @@ public class BaseButton : MonoBehaviour
     public GameObject NextButton;
     public GameObject HoldIndicator;
     public GameObject BonusElement;
-    public Image progressCircle;
+    protected Image progressCircle;
 
    
     public float scaleMultiplier = 1.08f; 

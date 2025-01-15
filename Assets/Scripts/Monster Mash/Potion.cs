@@ -24,7 +24,7 @@ public class Potion : GameItems
     void changeJelly() {
 
         GameManager.currentItem = PotGameManager.instance.book.gameObject;
-        GameManager.currentButton.GetComponent<InfoPanelUpdate>().PotionUsed();
+       
         if (GameManager.isTTSOn)
         {
             GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();

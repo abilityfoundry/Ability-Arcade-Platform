@@ -9,6 +9,6 @@ public class MonsterMashLevel : MonoBehaviour
     public Sprite levelSprite;
     public string levelTargetColor;
     public int levelTargetNumber;
-
-    public Colors slot1, slot2, slot3, slot4;
+    public int OptionCount;
+    public Colors color1, color2;
 }
