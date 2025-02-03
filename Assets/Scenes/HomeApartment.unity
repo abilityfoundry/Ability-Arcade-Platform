@@ -38505,14 +38505,10 @@ MonoBehaviour:
     TodoList: []
     Timer: 0
     UserId: 
+    unlockedItems: []
     MonsterMashData:
       CurrentLevel: 0
       Levels: []
-    MusicGameLevel: 0
-    MusicGameSequence: 
-    MusicGameInterval: []
-    MusicLevelVariant: 0
-    FlowerGameLevel: 0
     primaryDevice: 
     secondaryDevice: 
     CanPerformHoldAction: 0
@@ -152435,10 +152431,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 111406272546621199, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
-      propertyPath: m_PresetInfoIsWorld
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 4178968205347095691, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
       propertyPath: m_Camera
       value: 
@@ -152526,10 +152518,6 @@ PrefabInstance:
     - target: {fileID: 9138392517854256110, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
       propertyPath: m_Name
       value: Main Menu Canvas
-      objectReference: {fileID: 0}
-    - target: {fileID: 9138392517854256110, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

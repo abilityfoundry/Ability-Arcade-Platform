@@ -12598,11 +12598,6 @@ MonoBehaviour:
     MonsterMashData:
       CurrentLevel: 0
       Levels: []
-    MusicGameLevel: 0
-    MusicGameSequence: 
-    MusicGameInterval: []
-    MusicLevelVariant: 0
-    FlowerGameLevel: 0
     primaryDevice: 
     secondaryDevice: 
     CanPerformHoldAction: 0
@@ -34616,6 +34611,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1323961971951381719, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 434153460}
     - target: {fileID: 4178968205347095691, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
       propertyPath: m_Camera
       value: 

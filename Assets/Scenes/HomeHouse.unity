@@ -27136,7 +27136,6 @@ MonoBehaviour:
     MonsterMashData:
       CurrentLevel: 0
       Levels: []
-    FlowerGameLevel: 0
     primaryDevice: 
     secondaryDevice: 
     CanPerformHoldAction: 0
@@ -100171,26 +100170,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 111406272546621199, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
-      propertyPath: m_PresetInfoIsWorld
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 693130927685981952, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3017623409223026556, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0.78
-      objectReference: {fileID: 0}
     - target: {fileID: 4178968205347095691, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
       propertyPath: m_Camera
       value: 
       objectReference: {fileID: 192971794}
-    - target: {fileID: 5094719850794617496, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 7884807463629641362, guid: 7f72b5f72193e416e81e6be9f24e512e, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

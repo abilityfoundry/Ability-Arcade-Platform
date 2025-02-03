@@ -411,9 +411,6 @@ public class GameManager : MonoBehaviour
                 UserProfileManager.instance.UpdateAllUIElements();
             }
         }
-
-
-
     public event Action<int> OnCurrencyChanged;
     public void UpdateCurrency(int amount)
     {
@@ -431,5 +428,9 @@ public class GameManager : MonoBehaviour
             gameData.unlockedItems.Add(itemId);
             SaveGameData();
         }
+    }
+
+    public void QuitApplication() {
+        Application.OpenURL("oculus://quit");
     }
 }

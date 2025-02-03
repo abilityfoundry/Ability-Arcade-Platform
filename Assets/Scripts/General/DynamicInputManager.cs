@@ -38,7 +38,7 @@ public class DynamicInputManager : MonoBehaviour
     public static float tapDuration;
     public static bool isGameMode = false;
     public static bool isOneTapMode = false;
-    public static bool isQuickResponseMode = false;
+   
 
 
     public static float timePressed = 0;
@@ -110,7 +110,7 @@ public class DynamicInputManager : MonoBehaviour
             controls.DynamicControls.PrimaryAction.performed += OnPrimaryPressed;
             controls.DynamicControls.PrimaryAction.canceled += OnPrimaryReleased;
 
-            // Debug.Log("k k");
+          
         }
         else if (instance != this)
         {
@@ -122,7 +122,7 @@ public class DynamicInputManager : MonoBehaviour
 
     private void Start()
     {   
-        GameManager.AddOffset();//
+        GameManager.AddOffset();
 
 
     }
@@ -166,7 +166,7 @@ public class DynamicInputManager : MonoBehaviour
                     singleButtonLiteUpdate();
                     break;
                 case InputMode.DualButtonHolding:
-                    // 双按键模式的输入处理逻辑
+                   
                     dualButtonHoldingUpdate();
                     break;
                 case InputMode.DualButtonLite:
@@ -368,7 +368,7 @@ public class DynamicInputManager : MonoBehaviour
                     {
                         Debug.Log("releaseSecondary");
                         buttonDownTimestamp = 0;
-                        Debug.Log("打断");
+                      
                         GameObject.Find("Skip").GetComponent<BaseButton>().HoldIndicator.GetComponent<Animator>().StopPlayback();
                         GameObject.Find("Skip").GetComponent<BaseButton>().HoldIndicator.SetActive(false);
                         return;
@@ -526,12 +526,11 @@ public class DynamicInputManager : MonoBehaviour
         timePressed = 0;
         if (isOneTapMode)
         {
-            isOneClick = false;
-            GameManager.currentButton.GetComponent<MusicButton>().AnimateButtonDown();
+            GameManager.currentButton.GetComponent<BaseButton>().AnimateButtonDown();
+            isOneClick = false;         
             SelectButton();
             return;
         }
-
         switch (currentInputMode)
         {
             case InputMode.Uninitialized:
@@ -542,7 +541,7 @@ public class DynamicInputManager : MonoBehaviour
                 {
                     return;
                 }
-                if (!firstPress & timeReleased < tapDuration && !isQuickResponseMode)
+                if (!firstPress & timeReleased < tapDuration )
                 {
                     ActualInterval = timeReleased;
                     isDoubleClick = true;
@@ -558,7 +557,7 @@ public class DynamicInputManager : MonoBehaviour
                     return;
                 }
 
-                if (!firstPress & timeReleased < tapDuration & !isQuickResponseMode)
+                if (!firstPress & timeReleased < tapDuration )
                 {
                     GameManager.currentButton.GetComponent<BaseButton>().AnimateButtonDown();
                     Debug.Log("双击按下" + timeReleased + "+" + tapDuration + "+" + firstPress);
@@ -581,9 +580,8 @@ public class DynamicInputManager : MonoBehaviour
     {
 
         if (isOneTapMode)
-        {
-            GameManager.currentButton.GetComponent<MusicButton>().AnimateButtonUp();
-
+        {  
+                GameManager.currentButton.GetComponent<BaseButton>().AnimateButtonUp();
         }
         isPrimaryPressed = false;
         timeReleased = 0;
@@ -594,7 +592,7 @@ public class DynamicInputManager : MonoBehaviour
         switch (currentInputMode)
         {
             case InputMode.Uninitialized:
-                // 不进行任何操作
+               
                 break;
 
             case InputMode.SingleButtonHolding:
@@ -603,8 +601,6 @@ public class DynamicInputManager : MonoBehaviour
                     GameManager.currentButton.GetComponent<BaseButton>().CancelCharge();
                 }
                 GameManager.currentButton.GetComponent<BaseButton>().isCharging = false;
-
-
                 if (timePressed >= HoldTime && !isTutorialMove)
                 {
                     SelectButton();
@@ -612,14 +608,12 @@ public class DynamicInputManager : MonoBehaviour
                     isOneClick = false;
                     timePressed = 0;
                 }
-
                 break;
             case InputMode.SingleButtonLite:
                 if (isDoubleClick)
                 {
                 }
                 break;
-
             case InputMode.DualButtonHolding:
                 if (GameManager.currentButton.GetComponent<BaseButton>().isCharging)
                 {
@@ -634,17 +628,11 @@ public class DynamicInputManager : MonoBehaviour
                     isOneClick = false;
                     timePressed = 0;
                 }
-
                 break;
-            case InputMode.DualButtonLite:
-               
-
+            case InputMode.DualButtonLite:             
                 break;
 
         }
-
-
-
     }
 
     private void singleButtonHoldingUpdate()
@@ -667,8 +655,7 @@ public class DynamicInputManager : MonoBehaviour
         {
             timeReleased += Time.deltaTime;
         }
-        if (!isQuickResponseMode)
-        {
+       
             if (isDoubleClick) {
                 if (!isPrimaryPressed) {
 
@@ -688,7 +675,7 @@ public class DynamicInputManager : MonoBehaviour
 
                 }
             }
-        }
+         
         else
         {
             if (!isPrimaryPressed)
@@ -703,20 +690,12 @@ public class DynamicInputManager : MonoBehaviour
                 }
                 else if (isDoubleClick)
                 {
-                    MoveLast();//双击下一个
+                    MoveLast();
                     isDoubleClick = false;
                     isOneClick = false;
                 }
-
-
-
             }
-
-
         }
-
-
-
     }
     private void singleButtonLiteUpdate()
     {
@@ -765,15 +744,15 @@ public class DynamicInputManager : MonoBehaviour
         switch (currentInputMode)
         {
             case InputMode.Uninitialized:
-                // 不进行任何操作
+               
                 break;
 
             case InputMode.SingleButtonHolding:
-                // 不进行任何操作
+              
 
                 break;
             case InputMode.SingleButtonLite:
-                // 不进行任何操作
+             
                 break;
             case InputMode.DualButtonHolding:
                 isSecondaryOneClick = true;
@@ -793,15 +772,15 @@ public class DynamicInputManager : MonoBehaviour
         switch (currentInputMode)
         {
             case InputMode.Uninitialized:
-                // 不进行任何操作
+               
                 break;
 
             case InputMode.SingleButtonHolding:
-                // 不进行任何操作
+                
 
                 break;
             case InputMode.SingleButtonLite:
-                // 不进行任何操作
+               
                 break;
             case InputMode.DualButtonHolding:
 
@@ -879,24 +858,21 @@ public class DynamicInputManager : MonoBehaviour
 
         }
     }
-    //----DualButton----
+   
 
     public void MoveNext()
     {
         if (isGameMode)
         {
-
             GameManager.currentItem.GetComponent<GameItems>().GoNext();
             return;
         }
         else
         {
             if (currentSettingState == SettingState.SecondButtonOrHold||currentSettingState==SettingState.SecondButtonOrDoubleClick)
-            {
-               
+            {            
                 return;
             }
-//            Debug.Log("从" + GameManager.currentButton + "进入下一个");
             GameManager.currentButton.GetComponent<BaseButton>().GoNext();
             if (GameManager.isTTSOn && !isTutorialMove)
                 GameManager.TTCControler.GetComponent<OvertoneManager>().ReadText();
@@ -949,7 +925,6 @@ public class DynamicInputManager : MonoBehaviour
 
         if (isOneTapMode)
         {
-
             GameManager.currentButton.GetComponent<Button>().onClick.Invoke();
             return;
         }
@@ -977,16 +952,14 @@ public class DynamicInputManager : MonoBehaviour
     {
         switch (currentInputMode)
         {
-            case InputMode.Uninitialized:
-                // 不进行任何操作
+            case InputMode.Uninitialized:          
                 break;
 
             case InputMode.SingleButtonHolding:
                 if (moveNextFinished && moveLastFinished)
                 {
                     isTutorialMove = false;
-                }// 不进行任何操作
-
+                }
                 break;
             case InputMode.SingleButtonLite:
                 if (moveNextFinished)
