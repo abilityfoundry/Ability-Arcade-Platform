@@ -114,6 +114,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   obstaclePrefab: {fileID: 7110978545652386442, guid: 4f799c4bed0cc4683893532c65ac460d, type: 3}
+  coinPrefab: {fileID: 5760473159794217476, guid: 451f5fa13817d4da3bcd4a651c35abc3, type: 3}
+  shouldSpawnObstacle: 0
+  coinsPerGroup: 3
+  lowCoinHeight: 1
+  highCoinHeight: 2.5
 --- !u!1 &7905856593286179351
 GameObject:
   m_ObjectHideFlags: 0

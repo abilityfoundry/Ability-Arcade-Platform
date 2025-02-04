@@ -141,7 +141,7 @@ MonoBehaviour:
   NextButton: {fileID: 6073583013799574413}
   HoldIndicator: {fileID: 8097902365383071347}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -150,6 +150,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &443947858422056366
 GameObject:
   m_ObjectHideFlags: 0
@@ -627,7 +630,7 @@ MonoBehaviour:
   NextButton: {fileID: 7508502590244314726}
   HoldIndicator: {fileID: 1133637674285805046}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -636,6 +639,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &751223442210007477
 GameObject:
   m_ObjectHideFlags: 0
@@ -1559,7 +1565,7 @@ MonoBehaviour:
   NextButton: {fileID: 5136083311321501384}
   HoldIndicator: {fileID: 605674148758358134}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -1568,6 +1574,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &1133637674285805046
 GameObject:
   m_ObjectHideFlags: 0
@@ -2204,7 +2213,7 @@ MonoBehaviour:
   NextButton: {fileID: 2187734229319959048}
   HoldIndicator: {fileID: 8017854419078793963}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -2213,6 +2222,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &1573925866781999823
 GameObject:
   m_ObjectHideFlags: 0
@@ -2622,7 +2634,7 @@ MonoBehaviour:
   NextButton: {fileID: 748258024248507349}
   HoldIndicator: {fileID: 2604923660613600960}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -2631,6 +2643,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &1763253029522556660
 GameObject:
   m_ObjectHideFlags: 0
@@ -3211,7 +3226,7 @@ MonoBehaviour:
   NextButton: {fileID: 5772032721785735385}
   HoldIndicator: {fileID: 5073001213257399733}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -3220,6 +3235,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &2233305371882298258
 GameObject:
   m_ObjectHideFlags: 0
@@ -4329,7 +4347,7 @@ MonoBehaviour:
   NextButton: {fileID: 5098395962152438278}
   HoldIndicator: {fileID: 7897866404294673028}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -4338,6 +4356,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &3067425465641757258
 GameObject:
   m_ObjectHideFlags: 0
@@ -6169,7 +6190,7 @@ MonoBehaviour:
   NextButton: {fileID: 55250672852024124}
   HoldIndicator: {fileID: 4309980245312056205}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -6178,6 +6199,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &4002955907236132845
 GameObject:
   m_ObjectHideFlags: 0
@@ -6319,7 +6343,7 @@ MonoBehaviour:
   NextButton: {fileID: 6879343917451102044}
   HoldIndicator: {fileID: 941135171049230648}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -6328,6 +6352,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &4057124790414956877
 GameObject:
   m_ObjectHideFlags: 0
@@ -6694,7 +6721,7 @@ MonoBehaviour:
   NextButton: {fileID: 5401364768461608434}
   HoldIndicator: {fileID: 3067425465641757258}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -6703,6 +6730,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &4218554607416653056
 GameObject:
   m_ObjectHideFlags: 0
@@ -7559,7 +7589,7 @@ MonoBehaviour:
   NextButton: {fileID: 3050547278510011190}
   HoldIndicator: {fileID: 1163249036166486923}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -7568,6 +7598,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &4796391732822577806
 GameObject:
   m_ObjectHideFlags: 0
@@ -8950,7 +8983,7 @@ MonoBehaviour:
   NextButton: {fileID: 5896070996596627560}
   HoldIndicator: {fileID: 3751470715803614023}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -8959,6 +8992,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &5132651502366731345
 GameObject:
   m_ObjectHideFlags: 0
@@ -9154,7 +9190,7 @@ MonoBehaviour:
   NextButton: {fileID: 7875918307294704200}
   HoldIndicator: {fileID: 921171070825812945}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -9163,6 +9199,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 5594337001503151940}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &5161176760198669422
 GameObject:
   m_ObjectHideFlags: 0
@@ -9395,7 +9434,7 @@ MonoBehaviour:
   NextButton: {fileID: 6505308883026930643}
   HoldIndicator: {fileID: 5941435455692467686}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -9404,6 +9443,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &5399405780844860617
 GameObject:
   m_ObjectHideFlags: 0
@@ -9656,7 +9698,7 @@ MonoBehaviour:
   NextButton: {fileID: 5920304556233259780}
   HoldIndicator: {fileID: 7288889240291579202}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -9665,6 +9707,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &5494039894672568544
 GameObject:
   m_ObjectHideFlags: 0
@@ -10074,7 +10119,7 @@ MonoBehaviour:
   NextButton: {fileID: 1486376290020014165}
   HoldIndicator: {fileID: 2993961103360493565}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -10083,6 +10128,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &5896070996596627560
 GameObject:
   m_ObjectHideFlags: 0
@@ -10224,7 +10272,7 @@ MonoBehaviour:
   NextButton: {fileID: 6218000086820582137}
   HoldIndicator: {fileID: 3314957947070839518}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -10233,6 +10281,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &5920304556233259780
 GameObject:
   m_ObjectHideFlags: 0
@@ -10374,7 +10425,7 @@ MonoBehaviour:
   NextButton: {fileID: 8768522638620280197}
   HoldIndicator: {fileID: 9052665060791560233}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -10383,6 +10434,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &5941435455692467686
 GameObject:
   m_ObjectHideFlags: 0
@@ -10769,7 +10823,7 @@ MonoBehaviour:
   NextButton: {fileID: 3820192961213251472}
   HoldIndicator: {fileID: 4476414157774295379}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -10778,6 +10832,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &6194196327095994257
 GameObject:
   m_ObjectHideFlags: 0
@@ -11144,7 +11201,7 @@ MonoBehaviour:
   NextButton: {fileID: 4714904405491616312}
   HoldIndicator: {fileID: 6967808417343466037}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -11153,6 +11210,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &6237807720800847187
 GameObject:
   m_ObjectHideFlags: 0
@@ -11573,7 +11633,7 @@ MonoBehaviour:
   NextButton: {fileID: 8436009399077583049}
   HoldIndicator: {fileID: 871658949534162449}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -11582,6 +11642,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &6777817721908157935
 GameObject:
   m_ObjectHideFlags: 0
@@ -12204,7 +12267,7 @@ MonoBehaviour:
   NextButton: {fileID: 8369689099790075235}
   HoldIndicator: {fileID: 3139430680814408005}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -12213,6 +12276,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &6967808417343466037
 GameObject:
   m_ObjectHideFlags: 0
@@ -14131,7 +14197,7 @@ MonoBehaviour:
   NextButton: {fileID: 1723259763016174667}
   HoldIndicator: {fileID: 2049247982400118761}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -14140,6 +14206,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &7743995123580873286
 GameObject:
   m_ObjectHideFlags: 0
@@ -14372,7 +14441,7 @@ MonoBehaviour:
   NextButton: {fileID: 1114089103926941536}
   HoldIndicator: {fileID: 5399405780844860617}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -14381,6 +14450,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &7897866404294673028
 GameObject:
   m_ObjectHideFlags: 0
@@ -15128,7 +15200,7 @@ MonoBehaviour:
   NextButton: {fileID: 4002955907236132845}
   HoldIndicator: {fileID: 8523108670068143604}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -15137,6 +15209,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &8436009399077583049
 GameObject:
   m_ObjectHideFlags: 0
@@ -15278,7 +15353,7 @@ MonoBehaviour:
   NextButton: {fileID: 5254806443066969988}
   HoldIndicator: {fileID: 6798178923041409143}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -15287,6 +15362,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &8500456727005452725
 GameObject:
   m_ObjectHideFlags: 0
@@ -15999,7 +16077,7 @@ MonoBehaviour:
   NextButton: {fileID: 4193054827835540258}
   HoldIndicator: {fileID: 7337612382873231944}
   BonusElement: {fileID: 0}
-  progressCircle: {fileID: 0}
+  scaleMultiplier: 1.08
   transitionDuration: 0.1
   moveDistance: 0.4
   animationDuration: 0.2
@@ -16008,6 +16086,9 @@ MonoBehaviour:
   scaleFactor: 0.9
   GameIcon: {fileID: 0}
   xROrigin: {fileID: 0}
+  OptionalHighlightColor: {r: 0, g: 0, b: 0, a: 0}
+  defaultColor: {r: 0, g: 0, b: 0, a: 0}
+  hasHighlightedColor: 0
 --- !u!1 &8790031587276809683
 GameObject:
   m_ObjectHideFlags: 0

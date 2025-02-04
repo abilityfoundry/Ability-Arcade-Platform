@@ -8,13 +8,13 @@ public class CartMovement : MonoBehaviour
     public float acceleration = 0f;
     public float initialAcceleration = 5f;
     public float jumpForce = 8f;
-    
-    public float extraGravity = 2f;
 
+    public float extraGravity = 2f;
     private float currentSpeed = 0f;
     private Vector3 forwardDirection = Vector3.forward;
     private Rigidbody rb;
-  
+    private float distanceTraveled = 0f;
+    private Vector3 lastPosition;
 
     void Start()
     {
@@ -23,18 +23,17 @@ public class CartMovement : MonoBehaviour
         {
             Debug.LogError("CartMovement requires a Rigidbody component.");
         }
-
-        StartCoroutine(AccelerateToTargetSpeed());
+        lastPosition = transform.position;
     }
 
     void Update()
     {
         Vector3 movement = forwardDirection * currentSpeed * Time.deltaTime;
         transform.Translate(movement);
-
         currentSpeed += acceleration * Time.deltaTime;
 
-      
+        distanceTraveled += Vector3.Distance(transform.position, lastPosition);
+        lastPosition = transform.position;
     }
 
     void FixedUpdate()
@@ -50,12 +49,10 @@ public class CartMovement : MonoBehaviour
         while (currentSpeed < targetSpeed)
         {
             currentSpeed += initialAcceleration * Time.deltaTime;
-
             if (currentSpeed > targetSpeed)
             {
                 currentSpeed = targetSpeed;
             }
-
             yield return null;
         }
     }
@@ -65,10 +62,16 @@ public class CartMovement : MonoBehaviour
         if (rb != null && Mathf.Abs(rb.velocity.y) < 0.01f)
         {
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-        
-           
         }
     }
 
-  
+    public void StartGame()
+    {
+        StartCoroutine(AccelerateToTargetSpeed());
+    }
+
+    public float GetDistanceTraveled()
+    {
+        return distanceTraveled;
+    }
 }

@@ -52,7 +52,7 @@ public class GroundSpowner : MonoBehaviour
         }
     }
 
-    void Start()
+   public void InitialSpawnTile()
     {
         for (int i = 0; i < 10; i++)
         {
