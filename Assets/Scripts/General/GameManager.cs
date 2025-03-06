@@ -8,7 +8,7 @@ using System.IO;
 using System;
 using System.Text;
 using DG.Tweening.Core.Easing;
-
+using static DynamicInputManager;
 
 public class GameManager : MonoBehaviour
 {
@@ -30,30 +30,30 @@ public class GameManager : MonoBehaviour
 
 
     public AACData aacData;
-    public string[] saveSlots; // Save slots
-    public int selectedSaveSlot = -1; // Index of selected save slot
-    public static GameManager instance; // Singleton instance
-    public GameObject OvertonePrefab; // Prefab for Overtone
-    public static GameObject TTCControler; // TTC controller instance
+    public string[] saveSlots; 
+    public int selectedSaveSlot = -1; 
+    public static GameManager instance; 
+    public GameObject OvertonePrefab;
+    public static GameObject TTCControler; 
 
-    public static List<GameObject> RecenterButtonBuffers = new List<GameObject>(); // List of buffered buttons
-    public static bool isLookingAway; // Boolean indicating if the player is looking away
-    [SerializeField] public static GameObject currentButton; // Current button selected
+    public static List<GameObject> RecenterButtonBuffers = new List<GameObject>(); 
+    public static bool isLookingAway; 
+    [SerializeField] public static GameObject currentButton;
 
-    private AudioSource audioSource; // Audio source for background music
-    public static GameObject currentItem; // Current item selected
-    public static UIContainer CurrentPanel; // Current UI panel
+    private AudioSource audioSource; 
+    public static GameObject currentItem; 
+    public static UIContainer CurrentPanel; 
 
-    public static bool recenterOverrideInput = false; // Boolean for recenter override input
-    public static bool isTTSOn = true; // Boolean indicating if TTS is on
-    public static bool bufferedGameMode; // Buffered game mode
+    public static bool recenterOverrideInput = false; 
+    public static bool isTTSOn = true; 
+    public static GameInputMode bufferedGameInputMode; 
 
-    public static GameObject playerOrigin; // Player origin game object
-    public static Transform playerOriginTransform; // Transform of player origin
-    public static Vector3 initialForward; // Initial forward vector of player origin
-    public static bool isARMode = false; // Boolean indicating if AR mode is on
+    public static GameObject playerOrigin;
+    public static Transform playerOriginTransform; 
+    public static Vector3 initialForward;
+    public static bool isARMode = false; 
 
-    // Offsets for view in different games
+
     public static float HeightOffset = 0;
     public static float DepthOffset = 0;
     public static float MonsterMashOS = 1f;
@@ -65,7 +65,7 @@ public class GameManager : MonoBehaviour
     public static Vector3 initialPlayerOriginPosition;
 
     public static bool isGuestMode = true;
-    // Desaturation property with change event
+ 
     private bool _isDesaturated = false;
     public bool IsDesaturated
     {
@@ -82,7 +82,7 @@ public class GameManager : MonoBehaviour
     public delegate void DesaturationChange(bool isDesaturated);
     public event DesaturationChange OnDesaturationChanged;
 
-    // Color enhancement property with change event
+    
     private bool _isColorEnhencedMode = false;
     public bool isColorEnhencedMode
     {
@@ -111,7 +111,7 @@ public class GameManager : MonoBehaviour
             {
                 TTCControler = GameObject.Instantiate(OvertonePrefab);
             }
-            //gameData = new GameData();
+            
             Debug.Log("Persistent Data Path: " + Application.persistentDataPath);
             audioSource = GetComponent<AudioSource>();
             DontDestroyOnLoad(TTCControler);
@@ -162,8 +162,8 @@ public class GameManager : MonoBehaviour
 
     public static void BufferButton(GameObject button)
     {
-        bufferedGameMode = DynamicInputManager.isGameMode;
-        DynamicInputManager.isGameMode = false;
+        bufferedGameInputMode = currentGameInputMode;
+        currentGameInputMode = GameInputMode.None;
         RecenterButtonBuffers.Add(currentButton);
         currentButton = button;
         EventSystem.current.SetSelectedGameObject(currentButton);
@@ -181,12 +181,19 @@ public class GameManager : MonoBehaviour
             currentButton = RecenterButtonBuffers[RecenterButtonBuffers.Count - 1];
         }
         RecenterButtonBuffers.Remove(currentButton);
-        DynamicInputManager.isGameMode = bufferedGameMode;
+        currentGameInputMode = bufferedGameInputMode;
         if (MusicManager.Instance)
         {
-            DynamicInputManager.isOneTapMode = !MusicManager.Instance.completionPanel.activeSelf;
+            if (MusicManager.Instance.completionPanel.activeSelf)
+            {
+                currentGameInputMode = GameInputMode.None;
+            }
+            else {
+
+                currentGameInputMode = bufferedGameInputMode;
+            }
         }
-        if (DynamicInputManager.isGameMode)
+        if (currentGameInputMode ==GameInputMode.Regular)
         {
             EventSystem.current.SetSelectedGameObject(currentItem);
         }
@@ -405,7 +412,6 @@ public class GameManager : MonoBehaviour
             currentClientName = clientName;
             currentClientSprite = clientSprite;
 
-            // 通知所有 UI 更新
             if (UserProfileManager.instance != null)
             {
                 UserProfileManager.instance.UpdateAllUIElements();

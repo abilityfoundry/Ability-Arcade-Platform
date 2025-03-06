@@ -68,8 +68,8 @@ public class RecenterCheck : MonoBehaviour
                 GameManager.BufferButton(firstHUDButton);
                
                 isTextShown = true;
-                DynamicInputManager.isGameMode = false;
-                DynamicInputManager.isOneTapMode = false;
+               
+                DynamicInputManager.currentGameInputMode = DynamicInputManager.GameInputMode.None;
                
             }
         }

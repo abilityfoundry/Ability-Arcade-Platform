@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using static DynamicInputManager;
 
 public class MusicManager : MonoBehaviour
 {
@@ -50,7 +51,7 @@ public class MusicManager : MonoBehaviour
             Destroy(gameObject);
         }
         FeedbackList = new List<int>();
-        DynamicInputManager.isOneTapMode = true;
+        currentGameInputMode = GameInputMode.OneTap;
         GameManager.currentButton = MusicButton;
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
         gameData= GameManager.instance.gameData;
@@ -278,8 +279,7 @@ public class MusicManager : MonoBehaviour
 
     void ShowCompletionPanel()
     {
-        DynamicInputManager.isOneTapMode = false;
-        DynamicInputManager.isGameMode = false;// 假设你有一个完成窗口的GameObject
+        currentGameInputMode = GameInputMode.None;
         completionPanel.SetActive(true);
 
         if (GameManager.instance.checkRecenterOverrideInput())
@@ -289,9 +289,10 @@ public class MusicManager : MonoBehaviour
                 GameManager.RecenterButtonBuffers[GameManager.RecenterButtonBuffers.Count-1] = completionPanel.transform.Find("NextLevel").gameObject;
                 Debug.Log("在看外面，rencenterBuffer是" + GameManager.RecenterButtonBuffers[GameManager.RecenterButtonBuffers.Count - 1]);
             }
-         
-            GameManager.bufferedGameMode = false;
-            
+
+            GameManager.bufferedGameInputMode = GameInputMode.None;
+
+
         }
         else {
             GameManager.currentButton = completionPanel.transform.Find("NextLevel").gameObject;
@@ -305,13 +306,13 @@ public class MusicManager : MonoBehaviour
         MissTune = false;
         LastTuneFinished = true;
         GameManager.currentItem = null;
-        DynamicInputManager.isGameMode = true;
+        currentGameInputMode = GameInputMode.OneTap;
         continuePlaying = true;
         currentJuiceColor = Color.clear;
         juiceObject.GetComponent<Renderer>().material.color = currentJuiceColor;
         juiceObject.transform.localScale = new Vector3(juiceObject.transform.localScale.x, 0, juiceObject.transform.localScale.z); // 重置果汁量为0
         juiceCount = 0;
-        DynamicInputManager.isOneTapMode = true;
+        currentGameInputMode = GameInputMode.OneTap;
         GameManager.currentButton = MusicButton;
         completionPanel.SetActive(false);
         completionPanel.GetComponent<UIContainer>().alpha = 1;

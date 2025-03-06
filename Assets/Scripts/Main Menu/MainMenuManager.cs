@@ -13,7 +13,7 @@ public class MainMenuManager : MonoBehaviour
     {
        
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
-      
+        DynamicInputManager.currentGameInputMode = DynamicInputManager.GameInputMode.None;
     }
 
     private void Start()

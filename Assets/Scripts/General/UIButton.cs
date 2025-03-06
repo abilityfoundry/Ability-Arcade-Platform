@@ -6,6 +6,7 @@ using TMPro;
 using UnityEngine.EventSystems;
 using DG.Tweening;
 using Unity.XR.CoreUtils;
+using UnityEngine.SceneManagement;
 
 public class UIButton : BaseButton
 {
@@ -219,8 +220,12 @@ public class UIButton : BaseButton
     // Quit from the music game and go to the main menu
     public void QuitFromMusicGame()
     {
-        DynamicInputManager.isOneTapMode = false;
+        DynamicInputManager.currentGameInputMode = DynamicInputManager.GameInputMode.None;
         SceneTransationManager.Instance.LoadSceneByName("Main Menu");
+    }
+     public void ReloadScene()
+    {
+        SceneTransationManager.Instance.LoadSceneByName(SceneManager.GetActiveScene().name);
     }
 
     // Toggle narrator on/off
@@ -309,5 +314,27 @@ public class UIButton : BaseButton
     public void ChangeScene(string scene) {
 
         SceneTransationManager.Instance.LoadSceneByName(scene);
+    }
+
+
+    public void QuitGame() {
+
+        if (Application.platform == RuntimePlatform.Android)
+        {
+           
+            AndroidJavaObject activity = null;
+            using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            {
+                activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+            }
+
+           
+            activity.Call<bool>("moveTaskToBack", true);
+        }
+        else
+        {
+          
+            Application.Quit();
+        }
     }
 }

@@ -83,6 +83,8 @@ public class SceneTransationManager : MonoBehaviour
 
         SceneManager.LoadScene(loadingSceneName);
     }
+
+    
     /*
     public void GoToSceneIndex(int sceneIndex)
     {

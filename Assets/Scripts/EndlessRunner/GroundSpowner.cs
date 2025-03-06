@@ -1,15 +1,15 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GroundSpowner : MonoBehaviour
 {
     public static GroundSpowner Instance;
-
     public GameObject groundTile;
     private Vector3 nextSpawnPoint;
-
-    private int tilesSinceLastObstacle = 0;  
-    public int minTilesBeforeObstacle = 2;   
-    public float obstacleSpawnChance = 0.5f; 
+    private int tilesSinceLastObstacle = 0;
+    public int minTilesBeforeObstacle = 2;
+    public float obstacleSpawnChance = 0.5f;
 
     private void Awake()
     {
@@ -38,21 +38,20 @@ public class GroundSpowner : MonoBehaviour
         GroudTile groudTile = temp.GetComponent<GroudTile>();
         if (groudTile != null)
         {
-          
             if (tilesSinceLastObstacle >= minTilesBeforeObstacle && Random.value < obstacleSpawnChance)
             {
                 groudTile.shouldSpawnObstacle = true;
-                tilesSinceLastObstacle = 0; 
+                tilesSinceLastObstacle = 0;
             }
             else
             {
                 groudTile.shouldSpawnObstacle = false;
-                tilesSinceLastObstacle++; 
+                tilesSinceLastObstacle++;
             }
         }
     }
 
-   public void InitialSpawnTile()
+    public void InitialSpawnTile()
     {
         for (int i = 0; i < 10; i++)
         {

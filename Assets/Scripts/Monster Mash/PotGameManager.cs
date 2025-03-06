@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Playables;
 using UnityEngine.UI;
+using static DynamicInputManager;
 
 public class PotGameManager : MonoBehaviour
 {
@@ -127,8 +128,8 @@ public class PotGameManager : MonoBehaviour
         failureColors = new List<string>();
         Debug.Log(EventSystem.current.currentSelectedGameObject);
         GameManager.currentButton = InfoPanel;
-       GameManager.currentItem = Slot1.gameObject;
-        DynamicInputManager.isGameMode = true;
+        GameManager.currentItem = Slot1.gameObject;
+        DynamicInputManager.currentGameInputMode = DynamicInputManager.GameInputMode.Regular;
         instance = this.gameObject.GetComponent<PotGameManager>();
         GameManager.instance.SwitchBackgroundMusic(backgroundMusic, 2f);
         LoadLevel(GameManager.instance.gameData.MonsterMashData.CurrentLevel);
@@ -339,10 +340,10 @@ public class PotGameManager : MonoBehaviour
         FinishPanel.SetActive(true);
         var levelData = GameManager.instance.gameData.MonsterMashData.GetLevelData(currentLevel.levelIndex);
         var attemptDataList = MonsterMashDataProcessor.CalculateMonsterMashAttemptData(levelData.SessionRecords);
-       // chartDrawer.DrawChart("CompletionTime", attemptDataList, dp => dp.CompletionTime);
-       // chartDrawer.DrawChart("Accuracy", attemptDataList, dp => dp.Accuracy);
+        // chartDrawer.DrawChart("CompletionTime", attemptDataList, dp => dp.CompletionTime);
+        // chartDrawer.DrawChart("Accuracy", attemptDataList, dp => dp.Accuracy);
 
-        DynamicInputManager.isGameMode = false;
+        currentGameInputMode = GameInputMode.None;
         GameManager.currentButton = GameObject.Find("Next Level");
         GameManager.currentButton.GetComponent<UIButton>().Highlighted();
     }
@@ -357,7 +358,7 @@ public class PotGameManager : MonoBehaviour
     public void GoNextLevel() {
         GameManager.currentButton.GetComponent<UIButton>().DeHighlighted();
         FinishPanel.SetActive(false);
-        DynamicInputManager.isGameMode = true;
+        currentGameInputMode = GameInputMode.Regular;
         GameManager.currentButton = InfoPanel;
         StartCoroutine(MonsterMashGoNextLevel());
 
@@ -367,7 +368,7 @@ public class PotGameManager : MonoBehaviour
     {
         GameManager.currentButton.GetComponent<UIButton>().DeHighlighted();
         FinishPanel.SetActive(false);
-        DynamicInputManager.isGameMode = true;
+        currentGameInputMode = GameInputMode.Regular;
         GameManager.currentButton = InfoPanel;
         StartCoroutine(MonsterMashGoLevel(currentLevel.levelIndex));
 
@@ -407,7 +408,7 @@ public class PotGameManager : MonoBehaviour
     }
     public void QuitGame() {
         SceneTransationManager.Instance.LoadSceneByName("Main Menu");
-        DynamicInputManager.isGameMode = false;
+        currentGameInputMode = GameInputMode.None;
 
     }
 }

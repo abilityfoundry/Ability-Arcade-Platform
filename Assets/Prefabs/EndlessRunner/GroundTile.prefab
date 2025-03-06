@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b19755a8889c4df9aecc04a7b779aee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  rockPrefabs: []
 --- !u!1 &6007153030506904477
 GameObject:
   m_ObjectHideFlags: 0
@@ -118,7 +119,9 @@ MonoBehaviour:
   shouldSpawnObstacle: 0
   coinsPerGroup: 3
   lowCoinHeight: 1
-  highCoinHeight: 2.5
+  highCoinHeight: 2
+  coinSpacing: 2
+  laneOffset: 2
 --- !u!1 &7905856593286179351
 GameObject:
   m_ObjectHideFlags: 0
@@ -181,7 +184,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 8135b4f76fd818849b5211f13937ca09, type: 2}
+  - {fileID: 2100000, guid: 7f22674a8966fd7488e4cfb7d836fa9a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

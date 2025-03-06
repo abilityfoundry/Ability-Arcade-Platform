@@ -1,6 +1,7 @@
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
+using static DynamicInputManager;
 
 public class LookAtObjectToShowUI : MonoBehaviour
 {
@@ -115,9 +116,8 @@ public class LookAtObjectToShowUI : MonoBehaviour
         }
 
         isPanelActive = true;
-       
-        DynamicInputManager.isGameMode = false;
-        DynamicInputManager.isOneTapMode = false;
+
+        currentGameInputMode = GameInputMode.None;
     }
     public GameObject FindFirstActiveButton(GameObject parent)
     {

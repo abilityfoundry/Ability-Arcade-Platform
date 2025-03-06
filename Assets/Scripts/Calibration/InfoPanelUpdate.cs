@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using static DynamicInputManager;
+
 public class InfoPanelUpdate : MonoBehaviour
 {
     public BaseButton uIButton;
@@ -20,7 +22,7 @@ public class InfoPanelUpdate : MonoBehaviour
     public void UpdateTitle()
     {
 
-        if (DynamicInputManager.isGameMode)
+        if (currentGameInputMode == GameInputMode.Regular)
         {
             if (!GameManager.currentItem.GetComponent<GameItems>().isSelectable)
             {

@@ -18,7 +18,7 @@ public class Door : GameItems
     {
         SceneTransationManager.Instance.LoadSceneByName("Main Menu");
        
-        DynamicInputManager.isGameMode = false;
+       
       
 
     }

@@ -9,7 +9,7 @@ using Unity.VisualScripting;
 using Unity.WebRTC;
 using UnityEngine;
 //using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
-
+using static DynamicInputManager;
 [Serializable]
 public class Command
 {
@@ -269,9 +269,7 @@ public class TCPServer : MonoBehaviour
     private void HandleGameSwitch(string gameId)
     {
         Debug.Log("Switching to game: " + gameId);
-        // Implement the handling logic for game switch
-        DynamicInputManager.isOneTapMode = false;
-        DynamicInputManager.isGameMode = false;
+       
 
         SceneTransationManager.Instance.LoadSceneByName(gameId);
         CurrentPlaying = gameId;
@@ -344,14 +342,14 @@ public class TCPServer : MonoBehaviour
                 break;
             case "Select":
                 Debug.Log("遥控确认");
-                if (DynamicInputManager.isOneTapMode)
+                if (currentGameInputMode==GameInputMode.OneTap)
                 {
                     return;
                 }
                 DynamicInputManager.instance.SelectButton();
                 break;
             case "Hit":
-                if (DynamicInputManager.isOneTapMode)
+                if (currentGameInputMode == GameInputMode.OneTap)
                 {
                     GameManager.currentButton.GetComponent<MusicButton>().AnimateButtonDown();
                     DynamicInputManager.instance.SelectButton();
@@ -359,7 +357,7 @@ public class TCPServer : MonoBehaviour
                 }
                 break;
             case "Rain":
-                if (DynamicInputManager.isGameMode)
+                if (currentGameInputMode == GameInputMode.Regular)
                 {
 
                     FlowerGameManager.Instance.Cloud.GetComponent<Cloud>().MakeRain();
@@ -367,7 +365,7 @@ public class TCPServer : MonoBehaviour
                 }
                 break;
             case "Start/Pause Cloud":
-                if (DynamicInputManager.isGameMode)
+                if (currentGameInputMode == GameInputMode.Regular)
                 {
 
                     FlowerGameManager.Instance.Cloud.GetComponent<CloudMovement>().SwitchMovement();

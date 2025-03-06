@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using static DynamicInputManager;
 
 public class FlowerGameManager : MonoBehaviour
 {
@@ -34,7 +35,7 @@ public class FlowerGameManager : MonoBehaviour
         gameData = GameManager.instance.gameData;
         GameManager.currentButton = InfoPanel;
         GameManager.currentItem = Cloud;
-        DynamicInputManager.isGameMode = true;
+        currentGameInputMode = GameInputMode.Regular;
         GameManager.instance.SwitchBackgroundMusic(BackgroundMusic, 2f);
         PanelText.UpdateTutorialText();
         currentLevelIndex = gameData.CloudyGardenData.CurrentLevel;
@@ -98,8 +99,8 @@ public class FlowerGameManager : MonoBehaviour
     public void ShowCompletionPanel()
     {
         FinishPanel.SetActive(true);
-       
-        DynamicInputManager.isGameMode = false;
+
+        currentGameInputMode = GameInputMode.None;
         if (GameManager.instance.checkRecenterOverrideInput())
         {
             if (GameManager.RecenterButtonBuffers.Count > 0)
@@ -109,7 +110,7 @@ public class FlowerGameManager : MonoBehaviour
             }
             var levelData = gameData.CloudyGardenData.GetLevelData(currentLevelIndex);
             levelData.SessionRecords.Add(new CloudyGardenSessionRecord(Timer, Attempts, WastedAttempts));
-            GameManager.bufferedGameMode = false;
+            currentGameInputMode = GameInputMode.None;
             canRecordTimer = false;
             LookAtObjectToShowUI.Instance.HideText();
             LookAtObjectToShowUI.Instance.shouldShowPanel = false;
@@ -158,11 +159,11 @@ public class FlowerGameManager : MonoBehaviour
             {
                 GameManager.RecenterButtonBuffers.Clear();
                 GameManager.RecenterButtonBuffers.Add(InfoPanel);
-                GameManager.bufferedGameMode = true;
+                GameManager.bufferedGameInputMode = GameInputMode.Regular;
             }
             else {
                 GameManager.currentButton = InfoPanel;
-                DynamicInputManager.isGameMode = true;
+                currentGameInputMode = GameInputMode.Regular;
             }
             Cloud.GetComponent<CloudMovement>().UpdateCloudMove(); 
             PanelText.UpdateTutorialText();

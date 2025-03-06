@@ -76,7 +76,7 @@ public class BaseButton : MonoBehaviour
 
     private void Update()
     {
-        if (isCharging)
+        if (isCharging&&progressCircle)
         {
           
             if (DynamicInputManager.timePressed < DynamicInputManager.HoldTime)
@@ -115,23 +115,27 @@ public class BaseButton : MonoBehaviour
 
     public void BeginCharge()
     {
-     
-        if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
-        {
-            progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
+        if (progressCircle) {
+            if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
+            {
+                progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
+            }
+            else if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.SettingHoldingTime)
+            {
+                progressCircle.fillAmount = DynamicInputManager.timePressed / 0.5f;
+            }
         }
-        else if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.SettingHoldingTime)
-        {
-            progressCircle.fillAmount = DynamicInputManager.timePressed / 0.5f;
-        }
+      
     }
 
     public void CancelCharge()
     {
-   
-        if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
+        if (progressCircle)
         {
-            progressCircle.fillAmount = 0;
+            if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
+            {
+                progressCircle.fillAmount = 0;
+            }
         }
     }
 

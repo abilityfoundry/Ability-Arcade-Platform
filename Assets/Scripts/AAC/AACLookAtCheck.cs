@@ -105,9 +105,8 @@ public class AACLookAtCheck : MonoBehaviour
 
         }
         
-      
-        DynamicInputManager.isGameMode = false;
-        DynamicInputManager.isOneTapMode = false;
+        
+       
     }
 
     
