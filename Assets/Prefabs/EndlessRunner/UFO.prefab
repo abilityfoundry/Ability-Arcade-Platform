@@ -46,13 +46,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72c0ac797d7694c29ae973dc98c277c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 417761080263594737, guid: 7800b8f6b712bfe49bd663eeb3ebe1e4, type: 3}
   currentState: 0
   spawnSide: 0
   anchor: {fileID: 0}
+  spawnLocalOffset: {x: 0, y: 0, z: 0}
   spawnScaleTime: 0.5
   spawnMoveTime: 1
-  hoverAmplitude: 0.5
-  hoverFrequency: 2
   timeBeforeAttackMin: 5
   timeBeforeAttackMax: 10
   attackSpeed: 12
@@ -60,6 +60,10 @@ MonoBehaviour:
   flyAwayDistance: 30
   rotationSpeed: 60
   damageToPlayer: 10
+  driftRadius: 2
+  driftMoveTime: 1.5
+  explosionClip: {fileID: 8300000, guid: 5ff823f546b52574a931e1d9b44290a6, type: 3}
+  collisionClip: {fileID: 8300000, guid: 2e071f5b8b8467d45a5e6e24c23c6ad4, type: 3}
 --- !u!65 &3288973412659683622
 BoxCollider:
   m_ObjectHideFlags: 0

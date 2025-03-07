@@ -5,7 +5,7 @@ public class UFOController : MonoBehaviour
 {
     public enum UFOState { Spawning, Standby, Attacking, FlyAway }
     public enum SpawnSide { Left, Right }
-
+    public GameObject explosionPrefab;
     public UFOState currentState = UFOState.Spawning;
     public SpawnSide spawnSide;
     public Transform anchor;
@@ -22,7 +22,10 @@ public class UFOController : MonoBehaviour
 
     public float driftRadius = 2f;
     public float driftMoveTime = 1.5f;
+     public AudioClip explosionClip;
+    public AudioClip collisionClip;
 
+    
     float timeBeforeAttack;
     float standbyTimer;
     bool spawning = true;
@@ -141,23 +144,43 @@ public void BeginFlyAwayForced()
     startFlyAwayPos = transform.position;
     flyAwayDir = spawnSide == SpawnSide.Left ? Vector3.left : Vector3.right;
 }
-
+    
     void OnTriggerEnter(Collider o)
     {
         if (o.CompareTag("Player"))
         {
+            PlayCollision();
             CartGameManager.Instance.health -= damageToPlayer;
             Destroy(gameObject);
         }
         else if (o.CompareTag("Bullet"))
         {
+            CartGameManager.Instance.AddScore(500);
+            PlayExplosion();
+            Explode();
             Destroy(o.gameObject);
             Destroy(gameObject);
         }
     }
-
+    void Explode()
+{
+    if (explosionPrefab != null)
+    {
+        Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+    }
+}
     void OnDestroy()
     {
         if (driftTween != null && driftTween.IsActive()) driftTween.Kill();
+    }
+
+    public void PlayExplosion()
+    {
+        CartGameAudio.Instance.PlayClipAtPoint3D(explosionClip, transform.position);
+    }
+
+    public void PlayCollision()
+    {
+        CartGameAudio.Instance.PlayClipAtPoint3D(collisionClip, transform.position);
     }
 }

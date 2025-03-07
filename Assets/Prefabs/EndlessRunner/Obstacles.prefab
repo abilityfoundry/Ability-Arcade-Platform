@@ -118,6 +118,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b19755a8889c4df9aecc04a7b779aee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 417761080263594737, guid: 7800b8f6b712bfe49bd663eeb3ebe1e4, type: 3}
   rockPrefabs:
   - {fileID: 108756, guid: 2d521608fcf07c346b5e2ed4049aa717, type: 3}
   - {fileID: 174596, guid: 41dcf1459594f434a8a9bae6ae03eab0, type: 3}
+  explosionClip: {fileID: 8300000, guid: 5ff823f546b52574a931e1d9b44290a6, type: 3}
+  collisionClip: {fileID: 8300000, guid: 958408b32ccf3714ea02821877b0870c, type: 3}

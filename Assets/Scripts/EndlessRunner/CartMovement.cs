@@ -14,7 +14,7 @@ public class CartMovement : MonoBehaviour
     public float initialAcceleration = 5f;
     public float jumpForce = 8f;
     public GameObject bulletPrefab;
-    public float bulletSpeed = 30f;
+
 
     [Header("Lane Switching Settings")]
     public float laneOffset = 2f;
@@ -22,7 +22,11 @@ public class CartMovement : MonoBehaviour
     
     public bool isTransitioning = false; 
     public float laneTransitionTime = 1f;
-
+    [Header("Shooting Settings")]
+    public AudioClip shootClip;
+    public float shootCooldown = 0.8f;
+    public float bulletSpeed = 30f;
+    private float nextShootTime = 0f;
     [Header("Gravity Settings")]
     public float extraGravity = 2f;
 
@@ -106,41 +110,40 @@ public class CartMovement : MonoBehaviour
         transform.position = new Vector3(targetX, transform.position.y, transform.position.z);
         isTransitioning = false;
     }
-public void Shoot()
-{
-    if (bulletPrefab == null)
+ public void Shoot()
     {
-        Debug.LogError("Bullet Prefab is not assigned!");
-        return;
-    }
-    
-    Camera mainCamera = Camera.main;
-    if (mainCamera == null)
-    {
-        Debug.LogError("Main Camera not found!");
-        return;
-    }
+       
+        if (Time.time < nextShootTime) return;
 
-    Vector3 shootPosition = transform.position;
-    Vector3 shootDirection = mainCamera.transform.forward.normalized;
+        if (bulletPrefab == null)
+        {
+            Debug.LogError("Bullet Prefab is not assigned!");
+            return;
+        }
 
-    CartMovement cart = FindAnyObjectByType<CartMovement>();
-    Vector3 cartVelocity = Vector3.zero;
-    if (cart != null)
-    {
-        cartVelocity = cart.transform.forward * 10f;
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null)
+        {
+            Debug.LogError("Main Camera not found!");
+            return;
+        }
+
+      
+        Vector3 shootPosition = transform.position;
+        Vector3 shootDirection = mainCamera.transform.forward.normalized;
+        Vector3 cartVelocity = transform.forward * 10f;
+        Vector3 finalVelocity = cartVelocity + (shootDirection * bulletSpeed);
+        CartGameAudio.Instance.PlayClipAtPoint3D(shootClip, shootPosition);
+        GameObject bullet = Instantiate(bulletPrefab, shootPosition, Quaternion.identity);
+        Rigidbody rb = bullet.GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.velocity = finalVelocity;
+        }
+
+        
+        nextShootTime = Time.time + shootCooldown;
     }
-
-    Vector3 finalVelocity = cartVelocity + (shootDirection * bulletSpeed);
-
-    GameObject bullet = Instantiate(bulletPrefab, shootPosition, Quaternion.identity);
-    
-    Rigidbody rb = bullet.GetComponent<Rigidbody>();
-    if (rb != null)
-    {
-        rb.velocity = finalVelocity;
-    }
-}
 
 
 
