@@ -84,9 +84,6 @@ public class SceneObjectsManager : MonoBehaviour
     }
     public void ARSwitcher()
     {
-        
-        
-
         if (GameManager.isARMode)
         {
             SwitchToVR();

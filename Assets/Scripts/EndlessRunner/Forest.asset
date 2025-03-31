@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87ddbc472ce184fde9ec78ce0b113bb2, type: 3}
+  m_Name: Forest
+  m_EditorClassIdentifier: 
+  styleName: Forest
+  GroundPrefab: {fileID: 6007153030506904477, guid: 3ee7f26d976b24ba5b709419bf5d65af, type: 3}
+  tunnelPrefab: {fileID: 311186423334634344, guid: feecd7794522a48ceaf42e790a3b1c51, type: 3}
+  endTunnelPrefab: {fileID: 311186423334634344, guid: 2fefedccf84f545a890c053987e592f3, type: 3}
+  tunnelTilePrefab: {fileID: 6007153030506904477, guid: 9979740efbe3a42f49683f96a5a359d7, type: 3}
+  coinPrefab: {fileID: 5760473159794217476, guid: 525a2540b45ca4d76805fe85d2ac522e, type: 3}
+  obstaclePrefabs:
+  - {fileID: 7110978545652386442, guid: 4f799c4bed0cc4683893532c65ac460d, type: 3}
+  - {fileID: 7110978545652386442, guid: c83fc8386cb6d47818e59c678c115563, type: 3}
+  - {fileID: 7110978545652386442, guid: e83f2f8843cb54a06b0cc2d82f1b2958, type: 3}
+  skyboxMaterial: {fileID: 2100000, guid: 0cd0203ab60f88f4db947a87b4f57cbd, type: 2}
+  backgroundObject: {fileID: 0}
+  musicClip: {fileID: 8300000, guid: 979e1fcf4c65244cb988472657836db3, type: 3}
+  groundPlaneObject: {fileID: 1113261619857725674, guid: c32af5d0c0f674af392cece1f2999c2f, type: 3}
+  bulletPrefab: {fileID: 4694763403386455231, guid: 612395c0123284e24b7cc5c25673bc46, type: 3}

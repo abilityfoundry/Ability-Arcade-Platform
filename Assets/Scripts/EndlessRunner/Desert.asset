@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87ddbc472ce184fde9ec78ce0b113bb2, type: 3}
+  m_Name: Desert
+  m_EditorClassIdentifier: 
+  styleName: Desert
+  GroundPrefab: {fileID: 6007153030506904477, guid: 1e712ff12af454709a2f394b62a7d72e, type: 3}
+  tunnelPrefab: {fileID: 311186423334634344, guid: feecd7794522a48ceaf42e790a3b1c51, type: 3}
+  endTunnelPrefab: {fileID: 311186423334634344, guid: 2fefedccf84f545a890c053987e592f3, type: 3}
+  tunnelTilePrefab: {fileID: 6007153030506904477, guid: 9979740efbe3a42f49683f96a5a359d7, type: 3}
+  coinPrefab: {fileID: 5760473159794217476, guid: c7056ce0be3084ff9bc4bbb108a62606, type: 3}
+  obstaclePrefabs:
+  - {fileID: 7110978545652386442, guid: 4f799c4bed0cc4683893532c65ac460d, type: 3}
+  - {fileID: 7110978545652386442, guid: c83fc8386cb6d47818e59c678c115563, type: 3}
+  - {fileID: 7110978545652386442, guid: e83f2f8843cb54a06b0cc2d82f1b2958, type: 3}
+  skyboxMaterial: {fileID: 2100000, guid: 44d0573bf6d91e447b62f3aff840f2ae, type: 2}
+  backgroundObject: {fileID: 0}
+  musicClip: {fileID: 8300000, guid: 35af7b936b39b400d9feabe8e0faba37, type: 3}
+  groundPlaneObject: {fileID: 1113261619857725674, guid: b824d1e94823d46739831afa50519945, type: 3}

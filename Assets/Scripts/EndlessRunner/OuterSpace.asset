@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87ddbc472ce184fde9ec78ce0b113bb2, type: 3}
+  m_Name: OuterSpace
+  m_EditorClassIdentifier: 
+  styleName: OuterSpace
+  GroundPrefab: {fileID: 6007153030506904477, guid: cb68ffdeb00ed4a078067f2d50110cef, type: 3}
+  tunnelPrefab: {fileID: 311186423334634344, guid: feecd7794522a48ceaf42e790a3b1c51, type: 3}
+  endTunnelPrefab: {fileID: 311186423334634344, guid: 2fefedccf84f545a890c053987e592f3, type: 3}
+  tunnelTilePrefab: {fileID: 6007153030506904477, guid: 9979740efbe3a42f49683f96a5a359d7, type: 3}
+  coinPrefab: {fileID: 5760473159794217476, guid: 451f5fa13817d4da3bcd4a651c35abc3, type: 3}
+  obstaclePrefabs:
+  - {fileID: 7110978545652386442, guid: 4f799c4bed0cc4683893532c65ac460d, type: 3}
+  - {fileID: 7110978545652386442, guid: c83fc8386cb6d47818e59c678c115563, type: 3}
+  - {fileID: 7110978545652386442, guid: e83f2f8843cb54a06b0cc2d82f1b2958, type: 3}
+  skyboxMaterial: {fileID: 2100000, guid: 23916da3af1104b4abeb3b9be53334b1, type: 2}
+  backgroundObject: {fileID: 0}
+  musicClip: {fileID: 8300000, guid: d994481c715fe4db8aafbe538711e435, type: 3}
+  groundPlaneObject: {fileID: 466630141236394569, guid: 9b1dfd37dd5d04ed78c50bccb0891c0c, type: 3}

@@ -316,7 +316,11 @@ public class UIButton : BaseButton
         SceneTransationManager.Instance.LoadSceneByName(scene);
     }
 
+    public void ARVRSwitch(){
 
+        SceneTransationManager.Instance.GoARSwitchFade();
+
+    }
     public void QuitGame() {
 
         if (Application.platform == RuntimePlatform.Android)

@@ -1208,18 +1208,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5821441165877581746, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 2047449722}
-    - target: {fileID: 5821441165877581746, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: GoARSwitchFade
-      objectReference: {fileID: 0}
-    - target: {fileID: 5821441165877581746, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: SceneTransationManager, Assembly-CSharp
-      objectReference: {fileID: 0}
     - target: {fileID: 6398238990960102133, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_AutoFocus
       value: 0
