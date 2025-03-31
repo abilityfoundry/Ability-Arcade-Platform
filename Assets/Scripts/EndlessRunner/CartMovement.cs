@@ -127,8 +127,10 @@ public class CartMovement : MonoBehaviour
             Debug.LogError("Main Camera not found!");
             return;
         }
-
-      
+        if(StyleManager.Instance.GetCurrentStyle().bulletPrefab!=null){
+            bulletPrefab=StyleManager.Instance.GetCurrentStyle().bulletPrefab;
+        }
+   
         Vector3 shootPosition = transform.position;
         Vector3 shootDirection = mainCamera.transform.forward.normalized;
         Vector3 cartVelocity = transform.forward * 10f;
@@ -147,9 +149,6 @@ public class CartMovement : MonoBehaviour
 
 
 
-    /// <summary>
-    /// Makes the cart jump if it is grounded.
-    /// </summary>
     public void Jump()
     {
         if (rb != null && Mathf.Abs(rb.velocity.y) < 0.01f)

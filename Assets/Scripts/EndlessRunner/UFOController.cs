@@ -74,7 +74,7 @@ public class UFOController : MonoBehaviour
                 HandleStandby();
                 break;
             case UFOState.Attacking:
-                HandleAttack();
+               // HandleAttack();
                 break;
             case UFOState.FlyAway:
                 HandleFlyAway();

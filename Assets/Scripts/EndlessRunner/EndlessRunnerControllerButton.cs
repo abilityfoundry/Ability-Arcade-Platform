@@ -19,11 +19,13 @@ public class EndlessRunnerControllerButton : BaseButton
     public void FirstAction()
     {
         FirstActionMechanic?.Invoke();
+        Debug.Log("First action performed.");
     }
 
     public void SecondAction()
     {
         SecondActionMechanic?.Invoke();
+        Debug.Log("Second action performed.");
     }
 
     // Default first action: Jump.

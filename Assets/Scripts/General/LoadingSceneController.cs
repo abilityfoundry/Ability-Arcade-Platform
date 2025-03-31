@@ -11,7 +11,14 @@ public class LoadingSceneController : MonoBehaviour
     public List<string> MainMenuScenes;
     void Start()
     {
-        StartCoroutine(LoadSceneWithProgress());
+            if (!SceneTransationManager.Instance)
+            {
+                StartCoroutine(StartGame());
+            }
+            else
+            {
+                StartCoroutine(LoadSceneWithProgress());
+            }
     }
 
     IEnumerator LoadSceneWithProgress()
@@ -48,4 +55,21 @@ public class LoadingSceneController : MonoBehaviour
         }
 
     }
+    IEnumerator StartGame(){
+        AsyncOperation operation = SceneManager.LoadSceneAsync("Calibration");
+        operation.allowSceneActivation = false;
+        while (!operation.isDone)
+        {
+            float progress = Mathf.Clamp01(operation.progress / 0.9f);
+            
+            if (operation.progress >= 0.9f)
+            {
+                operation.allowSceneActivation = true;
+            }
+            yield return null;
+        }
+
+
+    }
+
 }
