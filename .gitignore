@@ -113,3 +113,10 @@ Assets/All Assets/Versatile Studio Assets/Demo City By Versatile Studio/Scenes/d
 Assets/Images/vignaioli_night_8k.hdr
 Assets/Images/vignaioli_night_8k.hdr.meta
 ProjectSettings/ProjectSettings.asset
+# Ignore crash dumps, screenshots, dev settings
+*.blob
+*.mem.*
+*.png
+.DS_Store
+.vscode/
+

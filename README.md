@@ -55,7 +55,15 @@ gh repo clone abilityfoundry/VR-Rehabilitation
 ```
 
 Open the project in Unity and load the `MainScene` to begin development or testing.
+### 🔐 Android Keystore
 
+This project does **not** include a keystore file.
+
+To build for Android, you'll need to generate your own keystore:
+
+```bash
+keytool -genkey -v -keystore your-key.keystore -alias your-alias \
+-keyalg RSA -keysize 2048 -validity 10000
 ## 🤝 Contributing
 
 We believe inclusive technology should be open and collaborative. If you have ideas, improvements, or accessibility expertise to share — we’d love to hear from you.
