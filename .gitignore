@@ -1,3 +1,38 @@
+############################################
+# 🔐 Firebase & Secrets – ADDED BY Xogo
+############################################
+
+# Firebase configuration files
+google-services.json
+GoogleService-Info.plist
+serviceAccountKey.json
+firebase-debug.log
+
+# Environment variables (local secrets)
+.env
+.env.*
+*.env
+
+# Node/yarn lockfiles (if using Firebase CLI)
+package-lock.json
+yarn.lock
+
+# Prevent accidental logs / backups
+*.log
+*.bak
+*.old
+*.swp
+
+# Optional: prevent user-uploaded assets from being committed
+# Uncomment if needed:
+# Assets/UserUploads/
+# Assets/StreamingAssets/UserContent/
+
+############################################
+# 🔽 Existing Unity .gitignore continues here
+############################################
+
+
 # This .gitignore file should be placed at the root of your Unity project directory
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
