@@ -60,7 +60,7 @@ public void ForceAllFlyAway()
 {
     if (leftUFO != null)
     {
-        // 不管它是 Standby 还是 Attacking，都一起 FlyAway
+       
         leftUFO.BeginFlyAwayForced();
     }
     if (rightUFO != null)

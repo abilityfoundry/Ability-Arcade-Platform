@@ -104,6 +104,7 @@ public class GroundTile : MonoBehaviour
                 if (other.CompareTag("Player"))
                 {
                 UFOManager.Instance.ForceAllFlyAway();
+                EagleManager.Instance.ForceFlyAway();
                 StyleManager.Instance.ApplyNextStyle();                
                 EndTunnelController endTunnelController = FindObjectOfType<EndTunnelController>();
                 if (endTunnelController != null){
@@ -111,15 +112,15 @@ public class GroundTile : MonoBehaviour
                 }
                 }
             }
-           if(CartGameManager.Instance.currentCartMovementMode==CartGameManager.CartMovementMode.SingleLane)
+           if(CartGameManager.Instance.currentCartMovementMode==CartGameManager.CartMovementMode.SingleLane&&!isTunnelTile)
            {
             switch (StyleManager.Instance.GetCurrentStyleName())
             {
                 case "OuterSpace":
                     UFOManager.Instance.TrySpawnUFO();
                     break;
-                case "Style2":
-                  
+                case "Forest":
+                    EagleManager.Instance.TrySpawnEagle();  
                     break;
                 default:
                    
