@@ -64,16 +64,11 @@ To build for Android, you'll need to generate your own keystore:
 ```bash
 keytool -genkey -v -keystore your-key.keystore -alias your-alias \
 -keyalg RSA -keysize 2048 -validity 10000
-## 🤝 Contributing
+```
+
+### 🤝 Contributing
 
 We believe inclusive technology should be open and collaborative. If you have ideas, improvements, or accessibility expertise to share — we’d love to hear from you.
-
-Please see our [CONTRIBUTING.md](CONTRIBUTING.md) (coming soon) for guidelines.
-
-## 🛡️ License
-
-Xogo VR is released under the **MIT License**.  
-We encourage adaptation and customization — especially by educators, clinicians, and accessibility advocates.
 
 ## 🙌 Acknowledgments
 
