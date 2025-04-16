@@ -92,6 +92,7 @@ public class GroundTile : MonoBehaviour
                 if (CartGameManager.Instance.currentCartMovementMode == CartGameManager.CartMovementMode.DualLane)
                     {
                         UFOManager.Instance.ForceAllFlyAway();
+                        EagleManager.Instance.ForceFlyAway();
                     }
 
             }

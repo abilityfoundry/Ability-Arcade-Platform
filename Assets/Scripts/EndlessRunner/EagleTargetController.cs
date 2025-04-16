@@ -6,153 +6,177 @@ public class EagleTargetController : MonoBehaviour
     public enum EagleState { Appearing, Hovering, FlyAway }
     public EagleState currentState = EagleState.Appearing;
 
-    public Transform hoverPoint;       
+    [Header("Anchor & Spawn")]
+    public Transform hoverPoint;
     public float appearScaleTime = 0.5f;
-    public float hoverDuration = 10f;
-    public float flyAwaySpeed = 10f;
-    public int scoreOnHit = 300;
 
-    public float driftRadius = 0f;
+    [Header("Hover Behaviour")]
+    public float hoverDuration = 15f;
+    public float driftRadius = 1f;
     public float driftMoveTime = 1.5f;
 
+    [Header("Fly‑away Behaviour")]
+    public float flyAwaySpeed = 10f;
+    public float flyAwayDestroyHeight = 100f;
+
+    [Header("Scoring")]
+    public int scoreOnHit = 300;
+    public Transform targetCenter;
+    public Transform targetRadius;
+
+    [Header("FX")]
     public GameObject hitEffect;
     public AudioClip hitSound;
 
-    float hoverTimer = 0f;
-    bool isHit = false;
+    float hoverTimer;
+    bool isHit;
     Tween driftTween;
-    public Transform targetCenter; 
-    private void Start()
+    Vector3 driftOffset;
+    float baseX, baseY;
+
+    void Start()
     {
-      
-        transform.position = hoverPoint.position;
+        if (!hoverPoint)
+        {
+            Debug.LogError("EagleTargetController: hoverPoint not assigned.");
+            enabled = false;
+            return;
+        }
+
+        baseX = hoverPoint.position.x;
+        baseY = hoverPoint.position.y;
+
+        transform.position = new Vector3(baseX, baseY, hoverPoint.position.z);
         transform.localScale = Vector3.zero;
 
-        transform.DOScale(new Vector3(30,30,30), appearScaleTime).SetEase(Ease.OutBack).OnComplete(() =>
-        {
-            currentState = EagleState.Hovering;
-            hoverTimer = 0f;
-            BeginDrift();
-        });
+        transform.DOScale(Vector3.one * 300f, appearScaleTime)
+                 .SetEase(Ease.OutBack)
+                 .OnUpdate(FollowHoverPoint)
+                 .OnComplete(() =>
+                 {
+                     currentState = EagleState.Hovering;
+                     hoverTimer = 0f;
+                     BeginDrift();
+                 });
     }
 
-    private void Update()
+    void Update()
     {
         switch (currentState)
         {
+            case EagleState.Appearing:
             case EagleState.Hovering:
-                hoverTimer += Time.deltaTime;
-                if (hoverTimer >= hoverDuration && !isHit)
-                {
-                    BeginFlyAway();
-                }
+                FollowHoverPoint();
                 break;
+
             case EagleState.FlyAway:
                 transform.position += Vector3.up * flyAwaySpeed * Time.deltaTime;
-                if (transform.position.y > 100f) Destroy(gameObject);
+                if (transform.position.y > flyAwayDestroyHeight)
+                    Destroy(gameObject);
                 break;
         }
-    }
-
-    void BeginDrift()
-    {
-        if (driftTween != null && driftTween.IsActive()) driftTween.Kill();
-        driftTween = StartDriftLoop();
-    }
-
-    Tween StartDriftLoop()
-    {
-        Vector2 offset2D = Random.insideUnitCircle * driftRadius;
-        Vector3 target = hoverPoint.position + new Vector3(offset2D.x, 0, offset2D.y);
-
-        return transform.DOMove(target, driftMoveTime)
-            .SetEase(Ease.InOutSine)
-            .OnComplete(() =>
-            {
-                if (currentState == EagleState.Hovering)
-                    driftTween = StartDriftLoop();
-            });
-    }
- 
-
-public void CalculateScoreFromHit(Vector3 hitPoint)
-{
-    float distance = Vector3.Distance(hitPoint, targetCenter.position);
-
-    float maxDistance = 1.5f;
-    float normalized = Mathf.Clamp01(1f - (distance / maxDistance));
-
-    int score = Mathf.RoundToInt(Mathf.Lerp(100, 300, normalized)); 
-
-    CartGameManager.Instance.AddScore(score);
-    Debug.Log($"Hit Distance: {distance:F2},Score: {score}");
-
-   
-    HitByArrow(); 
-}
-    public void HitByArrow()
-    {
-        if (isHit) return;
-        isHit = true;
-        currentState = EagleState.FlyAway;
-
-        if (driftTween != null && driftTween.IsActive()) driftTween.Kill();
-
-        if (hitEffect != null)
-            Instantiate(hitEffect, transform.position, Quaternion.identity);
-
-        if (hitSound != null)
-            CartGameAudio.Instance.PlayClipAtPoint3D(hitSound, transform.position);
-
-        CartGameManager.Instance.AddScore(scoreOnHit);
-    }
-
-    public void BeginFlyAway()
-    {
-        currentState = EagleState.FlyAway;
-        if (driftTween != null && driftTween.IsActive()) driftTween.Kill();
-        transform.DOKill(); 
     }
 
     void OnDestroy()
     {
         if (driftTween != null && driftTween.IsActive()) driftTween.Kill();
+        transform.DOKill();
     }
 
-   public void HandleHitWithArrow(Collider arrowCollider)
+    // ─────────────── Drifting ───────────────
+    void BeginDrift()
+    {
+        if (driftTween != null && driftTween.IsActive()) driftTween.Kill();
+        StartDriftLoop();
+    }
+
+    void StartDriftLoop()
+    {
+        Vector2 rnd = Random.insideUnitCircle * driftRadius;
+        Vector3 target = new Vector3(rnd.x, 0f, rnd.y);
+
+        driftTween = DOTween.To(() => driftOffset,
+                                x => { driftOffset = x; FollowHoverPoint(); },
+                                target,
+                                driftMoveTime)
+                            .SetEase(Ease.InOutSine)
+                            .OnComplete(() => { if (currentState == EagleState.Hovering) StartDriftLoop(); });
+    }
+
+    void FollowHoverPoint()
+    {
+        if (!hoverPoint) return;
+        float z = hoverPoint.position.z;
+        transform.position = new Vector3(baseX, baseY, z) + driftOffset;
+    }
+
+    // ─────────────── Hit / Scoring ───────────────
+    float GetMaxScoreRadius()
+    {
+        if (targetCenter && targetRadius)
+            return Vector3.Distance(targetCenter.position, targetRadius.position);
+        return 1.5f; // fallback
+    }
+
+    public void HandleHitWithArrow(Collider arrow)
 {
     if (isHit) return;
     isHit = true;
     currentState = EagleState.FlyAway;
 
-   
-    Rigidbody rb = arrowCollider.GetComponent<Rigidbody>();
+    Rigidbody rb = arrow.GetComponent<Rigidbody>();
     if (rb) rb.isKinematic = true;
 
-    
-    arrowCollider.transform.SetParent(targetCenter); 
-    arrowCollider.transform.position = arrowCollider.transform.position; 
-    arrowCollider.transform.rotation = arrowCollider.transform.rotation;
+    arrow.transform.SetParent(targetCenter);
+    arrow.transform.position = arrow.transform.position;
+    arrow.transform.rotation = arrow.transform.rotation;
 
-    
-    float distance = Vector3.Distance(arrowCollider.transform.position, targetCenter.position);
-    float maxDistance = 1.5f;
-    float normalized = Mathf.Clamp01(1f - (distance / maxDistance));
-    int score = Mathf.RoundToInt(Mathf.Lerp(100, 300, normalized));
+    float dist = Vector3.Distance(arrow.transform.position, targetCenter.position);
+    float radius = GetMaxScoreRadius();
+    float ratio = dist / radius;
+
+    int score = 0;
+
+    if (ratio <= 0.1f)
+        score = 1000;
+    else if (ratio <= 0.3f)
+        score = 800;
+    else if (ratio <= 0.6f)
+        score = 600;
+    else if (ratio <= 1.0f)
+        score = 300;
+    else
+        score = 0; 
 
     CartGameManager.Instance.AddScore(score);
-    Debug.Log($"🎯 命中距離 {distance:F2}，得分：{score}");
+    Debug.Log($"Hit/Radius: {ratio:F2}, Score: {score}");
+    FloatingTextManager.Instance.ShowFloatingText("+" + score, arrow.transform.position, Color.yellow, 50f, 1.8f, 10f);
 
-    if (hitEffect != null)
-        Instantiate(hitEffect, arrowCollider.transform.position, Quaternion.identity);
+    if (hitEffect) Instantiate(hitEffect, arrow.transform.position, Quaternion.identity);
+    if (hitSound) CartGameAudio.Instance.PlayClipAtPoint3D(hitSound, arrow.transform.position);
 
-    if (hitSound != null)
-        CartGameAudio.Instance.PlayClipAtPoint3D(hitSound, arrowCollider.transform.position);
-
-   
-    DOVirtual.DelayedCall(1.5f, () =>
-    {
-        BeginFlyAway();
-    });
+    DOVirtual.DelayedCall(1.5f, BeginFlyAway);
 }
+
+
+    // ─────────────── State ───────────────
+    public void BeginFlyAway()
+    {
+        if (currentState == EagleState.FlyAway) return;
+        currentState = EagleState.FlyAway;
+
+        if (driftTween != null && driftTween.IsActive()) driftTween.Kill();
+        transform.DOKill();
+    }
+
+    // ─────────────── Debug ───────────────
+    void OnDrawGizmosSelected()
+    {
+        if (targetCenter != null && targetRadius != null)
+        {
+            Gizmos.color = Color.yellow;
+            float r = Vector3.Distance(targetCenter.position, targetRadius.position);
+            Gizmos.DrawWireSphere(targetCenter.position, r);
+        }
+    }
 }

@@ -48,6 +48,7 @@ public class Coin : MonoBehaviour
 
             if (healthValue > 0)
                 CartGameManager.Instance.health = Mathf.Min(100, CartGameManager.Instance.health + healthValue);
+            FloatingTextManager.Instance.ShowFloatingText("+"+coinValue, transform.position, Color.yellow, 1.2f, 1.5f);
 
             Destroy(gameObject); 
         }

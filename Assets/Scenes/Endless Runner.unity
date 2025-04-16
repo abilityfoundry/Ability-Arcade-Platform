@@ -238,7 +238,7 @@ Transform:
   m_GameObject: {fileID: 41531869}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 13.268966, z: 12.004226}
+  m_LocalPosition: {x: 0, y: 5, z: 10}
   m_LocalScale: {x: 1.0119, y: 2.8231843, z: 0.48016903}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1802,6 +1802,52 @@ RectTransform:
   m_AnchoredPosition: {x: 3.75, y: 0}
   m_SizeDelta: {x: 104.3, y: 35}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &730386275
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 730386277}
+  - component: {fileID: 730386276}
+  m_Layer: 0
+  m_Name: FloatingTextManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &730386276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 730386275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9ebeaddf89a64b619fa264c0160f7c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 358941708}
+  floatingTextPrefab: {fileID: 5578731487849085007, guid: f961b89c4a3804c02b413a046bba3250, type: 3}
+--- !u!4 &730386277
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 730386275}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.23665318, y: 1.626959, z: 2.6731625}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &808027513
 GameObject:
   m_ObjectHideFlags: 0
@@ -3723,3 +3769,4 @@ SceneRoots:
   - {fileID: 8771547348836526}
   - {fileID: 358941708}
   - {fileID: 244657305}
+  - {fileID: 730386277}
