@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 public class UIButton : BaseButton
 {
-    public Animator GameIcon;
+    public GameObject GameIcon;
     public XROrigin xROrigin;
     public Color OptionalHighlightColor,defaultColor;
   
@@ -156,10 +156,7 @@ public class UIButton : BaseButton
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
             transform.DOScale(originalScale * scaleMultiplier, transitionDuration); // Start scale up animation
-            if (GameIcon)
-            {
-                GameIcon.enabled = true;
-            }
+           
         }
     }
 
@@ -169,14 +166,7 @@ public class UIButton : BaseButton
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
             transform.DOScale(originalScale, transitionDuration); // Start scale down animation
-            if (GameIcon)
-            {
-                AnimatorStateInfo stateInfo = GameIcon.GetCurrentAnimatorStateInfo(0);
-                string currentClipName = stateInfo.IsName("YourAnimationName") ? "YourAnimationName" : "";
-                GameIcon.Play(currentClipName, 0, 0.0f);
-                GameIcon.Update(0.0f);
-                GameIcon.enabled = false;
-            }
+           
         }
     }
 
@@ -282,18 +272,19 @@ public class UIButton : BaseButton
 
     // Navigate to the next panel
     public void NextPanelButton()
-    {
-        GameManager.CurrentPanel.GoInvisible();
-        GameManager.CurrentPanel.GoUp();
-        GameManager.CurrentPanel.nextContainer.SetPositionDown(GameManager.CurrentPanel.GetRectTransform());
-        GameManager.CurrentPanel.nextContainer.gameObject.SetActive(true);
-        GameManager.CurrentPanel.nextContainer.GoVisible();
-        GameManager.CurrentPanel.nextContainer.GoUp();
+{
+    
+    UIContainer cur  = GameManager.CurrentPanel;
+    UIContainer next = cur.nextContainer;
+    if (next == null) return;           
+    cur.GoInvisibleAndShowNext(next);
+    GameManager.CurrentPanel = next;
+    LastButton = next.transform.GetChild(next.transform.childCount - 1).gameObject;
+    NextButton.GetComponent<BaseButton>().NextButton =
+        next.transform.GetChild(0).gameObject; 
+    GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
+}
 
-        GameManager.CurrentPanel = GameManager.CurrentPanel.nextContainer;
-        NextButton = GameManager.CurrentPanel.transform.GetChild(0).gameObject;
-        LastButton.GetComponent<BaseButton>().LastButton = GameManager.CurrentPanel.transform.GetChild(GameManager.CurrentPanel.transform.childCount - 1).gameObject;
-    }
 
     // Placeholder for contrast switch
     public void ContrastSwitch()

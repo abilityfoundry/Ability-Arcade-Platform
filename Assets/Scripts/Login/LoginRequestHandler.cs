@@ -38,7 +38,9 @@ public class LoginRequestHandler : MonoBehaviour
         }
         else
         {
-            Destroy(this.gameObject);
+            Destroy(Instance);
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
         }
     }
     void Start()

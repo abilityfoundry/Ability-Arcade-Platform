@@ -40,7 +40,9 @@ public class AccountManager : MonoBehaviour
         }
         else
         {
-            Destroy(this);
+            Destroy(instance);
+            instance = this;
+            DontDestroyOnLoad(this);
         }
         LoadAccounts();
         if (auth.CurrentUser != null)

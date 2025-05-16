@@ -60,8 +60,8 @@ public class TCPServer : MonoBehaviour
     {
         if (Instance != null)
         {
-            Destroy(gameObject);
-            return;
+            Destroy(Instance );
+            
         }
         Instance = this;
         DontDestroyOnLoad(gameObject);

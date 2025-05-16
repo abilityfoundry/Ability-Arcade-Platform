@@ -105,16 +105,19 @@ public class UIContainer : MonoBehaviour
         rectTransform.anchoredPosition = targetPosition;
     }
 
-    // Make the UI container invisible
+    
     public void GoInvisibleAndShowNext(UIContainer nextContainer)
     {
+        nextContainer.alpha = 0f;
+        nextContainer.UpdateAlphas();   
         nextContainer.gameObject.SetActive(true);
         StartCoroutine(FadeToAlpha(0f, () =>
         {
-            gameObject.SetActive(false); // 完全透明后禁用当前面板
+           
+            gameObject.SetActive(false); 
             if (nextContainer != null)
             {
-               nextContainer.GoVisible(); // 显示下一个面板
+               nextContainer.GoVisible(); 
             }
         }));
     }
@@ -125,8 +128,8 @@ public class UIContainer : MonoBehaviour
     public void GoVisible()
     {
         alpha = 0f;
-         // 确保面板在显示时是激活状态
-        StartCoroutine(FadeToAlpha(1f)); // 开始淡入
+        UpdateAlphas();   
+        StartCoroutine(FadeToAlpha(1f)); 
     }
 
 

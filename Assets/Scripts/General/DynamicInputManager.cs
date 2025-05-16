@@ -95,7 +95,21 @@ public class DynamicInputManager : MonoBehaviour
     private IDisposable onAnyButtonPressSubscription;
 
     #region Unity Lifecycle
-
+    public void ApplyCalibrationRefs(
+        XROrigin xr,
+        Animator frog,
+        DynamicButtonIcon confirm,
+        DynamicButtonIcon t1,
+        DynamicButtonIcon t2,
+        DynamicButtonIcon t3)
+{
+    xROrigin             = xr;
+    FrogAnimator         = frog;
+    ConfirmOneButtonText = confirm;
+    tutorialText1        = t1;
+    tutorialText2        = t2;
+    tutorialText3        = t3;
+}
     private void Awake()
     {
         controls = new PlayerControls();
@@ -111,7 +125,8 @@ public class DynamicInputManager : MonoBehaviour
         }
         else if (instance != this)
         {
-            Destroy(this.gameObject);
+           Destroy(gameObject);
+
         }
     }
 
@@ -463,6 +478,10 @@ public class DynamicInputManager : MonoBehaviour
                     isDoubleClick = true;
                     isOneClick = false;
                 }
+                else if (currentGameInputMode == GameInputMode.MultiReact)
+                {
+                    GameManager.currentButton.GetComponent<EndlessRunnerControllerButton>().FirstAction();
+                }
                 break;
             case InputMode.SingleButtonLite:
                 if (isDoubleClick)
@@ -475,11 +494,23 @@ public class DynamicInputManager : MonoBehaviour
                     isDoubleClick = true;
                     isOneClick = false;
                 }
+                else if (currentGameInputMode == GameInputMode.MultiReact)
+                {
+                    GameManager.currentButton.GetComponent<EndlessRunnerControllerButton>().FirstAction();
+                }
                 break;
             case InputMode.DualButtonHolding:
+                 if (currentGameInputMode == GameInputMode.MultiReact)
+                    {
+                        GameManager.currentButton.GetComponent<EndlessRunnerControllerButton>().FirstAction();
+                    }
                 isSecondaryOneClick = false;
                 break;
             case InputMode.DualButtonLite:
+             if (currentGameInputMode == GameInputMode.MultiReact)
+                    {
+                        GameManager.currentButton.GetComponent<EndlessRunnerControllerButton>().FirstAction();
+                    }
                 isSecondaryOneClick = false;
                 break;
         }
@@ -507,7 +538,7 @@ public class DynamicInputManager : MonoBehaviour
                     SelectButton();
                     if (currentGameInputMode == GameInputMode.MultiReact)
                     {
-                        GameManager.currentButton.GetComponent<EndlessRunnerControllerButton>().SecondAction();
+                       
                         isDoubleClick = false;
                         isOneClick = false;
                         timePressed = 0;
@@ -523,23 +554,16 @@ public class DynamicInputManager : MonoBehaviour
                     isDoubleClick = false;
                     isOneClick = false;
                 }   
-                else if (currentGameInputMode == GameInputMode.MultiReact)
-                {
-                    GameManager.currentButton.GetComponent<EndlessRunnerControllerButton>().FirstAction();
-                }
+                
                 break;
             case InputMode.SingleButtonLite:
                 
                 if (isDoubleClick& !isTutorialMove)
-                {             
+                {
                   SelectButton();
                   isDoubleClick = false;
                   isOneClick = false;
-                    if (currentGameInputMode == GameInputMode.MultiReact)
-                    {
-                        GameManager.currentButton.GetComponent<EndlessRunnerControllerButton>().SecondAction();
-                        return;
-                    }
+                  
                 }
                
                 break;
@@ -557,18 +581,12 @@ public class DynamicInputManager : MonoBehaviour
                     MoveNext();
                     isOneClick = false;
                     isSecondaryOneClick = false;
-                    if (currentGameInputMode == GameInputMode.MultiReact)
-                    {
-                        GameManager.currentButton.GetComponent<EndlessRunnerControllerButton>().FirstAction();
-                    }
+                   
                 }
                 
                 break;
             case InputMode.DualButtonLite:
-                if (currentGameInputMode == GameInputMode.MultiReact)
-                {
-                    GameManager.currentButton.GetComponent<EndlessRunnerControllerButton>().FirstAction();
-                }
+               
                 MoveNext();
                 isOneClick = false;
                 isSecondaryOneClick = false;
@@ -901,6 +919,17 @@ public class DynamicInputManager : MonoBehaviour
         controls.DynamicControls.SecondaryAction.Disable();
         primaryButtonPath = "";
         secondaryButtonPath = "";
+        primaryDevice = "";
+        secondaryDevice = "";
+        rawPrimaryButtonPath = "";
+        rawSecondaryButtonPath = "";
+        isPrimaryPressed = false;
+        isSecondaryPressed = false;
+        isOneClick = false;
+        isDoubleClick = false;
+        isSecondaryOneClick = false;
+        timePressed = 0;
+        timeReleased = 0;
         HoldTime = 0;
         tapDuration = 0;
         firstTapRegistered = false;

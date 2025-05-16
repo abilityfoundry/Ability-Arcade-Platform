@@ -598,8 +598,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   availableStyles:
   - {fileID: 11400000, guid: 86709424df0494c6b806a41b201e34d6, type: 2}
-  - {fileID: 11400000, guid: f6c360c648395484c9dad57a88d8d61e, type: 2}
-  - {fileID: 11400000, guid: ee4383c9fed8347e0ae1891f327ed8d9, type: 2}
+  - {fileID: 11400000, guid: f6453d06516d9455b9c1c8db13c2fb00, type: 2}
   isUsingNextStyle: 0
   groundPlane: {fileID: 0}
 --- !u!114 &244657311
@@ -1831,7 +1830,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9ebeaddf89a64b619fa264c0160f7c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  player: {fileID: 358941708}
   floatingTextPrefab: {fileID: 5578731487849085007, guid: f961b89c4a3804c02b413a046bba3250, type: 3}
 --- !u!4 &730386277
 Transform:
@@ -3660,6 +3658,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentGroundPlane: {fileID: 0}
+  tileSizeInUnits: 10
 --- !u!23 &2835999724912243334
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3738,6 +3737,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentGroundPlane: {fileID: 6594607030014462136}
+  tileSizeInUnits: 10
 --- !u!1 &6594607030014462136
 GameObject:
   m_ObjectHideFlags: 0

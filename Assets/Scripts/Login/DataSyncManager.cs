@@ -26,8 +26,8 @@ public class DataSyncHandler : MonoBehaviour
             DontDestroyOnLoad(this);
         }
         else {
-
-            Destroy(this);
+           Destroy(this);
+        
         }
     }
     void Start()

@@ -20,7 +20,7 @@ public class BaseButton : MonoBehaviour
     public GameObject HoldIndicator;
     public GameObject BonusElement;
     protected Image progressCircle;
-
+    protected bool isTweening = false; 
    
     public float scaleMultiplier = 1.08f; 
     public float transitionDuration = 0.1f; 
@@ -163,17 +163,19 @@ public class BaseButton : MonoBehaviour
 
     public virtual void Highlighted()
     {
-    
+        Debug.Log($"Highlighted called on {name} by {new System.Diagnostics.StackTrace(1, true)}");
+
     }
 
     public virtual void DeHighlighted()
     {
-       
+        Debug.Log($"Dehighlighted called on {name} by {new System.Diagnostics.StackTrace(1, true)}");
+
     }
 
     public virtual void GoNext()
     {
-        
+         if (isTweening) return;   
         if (NextButton.GetComponent<BaseButton>().isSelectable)
         {
             DeHighlighted();
@@ -190,7 +192,7 @@ public class BaseButton : MonoBehaviour
 
     public virtual void GoLast()
     {
-       
+        if (isTweening) return;   
         if (LastButton.GetComponent<BaseButton>().isSelectable)
         {
             DeHighlighted();

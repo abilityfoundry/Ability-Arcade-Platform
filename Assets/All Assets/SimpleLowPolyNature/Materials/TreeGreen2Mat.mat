@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: TreeGreen2Mat
-  m_Shader: {fileID: 46, guid: 0000000000000000f000000000000000, type: 0}
+  m_Shader: {fileID: 4800000, guid: dded5ea0e6fc2424ab57ec1b129005bd, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -44,7 +44,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 6e3abed3edda0ae4b876a53ee95f7d37, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
@@ -61,6 +61,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _: 0
     - _BumpScale: 1
     - _Cutoff: 0.5
     - _DetailNormalMapScale: 1
@@ -68,16 +69,29 @@ Material:
     - _GlossMapScale: 1
     - _Glossiness: 0
     - _GlossyReflections: 1
+    - _GrassToughness: 0.1
+    - _MaxY: 2
     - _Metallic: 0
+    - _MinY: 0
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
+    - _PlayerZ: 0
+    - _Scale: 1
+    - _ScrollMultiplier: 0.1
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _UVSec: 0
+    - _WaveScale: 1
+    - _WaveSpeed: 1
     - _ZWrite: 1
+    - _initAngle: 0
+    - _windSpeed: 1
+    - _xAngle: 2
+    - _zAngle: 2
     m_Colors:
     - _Color: {r: 0.4399851, g: 0.754717, b: 0.13171947, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _MeshSize: {r: 10, g: 10, b: 0, a: 0}
   m_BuildTextureStacks: []

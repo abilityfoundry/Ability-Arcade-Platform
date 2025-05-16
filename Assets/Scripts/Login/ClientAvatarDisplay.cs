@@ -26,6 +26,12 @@ public class ClientAvatarDisplay : MonoBehaviour
             instance = this;
             DontDestroyOnLoad(this.gameObject);
         }
+        else
+        {
+            Destroy(instance);
+            instance = this;
+            DontDestroyOnLoad(this.gameObject);
+        }
     }
 
     

@@ -31,7 +31,7 @@ public class LoadingSceneController : MonoBehaviour
         {
             if (MainMenuScenes != null && MainMenuScenes.Count > 0)
             {
-                targetScene = MainMenuScenes[Random.Range(0, MainMenuScenes.Count)];
+                targetScene = MainMenuScenes[3];
                 Debug.Log($"Randomly selected Main Menu scene: {targetScene}");
             }
             else

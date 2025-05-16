@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87ddbc472ce184fde9ec78ce0b113bb2, type: 3}
+  m_Name: Cartoon
+  m_EditorClassIdentifier: 
+  styleName: Cartoon
+  GroundPrefab: {fileID: 6007153030506904477, guid: 0b8a7be2a318a41f5b3537a4cd7b791d, type: 3}
+  tunnelPrefab: {fileID: 311186423334634344, guid: feecd7794522a48ceaf42e790a3b1c51, type: 3}
+  endTunnelPrefab: {fileID: 311186423334634344, guid: 2fefedccf84f545a890c053987e592f3, type: 3}
+  tunnelTilePrefab: {fileID: 6007153030506904477, guid: 9979740efbe3a42f49683f96a5a359d7, type: 3}
+  coinPrefab: {fileID: 5760473159794217476, guid: 1cc109cc7f0eb47aab11ed030886a5e1, type: 3}
+  obstaclePrefabs:
+  - {fileID: 7110978545652386442, guid: d66105c60ca5346fbad2eade941499f5, type: 3}
+  - {fileID: 7110978545652386442, guid: d9bedbb2fdaf74b6b824cd6fbda111c1, type: 3}
+  skyboxMaterial: {fileID: 2100000, guid: 5c8d5031ce45e4962818ca2b5426a8cf, type: 2}
+  backgroundObject: {fileID: 0}
+  musicClip: {fileID: 8300000, guid: 0ff2203e43987420a99820ca0bf67bc0, type: 3}
+  groundPlaneObject: {fileID: 1113261619857725674, guid: 112d36c64655d4e4ea7d86d6f906fdb2, type: 3}
+  bulletPrefab: {fileID: 4694763403386455231, guid: 612395c0123284e24b7cc5c25673bc46, type: 3}

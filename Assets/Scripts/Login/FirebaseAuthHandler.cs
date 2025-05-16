@@ -39,7 +39,20 @@ public class FirebaseAuthHandler : MonoBehaviour
         }
         else
         {
-            Destroy(gameObject);
+            Destroy(Instance);
+             Instance = this;
+            DontDestroyOnLoad(gameObject);
+
+            // Initialize Firebase services
+            auth = FirebaseAuth.DefaultInstance;
+            db = FirebaseFirestore.DefaultInstance;
+            functions = FirebaseFunctions.DefaultInstance;
+
+            
+            if (db == null)
+            {
+                Debug.LogError("FirebaseFirestore initialization failed.");
+            }
         }
     }
 
