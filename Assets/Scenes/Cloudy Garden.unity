@@ -8309,6 +8309,10 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: GoARSwitchFade
       objectReference: {fileID: 0}
+    - target: {fileID: 7119273314987280533, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -198,6 +198,22 @@ public class MusicManager : MonoBehaviour
         StopPlayingAndPlayRewardSequence();
         var levelData = GameManager.instance.gameData.MusicCafeData.GetLevelData(levelIndex);
         levelData.SessionRecords.Add(new MusicCafeSessionRecord(Timer, Attempts, FeedbackList));
+         int correctCount = 0;
+    foreach (var f in FeedbackList)
+        if (f > 0) correctCount++;
+
+    var sessionData = new Dictionary<string, object>
+    {
+        { "game", "MusicCafe" },
+        { "level", levelIndex },
+        { "reactionTime", Timer },
+        { "attempts", Attempts },
+        { "feedback", FeedbackList },
+        { "accuracy", Attempts > 0 
+            ? (float)correctCount / Attempts 
+            : 0f }
+    };
+    SessionLogger.LogSession(sessionData);
         Timer = 0;
         canRecordTime = false;
         Attempts = 0;

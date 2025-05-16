@@ -110,6 +110,18 @@ public class FlowerGameManager : MonoBehaviour
             }
             var levelData = gameData.CloudyGardenData.GetLevelData(currentLevelIndex);
             levelData.SessionRecords.Add(new CloudyGardenSessionRecord(Timer, Attempts, WastedAttempts));
+             var sessionData = new Dictionary<string, object>
+        {
+            { "game", "CloudyGarden" },
+            { "level", currentLevelIndex },
+            { "reactionTime", Timer },
+            { "attempts", Attempts },
+            { "wasteAttempts", WastedAttempts },
+            { "accuracy", Attempts > 0 
+                ? 1f - (float)WastedAttempts / Attempts 
+                : 0f }
+        };
+        SessionLogger.LogSession(sessionData);
             currentGameInputMode = GameInputMode.None;
             canRecordTimer = false;
             LookAtObjectToShowUI.Instance.HideText();

@@ -285,6 +285,18 @@ public class PotGameManager : MonoBehaviour
             checkmark.SetActive(true);
             var levelData = GameManager.instance.gameData.MonsterMashData.GetLevelData(currentLevel.levelIndex);
             levelData.SessionRecords.Add(new MonsterMashSessionRecord(Timer, Attempt,failureColors));
+            var sessionData = new Dictionary<string, object>
+        {
+            { "game", "MonsterMash" },
+            { "level", currentLevel.levelIndex },
+            { "reactionTime", Timer },
+            { "attempts", Attempt },
+            { "failureColors", failureColors },
+            { "accuracy", Attempt > 0 
+                ? 1f - (float)failureColors.Count / Attempt 
+                : 0f }
+        };
+        SessionLogger.LogSession(sessionData);
             checkmark.GetComponent<Animator>().Play("checkMark");
             GameManager.instance.UpdateCurrency(10);
             GameManager.instance.gameData.MonsterMashData.CurrentLevel=currentLevel.levelIndex+1;
