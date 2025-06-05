@@ -41,7 +41,11 @@ public class Coin : MonoBehaviour
             }
 
             if (coinValue > 0)
+               
+                CartGameManager.Instance.coinCount++;
                 CartGameManager.Instance.AddScore(coinValue);
+
+                
 
             if (waterValue > 0)
                 CartGameManager.Instance.water = Mathf.Min(100, CartGameManager.Instance.water + waterValue);

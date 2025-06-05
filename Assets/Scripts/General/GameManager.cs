@@ -132,6 +132,7 @@ public class GameManager : MonoBehaviour
     public void SetCurrentButton(GameObject newButton)
     {
         currentButton = newButton;
+        Debug.Log("Current button set to: " + currentButton.name);
     }
 
     public static void ResetOrigin()

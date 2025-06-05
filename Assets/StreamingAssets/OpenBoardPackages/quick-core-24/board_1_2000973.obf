@@ -1,0 +1,124 @@
+{
+  "format": "open-board-0.1",
+  "license": {
+    "type": "CC By",
+    "copyright_notice_url": "https://creativecommons.org/licenses/by/4.0/",
+    "author_name": "OpenAAC",
+    "author_url": "https://www.openaac.org"
+  },
+  "buttons": [
+    {
+      "id": 1,
+      "label": "[work words]",
+      "border_color": "rgb(170, 170, 170)",
+      "background_color": "rgb(255, 255, 255)",
+      "ext_coughdrop_add_vocalization": true,
+      "image_id": "1_4439674_a88bfb352a8768ad3a387f50"
+    },
+    {
+      "id": 2,
+      "label": "office",
+      "border_color": "rgb(255, 112, 17)",
+      "background_color": "rgb(255, 204, 170)",
+      "ext_coughdrop_add_vocalization": true,
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_4439672_cac6edca3f57154ccb7f4ff8"
+    }
+  ],
+  "grid": {
+    "rows": 4,
+    "columns": 6,
+    "order": [
+      [
+        1,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        2,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    ]
+  },
+  "images": [
+    {
+      "id": "1_4439674_a88bfb352a8768ad3a387f50",
+      "width": 150,
+      "height": 150,
+      "license": {
+        "type": "CC By",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by/3.0/us/",
+        "author_name": "Pundimon",
+        "author_url": "http://thenounproject.com/pundimon",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/noun-project/more_169_g.svg",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_4439674_a88bfb352a8768ad3a387f50",
+      "content_type": "image/svg+xml",
+      "path": "images/image_1_4439674_a88bfb352a8768ad3a387f50.svg"
+    },
+    {
+      "id": "1_4439672_cac6edca3f57154ccb7f4ff8",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/office.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_4439672_cac6edca3f57154ccb7f4ff8",
+      "content_type": "image/png",
+      "path": "images/image_1_4439672_cac6edca3f57154ccb7f4ff8.png"
+    }
+  ],
+  "sounds": [
+
+  ],
+  "id": "1_2000973",
+  "locale": "en",
+  "name": "Core 24 - Office",
+  "default_layout": "landscape",
+  "background": null,
+  "url": "https://app.mycoughdrop.com/example/core-24-office",
+  "data_url": "https://app.mycoughdrop.com/api/v1/boards/example/core-24-office",
+  "description_html": "built with CoughDrop",
+  "ext_coughdrop_image_url": "https://d18vdu4p71yql0.cloudfront.net/libraries/noun-project/Office_48_g.svg",
+  "ext_coughdrop_settings": {
+    "private": false,
+    "key": "example/core-24-office",
+    "word_suggestions": false,
+    "protected": false,
+    "home_board": false,
+    "categories": null,
+    "text_only": null,
+    "hide_empty": false
+  }
+}

@@ -155,6 +155,7 @@ public void BeginFlyAwayForced()
         }
         else if (o.CompareTag("Bullet"))
         {
+            CartGameManager.Instance.ufoKills++;
             CartGameManager.Instance.AddScore(500);
             PlayExplosion();
             Explode();

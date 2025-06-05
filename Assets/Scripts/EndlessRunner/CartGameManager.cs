@@ -8,6 +8,9 @@ using DG.Tweening;
 
 public class CartGameManager : MonoBehaviour
 {
+    public int coinCount, obstacleHits, jumpCount, laneSwitchCount;
+    public int bulletsFired, ufoKills, eagleHits;
+    public List<float> eagleHitAccuracies = new List<float>();
     public enum CartMovementMode
     {
         SingleLane,
@@ -127,7 +130,25 @@ public class CartGameManager : MonoBehaviour
         cart.StopGame();
         currentGameInputMode = GameInputMode.None;
         completionPanel.SetActive(true);
+        var sessionData = new Dictionary<string, object>
+    {
+        { "game", "CartEndlessRunner" },
+        { "timeSurvived", Timer },
+        { "distance", distance },
+        { "score", score },
+        { "healthRemaining", health },
+        { "waterRemaining", water },
+        { "coinsCollected", coinCount },
+        { "obstaclesHit", obstacleHits },
+        { "jumps", jumpCount },
+        { "laneSwitches", laneSwitchCount },
+        { "bulletsFired", bulletsFired },
+        { "ufoKills", ufoKills },
+        { "eagleHits", eagleHits },
+        { "eagleHitAccuracies", eagleHitAccuracies }
+    };
 
+    SessionLogger.LogSession(sessionData);
         if (GameManager.instance.checkRecenterOverrideInput())
         {
             if (GameManager.RecenterButtonBuffers.Count > 0)

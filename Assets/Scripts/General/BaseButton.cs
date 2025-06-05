@@ -20,12 +20,12 @@ public class BaseButton : MonoBehaviour
     public GameObject HoldIndicator;
     public GameObject BonusElement;
     protected Image progressCircle;
-    protected bool isTweening = false; 
-   
-    public float scaleMultiplier = 1.08f; 
-    public float transitionDuration = 0.1f; 
-    public float moveDistance = 0.4f; 
-    public float animationDuration = 0.2f; 
+    protected bool isTweening = false;
+
+    public float scaleMultiplier = 1.08f;
+    public float transitionDuration = 0.1f;
+    public float moveDistance = 0.4f;
+    public float animationDuration = 0.2f;
     public bool isCharging = false;
     public bool isSelectable = true;
     protected Vector2 initialPosition;
@@ -48,10 +48,11 @@ public class BaseButton : MonoBehaviour
         }
 
         // Assign parent and initial positions
-        if (ButtonParent == null) {
+        if (ButtonParent == null)
+        {
             ButtonParent = this.transform.parent.gameObject;
         }
-      
+
         originalScale = transform.localScale;
         initialPosition = GetComponent<RectTransform>().anchoredPosition;
         parentLayoutGroup = GetComponentInParent<LayoutGroup>();
@@ -76,20 +77,20 @@ public class BaseButton : MonoBehaviour
 
     private void Update()
     {
-        if (isCharging&&progressCircle)
+        if (isCharging && progressCircle)
         {
-          
+
             if (DynamicInputManager.timePressed < DynamicInputManager.HoldTime)
                 progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
         }
-      
+
     }
 
     public void AnimateButtonUp()
     {
         Debug.Log("Button up animation");
 
-    
+
         if (parentLayoutGroup != null)
         {
             transform.localScale = originalScale;
@@ -102,7 +103,7 @@ public class BaseButton : MonoBehaviour
 
     public void AnimateButtonDown()
     {
-     
+
         if (parentLayoutGroup != null)
         {
             transform.localScale = originalScale * scaleFactor;
@@ -115,7 +116,8 @@ public class BaseButton : MonoBehaviour
 
     public void BeginCharge()
     {
-        if (progressCircle) {
+        if (progressCircle)
+        {
             if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
             {
                 progressCircle.fillAmount = DynamicInputManager.timePressed / DynamicInputManager.HoldTime;
@@ -125,7 +127,7 @@ public class BaseButton : MonoBehaviour
                 progressCircle.fillAmount = DynamicInputManager.timePressed / 0.5f;
             }
         }
-      
+
     }
 
     public void CancelCharge()
@@ -141,7 +143,7 @@ public class BaseButton : MonoBehaviour
 
     public Transform GetFirstActiveChild(GameObject parent)
     {
-      
+
         foreach (Transform child in parent.transform)
         {
             if (child.gameObject.activeSelf)
@@ -175,7 +177,7 @@ public class BaseButton : MonoBehaviour
 
     public virtual void GoNext()
     {
-         if (isTweening) return;   
+        if (isTweening) return;
         if (NextButton.GetComponent<BaseButton>().isSelectable)
         {
             DeHighlighted();
@@ -192,7 +194,7 @@ public class BaseButton : MonoBehaviour
 
     public virtual void GoLast()
     {
-        if (isTweening) return;   
+        if (isTweening) return;
         if (LastButton.GetComponent<BaseButton>().isSelectable)
         {
             DeHighlighted();
@@ -206,4 +208,11 @@ public class BaseButton : MonoBehaviour
             LastButton.GetComponent<BaseButton>().GoLast();
         }
     }
+    
+    public virtual void GoConfirm()
+{
+    
+    var uiBtn = GetComponent<UnityEngine.UI.Button>();
+    uiBtn?.onClick.Invoke();
+}
 }

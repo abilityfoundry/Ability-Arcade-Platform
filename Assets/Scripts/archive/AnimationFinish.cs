@@ -1,23 +1,36 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class AnimationFinish : MonoBehaviour
 {
+    [Tooltip("If left empty, will autodetect the Button in parents")]
     public GameObject fatherButton;
 
-    public void ClickButton() {
-
-        fatherButton.GetComponent<Button>().onClick.Invoke();
-        if (fatherButton.GetComponent<BaseButton>())
-        {
-            if (fatherButton.GetComponent<UIButton>()) {
-                fatherButton.GetComponent<UIButton>().DeHighlighted();
-            }
-           
-        }
+    private void Awake()
+    {
        
-        this.GetComponent<Animator>().enabled = false;
+        if (fatherButton == null)
+        {
+            var btn = GetComponentInParent<Button>();
+            if (btn != null) fatherButton = btn.gameObject;
+        }
     }
+
+
+    public void ClickButton()
+{
+   
+  
+   
+    var baseBtn = fatherButton.GetComponent<BaseButton>();
+    if (baseBtn != null)
+    {
+        baseBtn.GoConfirm();          
+    }
+
+    
+    var anim = GetComponent<Animator>();
+    if (anim) anim.enabled = false;
+}
+
 }

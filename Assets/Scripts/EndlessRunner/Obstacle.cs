@@ -17,6 +17,7 @@ public class Obstacle : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             PlayCollision();
+             CartGameManager.Instance.obstacleHits++;
             CartGameManager.Instance.takeHealthHit(healthDamage);
            
             Destroy(gameObject);

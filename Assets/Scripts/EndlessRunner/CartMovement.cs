@@ -77,6 +77,7 @@ public class CartMovement : MonoBehaviour
     public void SwitchLane()
     {
         if(isTransitioning) return;
+        CartGameManager.Instance.laneSwitchCount++;
         // Toggle lane: 0 becomes 1, and 1 becomes 0.
         currentLane = (currentLane == 0) ? 1 : 0;
         // Calculate target x position: left lane = -laneOffset, right lane = +laneOffset.
@@ -138,6 +139,7 @@ public class CartMovement : MonoBehaviour
         CartGameAudio.Instance.PlayClipAtPoint3D(shootClip, shootPosition);
         GameObject bullet = Instantiate(bulletPrefab, shootPosition, Quaternion.identity);
         Rigidbody rb = bullet.GetComponent<Rigidbody>();
+        CartGameManager.Instance.bulletsFired++;
         if (rb != null)
         {
             rb.velocity = finalVelocity;
@@ -154,6 +156,7 @@ public class CartMovement : MonoBehaviour
         if (rb != null && Mathf.Abs(rb.velocity.y) < 0.01f)
         {
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+             CartGameManager.Instance.jumpCount++;
         }
     }
 

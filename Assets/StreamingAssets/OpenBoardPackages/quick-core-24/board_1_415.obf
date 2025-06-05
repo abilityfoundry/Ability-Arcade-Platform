@@ -1,0 +1,573 @@
+{
+  "format": "open-board-0.1",
+  "license": {
+    "type": "CC By",
+    "copyright_notice_url": "https://creativecommons.org/licenses/by/4.0/",
+    "author_name": "OpenAAC",
+    "author_url": "https://www.openaac.org"
+  },
+  "buttons": [
+    {
+      "id": 15,
+      "label": "square",
+      "border_color": "rgb(255, 112, 17)",
+      "background_color": "rgb(255, 204, 170)",
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_14673_335c1a923d8abb9f34967af1"
+    },
+    {
+      "id": 6,
+      "label": "pink",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5968_6abf2b97247b3990b18ab933"
+    },
+    {
+      "id": 8,
+      "label": "black",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5975_36b63a1ed656063e81fe19ee"
+    },
+    {
+      "id": 10,
+      "label": "white",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5978_fb9f4185eecf90fb2d324064"
+    },
+    {
+      "id": 11,
+      "label": "gray",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5979_a31bbadcf6cbf422735ca8a6"
+    },
+    {
+      "id": 16,
+      "label": "circle",
+      "border_color": "rgb(255, 112, 17)",
+      "background_color": "rgb(255, 204, 170)",
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_14670_6d474e6585b972180784ef75"
+    },
+    {
+      "id": 3,
+      "label": "brown",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_5973_04cc8aa8976e9927bde91826"
+    },
+    {
+      "id": 9,
+      "label": "green",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5977_9d9d2341e86fc7bbae8957ae"
+    },
+    {
+      "id": 2,
+      "label": "blue",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_14668_c6245032825f72d9220d0938"
+    },
+    {
+      "id": 5,
+      "label": "purple",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5974_09abdde73a415bbec7f5b480"
+    },
+    {
+      "id": 17,
+      "label": "triangle",
+      "border_color": "rgb(255, 112, 17)",
+      "background_color": "rgb(255, 204, 170)",
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_14674_b22abb4a19c5800e2966ff20"
+    },
+    {
+      "id": 1,
+      "label": "red",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5971_2eddf43c29eb6be79869af6d"
+    },
+    {
+      "id": 4,
+      "label": "orange",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5972_16fbd69fdfecb60ffafdb4e1"
+    },
+    {
+      "id": 7,
+      "label": "yellow",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5976_5d5f827be139fb8aec97fed8"
+    },
+    {
+      "id": 12,
+      "label": "color",
+      "border_color": "rgb(255, 112, 17)",
+      "background_color": "rgb(255, 204, 170)",
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_5980_7fd9719a23656d95827038ac"
+    },
+    {
+      "id": 18,
+      "label": "rectangle",
+      "border_color": "rgb(255, 112, 17)",
+      "background_color": "rgb(255, 204, 170)",
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_14672_c11fad723dc2477e8ef1389b"
+    },
+    {
+      "id": 19,
+      "label": "picture",
+      "border_color": "rgb(255, 112, 17)",
+      "background_color": "rgb(255, 204, 170)",
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_48614_39f68573d6c37626c55f0e4b"
+    },
+    {
+      "id": 20,
+      "label": "clear",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_48613_0b7019f871aa7af3120bf67e"
+    },
+    {
+      "id": 13,
+      "label": "dark",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "adjective",
+      "image_id": "1_5984_181d6d5a68e51b41c907c8a5"
+    },
+    {
+      "id": 14,
+      "label": "light",
+      "border_color": "rgb(17, 112, 255)",
+      "background_color": "rgb(170, 204, 255)",
+      "ext_coughdrop_part_of_speech": "noun",
+      "image_id": "1_5983_d73b625d196041af6dc83fce"
+    }
+  ],
+  "grid": {
+    "rows": 4,
+    "columns": 6,
+    "order": [
+      [
+        15,
+        6,
+        8,
+        10,
+        11,
+        null
+      ],
+      [
+        16,
+        3,
+        9,
+        2,
+        5,
+        null
+      ],
+      [
+        17,
+        null,
+        1,
+        4,
+        7,
+        12
+      ],
+      [
+        18,
+        19,
+        null,
+        20,
+        13,
+        14
+      ]
+    ]
+  },
+  "images": [
+    {
+      "id": "1_14673_335c1a923d8abb9f34967af1",
+      "width": 851,
+      "height": 851,
+      "license": {
+        "type": "CC BY-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-sa/2.0/uk",
+        "author_name": "Paxtoncrafts Charitable Trust ",
+        "author_url": "http://straight-street.org/lic.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/mulberry/square.svg",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_14673_335c1a923d8abb9f34967af1",
+      "content_type": "image/svg+xml",
+      "path": "images/image_1_14673_335c1a923d8abb9f34967af1.svg"
+    },
+    {
+      "id": "1_5968_6abf2b97247b3990b18ab933",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/pink.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5968_6abf2b97247b3990b18ab933",
+      "content_type": "image/png",
+      "path": "images/image_1_5968_6abf2b97247b3990b18ab933.png"
+    },
+    {
+      "id": "1_5975_36b63a1ed656063e81fe19ee",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/black.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5975_36b63a1ed656063e81fe19ee",
+      "content_type": "image/png",
+      "path": "images/image_1_5975_36b63a1ed656063e81fe19ee.png"
+    },
+    {
+      "id": "1_5978_fb9f4185eecf90fb2d324064",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/white.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5978_fb9f4185eecf90fb2d324064",
+      "content_type": "image/png",
+      "path": "images/image_1_5978_fb9f4185eecf90fb2d324064.png"
+    },
+    {
+      "id": "1_5979_a31bbadcf6cbf422735ca8a6",
+      "width": 300,
+      "height": 300,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://dc5pvf6xvgi7y.cloudfront.net/images/5/9/7/9/1_5979_a31bbadcf6cbf422735ca8a6-84750f61abd705807ba7b20709d21104d2c44b3476fd6e05bb44139ca5c3a04d9d225a33751f0c4859457d317675160a6b2c5f88dd79dd6b4a52756b19bd4f5b.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5979_a31bbadcf6cbf422735ca8a6",
+      "content_type": "image/png",
+      "path": "images/image_1_5979_a31bbadcf6cbf422735ca8a6.png"
+    },
+    {
+      "id": "1_14670_6d474e6585b972180784ef75",
+      "width": 850,
+      "height": 850,
+      "license": {
+        "type": "CC BY-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-sa/2.0/uk",
+        "author_name": "Paxtoncrafts Charitable Trust ",
+        "author_url": "http://straight-street.org/lic.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/mulberry/circle.svg",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_14670_6d474e6585b972180784ef75",
+      "content_type": "image/svg+xml",
+      "path": "images/image_1_14670_6d474e6585b972180784ef75.svg"
+    },
+    {
+      "id": "1_5973_04cc8aa8976e9927bde91826",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/brown.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5973_04cc8aa8976e9927bde91826",
+      "content_type": "image/png",
+      "path": "images/image_1_5973_04cc8aa8976e9927bde91826.png"
+    },
+    {
+      "id": "1_5977_9d9d2341e86fc7bbae8957ae",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/green.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5977_9d9d2341e86fc7bbae8957ae",
+      "content_type": "image/png",
+      "path": "images/image_1_5977_9d9d2341e86fc7bbae8957ae.png"
+    },
+    {
+      "id": "1_14668_c6245032825f72d9220d0938",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/blue_1.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_14668_c6245032825f72d9220d0938",
+      "content_type": "image/png",
+      "path": "images/image_1_14668_c6245032825f72d9220d0938.png"
+    },
+    {
+      "id": "1_5974_09abdde73a415bbec7f5b480",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/purple.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5974_09abdde73a415bbec7f5b480",
+      "content_type": "image/png",
+      "path": "images/image_1_5974_09abdde73a415bbec7f5b480.png"
+    },
+    {
+      "id": "1_14674_b22abb4a19c5800e2966ff20",
+      "width": 851,
+      "height": 851,
+      "license": {
+        "type": "CC BY-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-sa/2.0/uk",
+        "author_name": "Paxtoncrafts Charitable Trust ",
+        "author_url": "http://straight-street.org/lic.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/mulberry/triangle equilateral.svg",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_14674_b22abb4a19c5800e2966ff20",
+      "content_type": "image/svg+xml",
+      "path": "images/image_1_14674_b22abb4a19c5800e2966ff20.svg"
+    },
+    {
+      "id": "1_5971_2eddf43c29eb6be79869af6d",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/red.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5971_2eddf43c29eb6be79869af6d",
+      "content_type": "image/png",
+      "path": "images/image_1_5971_2eddf43c29eb6be79869af6d.png"
+    },
+    {
+      "id": "1_5972_16fbd69fdfecb60ffafdb4e1",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/orange_1.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5972_16fbd69fdfecb60ffafdb4e1",
+      "content_type": "image/png",
+      "path": "images/image_1_5972_16fbd69fdfecb60ffafdb4e1.png"
+    },
+    {
+      "id": "1_5976_5d5f827be139fb8aec97fed8",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/yellow_1.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5976_5d5f827be139fb8aec97fed8",
+      "content_type": "image/png",
+      "path": "images/image_1_5976_5d5f827be139fb8aec97fed8.png"
+    },
+    {
+      "id": "1_5980_7fd9719a23656d95827038ac",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/Which color is it.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5980_7fd9719a23656d95827038ac",
+      "content_type": "image/png",
+      "path": "images/image_1_5980_7fd9719a23656d95827038ac.png"
+    },
+    {
+      "id": "1_14672_c11fad723dc2477e8ef1389b",
+      "width": 850,
+      "height": 850,
+      "license": {
+        "type": "CC BY-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-sa/2.0/uk",
+        "author_name": "Paxtoncrafts Charitable Trust ",
+        "author_url": "http://straight-street.org/lic.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/mulberry/rectangle.svg",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_14672_c11fad723dc2477e8ef1389b",
+      "content_type": "image/svg+xml",
+      "path": "images/image_1_14672_c11fad723dc2477e8ef1389b.svg"
+    },
+    {
+      "id": "1_48614_39f68573d6c37626c55f0e4b",
+      "width": 850,
+      "height": 850,
+      "license": {
+        "type": "CC BY-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-sa/2.0/uk",
+        "author_name": "Paxtoncrafts Charitable Trust ",
+        "author_url": "http://straight-street.org/lic.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/mulberry/picture.svg",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_48614_39f68573d6c37626c55f0e4b",
+      "content_type": "image/svg+xml",
+      "path": "images/image_1_48614_39f68573d6c37626c55f0e4b.svg"
+    },
+    {
+      "id": "1_48613_0b7019f871aa7af3120bf67e",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/clear.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_48613_0b7019f871aa7af3120bf67e",
+      "content_type": "image/png",
+      "path": "images/image_1_48613_0b7019f871aa7af3120bf67e.png"
+    },
+    {
+      "id": "1_5984_181d6d5a68e51b41c907c8a5",
+      "width": 250,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/dark_3.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5984_181d6d5a68e51b41c907c8a5",
+      "content_type": "image/png",
+      "path": "images/image_1_5984_181d6d5a68e51b41c907c8a5.png"
+    },
+    {
+      "id": "1_5983_d73b625d196041af6dc83fce",
+      "width": 225,
+      "height": 250,
+      "license": {
+        "type": "CC BY-NC-SA",
+        "copyright_notice_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "author_name": "Sergio Palao",
+        "author_url": "http://www.catedu.es/arasaac/condiciones_uso.php",
+        "uneditable": true
+      },
+      "protected": false,
+      "url": "https://d18vdu4p71yql0.cloudfront.net/libraries/arasaac/light.png",
+      "data_url": "https://app.mycoughdrop.com/api/v1/images/1_5983_d73b625d196041af6dc83fce",
+      "content_type": "image/png",
+      "path": "images/image_1_5983_d73b625d196041af6dc83fce.png"
+    }
+  ],
+  "sounds": [
+
+  ],
+  "id": "1_415",
+  "locale": "en",
+  "name": "Core 24 - color",
+  "default_layout": "landscape",
+  "background": null,
+  "url": "https://app.mycoughdrop.com/example/core-24-color",
+  "data_url": "https://app.mycoughdrop.com/api/v1/boards/example/core-24-color",
+  "description_html": "built with CoughDrop",
+  "ext_coughdrop_image_url": "https://s3.amazonaws.com/opensymbols/libraries/arasaac/board_3.png",
+  "ext_coughdrop_settings": {
+    "private": false,
+    "key": "example/core-24-color",
+    "word_suggestions": false,
+    "protected": false,
+    "home_board": null,
+    "categories": null,
+    "text_only": null,
+    "hide_empty": null
+  }
+}

@@ -1,95 +1,93 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+
 public class SetupButtons : MonoBehaviour
 {
-    public List<Transform> SuffixButtons = new List<Transform>();
+    [Tooltip("Buttons that should appear BEFORE the children in the ring")]
     public List<Transform> PrefixButtons = new List<Transform>();
-    public bool isGameItems = false;
-    void Start()
-    {
-        SetUpButtons();
-    }
 
+    [Tooltip("Buttons that should appear AFTER the children in the ring")]
+    public List<Transform> SuffixButtons = new List<Transform>();
+
+    [Tooltip("If true, search for <GameItems> instead of <BaseButton>")]
+    public bool isGameItems = false;
+
+    private void Start() => SetUpButtons();
+
+  
     public void SetUpButtons()
     {
-       
-        // 获取ContentPanel下的直接子对象
-        List<Transform> children = new List<Transform>();
-        foreach (Transform child in transform)
+        // ─────────────────────────────────────────────────────────────── 1. gather
+        var ordered = new List<Transform>();
+
+
+        ordered.AddRange(PrefixButtons);
+
+        foreach (Transform child in transform)           // only direct children
         {
-            children.Add(child);
+            if (child && child.gameObject.activeInHierarchy)
+                ordered.Add(child);
         }
 
-        // 创建一个列表来存储所有Transform组件
-        List<Transform> allButtons = new List<Transform>();
+        ordered.AddRange(SuffixButtons);
 
-        // 添加PrefixButtons, children, SuffixButtons到allButtons列表中
-        allButtons.AddRange(PrefixButtons);
-        allButtons.AddRange(children);
-        allButtons.AddRange(SuffixButtons);
+        // ─────────────────────────────────────────────────────────────── 2. extract
+        var btnList  = new List<BaseButton>();
+        var itemList = new List<GameItems>();
 
-        // 创建一个列表来存储所有BaseButton组件
-        List<BaseButton> buttons = new List<BaseButton>();
-        List<GameItems> gameItems = new List<GameItems>();
-        foreach (Transform child in allButtons)
+        foreach (Transform t in ordered)
         {
-            // 检查子对象是否有BaseButton组件
+            if (t == null) continue;                     // skip destroyed refs
+
             if (isGameItems)
             {
-                GameItems gameItem = child.GetComponent<GameItems>();
-                if (gameItem != null&&gameItem.isActiveAndEnabled)
-                {
-                    gameItems.Add(gameItem);
-                    Debug.Log("Added to list: "+gameItem.name);
-                }
+                var gi = t.GetComponent<GameItems>();
+                if (gi && gi.isActiveAndEnabled)
+                    itemList.Add(gi);
             }
-            else {
-                BaseButton button = child.GetComponent<BaseButton>();
-                if (button != null)
-                {
-                    buttons.Add(button);
-                }
+            else
+            {
+                var bb = t.GetComponent<BaseButton>();
+                if (bb && bb.isActiveAndEnabled)
+                    btnList.Add(bb);
             }
-            
         }
 
+        // ─────────────────────────────────────────────────────────────── 3. link
         if (isGameItems)
         {
-            int count = gameItems.Count;
-            if (count > 1)
+            int n = itemList.Count;
+            if (n == 1)
             {
-                for (int i = 0; i < count; i++)
+                itemList[0].NextItem = itemList[0].gameObject;
+                itemList[0].LastItem = itemList[0].gameObject;
+            }
+            else if (n > 1)
+            {
+                for (int i = 0; i < n; i++)
                 {
-                    GameItems currentItem = gameItems[i];
-                    GameItems nextItem = gameItems[(i + 1) % count]; // 下一个按钮（循环到第一个）
-                    GameItems lastItem = gameItems[(i - 1 + count) % count]; // 上一个按钮（循环到最后一个）
-
-                    currentItem.NextItem = nextItem.gameObject;
-                    currentItem.LastItem = lastItem.gameObject;
-
+                    itemList[i].NextItem = itemList[(i + 1) % n].gameObject;
+                    itemList[i].LastItem = itemList[(i - 1 + n) % n].gameObject;
                 }
             }
-
         }
-        else {
-            int count = buttons.Count;
-            if (count > 1)
+        else
+        {
+            int n = btnList.Count;
+            if (n == 1)
             {
-                for (int i = 0; i < count; i++)
+                btnList[0].NextButton = btnList[0].gameObject;
+                btnList[0].LastButton = btnList[0].gameObject;
+            }
+            else if (n > 1)
+            {
+                for (int i = 0; i < n; i++)
                 {
-                    BaseButton currentButton = buttons[i];
-                    BaseButton nextButton = buttons[(i + 1) % count]; // 下一个按钮（循环到第一个）
-                    BaseButton lastButton = buttons[(i - 1 + count) % count]; // 上一个按钮（循环到最后一个）
-
-                    currentButton.NextButton = nextButton.gameObject;
-                    currentButton.LastButton = lastButton.gameObject;
+                    btnList[i].NextButton = btnList[(i + 1) % n].gameObject;
+                    btnList[i].LastButton = btnList[(i - 1 + n) % n].gameObject;
                 }
             }
-
         }
-       
     }
-
-
 }

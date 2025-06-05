@@ -149,6 +149,9 @@ public class EagleTargetController : MonoBehaviour
         score = 0; 
 
     CartGameManager.Instance.AddScore(score);
+    CartGameManager.Instance.eagleHits++;
+    CartGameManager.Instance.eagleHitAccuracies.Add(ratio);
+
     Debug.Log($"Hit/Radius: {ratio:F2}, Score: {score}");
     FloatingTextManager.Instance.ShowFloatingText("+" + score, arrow.transform.position, Color.yellow, 50f, 1.8f, 10f);
 

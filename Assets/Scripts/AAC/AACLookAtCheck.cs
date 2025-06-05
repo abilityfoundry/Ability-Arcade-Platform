@@ -38,22 +38,6 @@ public class AACLookAtCheck : MonoBehaviour
                 {
                     shouldShowPanel = true; // 应当显示设置面板
                 }
-                /*
-                if (FlowerGameManager.Instance)
-                {
-                    if (FlowerGameManager.Instance.FinishPanel.activeSelf)
-                    {
-                        shouldShowPanel = false;
-                    }
-                }
-                else if (MusicManager.Instance)
-                {
-                    if (MusicManager.Instance.completionPanel.activeSelf)
-                    {
-                        shouldShowPanel = false;
-                    }
-                }
-                */
             }
             else
             {
