@@ -312,6 +312,23 @@ public class UIButton : BaseButton
         SceneTransationManager.Instance.GoARSwitchFade();
 
     }
+
+    public void RaiseView(){
+
+        SceneTransationManager.Instance.GoRaiseView();
+    }
+    public void LowerView(){
+
+        SceneTransationManager.Instance.GoLowerView();
+    }
+    public void ZoomIn(){
+
+        SceneTransationManager.Instance.GoZoomIn();
+    }
+    public void ZoomOut(){
+
+        SceneTransationManager.Instance.GoZoomOut();
+    }
     public void QuitGame() {
 
         if (Application.platform == RuntimePlatform.Android)

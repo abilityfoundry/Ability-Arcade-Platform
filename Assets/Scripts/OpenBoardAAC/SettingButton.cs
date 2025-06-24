@@ -62,17 +62,10 @@ public class SettingButton : BaseButton
         ui.HideStaticPanel();
     }
 
-    /* ---------- When the user confirms the button (VR “click”) ---------- */
+  
     public override void GoConfirm()
     {
-        // Keep the static panel visible (already shown in Highlighted)
-        // Hand focus to the first interactive element *inside* that panel
-        Transform first = GetFirstActiveChild(staticPanelRoot);
-        if (first != null)
-        {
-            GameManager.currentButton = first.gameObject;
-            EventSystem.current.SetSelectedGameObject(first.gameObject);
-            first.GetComponent<BaseButton>().Highlighted();
-        }
+        // 调用OpenBoardUIManager的EnterStaticPanel方法来正确设置导航链接
+        ui.EnterStaticPanel(staticPanelRoot);
     }
 }

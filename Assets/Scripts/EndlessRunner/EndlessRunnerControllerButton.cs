@@ -18,12 +18,30 @@ public class EndlessRunnerControllerButton : BaseButton
 
     public void FirstAction()
     {
+        // Check if game has started
+        if (!CartGameManager.Instance.gameStarted)
+        {
+            // Game hasn't started, first button press starts the game
+            CartGameManager.Instance.StartGame();
+            return;
+        }
+        
+        // Game has started, execute normal action
         FirstActionMechanic?.Invoke();
         Debug.Log("First action performed.");
     }
 
     public void SecondAction()
     {
+        // Check if game has started
+        if (!CartGameManager.Instance.gameStarted)
+        {
+            // Game hasn't started, first button press starts the game
+            CartGameManager.Instance.StartGame();
+            return;
+        }
+        
+        // Game has started, execute normal action
         SecondActionMechanic?.Invoke();
         Debug.Log("Second action performed.");
     }

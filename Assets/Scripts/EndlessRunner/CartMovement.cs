@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Controls the cart’s forward movement, jumping, and lane switching.
+/// Controls the cart's forward movement, jumping, and lane switching.
 /// The cart now spawns in a lane (left lane by default) and can switch lanes instantaneously.
 /// </summary>
 public class CartMovement : MonoBehaviour
@@ -43,6 +43,10 @@ public class CartMovement : MonoBehaviour
         {
             Debug.LogError("CartMovement requires a Rigidbody component.");
         }
+        
+        // Set Player tag for collision detection
+        gameObject.tag = "Player";
+        
         // Set initial horizontal position so the player spawns in a lane, not in the center.
         Vector3 lanePosition = new Vector3((currentLane * 2 - 1) * laneOffset, transform.position.y, transform.position.z);
         transform.position = lanePosition;

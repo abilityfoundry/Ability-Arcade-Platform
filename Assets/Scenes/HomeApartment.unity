@@ -51284,6 +51284,7 @@ GameObject:
   - component: {fileID: 558610790}
   - component: {fileID: 558610789}
   - component: {fileID: 558610791}
+  - component: {fileID: 558610792}
   m_Layer: 0
   m_Name: OpenBoardManager
   m_TagString: Untagged
@@ -51342,7 +51343,21 @@ MonoBehaviour:
   nextPageButton: {fileID: 142942354}
   staticPreviewRoot: {fileID: 1064132163}
   defaultFallbackBtn: {fileID: 0}
+  settingButton: {fileID: 1811556486}
+  backButton: {fileID: 1329017858}
   currentPage: 0
+--- !u!114 &558610792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 558610788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 835babaecef2e4b238f6e8144f73ddf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &558799274
 GameObject:
   m_ObjectHideFlags: 0
@@ -67776,19 +67791,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4600880766095130, guid: 75436b59ee0912d4aab25e378cb5c08a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.9993756
       objectReference: {fileID: 0}
     - target: {fileID: 4600880766095130, guid: 75436b59ee0912d4aab25e378cb5c08a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0.032326974
       objectReference: {fileID: 0}
     - target: {fileID: 4600880766095130, guid: 75436b59ee0912d4aab25e378cb5c08a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 0.006221593
       objectReference: {fileID: 0}
     - target: {fileID: 4600880766095130, guid: 75436b59ee0912d4aab25e378cb5c08a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: 0.01283685
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600880766095130, guid: 75436b59ee0912d4aab25e378cb5c08a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -3.714
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600880766095130, guid: 75436b59ee0912d4aab25e378cb5c08a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0.666
+      objectReference: {fileID: 0}
+    - target: {fileID: 4600880766095130, guid: 75436b59ee0912d4aab25e378cb5c08a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 1.45
       objectReference: {fileID: 0}
     - target: {fileID: 23559031679011766, guid: 75436b59ee0912d4aab25e378cb5c08a, type: 3}
       propertyPath: m_Enabled
@@ -71636,7 +71663,7 @@ GameObject:
   - component: {fileID: 777052198}
   - component: {fileID: 777052197}
   - component: {fileID: 777052196}
-  - component: {fileID: 777052195}
+  - component: {fileID: 777052200}
   m_Layer: 0
   m_Name: Grid Button (2)
   m_TagString: Untagged
@@ -71667,45 +71694,6 @@ RectTransform:
   m_AnchoredPosition: {x: 1.7500002, y: -2.85}
   m_SizeDelta: {x: 3.1, y: 1.5}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &777052195
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 777052193}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1eed26cc480e14fd094dda0d76dddf56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  txt: {fileID: 345780218}
-  img: {fileID: 0}
-  bgImage: {fileID: 777052198}
-  tag: 
-  childrenPanel: {fileID: 0}
-  fatherPanel: {fileID: 0}
-  ButtonParent: {fileID: 0}
-  LastButton: {fileID: 0}
-  NextButton: {fileID: 0}
-  HoldIndicator: {fileID: 0}
-  BonusElement: {fileID: 0}
-  scaleMultiplier: 1.08
-  transitionDuration: 0.1
-  moveDistance: 0.4
-  animationDuration: 0.2
-  isCharging: 0
-  isSelectable: 1
-  scaleFactor: 0.9
-  normalBgColor: {r: 0.3372549, g: 0.29803923, b: 0.8352942, a: 0}
-  highlightedBgColor: {r: 0.5058824, g: 0.94117653, b: 0.8352942, a: 0}
-  normalTextColor: {r: 1, g: 1, b: 1, a: 0}
-  highlightedTextColor: {r: 0, g: 0, b: 0, a: 0}
-  normalIconColor: {r: 0.8196079, g: 0.80392164, b: 1, a: 0}
-  highLightedIconColor: {r: 0.3372549, g: 0.29803923, b: 0.8352942, a: 0}
-  Icons: {fileID: 1478850150}
-  apm: {fileID: 0}
-  aacLoader: {fileID: 1473976512}
 --- !u!223 &777052196
 Canvas:
   m_ObjectHideFlags: 0
@@ -71772,19 +71760,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 777052198}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 777052195}
-        m_TargetAssemblyTypeName: AACGridButton, Assembly-CSharp
-        m_MethodName: SetGrid
-        m_Mode: 3
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 6
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &777052198
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71823,6 +71799,42 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 777052193}
   m_CullTransparentMesh: 1
+--- !u!114 &777052200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777052193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689f100db1e634b629d1fa07610a6836, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  txt: {fileID: 345780218}
+  img: {fileID: 0}
+  bgImage: {fileID: 777052198}
+  tag: 
+  childrenPanel: {fileID: 0}
+  fatherPanel: {fileID: 0}
+  ButtonParent: {fileID: 0}
+  LastButton: {fileID: 0}
+  NextButton: {fileID: 0}
+  HoldIndicator: {fileID: 226707463}
+  BonusElement: {fileID: 0}
+  scaleMultiplier: 1.08
+  transitionDuration: 0.1
+  moveDistance: 0.4
+  animationDuration: 0.2
+  isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
+  rows: 2
+  columns: 3
+  normalBgColor: {r: 0.39215687, g: 0.3137255, b: 0.78431374, a: 1}
+  highlightedBgColor: {r: 0.3137255, g: 0.9019608, b: 1, a: 1}
+  normalTextColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightedTextColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1001 &777082977
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -112112,7 +112124,7 @@ GameObject:
   - component: {fileID: 1219166775}
   - component: {fileID: 1219166774}
   - component: {fileID: 1219166773}
-  - component: {fileID: 1219166772}
+  - component: {fileID: 1219166777}
   m_Layer: 0
   m_Name: Grid Button
   m_TagString: Untagged
@@ -112142,45 +112154,6 @@ RectTransform:
   m_AnchoredPosition: {x: 1.7500002, y: -1.15}
   m_SizeDelta: {x: 3.1, y: 1.5}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1219166772
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1219166770}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1eed26cc480e14fd094dda0d76dddf56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  txt: {fileID: 1468616702}
-  img: {fileID: 0}
-  bgImage: {fileID: 1219166775}
-  tag: 
-  childrenPanel: {fileID: 0}
-  fatherPanel: {fileID: 0}
-  ButtonParent: {fileID: 0}
-  LastButton: {fileID: 0}
-  NextButton: {fileID: 0}
-  HoldIndicator: {fileID: 0}
-  BonusElement: {fileID: 0}
-  scaleMultiplier: 1.08
-  transitionDuration: 0.1
-  moveDistance: 0.4
-  animationDuration: 0.2
-  isCharging: 0
-  isSelectable: 1
-  scaleFactor: 0.9
-  normalBgColor: {r: 0.3372549, g: 0.29803923, b: 0.8352942, a: 0}
-  highlightedBgColor: {r: 0.5058824, g: 0.94117653, b: 0.8352942, a: 0}
-  normalTextColor: {r: 1, g: 1, b: 1, a: 0}
-  highlightedTextColor: {r: 0, g: 0, b: 0, a: 0}
-  normalIconColor: {r: 0.8196079, g: 0.80392164, b: 1, a: 0}
-  highLightedIconColor: {r: 0.3372549, g: 0.29803923, b: 0.8352942, a: 0}
-  Icons: {fileID: 416565498}
-  apm: {fileID: 0}
-  aacLoader: {fileID: 1473976512}
 --- !u!223 &1219166773
 Canvas:
   m_ObjectHideFlags: 0
@@ -112247,19 +112220,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1219166775}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1219166772}
-        m_TargetAssemblyTypeName: AACGridButton, Assembly-CSharp
-        m_MethodName: SetGrid
-        m_Mode: 3
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 2
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1219166775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112298,6 +112259,42 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1219166770}
   m_CullTransparentMesh: 1
+--- !u!114 &1219166777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1219166770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689f100db1e634b629d1fa07610a6836, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  txt: {fileID: 1468616702}
+  img: {fileID: 0}
+  bgImage: {fileID: 1219166775}
+  tag: 
+  childrenPanel: {fileID: 0}
+  fatherPanel: {fileID: 0}
+  ButtonParent: {fileID: 0}
+  LastButton: {fileID: 0}
+  NextButton: {fileID: 0}
+  HoldIndicator: {fileID: 1503843866}
+  BonusElement: {fileID: 0}
+  scaleMultiplier: 1.08
+  transitionDuration: 0.1
+  moveDistance: 0.4
+  animationDuration: 0.2
+  isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
+  rows: 1
+  columns: 2
+  normalBgColor: {r: 0.39215687, g: 0.3137255, b: 0.78431374, a: 1}
+  highlightedBgColor: {r: 0.3137255, g: 0.9019608, b: 1, a: 1}
+  normalTextColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightedTextColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1001 &1219504804
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -117985,7 +117982,7 @@ GameObject:
   - component: {fileID: 1288639086}
   - component: {fileID: 1288639085}
   - component: {fileID: 1288639084}
-  - component: {fileID: 1288639083}
+  - component: {fileID: 1288639088}
   m_Layer: 0
   m_Name: Grid Button (3)
   m_TagString: Untagged
@@ -118016,45 +118013,6 @@ RectTransform:
   m_AnchoredPosition: {x: 5.05, y: -2.85}
   m_SizeDelta: {x: 3.1, y: 1.5}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1288639083
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1288639081}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1eed26cc480e14fd094dda0d76dddf56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  txt: {fileID: 1460337695}
-  img: {fileID: 0}
-  bgImage: {fileID: 1288639086}
-  tag: 
-  childrenPanel: {fileID: 0}
-  fatherPanel: {fileID: 0}
-  ButtonParent: {fileID: 0}
-  LastButton: {fileID: 0}
-  NextButton: {fileID: 0}
-  HoldIndicator: {fileID: 0}
-  BonusElement: {fileID: 0}
-  scaleMultiplier: 1.08
-  transitionDuration: 0.1
-  moveDistance: 0.4
-  animationDuration: 0.2
-  isCharging: 0
-  isSelectable: 1
-  scaleFactor: 0.9
-  normalBgColor: {r: 0.3372549, g: 0.29803923, b: 0.8352942, a: 0}
-  highlightedBgColor: {r: 0.5058824, g: 0.94117653, b: 0.8352942, a: 0}
-  normalTextColor: {r: 1, g: 1, b: 1, a: 0}
-  highlightedTextColor: {r: 0, g: 0, b: 0, a: 0}
-  normalIconColor: {r: 0.8196079, g: 0.80392164, b: 1, a: 0}
-  highLightedIconColor: {r: 0.3372549, g: 0.29803923, b: 0.8352942, a: 0}
-  Icons: {fileID: 1149969637}
-  apm: {fileID: 0}
-  aacLoader: {fileID: 1473976512}
 --- !u!223 &1288639084
 Canvas:
   m_ObjectHideFlags: 0
@@ -118121,19 +118079,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1288639086}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1288639083}
-        m_TargetAssemblyTypeName: AACGridButton, Assembly-CSharp
-        m_MethodName: SetGrid
-        m_Mode: 3
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 9
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1288639086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118172,6 +118118,42 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1288639081}
   m_CullTransparentMesh: 1
+--- !u!114 &1288639088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1288639081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689f100db1e634b629d1fa07610a6836, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  txt: {fileID: 1460337695}
+  img: {fileID: 0}
+  bgImage: {fileID: 1288639086}
+  tag: 
+  childrenPanel: {fileID: 0}
+  fatherPanel: {fileID: 0}
+  ButtonParent: {fileID: 0}
+  LastButton: {fileID: 0}
+  NextButton: {fileID: 0}
+  HoldIndicator: {fileID: 101392467}
+  BonusElement: {fileID: 0}
+  scaleMultiplier: 1.08
+  transitionDuration: 0.1
+  moveDistance: 0.4
+  animationDuration: 0.2
+  isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
+  rows: 3
+  columns: 3
+  normalBgColor: {r: 0.39215687, g: 0.3137255, b: 0.78431374, a: 1}
+  highlightedBgColor: {r: 0.3137255, g: 0.9019608, b: 1, a: 1}
+  normalTextColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightedTextColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1291797166
 GameObject:
   m_ObjectHideFlags: 0
@@ -126815,7 +126797,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2863128691579131811, guid: 2012cf3b605ba49319ef49a3418b42d0, type: 3}
       propertyPath: m_CellSize.y
-      value: 1.1
+      value: 1.25
       objectReference: {fileID: 0}
     - target: {fileID: 2863128691579131811, guid: 2012cf3b605ba49319ef49a3418b42d0, type: 3}
       propertyPath: m_ChildAlignment
@@ -191972,7 +191954,7 @@ GameObject:
   - component: {fileID: 2065166927}
   - component: {fileID: 2065166926}
   - component: {fileID: 2065166925}
-  - component: {fileID: 2065166924}
+  - component: {fileID: 2065166929}
   m_Layer: 0
   m_Name: Grid Button (1)
   m_TagString: Untagged
@@ -192003,45 +191985,6 @@ RectTransform:
   m_AnchoredPosition: {x: 5.05, y: -1.15}
   m_SizeDelta: {x: 3.1, y: 1.5}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2065166924
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2065166922}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1eed26cc480e14fd094dda0d76dddf56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  txt: {fileID: 1932121567}
-  img: {fileID: 2065166927}
-  bgImage: {fileID: 2065166927}
-  tag: 
-  childrenPanel: {fileID: 0}
-  fatherPanel: {fileID: 0}
-  ButtonParent: {fileID: 0}
-  LastButton: {fileID: 0}
-  NextButton: {fileID: 0}
-  HoldIndicator: {fileID: 0}
-  BonusElement: {fileID: 0}
-  scaleMultiplier: 1.08
-  transitionDuration: 0.1
-  moveDistance: 0.4
-  animationDuration: 0.2
-  isCharging: 0
-  isSelectable: 1
-  scaleFactor: 0.9
-  normalBgColor: {r: 0.3372549, g: 0.29803923, b: 0.8352942, a: 0}
-  highlightedBgColor: {r: 0.5058824, g: 0.94117653, b: 0.8352942, a: 0}
-  normalTextColor: {r: 1, g: 1, b: 1, a: 0}
-  highlightedTextColor: {r: 0, g: 0, b: 0, a: 0}
-  normalIconColor: {r: 0.8196079, g: 0.80392164, b: 1, a: 0}
-  highLightedIconColor: {r: 0.3372549, g: 0.29803923, b: 0.8352942, a: 0}
-  Icons: {fileID: 564339409}
-  apm: {fileID: 0}
-  aacLoader: {fileID: 1473976512}
 --- !u!223 &2065166925
 Canvas:
   m_ObjectHideFlags: 0
@@ -192108,19 +192051,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2065166927}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2065166924}
-        m_TargetAssemblyTypeName: AACGridButton, Assembly-CSharp
-        m_MethodName: SetGrid
-        m_Mode: 3
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 4
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &2065166927
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -192159,6 +192090,42 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2065166922}
   m_CullTransparentMesh: 1
+--- !u!114 &2065166929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065166922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689f100db1e634b629d1fa07610a6836, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  txt: {fileID: 1932121567}
+  img: {fileID: 0}
+  bgImage: {fileID: 2065166927}
+  tag: 
+  childrenPanel: {fileID: 0}
+  fatherPanel: {fileID: 0}
+  ButtonParent: {fileID: 0}
+  LastButton: {fileID: 0}
+  NextButton: {fileID: 0}
+  HoldIndicator: {fileID: 1376859796}
+  BonusElement: {fileID: 0}
+  scaleMultiplier: 1.08
+  transitionDuration: 0.1
+  moveDistance: 0.4
+  animationDuration: 0.2
+  isCharging: 0
+  isSelectable: 1
+  scaleFactor: 0.9
+  rows: 2
+  columns: 2
+  normalBgColor: {r: 0.39215687, g: 0.3137255, b: 0.78431374, a: 1}
+  highlightedBgColor: {r: 0.3137255, g: 0.9019608, b: 1, a: 1}
+  normalTextColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightedTextColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1001 &2066267103
 PrefabInstance:
   m_ObjectHideFlags: 0

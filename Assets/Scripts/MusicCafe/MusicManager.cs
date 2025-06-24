@@ -41,6 +41,7 @@ public class MusicManager : MonoBehaviour
 
     private void Awake()
     {
+        GameManager.isLookingAway = false;
 
         if (Instance == null)
         {

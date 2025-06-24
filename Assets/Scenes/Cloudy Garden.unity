@@ -8249,6 +8249,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2817419587991293664, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3345617110142856683, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -8312,6 +8316,10 @@ PrefabInstance:
     - target: {fileID: 7119273314987280533, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7279349355217612372, guid: 612ab8de2469b40dd8ff47d1a5c156ab, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -16.9
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -39626,6 +39634,7 @@ MonoBehaviour:
   prefix: 
   suffix: 
   formattedText: 
+  useStoredIconInfo: 1
 --- !u!114 &2033870618
 MonoBehaviour:
   m_ObjectHideFlags: 0

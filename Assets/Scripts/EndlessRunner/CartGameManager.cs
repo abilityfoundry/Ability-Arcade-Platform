@@ -24,6 +24,7 @@ public class CartGameManager : MonoBehaviour
     
     public bool isReady = false;
     public bool continuePlaying = true;
+    public bool gameStarted = false;
     public AudioClip EndlessRunnerClip;
     private GameData gameData;
     private float Timer;
@@ -55,6 +56,15 @@ public class CartGameManager : MonoBehaviour
     public TMP_Text scoreText, distanceText, healthText, waterText;
     public Slider healthSlider;
     public Slider waterSlider;
+    
+    [Header("Start Game UI")]
+    public GameObject startGamePanel; // Start game prompt panel
+    public TextMeshProUGUI startGameText; // Start game prompt text
+    
+    // Public properties for accessing score and distance
+    public int Score { get { return score; } }
+    public int Distance { get { return distance; } }
+    
     [Header("Desert Survival Settings")]
     public float waterDrainInterval = 0.5f; 
     public int waterDrainAmount = 4;        
@@ -77,14 +87,117 @@ public class CartGameManager : MonoBehaviour
     void Start()
     {
         StartCoroutine(GroundSpawner.Instance.InitialSpawnTile());
-        cart.StartGame();
-        canRecordTime = true;
-        Timer = 0;
+        // Remove auto-start game, wait for player input
+        // cart.StartGame();
+        // canRecordTime = true;
+        // Timer = 0;
         health = 50;
         healthSlider.value = health; // Initialize the slider with the initial health value
         water = 100; // Start with full water
         waterSlider.value = water; // Initialize the slider with the initial water value
         UpdateUI();
+        
+        // Set game not started state
+        gameStarted = false;
+        canRecordTime = false;
+        continuePlaying = false; // Ensure no ground generation when game hasn't started
+        Timer = 0;
+        
+        // Show start prompt with delay to ensure systems are initialized
+        StartCoroutine(ShowStartPromptWithDelay());
+    }
+
+    /// <summary>
+    /// Show start prompt with delay to ensure all systems are initialized
+    /// </summary>
+    private IEnumerator ShowStartPromptWithDelay()
+    {
+        // Wait a short time for systems to initialize
+        yield return new WaitForSeconds(0.5f);
+        
+        ShowStartGamePrompt();
+    }
+
+    /// <summary>
+    /// Show start game prompt
+    /// </summary>
+    private void ShowStartGamePrompt()
+    {
+        if (startGamePanel != null)
+        {
+            startGamePanel.SetActive(true);
+        }
+        
+        if (startGameText != null)
+        {
+            // Display different prompt text based on input mode
+            string buttonIcon = DynamicInputManager.GetPrimaryButtonSpriteTag();
+            if (!string.IsNullOrEmpty(buttonIcon))
+            {
+                startGameText.text = $"Press {buttonIcon} to start";
+            }
+            else
+            {
+                startGameText.text = "Press any button to start";
+            }
+        }
+    }
+
+    /// <summary>
+    /// Update start prompt text when button icons become available
+    /// </summary>
+    private void UpdateStartPrompt()
+    {
+        if (!gameStarted && startGameText != null && startGamePanel != null && startGamePanel.activeSelf)
+        {
+            string buttonIcon = DynamicInputManager.GetPrimaryButtonSpriteTag();
+            if (!string.IsNullOrEmpty(buttonIcon))
+            {
+                string currentText = startGameText.text;
+                string newText = $"Press {buttonIcon} to start";
+                if (currentText != newText)
+                {
+                    startGameText.text = newText;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Hide start game prompt
+    /// </summary>
+    private void HideStartGamePrompt()
+    {
+        if (startGamePanel != null)
+        {
+            startGamePanel.SetActive(false);
+        }
+    }
+
+    /// <summary>
+    /// Start game - triggered by player button press
+    /// </summary>
+    public void StartGame()
+    {
+        if (gameStarted) return; // Prevent duplicate start
+        
+        gameStarted = true;
+        continuePlaying = true; // Allow ground generation after game starts
+        cart.StartGame();
+        canRecordTime = true;
+        Timer = 0;
+        
+        // Hide start game prompt
+        HideStartGamePrompt();
+        
+        // Notify tutorial system that game has started
+        EndlessRunnerTutorial tutorial = FindObjectOfType<EndlessRunnerTutorial>();
+        if (tutorial != null)
+        {
+            tutorial.OnGameStarted();
+        }
+        
+        Debug.Log("Endless Runner game started by player input!");
     }
 
     void Update()
@@ -96,6 +209,9 @@ public class CartGameManager : MonoBehaviour
         }
         distance = (int)cart.GetDistanceTraveled();
         distanceText.text = distance.ToString() + "m";
+        
+        // Update start prompt if needed
+        UpdateStartPrompt();
     }
 
     void checkGameOver()

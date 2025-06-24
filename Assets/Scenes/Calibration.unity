@@ -2466,6 +2466,7 @@ MonoBehaviour:
   prefix: Press
   suffix: to go next
   formattedText: 
+  useStoredIconInfo: 1
 --- !u!114 &123147886
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3610,8 +3611,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bf1508aa11fc45efb5d28c8262d23a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  SuffixButtons: []
   PrefixButtons: []
+  SuffixButtons: []
   isGameItems: 0
 --- !u!114 &185428683
 MonoBehaviour:
@@ -6112,6 +6113,7 @@ MonoBehaviour:
   prefix: 'Double tap '
   suffix: ' '
   formattedText: 
+  useStoredIconInfo: 1
 --- !u!1001 &283978991
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12249,6 +12251,7 @@ MonoBehaviour:
   prefix: Hold
   suffix: to confirm
   formattedText: 
+  useStoredIconInfo: 1
 --- !u!114 &548437171
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13148,6 +13151,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bf1508aa11fc45efb5d28c8262d23a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  PrefixButtons:
+  - {fileID: 226919778}
+  - {fileID: 857125755}
   SuffixButtons:
   - {fileID: 356543293}
   - {fileID: 2080065435}
@@ -13157,9 +13163,6 @@ MonoBehaviour:
   - {fileID: 991019633}
   - {fileID: 149370878}
   - {fileID: 285199106}
-  PrefixButtons:
-  - {fileID: 226919778}
-  - {fileID: 857125755}
   isGameItems: 0
 --- !u!1 &600801649
 GameObject:
@@ -16953,6 +16956,7 @@ MonoBehaviour:
   prefix: Press
   suffix: to go back
   formattedText: 
+  useStoredIconInfo: 1
 --- !u!114 &832629317
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22810,6 +22814,7 @@ MonoBehaviour:
   prefix: Press another button (If available)
   suffix: 
   formattedText: 
+  useStoredIconInfo: 1
 --- !u!1001 &1088806122
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26724,6 +26729,7 @@ GameObject:
   - component: {fileID: 1326981741}
   - component: {fileID: 1326981740}
   - component: {fileID: 1326981742}
+  - component: {fileID: 1326981743}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -26890,6 +26896,18 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1326981743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1326981739}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 835babaecef2e4b238f6e8144f73ddf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1337327385
 GameObject:
   m_ObjectHideFlags: 0
@@ -31135,6 +31153,7 @@ MonoBehaviour:
   prefix: 2. Press
   suffix: ' to skip'
   formattedText: 
+  useStoredIconInfo: 1
 --- !u!1001 &1521270595
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -36180,8 +36199,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bf1508aa11fc45efb5d28c8262d23a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  SuffixButtons: []
   PrefixButtons: []
+  SuffixButtons: []
   isGameItems: 0
 --- !u!114 &1751919001
 MonoBehaviour:
@@ -41173,6 +41192,7 @@ MonoBehaviour:
   prefix: Press and hold
   suffix: ' '
   formattedText: 
+  useStoredIconInfo: 1
 --- !u!1001 &2080065434
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -94,6 +94,47 @@ public class DynamicInputManager : MonoBehaviour
     public DynamicButtonIcon ConfirmOneButtonText, tutorialText1, tutorialText2, tutorialText3;
     private IDisposable onAnyButtonPressSubscription;
 
+    // 新增：存储按钮图标信息
+    [System.Serializable]
+    public class ButtonIconInfo
+    {
+        public string buttonName;
+        public string deviceType;
+        public string spriteTag;
+        
+        public ButtonIconInfo(string name, string device)
+        {
+            buttonName = name;
+            deviceType = device;
+            spriteTag = GenerateSpriteTag(name, device);
+        }
+        
+        private string GenerateSpriteTag(string buttonName, string deviceType)
+        {
+            switch (deviceType.ToLower())
+            {
+                case "mouse":
+                case "keyboard":
+                    return $"<sprite=\"Keyboard and Mouse_Grey\" name=\"{buttonName}\">";
+                case "xbox":
+                    return $"<sprite=\"XBOX\" name=\"{buttonName}\">";
+                case "ps5":
+                    return $"<sprite=\"PS5\" name=\"{buttonName}\">";
+                case "ps4":
+                    return $"<sprite=\"PS4\" name=\"{buttonName}\">";
+                case "quest":
+                    return $"<sprite=\"QUEST\" name=\"{buttonName}\">";
+                case "switch":
+                    return $"<sprite=\"Nintendo Switch\" name=\"{buttonName}\">";
+                default:
+                    return $"<sprite=\"Default\" name=\"{buttonName}\">";
+            }
+        }
+    }
+    
+    public static ButtonIconInfo primaryButtonIcon;
+    public static ButtonIconInfo secondaryButtonIcon;
+
     #region Unity Lifecycle
     public void ApplyCalibrationRefs(
         XROrigin xr,
@@ -437,6 +478,10 @@ public class DynamicInputManager : MonoBehaviour
         rawPrimaryButtonPath = buttonPath;
         primaryButtonPath = ProcessInputPath(buttonPath);
         primaryDevice = DetectDeviceType(buttonPath);
+        
+        // 存储主要按钮图标信息
+        primaryButtonIcon = new ButtonIconInfo(primaryButtonPath, primaryDevice);
+        
         Debug.Log("Primary Device is " + primaryDevice);
     }
 
@@ -445,7 +490,11 @@ public class DynamicInputManager : MonoBehaviour
         rawSecondaryButtonPath = buttonPath;
         secondaryButtonPath = ProcessInputPath(buttonPath);
         secondaryDevice = DetectDeviceType(buttonPath);
-        Debug.Log("Secondary Device is " + primaryDevice);
+        
+        // 存储次要按钮图标信息
+        secondaryButtonIcon = new ButtonIconInfo(secondaryButtonPath, secondaryDevice);
+        
+        Debug.Log("Secondary Device is " + secondaryDevice);
         controls.DynamicControls.SecondaryAction.RemoveAllBindingOverrides();
         controls.DynamicControls.SecondaryAction.ApplyBindingOverride(buttonPath);
         secondaryActionBound = true;
@@ -891,10 +940,6 @@ public class DynamicInputManager : MonoBehaviour
 
     public string GetSecondActionBindingPath()
     {
-        if (string.IsNullOrEmpty(secondaryButtonPath))
-        {
-            return "Not Bound";
-        }
         return secondaryButtonPath;
     }
 
@@ -923,6 +968,11 @@ public class DynamicInputManager : MonoBehaviour
         secondaryDevice = "";
         rawPrimaryButtonPath = "";
         rawSecondaryButtonPath = "";
+        
+        // 清除按钮图标信息
+        primaryButtonIcon = null;
+        secondaryButtonIcon = null;
+        
         isPrimaryPressed = false;
         isSecondaryPressed = false;
         isOneClick = false;
@@ -944,6 +994,47 @@ public class DynamicInputManager : MonoBehaviour
         isSecondaryOneClick = false;
         isSecondHoldAttemp = false;
         oneButtonConfirm = false;
+    }
+
+    // 新增：获取主要按钮图标信息
+    public static ButtonIconInfo GetPrimaryButtonIcon()
+    {
+        return primaryButtonIcon;
+    }
+    
+    // 新增：获取次要按钮图标信息
+    public static ButtonIconInfo GetSecondaryButtonIcon()
+    {
+        return secondaryButtonIcon;
+    }
+    
+    // 新增：获取主要按钮的sprite标签
+    public static string GetPrimaryButtonSpriteTag()
+    {
+        return primaryButtonIcon?.spriteTag ?? "";
+    }
+    
+    // 新增：获取次要按钮的sprite标签
+    public static string GetSecondaryButtonSpriteTag()
+    {
+        return secondaryButtonIcon?.spriteTag ?? "";
+    }
+    
+    // 新增：根据动作类型获取对应的按钮图标
+    public static string GetButtonSpriteTagForAction(string actionType)
+    {
+        switch (actionType.ToLower())
+        {
+            case "primary":
+            case "main":
+            case "first":
+                return GetPrimaryButtonSpriteTag();
+            case "secondary":
+            case "second":
+                return GetSecondaryButtonSpriteTag();
+            default:
+                return GetPrimaryButtonSpriteTag(); // 默认返回主要按钮
+        }
     }
 
     #endregion
@@ -1162,31 +1253,54 @@ public class DynamicInputManager : MonoBehaviour
     // Update the tutorial text based on the current input mode
     private void UpdateTutorialText()
     {
+        // 确保按钮图标信息已存储
+        if (primaryButtonIcon == null || secondaryButtonIcon == null)
+        {
+            Debug.LogWarning("Button icon information not available for tutorial text");
+            return;
+        }
+
         switch (currentInputMode)
         {
             case InputMode.Uninitialized:
                 break;
             case InputMode.SingleButtonHolding:
-                SetTutorialText(tutorialText1, true, false, "Press", "to go next");
-                SetTutorialText(tutorialText2, true, false, "Double click", "to go back");
-                SetTutorialText(tutorialText3, true, false, "Hold", "to confirm");
+                // 使用新的按钮图标系统
+                SetTutorialTextWithButtonIcon(tutorialText1, "Press", "primary", "to go next");
+                SetTutorialTextWithButtonIcon(tutorialText2, "Double click", "primary", "to go back");
+                SetTutorialTextWithButtonIcon(tutorialText3, "Hold", "primary", "to confirm");
                 break;
             case InputMode.SingleButtonLite:
-                SetTutorialText(tutorialText1, true, false, "Press", "to go next");
-                SetTutorialText(tutorialText2, false, true, "", "");
-                SetTutorialText(tutorialText3, true, false, "Double click", "to confirm\n");
+                SetTutorialTextWithButtonIcon(tutorialText1, "Press", "primary", "to go next");
+                SetTutorialTextWithButtonIcon(tutorialText2, "", "", ""); // 空白行
+                SetTutorialTextWithButtonIcon(tutorialText3, "Double click", "primary", "to confirm");
                 break;
             case InputMode.DualButtonHolding:
-                SetTutorialText(tutorialText1, true, false, "Press", "to go next");
-                SetTutorialText(tutorialText2, false, false, "Press", "to go back");
-                SetTutorialText(tutorialText3, true, false, "Hold", "to confirm\n");
+                SetTutorialTextWithButtonIcon(tutorialText1, "Press", "primary", "to go next");
+                SetTutorialTextWithButtonIcon(tutorialText2, "Press", "secondary", "to go back");
+                SetTutorialTextWithButtonIcon(tutorialText3, "Hold", "primary", "to confirm");
                 break;
             case InputMode.DualButtonLite:
-                SetTutorialText(tutorialText1, true, false, "Press", "to go next");
-                SetTutorialText(tutorialText2, false, true, "", "");
-                SetTutorialText(tutorialText3, false, false, "Press", "to confirm\n");
+                SetTutorialTextWithButtonIcon(tutorialText1, "Press", "primary", "to go next");
+                SetTutorialTextWithButtonIcon(tutorialText2, "", "", ""); // 空白行
+                SetTutorialTextWithButtonIcon(tutorialText3, "Press", "secondary", "to confirm");
                 break;
         }
+    }
+    
+    // 新增：使用按钮图标系统设置tutorial文本
+    private void SetTutorialTextWithButtonIcon(DynamicButtonIcon icon, string prefix, string actionType, string suffix)
+    {
+        if (icon == null) return;
+        
+        icon.isPrimary = (actionType == "primary");
+        icon.NoIcon = string.IsNullOrEmpty(actionType);
+        icon.prefix = prefix;
+        icon.suffix = suffix;
+        
+        // 使用新的按钮图标系统
+        icon.useStoredIconInfo = true;
+        icon.UpdateButtonText();
     }
 
     #endregion

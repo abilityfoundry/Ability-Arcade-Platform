@@ -18,16 +18,25 @@ public class OpenBoardLoader : MonoBehaviour
     // Holds the deserialized OpenBoard data
     private OpenBoard _loadedBoard;
 
+
     private void Start()
     {
-        // Locate the StreamingAssets/OpenBoardPackages directory
-        string packagesDir = Path.Combine(Application.streamingAssetsPath, "OpenBoardPackages");
+         string packagesDir = OpenBoardPath.PackagesRoot;
+       #if UNITY_EDITOR
+       
         if (!Directory.Exists(packagesDir))
         {
-            Debug.LogError($"[OpenBoardLoader] \"OpenBoardPackages\" folder not found at: {packagesDir}");
+            packagesDir = Path.Combine(Application.streamingAssetsPath, "OpenBoardPackages");
+            Debug.Log($"[OpenBoardLoader] Persistent 里找不到包，改用 StreamingAssets: {packagesDir}");
+        }
+#endif
+
+        
+        if (!Directory.Exists(packagesDir))
+        {
+            Debug.LogError($"[OpenBoardLoader] Folder not found: {packagesDir}");
             return;
         }
-
         // Attempt to use the user-specified relative path
         if (!string.IsNullOrEmpty(specifiedObfRelativePath))
         {

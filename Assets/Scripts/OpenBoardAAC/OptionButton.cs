@@ -71,7 +71,7 @@ public class OptionButton : BaseButton
     public override void GoLast()  { base.GoLast(); }
 
     /// <summary>
-    /// Executed after the HoldIndicator’s tick animation (or an editor click).
+    /// Executed after the HoldIndicator's tick animation (or an editor click).
     /// </summary>
     public override void GoConfirm()
     {
@@ -103,14 +103,98 @@ public class OptionButton : BaseButton
         if (bgImage) bgImage.color = normalBgColor;
 
         // Icon (optional)
-        if (img && !string.IsNullOrEmpty(ImagePath) && File.Exists(ImagePath))
+        if (img && !string.IsNullOrEmpty(ImagePath))
         {
-            var bytes = File.ReadAllBytes(ImagePath);
-            var tex   = new Texture2D(2, 2);
-            tex.LoadImage(bytes);
-            img.sprite  = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height),
+            // 添加平台特定的调试信息
+            Debug.Log($"[OptionButton] Platform: {(Application.platform == RuntimePlatform.Android ? "Android" : "Other")}");
+            Debug.Log($"[OptionButton] ImagePath: {ImagePath}");
+            Debug.Log($"[OptionButton] Application.streamingAssetsPath: {Application.streamingAssetsPath}");
+            Debug.Log($"[OptionButton] Application.persistentDataPath: {Application.persistentDataPath}");
+            
+            // 检查文件是否存在
+            if (!File.Exists(ImagePath))
+            {
+                Debug.LogWarning($"[OptionButton] Image file not found: {ImagePath}");
+                
+                // 尝试不同的路径格式
+                string[] possiblePaths = {
+                    ImagePath,
+                    ImagePath.Replace(Application.persistentDataPath, Application.streamingAssetsPath),
+                    ImagePath.Replace(Application.streamingAssetsPath, Application.persistentDataPath)
+                };
+                
+                foreach (string path in possiblePaths)
+                {
+                    if (File.Exists(path))
+                    {
+                        Debug.LogWarning($"[OptionButton] Found image at alternative path: {path}");
+                        ImagePath = path;
+                        break;
+                    }
+                }
+                
+                if (!File.Exists(ImagePath))
+                {
+                    Debug.LogError($"[OptionButton] Image not found at any path");
+                    img.enabled = false;
+                    return;
+                }
+            }
+            else
+            {
+                Debug.Log($"[OptionButton] Image file exists: {ImagePath}");
+            }
+
+            // 检查文件格式
+            string extension = Path.GetExtension(ImagePath).ToLower();
+            if (extension == ".svg")
+            {
+                Debug.LogWarning($"[OptionButton] SVG format not supported on Quest 3: {ImagePath}");
+                img.enabled = false;
+            }
+            else if (extension == ".png" || extension == ".jpg" || extension == ".jpeg")
+            {
+                try
+                {
+                    var bytes = File.ReadAllBytes(ImagePath);
+                    Debug.Log($"[OptionButton] File size: {bytes.Length} bytes");
+                    
+                    if (bytes.Length == 0)
+                    {
+                        Debug.LogError($"[OptionButton] Image file is empty: {ImagePath}");
+                        img.enabled = false;
+                    }
+                    else
+                    {
+                        var tex = new Texture2D(2, 2);
+                        bool loadSuccess = tex.LoadImage(bytes);
+                        
+                        if (loadSuccess && tex.width > 0 && tex.height > 0)
+                        {
+                            img.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height),
                                         new Vector2(0.5f, 0.5f));
-            img.enabled = true;
+                            img.enabled = true;
+                            img.preserveAspect = true;
+                            Debug.Log($"[OptionButton] Successfully loaded image: {ImagePath} ({tex.width}x{tex.height})");
+                        }
+                        else
+                        {
+                            Debug.LogError($"[OptionButton] Failed to load image: {ImagePath}");
+                            img.enabled = false;
+                        }
+                    }
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogError($"[OptionButton] Exception loading image {ImagePath}: {e.Message}");
+                    img.enabled = false;
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"[OptionButton] Unsupported image format: {extension} for {ImagePath}");
+                img.enabled = false;
+            }
         }
         else if (img)
         {

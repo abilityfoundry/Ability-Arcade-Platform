@@ -3,14 +3,15 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using Newtonsoft.Json;                       // Requires Newtonsoft.Json
+using Newtonsoft.Json;                       
+using System.Collections;
 
 public class OpenBoardUIManager : MonoBehaviour
 {
-    // ────────────────────────────── Singleton
+    
     public static OpenBoardUIManager instance;
 
-    // ────────────────────────────── Inspector – Category (left)
+   
     [Header("Category Panel (Left)")]
     [Tooltip("Parent for instantiated category prefabs")]
     public Transform categoryContainer;
@@ -36,6 +37,9 @@ public class OpenBoardUIManager : MonoBehaviour
 
     // ────────────────────────────── Public – fallback for LookAtCheck
     [HideInInspector] public BaseButton defaultFallbackBtn;
+    [Header("Setting Panel Navigation")]
+    public GameObject settingButton;  // 拖入SettingButton，用于从Setting Panel返回时设置焦点
+    public GameObject backButton;     // 拖入BackButton，用于取消高亮
 
     // ────────────────────────────── Private fields
     private string packagesRootPath;                     // …/StreamingAssets/OpenBoardPackages
@@ -51,67 +55,170 @@ public class OpenBoardUIManager : MonoBehaviour
     private void Awake()
     {
         if (instance == null) instance = this;
+ 
+        // 确保OpenBoardInitCopier已经初始化
+        if (OpenBoardPath.PackagesRoot == null)
+        {
+            // 如果没有OpenBoardInitCopier，手动初始化
+            #if UNITY_ANDROID && !UNITY_EDITOR
+                OpenBoardPath.PackagesRoot = Path.Combine(Application.persistentDataPath, "OpenBoardPackages");
+            #else
+                OpenBoardPath.PackagesRoot = Path.Combine(Application.streamingAssetsPath, "OpenBoardPackages");
+            #endif
+            Debug.LogWarning("[OpenBoardUIManager] OpenBoardInitCopier not found, manually setting PackagesRoot");
+        }
+
+        packagesRootPath = OpenBoardPath.PackagesRoot;
+
+#if UNITY_EDITOR  
+        if (!Directory.Exists(packagesRootPath))
+            packagesRootPath = Path.Combine(Application.streamingAssetsPath, "OpenBoardPackages");
+#endif
+
     }
 
     private void Start()
     {
-        packagesRootPath = Path.Combine(Application.streamingAssetsPath, "OpenBoardPackages");
+        Debug.Log($"[OpenBoardUIManager] Starting with packagesRootPath: {packagesRootPath}");
+        
+        // 等待OpenBoardInitCopier完成初始化
+        StartCoroutine(WaitForInitialization());
+    }
+
+    private IEnumerator WaitForInitialization()
+    {
+        Debug.Log("[OpenBoardUIManager] Waiting for OpenBoardInitCopier to complete...");
+        
+        // 等待OpenBoardInitCopier完成初始化
+        int maxWaitTime = 100; // 最多等待10秒
+        int waitCount = 0;
+        
+        while (!OpenBoardInitCopier.IsInitialized && waitCount < maxWaitTime)
+        {
+            yield return new WaitForSeconds(0.1f);
+            waitCount++;
+        }
+        
+        if (!OpenBoardInitCopier.IsInitialized)
+        {
+            Debug.LogError("[OpenBoardUIManager] OpenBoardInitCopier failed to initialize within timeout");
+            // 使用备用路径
+            #if UNITY_ANDROID && !UNITY_EDITOR
+                packagesRootPath = Path.Combine(Application.persistentDataPath, "OpenBoardPackages");
+            #else
+                packagesRootPath = Path.Combine(Application.streamingAssetsPath, "OpenBoardPackages");
+            #endif
+        }
+        else
+        {
+            packagesRootPath = OpenBoardPath.PackagesRoot;
+            Debug.Log($"[OpenBoardUIManager] OpenBoardInitCopier completed, using path: {packagesRootPath}");
+        }
+        
+        // 继续原有的初始化逻辑
         if (!Directory.Exists(packagesRootPath))
         {
             Debug.LogError($"[OpenBoardUIManager] Folder not found: {packagesRootPath}");
-            return;
+            
+            // 尝试备用路径
+            string backupPath = Path.Combine(Application.streamingAssetsPath, "OpenBoardPackages");
+            if (Directory.Exists(backupPath))
+            {
+                Debug.LogWarning($"[OpenBoardUIManager] Using backup path: {backupPath}");
+                packagesRootPath = backupPath;
+            }
+            else
+            {
+                Debug.LogError($"[OpenBoardUIManager] Backup path also not found: {backupPath}");
+                yield break;
+            }
         }
 
+        Debug.Log($"[OpenBoardUIManager] Building categories from: {packagesRootPath}");
         BuildCategoriesFromFolders();
     }
 
     // ────────────────────────────── Category list generation
     private void BuildCategoriesFromFolders()
     {
+        Debug.Log($"[OpenBoardUIManager] BuildCategoriesFromFolders called for path: {packagesRootPath}");
+        
         // Clear previous items
         //foreach (Transform c in categoryContainer) Destroy(c.gameObject);
 
+        if (!Directory.Exists(packagesRootPath))
+        {
+            Debug.LogError($"[OpenBoardUIManager] PackagesRootPath does not exist: {packagesRootPath}");
+            return;
+        }
+
         string[] subDirs = Directory.GetDirectories(packagesRootPath);
+        Debug.Log($"[OpenBoardUIManager] Found {subDirs.Length} subdirectories");
+        
         if (subDirs.Length == 0)
         {
             Debug.LogWarning("[OpenBoardUIManager] No sub-folders found.");
             return;
         }
 
+        int processedCategories = 0;
         foreach (string dir in subDirs)
         {
+            Debug.Log($"[OpenBoardUIManager] Processing directory: {dir}");
+            
             string manifestPath = Path.Combine(dir, "manifest.json");
-            if (!File.Exists(manifestPath)) continue;
-
-            var manifest = JsonConvert.DeserializeObject<OpenBoardManifest>(File.ReadAllText(manifestPath));
-            string rootObf = Path.Combine(dir, manifest.root);
-            if (!File.Exists(rootObf)) continue;
-
-            // Pre-parse root board for name & image
-            var rootBoard = JsonConvert.DeserializeObject<OpenBoard>(File.ReadAllText(rootObf));
-
-            // Instantiate prefab
-            GameObject go = Instantiate(categoryPrefab, categoryContainer);
-            CategoryButton cb = go.GetComponent<CategoryButton>();
-            go.name = "Cat_" + rootBoard.name;
-            cb.Label = rootBoard.name;
-            cb.FolderPath = dir;
-            cb.RootObfFullPath = rootObf;
-
-            // Optional icon: first button’s image
-            if (rootBoard.buttons.Count > 0)
+            if (!File.Exists(manifestPath))
             {
-                string imgId = rootBoard.buttons[0].image_id;
-                var img = rootBoard.images.Find(i => i.id == imgId);
-                if (img != null && !string.IsNullOrEmpty(img.path))
-                    cb.ImagePath = Path.Combine(dir, img.path);
+                Debug.LogWarning($"[OpenBoardUIManager] No manifest.json found in: {dir}");
+                continue;
             }
 
-            cb.RefreshVisual();
+            try
+            {
+                var manifest = JsonConvert.DeserializeObject<OpenBoardManifest>(File.ReadAllText(manifestPath));
+                string rootObf = Path.Combine(dir, manifest.root);
+                
+                if (!File.Exists(rootObf))
+                {
+                    Debug.LogWarning($"[OpenBoardUIManager] Root OBF not found: {rootObf}");
+                    continue;
+                }
 
-            // Store first category as fallback for LookAtCheck
-            if (defaultFallbackBtn == null) defaultFallbackBtn = cb.GetComponent<BaseButton>();
+                // Pre-parse root board for name & image
+                var rootBoard = JsonConvert.DeserializeObject<OpenBoard>(File.ReadAllText(rootObf));
+                Debug.Log($"[OpenBoardUIManager] Successfully loaded board: {rootBoard.name}");
+
+                // Instantiate prefab
+                GameObject go = Instantiate(categoryPrefab, categoryContainer);
+                CategoryButton cb = go.GetComponent<CategoryButton>();
+                go.name = "Cat_" + rootBoard.name;
+                cb.Label = rootBoard.name;
+                cb.FolderPath = dir;
+                cb.RootObfFullPath = rootObf;
+
+                // Optional icon: first button's image
+                if (rootBoard.buttons.Count > 0)
+                {
+                    string imgId = rootBoard.buttons[0].image_id;
+                    var img = rootBoard.images.Find(i => i.id == imgId);
+                    if (img != null && !string.IsNullOrEmpty(img.path))
+                        cb.ImagePath = Path.Combine(dir, img.path);
+                }
+
+                cb.RefreshVisual();
+
+                // Store first category as fallback for LookAtCheck
+                if (defaultFallbackBtn == null) defaultFallbackBtn = cb.GetComponent<BaseButton>();
+                
+                processedCategories++;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[OpenBoardUIManager] Error processing directory {dir}: {e.Message}");
+            }
         }
+
+        Debug.Log($"[OpenBoardUIManager] Successfully processed {processedCategories} categories");
 
         // Link buttons in a circular list
         SetupButtons linker = categoryContainer.GetComponent<SetupButtons>();
@@ -158,6 +265,10 @@ public void PreviewCategory(CategoryButton catBtn)
             cache[obfFullPath] = board;
         }
         currentGridBoard = cache[obfFullPath];
+        
+        // Adjust grid cell size before creating buttons
+        AdjustGridCellSize();
+        
         // Clear previous grid
         foreach (Transform c in gridContainer) Destroy(c.gameObject);
        
@@ -207,6 +318,18 @@ public void PreviewCategory(CategoryButton catBtn)
             ob.ImagePath = (img != null && !string.IsNullOrEmpty(img.path))
                            ? Path.Combine(currentBoardFolderPath, img.path)
                            : null;
+
+            // 添加图片路径调试信息
+            if (ob.ImagePath != null)
+            {
+                Debug.Log($"[Grid] Image path for \"{ob.Label}\": {ob.ImagePath}");
+                Debug.Log($"[Grid] Current board folder: {currentBoardFolderPath}");
+                Debug.Log($"[Grid] Image ID: {data.image_id}, Image path from data: {img?.path}");
+            }
+            else
+            {
+                Debug.Log($"[Grid] No image for \"{ob.Label}\" (image_id: {data.image_id})");
+            }
 
             Debug.Log($"[Grid] Created option \"{ob.Label}\"  ChildObf={ob.ChildObfPath}");
 
@@ -300,11 +423,28 @@ private void SetCurrentAndHighlight(GameObject go)
     // ────────────────────────────── Back button inside grid
     public void OnBackPressed()
     {
+       
+        if (_currentStatic != null)
+        {
+            HideStaticPanel();
+           
+          
+          
+            if (settingButton != null)
+            {
+                GameManager.instance.SetCurrentButton(settingButton);
+                EventSystem.current.SetSelectedGameObject(settingButton);
+                settingButton.GetComponent<BaseButton>()?.Highlighted();
+            }
+            return;
+        }
+
         if (boardStack.Count > 1)         // go up one level
         {
             boardStack.RemoveAt(boardStack.Count - 1);
             currentPage = 0;
             ShowBoardPaged(boardStack[^1], setFocus:false);
+            backButton.GetComponent<OpenBoardBackButton>()?.Highlighted();// 不取消Back Button高亮
             return;
         }
         
@@ -313,6 +453,12 @@ private void SetCurrentAndHighlight(GameObject go)
         foreach (Transform c in gridContainer) Destroy(c.gameObject);
         if (prevPageButton) prevPageButton.SetActive(false);
         if (nextPageButton) nextPageButton.SetActive(false);
+
+        // 取消Back Button的高亮，因为currentButton要回到左侧category
+        if (backButton != null)
+        {
+            backButton.GetComponent<OpenBoardBackButton>()?.DeHighlighted();
+        }
 
         if (lastSelectedCategory)
         {
@@ -369,11 +515,42 @@ public void EnterStaticPanel(GameObject panelRoot)
 {
     if (!panelRoot) return;
 
-  
     PreviewStaticPanel(panelRoot);
 
-   
+    // 重新设置Setting Panel中按钮的导航链接
     panelRoot.GetComponent<SetupButtons>()?.SetUpButtons();
+
+    // 重新设置Back Button的导航链接，使其指向Setting Panel中的按钮
+    if (backButton != null)
+    {
+        var backButtonComponent = backButton.GetComponent<BaseButton>();
+        if (backButtonComponent != null)
+        {
+            // 找到Setting Panel中的第一个和最后一个按钮
+            var firstButton = GetFirstActiveChild(panelRoot);
+            var lastButton = GetLastActiveChild(panelRoot);
+            
+            if (firstButton != null && lastButton != null)
+            {
+                // 设置Back Button的导航链接
+                backButtonComponent.LastButton = firstButton.gameObject;  // LastButton指向第一个按钮
+                backButtonComponent.NextButton = lastButton.gameObject;   // NextButton指向最后一个按钮
+                
+                // 同时更新Setting Panel中按钮的导航链接，使其能够导航到Back Button
+                var firstBaseButton = firstButton.GetComponent<BaseButton>();
+                var lastBaseButton = lastButton.GetComponent<BaseButton>();
+                
+                if (firstBaseButton != null)
+                {
+                    firstBaseButton.LastButton = backButton;
+                }
+                if (lastBaseButton != null)
+                {
+                    lastBaseButton.NextButton = backButton;
+                }
+            }
+        }
+    }
 
     Transform first = GetFirstActiveChild(panelRoot);
     if (first)
@@ -383,7 +560,60 @@ public void EnterStaticPanel(GameObject panelRoot)
         first.GetComponent<BaseButton>()?.Highlighted();
     }
 }
+ public void SetGrid(int rows, int columns)
+    {
+        // 1. Update the paging parameters
+        visibleRows = Mathf.Max(1, rows);
+        visibleColumns = Mathf.Max(1, columns);
+        
+        // 2. Adjust grid cell size to fill the container properly
+        AdjustGridCellSize();
+        
+        // 3. If there's a current board, refresh it with new grid settings
+        if (boardStack.Count > 0)
+        {
+            ShowBoardPaged(boardStack[^1], setFocus: false);
+        }
+    }
 
+    /// <summary>
+    /// Adjusts the grid cell size based on the current visibleRows and visibleColumns
+    /// to ensure buttons fill the container properly
+    /// </summary>
+    private void AdjustGridCellSize()
+    {
+        if (gridContainer == null) return;
+        
+        GridLayoutGroup gridLayout = gridContainer.GetComponent<GridLayoutGroup>();
+        if (gridLayout == null) return;
+        
+        int totalSlots = visibleRows * visibleColumns;
+        Vector2 cellSize;
+        
+        // Calculate cell size based on total slots (similar to AACLoader logic)
+        switch (totalSlots)
+        {
+            case 2:
+                cellSize = new Vector2(3.3f, 3f);
+                break;
+            case 4:
+                cellSize = new Vector2(3.3f, 1.8f);
+                break;
+            case 6:
+                cellSize = new Vector2(2.2f, 1.8f);
+                break;
+            case 9:
+            default:
+                cellSize = new Vector2(2.2f, 1.1f);
+                break;
+        }
+        
+        gridLayout.cellSize = cellSize;
+        
+        // Also adjust the grid layout constraints
+        gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        gridLayout.constraintCount = visibleColumns;
+    }
 
 public void HideStaticPanel()
 {
@@ -392,10 +622,42 @@ public void HideStaticPanel()
     _currentStatic.SetActive(false);
     _currentStatic = null;
 
-    
+    // 恢复grid界面
     gridContainer.gameObject.SetActive(true);
     if (prevPageButton) prevPageButton.SetActive(currentPage > 0);
-    if (nextPageButton) nextPageButton.SetActive(true);   
+    if (nextPageButton) nextPageButton.SetActive(true);
+    
+    // 重新设置Back Button的导航链接，使其指向grid中的按钮
+    if (backButton != null)
+    {
+        var backButtonComponent = backButton.GetComponent<BaseButton>();
+        if (backButtonComponent != null)
+        {
+            // 找到grid中的第一个和最后一个按钮
+            var firstGridButton = GetFirstActiveGridButton();
+            var lastGridButton = GetLastActiveGridButton();
+            
+            if (firstGridButton != null && lastGridButton != null)
+            {
+                // 设置Back Button的导航链接
+                backButtonComponent.LastButton = firstGridButton;  // LastButton指向第一个按钮
+                backButtonComponent.NextButton = lastGridButton;   // NextButton指向最后一个按钮
+                
+                // 同时更新grid中按钮的导航链接，使其能够导航到Back Button
+                var firstBaseButton = firstGridButton.GetComponent<BaseButton>();
+                var lastBaseButton = lastGridButton.GetComponent<BaseButton>();
+                
+                if (firstBaseButton != null)
+                {
+                    firstBaseButton.LastButton = backButton;
+                }
+                if (lastBaseButton != null)
+                {
+                    lastBaseButton.NextButton = backButton;
+                }
+            }
+        }
+    }
 }
 private Transform GetFirstActiveChild(GameObject root)
 {
@@ -409,6 +671,56 @@ private Transform GetFirstActiveChild(GameObject root)
         }
     }
     return null;
+}
+
+private Transform GetLastActiveChild(GameObject root)
+{
+    Transform lastActiveChild = null;
+    foreach (Transform ch in root.transform)
+    {
+        if (ch.gameObject.activeSelf)
+        {
+            if (ch.GetComponent<BaseButton>())
+            {
+                lastActiveChild = ch;
+            }
+            Transform sub = GetLastActiveChild(ch.gameObject);
+            if (sub)
+            {
+                lastActiveChild = sub;
+            }
+        }
+    }
+    return lastActiveChild;
+}
+
+private GameObject GetFirstActiveGridButton()
+{
+    foreach (Transform ch in gridContainer)
+    {
+        if (ch == null) continue;
+        var opt = ch.GetComponent<OptionButton>();
+        if (opt != null && ch.gameObject.activeInHierarchy)
+        {
+            return ch.gameObject;
+        }
+    }
+    return null;
+}
+
+private GameObject GetLastActiveGridButton()
+{
+    GameObject lastButton = null;
+    foreach (Transform ch in gridContainer)
+    {
+        if (ch == null) continue;
+        var opt = ch.GetComponent<OptionButton>();
+        if (opt != null && ch.gameObject.activeInHierarchy)
+        {
+            lastButton = ch.gameObject;
+        }
+    }
+    return lastButton;
 }
 
 }

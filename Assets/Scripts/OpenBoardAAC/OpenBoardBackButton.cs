@@ -43,6 +43,7 @@ public class OpenBoardBackButton : BaseButton
     {
         OpenBoardUIManager.instance.OnBackPressed();
         aacTextManager.RemoveLastSelection();
+        DeHighlighted();
         
     }
 }
