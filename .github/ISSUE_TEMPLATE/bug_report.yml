@@ -1,0 +1,53 @@
+name: Bug Report
+description: Report a bug found in the Unity project
+title: "[BUG] Brief description of the issue"
+labels: [bug]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill out the information below to help us investigate and fix the issue.
+
+  - type: input
+    id: unity-version
+    attributes:
+      label: Unity Version
+      placeholder: e.g. 2021.3.16f1
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of what the bug is.
+      placeholder: Describe what happened and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce the bug?
+      placeholder: |
+        1. Go to scene "X"
+        2. Click on "Y"
+        3. See the error message
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console Logs / Error Output
+      description: Paste relevant console output or log file excerpts here, if any.
+      render: shell
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Additional Context
+      description: Add any screenshots, screen recordings, or extra context about the issue.
