@@ -1,0 +1,48 @@
+name: Feature Request
+description: Suggest a new idea or improvement for this project
+title: "[Feature] "
+labels: [enhancement]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to suggest a feature! Please fill out this form to help us evaluate it.
+
+  - type: input
+    id: context
+    attributes:
+      label: Related Context (optional)
+      placeholder: e.g. This is similar to a mechanic in Game XYZ...
+  
+  - type: textarea
+    id: feature-description
+    attributes:
+      label: Describe the Feature
+      description: What should the feature do? What problem does it solve?
+      placeholder: A clear and concise explanation of the feature.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected Behavior
+      description: Describe how the feature should work in practice.
+      placeholder: e.g. When the player , the character does ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Have you considered other approaches or similar ideas?
+      placeholder: e.g. Instead of doing XYZ, we could try ABC...
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Add any other context, mockups, diagrams, or references here.
