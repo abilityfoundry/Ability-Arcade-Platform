@@ -81,10 +81,10 @@ public class Jelly : GameItems
         {
             Door doorComponent = LastItem.GetComponent<Door>();
 
-            // 检查是否找到了 Door 组件，以及 fixedPointerPosition 是否非null
+          
             if (doorComponent != null && doorComponent.fixedPointerPosition != null)
             {
-                // 你的逻辑代码
+                
                 Pointer.transform.position = doorComponent.fixedPointerPosition.position + new Vector3(0, 2.5f, -0.1f);
                 doorComponent.Anim.Play("DoorHalfOpen");
                 doorComponent.doorlight.SetActive(true);

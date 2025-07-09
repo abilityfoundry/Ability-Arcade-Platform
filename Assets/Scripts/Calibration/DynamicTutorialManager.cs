@@ -22,7 +22,7 @@ public class DynamicTutorialManager : MonoBehaviour
                 {
 
                     case DynamicInputManager.InputMode.Uninitialized:
-                        // 不进行任何操作
+                        
                         break;
 
                     case DynamicInputManager.InputMode.SingleButtonHolding:

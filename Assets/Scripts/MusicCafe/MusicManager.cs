@@ -82,8 +82,22 @@ public class MusicManager : MonoBehaviour
         SceneObjectsManager.Instance.AddChildrenToHideList(LevelTwoEnvir);
         SceneObjectsManager.Instance.AddChildrenToHideList(LevelThreeEnvir);
         SceneObjectsManager.Instance.ApplyARMode(GameManager.isARMode);
+        
+        // Debug: Log positions before applying offset
+        Debug.Log("=== MUSIC CAFE DEBUG ===");
+        Debug.Log("PlayerOrigin position before offset: " + GameManager.playerOrigin.transform.position);
+        Debug.Log("XROrigin position before offset: " + DynamicInputManager.instance.xROrigin.transform.position);
+        Debug.Log("HeightOffset value: " + GameManager.HeightOffset);
+        Debug.Log("DepthOffset value: " + GameManager.DepthOffset);
+        Debug.Log("initialPlayerOriginPosition: " + GameManager.initialPlayerOriginPosition);
+        
         GameManager.currentOS = GameManager.MusicCafeOS;
         GameManager.AddOffset();
+        
+        // Debug: Log positions after applying offset
+        Debug.Log("PlayerOrigin position after offset: " + GameManager.playerOrigin.transform.position);
+        Debug.Log("XROrigin position after offset: " + DynamicInputManager.instance.xROrigin.transform.position);
+        Debug.Log("========================");
     }
 
     private void Update()

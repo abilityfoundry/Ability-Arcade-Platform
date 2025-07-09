@@ -532,9 +532,9 @@ public void EnterStaticPanel(GameObject panelRoot)
             
             if (firstButton != null && lastButton != null)
             {
-                // 设置Back Button的导航链接
-                backButtonComponent.LastButton = firstButton.gameObject;  // LastButton指向第一个按钮
-                backButtonComponent.NextButton = lastButton.gameObject;   // NextButton指向最后一个按钮
+                // Fix navigation link setup - LastButton should point to last button, NextButton to first button
+                backButtonComponent.LastButton = lastButton.gameObject;   // LastButton points to last button
+                backButtonComponent.NextButton = firstButton.gameObject;  // NextButton points to first button
                 
                 // 同时更新Setting Panel中按钮的导航链接，使其能够导航到Back Button
                 var firstBaseButton = firstButton.GetComponent<BaseButton>();
@@ -562,19 +562,54 @@ public void EnterStaticPanel(GameObject panelRoot)
 }
  public void SetGrid(int rows, int columns)
     {
-        // 1. Update the paging parameters
-        visibleRows = Mathf.Max(1, rows);
-        visibleColumns = Mathf.Max(1, columns);
-        
-        // 2. Adjust grid cell size to fill the container properly
-        AdjustGridCellSize();
-        
-        // 3. If there's a current board, refresh it with new grid settings
-        if (boardStack.Count > 0)
+        // Prevent race conditions from rapid consecutive calls
+        if (isGridChanging)
         {
-            ShowBoardPaged(boardStack[^1], setFocus: false);
+            Debug.LogWarning("[OpenBoardUIManager] Grid change already in progress, ignoring request");
+            return;
+        }
+        
+        isGridChanging = true;
+        
+        try
+        {
+            // 1. Update the paging parameters
+            visibleRows = Mathf.Max(1, rows);
+            visibleColumns = Mathf.Max(1, columns);
+            
+            Debug.Log($"[OpenBoardUIManager] Changing grid to {visibleRows}x{visibleColumns}");
+            
+            // 2. Adjust grid cell size to fill the container properly
+            AdjustGridCellSize();
+            
+            // 3. If there's a current board, refresh it with new grid settings
+            if (boardStack.Count > 0)
+            {
+                // Use delayed refresh to ensure UI updates complete
+                StartCoroutine(DelayedRefreshBoard());
+            }
+        }
+        finally
+        {
+            // Always reset the flag in finally block to prevent deadlock
+            StartCoroutine(ResetGridChangingFlag());
         }
     }
+    
+    private System.Collections.IEnumerator DelayedRefreshBoard()
+    {
+        yield return new WaitForEndOfFrame();
+        ShowBoardPaged(boardStack[boardStack.Count - 1], setFocus: false);
+    }
+    
+    private System.Collections.IEnumerator ResetGridChangingFlag()
+    {
+        yield return new WaitForSeconds(0.1f);
+        isGridChanging = false;
+    }
+    
+    // 添加标志位防止重复调用
+    private bool isGridChanging = false;
 
     /// <summary>
     /// Adjusts the grid cell size based on the current visibleRows and visibleColumns
@@ -639,9 +674,9 @@ public void HideStaticPanel()
             
             if (firstGridButton != null && lastGridButton != null)
             {
-                // 设置Back Button的导航链接
-                backButtonComponent.LastButton = firstGridButton;  // LastButton指向第一个按钮
-                backButtonComponent.NextButton = lastGridButton;   // NextButton指向最后一个按钮
+                // Fix navigation link setup - LastButton should point to last button, NextButton to first button
+                backButtonComponent.LastButton = lastGridButton;   // LastButton points to last button
+                backButtonComponent.NextButton = firstGridButton;  // NextButton points to first button
                 
                 // 同时更新grid中按钮的导航链接，使其能够导航到Back Button
                 var firstBaseButton = firstGridButton.GetComponent<BaseButton>();

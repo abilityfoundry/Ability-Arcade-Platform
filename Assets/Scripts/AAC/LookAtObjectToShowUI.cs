@@ -9,6 +9,7 @@ public class LookAtObjectToShowUI : MonoBehaviour
     public static LookAtObjectToShowUI Instance;
     public GameObject settingsPanel; 
     public float maxDistance = 5f; 
+    public float timeToShowPanel = 0.3f;
     private float showDuration = 0.4f;
     private float hideDuration = 0.4f;
     public CanvasGroup canvasGroup;
@@ -35,47 +36,50 @@ public class LookAtObjectToShowUI : MonoBehaviour
     }
     void Update()
     {
-        RaycastHit hit;
-
         shouldShowPanel = false;
-     
-        if (Physics.Raycast(cameraTransform.position, cameraTransform.forward, out hit, maxDistance))
-        {
+        bool foundPauseUI = false;
         
+        // 检测射线路径上的所有物体
+        RaycastHit[] hits = Physics.RaycastAll(cameraTransform.position, cameraTransform.forward, maxDistance);
+        
+        // 检查是否有任何物体带有 "PauseUI" 标签
+        foreach (RaycastHit hit in hits)
+        {
             if (hit.collider.CompareTag("PauseUI"))
             {
-                staringTime += Time.deltaTime;
-                if (staringTime > 0.3f)
-                {
-                    shouldShowPanel = true; 
-                }
-                if (FlowerGameManager.Instance)
-                {
-                    if (FlowerGameManager.Instance.FinishPanel.activeSelf)
-                    {
-
-                        shouldShowPanel = false;
-                    }
-                }
-                else if (MusicManager.Instance)
-                {
-                 if (MusicManager.Instance.completionPanel.activeSelf) {
-
-                        shouldShowPanel = false;
-                    }
-                }
-
+                foundPauseUI = true;
+                Debug.Log("Found PauseUI object: " + hit.collider.name);
+                break;
             }
-            else {
-
-                staringTime = 0;
-
-            }
-
         }
-        else {
+        
+        if (foundPauseUI)
+        {
+            staringTime += Time.deltaTime;
+            if (staringTime > timeToShowPanel)
+            {
+                shouldShowPanel = true; 
+            }
+            if (FlowerGameManager.Instance)
+            {
+                if (FlowerGameManager.Instance.FinishPanel.activeSelf)
+                {
+                    shouldShowPanel = false;
+                }
+            }
+            else if (MusicManager.Instance)
+            {
+                if (MusicManager.Instance.completionPanel.activeSelf) 
+                {
+                    shouldShowPanel = false;
+                }
+            }
+        }
+        else 
+        {
+            // 射线路径上没有找到任何 PauseUI 物体
             staringTime = 0;
-
+            Debug.Log("No PauseUI object found in line of sight");
         }
      
         if (shouldShowPanel != isPanelActive)

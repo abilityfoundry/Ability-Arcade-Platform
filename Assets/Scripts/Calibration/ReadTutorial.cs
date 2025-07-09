@@ -10,10 +10,19 @@ public class ReadTutorial : MonoBehaviour
     public string tutorialText;
     public List<DynamicButtonIcon> textList = new List<DynamicButtonIcon>();
     
+    // Flag to prevent duplicate TTS calls
+    private static bool isCurrentlyReading = false;
+    private static float lastReadingTime = 0f;
+    private const float MIN_READING_INTERVAL = 0.5f; // Minimum interval between readings
+    
     private void Start()
     {
         SetText();
-        startReading();
+        // Allow first reading when entering scene for the first time, but prevent duplicate calls
+        if (!isCurrentlyReading && (lastReadingTime == 0f || Time.time - lastReadingTime > MIN_READING_INTERVAL))
+        {
+            startReading();
+        }
     }
 
     public void SetText() {
@@ -63,7 +72,23 @@ public class ReadTutorial : MonoBehaviour
     }
 
     public async void startReading() {
+        // Prevent duplicate readings with a small time window
+        if (isCurrentlyReading || Time.time - lastReadingTime < MIN_READING_INTERVAL)
+        {
+            Debug.Log($"[ReadTutorial] Skipping duplicate TTS call. isReading: {isCurrentlyReading}, timeSinceLastCall: {Time.time - lastReadingTime}");
+            return;
+        }
+        
+        isCurrentlyReading = true;
+        lastReadingTime = Time.time;
+        
+        Debug.Log($"[ReadTutorial] Starting TTS reading: {tutorialText}");
+        
         if (GameManager.isTTSOn)
+        {
             await GameManager.TTCControler.GetComponent<OvertoneManager>().ttsPlayer.Speak(tutorialText);
+        }
+        
+        isCurrentlyReading = false;
     }
 }

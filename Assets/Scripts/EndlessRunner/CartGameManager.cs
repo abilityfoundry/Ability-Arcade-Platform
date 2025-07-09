@@ -376,5 +376,49 @@ private void AnimateHealthHit()
     }
 }
 
-  
+    /// <summary>
+    /// 退回到主界面
+    /// </summary>
+    public void QuitGame()
+    {
+        Debug.Log("Quitting Endless Runner game, returning to Main Menu");
+        
+        // 停止游戏
+        canRecordTime = false;
+        continuePlaying = false;
+        cart.StopGame();
+        
+        // 停止水分流失协程
+        StopDesertSurvival();
+        
+        // 重置输入模式
+        currentGameInputMode = GameInputMode.None;
+        
+        // 切换到主界面
+        SceneTransationManager.Instance.LoadSceneByName("Main Menu");
+    }
+
+    /// <summary>
+    /// 重新加载游戏
+    /// </summary>
+    public void ReplayGame()
+    {
+        Debug.Log("Reloading Endless Runner game");
+        
+        // 停止游戏
+        canRecordTime = false;
+        continuePlaying = false;
+        cart.StopGame();
+        
+        // 停止水分流失协程
+        StopDesertSurvival();
+        
+        // 重置输入模式
+        currentGameInputMode = GameInputMode.None;
+        
+        // 使用统一的场景管理器重新加载当前场景
+        // 这样会通过LoadingScene机制正确地重新加载场景
+        string currentSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        SceneTransationManager.Instance.LoadSceneByName(currentSceneName);
+    }
 }

@@ -199632,8 +199632,132 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6011418375399476429, guid: 63706dad46a7f4b50a281c40517efca8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 219436769564310557}
+    - targetCorrespondingSourceObject: {fileID: 4262981746052561959, guid: 63706dad46a7f4b50a281c40517efca8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 219436769564310558}
+    - targetCorrespondingSourceObject: {fileID: 2996848967728656131, guid: 63706dad46a7f4b50a281c40517efca8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 219436769564310559}
+    - targetCorrespondingSourceObject: {fileID: 6957642428111362036, guid: 63706dad46a7f4b50a281c40517efca8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 219436769564310560}
   m_SourcePrefab: {fileID: 100100000, guid: 63706dad46a7f4b50a281c40517efca8, type: 3}
+--- !u!1 &219436769564310553 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6011418375399476429, guid: 63706dad46a7f4b50a281c40517efca8, type: 3}
+  m_PrefabInstance: {fileID: 219436769564310552}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &219436769564310554 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4262981746052561959, guid: 63706dad46a7f4b50a281c40517efca8, type: 3}
+  m_PrefabInstance: {fileID: 219436769564310552}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &219436769564310555 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2996848967728656131, guid: 63706dad46a7f4b50a281c40517efca8, type: 3}
+  m_PrefabInstance: {fileID: 219436769564310552}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &219436769564310556 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6957642428111362036, guid: 63706dad46a7f4b50a281c40517efca8, type: 3}
+  m_PrefabInstance: {fileID: 219436769564310552}
+  m_PrefabAsset: {fileID: 0}
+--- !u!223 &219436769564310557
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219436769564310553}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: -149727277
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
+--- !u!223 &219436769564310558
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219436769564310554}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: -149727277
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
+--- !u!223 &219436769564310559
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219436769564310555}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: -149727277
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
+--- !u!223 &219436769564310560
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219436769564310556}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: -149727277
+  m_SortingOrder: 1
+  m_TargetDisplay: 0
 --- !u!222 &239886809835203745
 CanvasRenderer:
   m_ObjectHideFlags: 0

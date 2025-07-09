@@ -9,14 +9,9 @@ public class CartGameAudio : MonoBehaviour
         if (Instance == null) 
         {
             Instance = this;
-            DontDestroyOnLoad(gameObject);
             Debug.Log("CartGameAudio initialized successfully");
         }
-        else 
-        {
-            Debug.LogWarning("Multiple CartGameAudio instances detected, destroying duplicate");
-            Destroy(gameObject);
-        }
+       
     }
 
     public void PlayClipAtPoint3D(AudioClip clip, Vector3 position, float volume = 1f)

@@ -9,7 +9,7 @@ public class InfoPanelUpdate : MonoBehaviour
 {
     public BaseButton uIButton;
     public TextMeshProUGUI Title,PotTalk;
-    public Image itemImage, backgroud;
+    public Image itemImage;
     public Sprite empty, pot;
     public GameObject restartArrow;
     void Start()
@@ -30,13 +30,13 @@ public class InfoPanelUpdate : MonoBehaviour
                 Title.text = " ";
                 itemImage.sprite = empty;
 
-                backgroud.color = new Color(Color.gray.r, Color.gray.g, Color.gray.b, backgroud.color.a);
+            
             }
             else {
                 uIButton.tag = GameManager.currentItem.GetComponent<GameItems>().itemTag;
                 Title.text = GameManager.currentItem.GetComponent<GameItems>().itemTag;
                 itemImage.sprite = GameManager.currentItem.GetComponent<GameItems>().itemSprite;
-                backgroud.color = new Color(GameManager.currentItem.GetComponent<GameItems>().itemColor.r, GameManager.currentItem.GetComponent<GameItems>().itemColor.g, GameManager.currentItem.GetComponent<GameItems>().itemColor.b, backgroud.color.a);
+              
             }
         
         }
@@ -51,7 +51,7 @@ public class InfoPanelUpdate : MonoBehaviour
                 PotTalk.text= "Press confirm to mix a potion in the Cauldron!";
                 uIButton.tag = "Press confirm to mix a potion in the Cauldron!";
                 itemImage.sprite = pot;
-                backgroud.color = new Color(Color.gray.r, Color.gray.g, Color.gray.b, backgroud.color.a);
+               
             }
             else {
 
@@ -59,7 +59,7 @@ public class InfoPanelUpdate : MonoBehaviour
                 PotTalk.text= "Choose and press confirm again to select another ingredient!";
                 uIButton.tag = "Choose and press confirm again to select another ingredient!";
                 itemImage.sprite = empty;
-                backgroud.color = new Color(Color.gray.r, Color.gray.g, Color.gray.b, backgroud.color.a);
+              
             }
         
     }
@@ -70,7 +70,7 @@ public class InfoPanelUpdate : MonoBehaviour
         PotTalk.text = "Press confirm to transform the monster with your potion!";
         uIButton.tag = "Press confirm to transform the monster with your potion!";
         itemImage.sprite = PotGameManager.instance.currentPotion.currentSprite;
-        backgroud.color = new Color(PotGameManager.instance.currentPotion.currentColor.r, PotGameManager.instance.currentPotion.currentColor.g, PotGameManager.instance.currentPotion.currentColor.b, backgroud.color.a);
+       
 
     }
 
