@@ -8,7 +8,7 @@ public class WebRTCStreamer : MonoBehaviour
 {
     public static WebRTCStreamer Instance;
     [SerializeField] public Camera CaptureCamera;
-    [SerializeField] private RawImage sourceImage;
+  //  [SerializeField] private RawImage sourceImage;
     [SerializeField] public bool startOfferProcess = false;
     [SerializeField] private bool sendMessageViaDataChannel = false;
 

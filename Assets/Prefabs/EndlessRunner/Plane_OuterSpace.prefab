@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 7716500973309545241}
   - component: {fileID: 8837878011888074871}
   - component: {fileID: 6141983454817642068}
-  - component: {fileID: 5858613406102162236}
   m_Layer: 0
   m_Name: Plane_OuterSpace
   m_TagString: Untagged
@@ -111,20 +110,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &5858613406102162236
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 466630141236394569}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e9b3227ff150464988352119970e7a3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  currentGroundPlane: {fileID: 0}
-  tileSizeInUnits: 10
 --- !u!1 &8541229779292972132
 GameObject:
   m_ObjectHideFlags: 0
