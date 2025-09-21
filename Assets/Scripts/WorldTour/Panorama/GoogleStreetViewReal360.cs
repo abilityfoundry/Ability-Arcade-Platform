@@ -31,8 +31,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     public bool useTilesAPI = false;
     [Tooltip("Target zoom level for Street View tiles (tiles across = 2^z, tiles down = 2^(z-1)")]
     public int tilesZoom = 3; // tilesX=8, tilesY=4
-    [Tooltip("Tile pixel size returned by the Map Tiles API for Street View (typically 512)")]
-    public int tilePixelSize = 512;
+    
     [Tooltip("Optional: Assign to push final panorama into existing PanoramaViewer skybox")]
     public PanoramaViewer panoramaViewer;
 
@@ -73,6 +72,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     [NonSerialized] public string currentAdminArea = string.Empty; // state/province
     [NonSerialized] public double currentPanoLat = 0;
     [NonSerialized] public double currentPanoLng = 0;
+    [NonSerialized] public float currentPanoHeadingDeg = float.NaN;
     
     [Header("City Presets")] 
     [Tooltip("Use curated city coordinates across countries to avoid empty coverage")] 
@@ -105,8 +105,9 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     private int tilesTileWidth = 0;
     private int tilesTileHeight = 0;
     private int tilesMaxZoom = 5;
-    // Internal: whether current load is random attempts (suppress hard errors)
-    private bool isRandomLoading = false;
+    // 对外（Inspector/其他脚本）只读查看当前 panoId
+    public string CurrentPanoId { get { return tilesPanoId; } }
+    
 
     [Serializable]
     public class LatLngRect
@@ -121,6 +122,33 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     [Header("Random Coverage Whitelist")]
     [Tooltip("Rectangles where Street View coverage is common. Random points will be sampled within these rectangles if enabled.")]
     public List<LatLngRect> coverageWhitelist = new List<LatLngRect>();
+
+    [Header("Neighbor Preload (Tiles & Cubemap)")]
+    [Tooltip("Preload neighbor panoramas after current pano loads")] 
+    public bool preloadNeighbors = true;
+    [Tooltip("How many neighbors to preload (based on heading proximity)")] 
+    public int neighborPreloadCount = 2;
+    
+    [Tooltip("Max cached preloaded panoramas for quick reuse")] 
+    public int preloadCacheCapacity = 3;
+
+    [Header("Tiles Quality")]
+    [Tooltip("If enabled, ignore tilesZoom and always request the lowest tiles resolution (z=0)")] 
+    public bool forceLowestTilesResolution = false;
+
+    [Header("Tiles Progressive Refinement")]
+    [Tooltip("Progressively refine from a low-res baseline (z=0) to tilesZoom focusing on camera FOV")] 
+    public bool progressiveTiles = true;
+    [Tooltip("Horizontal FOV (degrees) used to prioritize columns for refinement")] 
+    public float progressiveFovDegrees = 100f;
+    [Tooltip("Max columns to refine per cycle")] 
+    public int progressiveColumnsPerCycle = 2;
+    [Tooltip("Call Texture.Apply() after downloading this many tiles (to reduce stalls)")] 
+    public int progressiveApplyEveryTiles = 2;
+    [Tooltip("Yaw-to-column mapping offset in degrees (fixes forward/left mismatch). Typical 90 or 180 depending on skybox mapping.")]
+    public float progressiveYawOffsetDeg = 90f;
+
+    
 
     // Serializable bodies for JSON requests (Unity JsonUtility requires concrete serializable types)
     [Serializable]
@@ -138,6 +166,30 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         public int tileWidth;
         public int tileHeight;
     }
+
+    // Fired when neighbor links are (re)parsed/updated
+    public event Action OnNeighborsUpdated;
+    public event Action OnPanoramaApplied;
+
+    // Simple caches for preloaded neighbors
+    private readonly Dictionary<string, Texture2D> tilesPanoCache = new Dictionary<string, Texture2D>();
+    private readonly Dictionary<string, Cubemap> cubemapPanoCache = new Dictionary<string, Cubemap>();
+    private readonly Queue<string> tilesCacheOrder = new Queue<string>();
+    private readonly Queue<string> cubemapCacheOrder = new Queue<string>();
+
+    [Header("Hi-Res Cache")]
+    [Tooltip("Cache fully refined hi-res panoramas to avoid re-downloading when toggling neighbors")] 
+    public bool cacheHiRes = true;
+    [Tooltip("Max cached hi-res panoramas (equirectangular)")] 
+    public int hiResCacheCapacity = 2;
+    private readonly Dictionary<string, Texture2D> tilesHiResCache = new Dictionary<string, Texture2D>();
+    private readonly Queue<string> tilesHiResOrder = new Queue<string>();
+    [Tooltip("Max cached hi-res cubemaps")] 
+    public int hiResCubemapCapacity = 2;
+    private readonly Dictionary<string, Cubemap> cubemapHiResCache = new Dictionary<string, Cubemap>();
+    private readonly Queue<string> cubemapHiResOrder = new Queue<string>();
+    
+    private int currentCityIndex = -1;
     
     [Serializable]
     private class StreetViewMetadataResponse
@@ -168,18 +220,18 @@ public class GoogleStreetViewReal360 : MonoBehaviour
 
     private void Start()
     {
-        // 仅随机世界，不再使用预设城市
         if (loadOnStart && !string.IsNullOrEmpty(googleApiKey))
         {
             EnsureDefaultCityPresets();
-            EnsureDefaultCoverageWhitelist();
-            if (useCityPresets && randomCityOnStart)
+            if (cityPresets != null && cityPresets.Count > 0)
             {
-                LoadRandomCity();
+                currentCityIndex = Mathf.Clamp(currentCityIndex, -1, cityPresets.Count - 1);
+                LoadNextCity();
             }
             else
             {
-                LoadRandomPanorama();
+               
+                StartCoroutine(LoadPanoramaCoroutine());
             }
         }
         else if (string.IsNullOrEmpty(googleApiKey))
@@ -223,35 +275,12 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     /// <summary>
     /// Load a random city from presets
     /// </summary>
-    public void LoadRandomCity()
-    {
-        if (!useCityPresets || cityPresets == null || cityPresets.Count == 0)
-        {
-            LoadRandomPanorama();
-            return;
-        }
-        int index = UnityEngine.Random.Range(0, cityPresets.Count);
-        var city = cityPresets[index];
-        latitude = city.latitude;
-        longitude = city.longitude;
-        address = string.Empty;
-        // 使用 Tiles 或 Static，遵循当前配置
-        if (useTilesAPI)
-            StartCoroutine(DownloadAndBuildTilesPanorama());
-        else
-            StartCoroutine(LoadPanoramaCoroutine());
-    }
+    
 
     /// <summary>
     /// Unified next random provider for external callers (e.g., WorldTourManager)
     /// </summary>
-    public void LoadNextRandom()
-    {
-        if (useCityPresets)
-            LoadRandomCity();
-        else
-            LoadRandomPanorama();
-    }
+    
 
     /// <summary>
     /// Load 360° panorama for current location
@@ -290,7 +319,10 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     private IEnumerator LoadPanoramaCoroutine()
     {
         isLoading = true;
+        Debug.Log("[StreetView] LoadPanoramaCoroutine started");
         float startTime = Time.realtimeSinceStartup;
+        // Reset heading at the start of each load
+        currentPanoHeadingDeg = float.NaN;
         // Ensure we have a baseline lat/lng for reverse geocoding when not using Tiles
         if (!useTilesAPI && autoResolvePlaceInfo)
         {
@@ -300,11 +332,11 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         }
         if (useTilesAPI)
         {
-            yield return StartCoroutine(DownloadAndBuildTilesPanorama());
+                yield return StartCoroutine(DownloadAndBuildTilesPanorama());
         }
         else
         {
-            // Static API 路径：先解析 panoId，避免按 location 直接取图造成 404
+          
             yield return StartCoroutine(ResolveStreetViewPanoId());
             if (string.IsNullOrEmpty(tilesPanoId))
             {
@@ -331,6 +363,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         float totalTime = Time.realtimeSinceStartup - startTime;
         
         isLoading = false;
+        Debug.Log("[StreetView] LoadPanoramaCoroutine finished");
     }
 
     // Metadata methods removed - using Static API directly now
@@ -537,35 +570,79 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             if (string.IsNullOrEmpty(tilesSessionToken))
             {
                 var msg = "[GoogleStreetViewReal360] Tiles session creation failed";
-                if (isRandomLoading) Debug.LogWarning(msg); else Debug.LogError(msg);
+                Debug.LogError(msg);
                 yield break;
             }
         }
 
-        // 2) Resolve panoId for current location
-        yield return StartCoroutine(ResolveStreetViewPanoId());
+        // 2) Resolve panoId for current location（若未指定 panoId 时才解析）
         if (string.IsNullOrEmpty(tilesPanoId))
         {
-            var msg = "[GoogleStreetViewReal360] Failed to resolve Street View panoId for current location";
-            if (isRandomLoading) Debug.LogWarning(msg); else Debug.LogError(msg);
-            yield break;
+            yield return StartCoroutine(ResolveStreetViewPanoId());
+            if (string.IsNullOrEmpty(tilesPanoId))
+            {
+                var msg = "[GoogleStreetViewReal360] Failed to resolve Street View panoId for current location";
+                Debug.LogError(msg);
+                yield break;
+            }
         }
 
         // Compute target pano dimensions from zoom and tile size
         // Clamp zoom and adopt tile size from metadata
         if (tilesZoom > tilesMaxZoom) tilesZoom = tilesMaxZoom;
-        int tileW = tilesTileWidth > 0 ? tilesTileWidth : tilePixelSize;
-        int tileH = tilesTileHeight > 0 ? tilesTileHeight : tilePixelSize;
+        int tileW = tilesTileWidth;
+        int tileH = tilesTileHeight;
+        if (tileW <= 0 || tileH <= 0)
+        {
+            Debug.LogError("[GoogleStreetViewReal360] Invalid tile size from metadata. tileWidth/tileHeight must be > 0");
+            yield break;
+        }
+        int assembleTileW = tileW;
+        int assembleTileH = tileH;
 
         // Per docs: full-resolution image is at maxZoom (0..5). For lower zoom, effective image dims are downscaled by 2^(maxZoom - z)
-        int downScale = Mathf.Max(0, tilesMaxZoom - tilesZoom);
-        int effWidth = tilesImageWidth > 0 ? Mathf.Max(1, tilesImageWidth >> downScale) : ((1 << tilesZoom) * tileW);
-        int effHeight = tilesImageHeight > 0 ? Mathf.Max(1, tilesImageHeight >> downScale) : (Mathf.Max(1, 1 << (tilesZoom - 1)) * tileH);
+        int requestZoom = forceLowestTilesResolution ? 0 : tilesZoom;
+        if (requestZoom > tilesMaxZoom) requestZoom = tilesMaxZoom;
+        int downScale = Mathf.Max(0, tilesMaxZoom - requestZoom);
+        int effWidth = tilesImageWidth > 0 ? Mathf.Max(1, tilesImageWidth >> downScale) : ((1 << requestZoom) * tileW);
+        int effHeight = tilesImageHeight > 0 ? Mathf.Max(1, tilesImageHeight >> downScale) : (Mathf.Max(1, 1 << (requestZoom - 1)) * tileH);
 
         int tilesX = Mathf.CeilToInt(effWidth / (float)tileW);
         int tilesY = Mathf.CeilToInt(effHeight / (float)tileH);
-        int panoWidth = tilesX * tileW;
-        int panoHeight = tilesY * tileH;
+        // Assemble tile size reflects effective resolution at this zoom level to avoid padding/black areas
+        assembleTileW = Mathf.Max(1, Mathf.CeilToInt(effWidth / (float)Mathf.Max(1, tilesX)));
+        assembleTileH = Mathf.Max(1, Mathf.CeilToInt(effHeight / (float)Mathf.Max(1, tilesY)));
+        int panoWidth = Mathf.Max(1, assembleTileW * Mathf.Max(1, tilesX));
+        int panoHeight = Mathf.Max(1, assembleTileH * Mathf.Max(1, tilesY));
+
+        // 如果已有该 pano 的预加载贴图且启用渐进细化，则直接用预加载贴图作为基底，跳过低清基底重建
+        if (!string.IsNullOrEmpty(tilesPanoId) && tilesPanoCache.TryGetValue(tilesPanoId, out var cachedPreview) && cachedPreview != null)
+        {
+            if (progressiveTiles)
+        {
+            Texture2D panoBase = cachedPreview;
+            // 立即显示预载基底
+            if (panoramaViewer != null)
+            {
+                panoramaViewer.ApplyToSkybox(panoBase);
+                if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke();
+            }
+            else
+            {
+                ApplyToSkybox(panoBase);
+            }
+          
+            int refineAssembleW = Mathf.Max(1, panoBase.width / Mathf.Max(1, tilesX));
+            int refineAssembleH = Mathf.Max(1, panoBase.height / Mathf.Max(1, tilesY));
+            StartCoroutine(ProgressivelyRefineTiles(panoBase, requestZoom, tilesX, tilesY, refineAssembleW, refineAssembleH, panoBase.width, panoBase.height));
+            yield break;
+        }
+         else{
+            if (panoramaViewer != null) { panoramaViewer.ApplyToSkybox(cachedPreview); if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke(); } else ApplyToSkybox(cachedPreview);
+            Debug.Log("[Tiles] Non-progressive mode: showing cached preview temporarily, will assemble full-res next");
+
+         }
+        }
 
         // Disable mipmaps to avoid seam re-introduction during downsampling (no padding between tiles)
         Texture2D pano = new Texture2D(panoWidth, panoHeight, TextureFormat.RGBA32, false);
@@ -583,46 +660,120 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         pano.SetPixels(0, 0, panoWidth, panoHeight, clearPixels);
 
         int failedTiles = 0;
-        for (int ty = 0; ty < tilesY; ty++)
+        if (!progressiveTiles || requestZoom == 0)
         {
-            for (int tx = 0; tx < tilesX; tx++)
-            {
-                string url = BuildStreetViewTileUrl(tilesZoom, tx, ty);
-                using (UnityWebRequest req = UnityWebRequestTexture.GetTexture(url))
-                {
-                    req.timeout = 20;
-                    yield return req.SendWebRequest();
-#if UNITY_2020_2_OR_NEWER
-                    if (req.result != UnityWebRequest.Result.Success)
+            // NEW: variable-size grid assembly (non-progressive path)
+            GridPlan grid = PlanGrid(effWidth, effHeight, tileW, tileH, false);
+            int panoWidthNP = grid.panoW;
+            int panoHeightNP = grid.panoH;
+
+            // Recreate pano with accurate size
+            if (pano != null) Destroy(pano);
+            pano = new Texture2D(panoWidthNP, panoHeightNP, TextureFormat.RGBA32, false);
+#if UNITY_2021_2_OR_NEWER
+            pano.wrapModeU = TextureWrapMode.Repeat;
+            pano.wrapModeV = TextureWrapMode.Clamp;
 #else
-                    if (req.isNetworkError || req.isHttpError)
+            pano.wrapMode = TextureWrapMode.Repeat;
 #endif
-                    {
-                        Debug.LogWarning($"[GoogleStreetViewReal360] Tile z={tilesZoom} x={tx} y={ty} failed: {req.error}");
-                        failedTiles++;
-                        continue;
-                    }
-                    Texture2D tile = DownloadHandlerTexture.GetContent(req);
-                    if (tile == null)
-                    {
-                        continue;
-                    }
-                    // Place tile at (tx, ty). Unity Texture2D uses bottom-left origin, but we treat coordinates consistently per loaded texture data.
-                    int dstX = tx * tileW;
-                    int dstY = (tilesY - 1 - ty) * tileH; // invert Y so (0,0) is top-left logically
-                    int copyW = Mathf.Min(tile.width, panoWidth - dstX);
-                    int copyH = Mathf.Min(tile.height, panoHeight - dstY);
-                    if (copyW > 0 && copyH > 0)
-                    {
-                        Color[] pixels = tile.GetPixels(0, 0, copyW, copyH);
-                        pano.SetPixels(dstX, dstY, copyW, copyH, pixels);
-                    }
+            pano.filterMode = FilterMode.Bilinear;
+            var clear = new Color[panoWidthNP * panoHeightNP];
+            for (int i = 0; i < clear.Length; i++) clear[i] = Color.black;
+            pano.SetPixels(0, 0, panoWidthNP, panoHeightNP, clear);
+
+            int[] xOffset = new int[grid.tilesX];
+            int[] yOffset = new int[grid.tilesY];
+            PrefixSums(grid.colW, xOffset);
+            PrefixSums(grid.rowH, yOffset);
+
+            for (int ty = 0; ty < grid.tilesY; ty++)
+            {
+                for (int tx = 0; tx < grid.tilesX; tx++)
+                {
+                    int dstW = grid.colW[tx];
+                    int dstH = grid.rowH[ty];
+                    int dstX = xOffset[tx];
+                    int dstY = panoHeightNP - (yOffset[ty] + dstH); // bottom aligned
+                    float uScale = grid.uScale[tx];
+                    float vScaleLocal = grid.vScale[ty];
+
+                    yield return StartCoroutine(DownloadAndBlitTileRect(pano, requestZoom, tx, ty, dstX, dstY, dstW, dstH, uScale, vScaleLocal, () => { failedTiles++; }));
                 }
-                yield return null;
             }
         }
+        else
+        {
+           
+            int baseZ = 0;
+            
+            int baseShift = Mathf.Max(0, tilesMaxZoom - baseZ);
+            int baseEffW = tilesImageWidth > 0 ? Mathf.Max(1, tilesImageWidth >> baseShift) : Mathf.Max(1, (1 << baseZ) * tilesTileWidth);
+            int baseEffH = tilesImageHeight > 0 ? Mathf.Max(1, tilesImageHeight >> baseShift) : Mathf.Max(1, (1 << Mathf.Max(0, baseZ - 1)) * tilesTileHeight);
+         
+            GridPlan baseGrid = PlanGrid(baseEffW, baseEffH, tilesTileWidth, tilesTileHeight, false);
+         
+            float sXb = panoWidth / (float)Mathf.Max(1, baseGrid.panoW);
+            float sYb = panoHeight / (float)Mathf.Max(1, baseGrid.panoH);
+            int[] xOffB = new int[baseGrid.tilesX];
+            int[] yOffB = new int[baseGrid.tilesY];
+            int[] colWB = new int[baseGrid.tilesX];
+            int[] rowHB = new int[baseGrid.tilesY];
+            for (int i = 0; i < baseGrid.tilesX; i++) colWB[i] = Mathf.Max(1, Mathf.RoundToInt(baseGrid.colW[i] * sXb));
+            for (int j = 0; j < baseGrid.tilesY; j++) rowHB[j] = Mathf.Max(1, Mathf.RoundToInt(baseGrid.rowH[j] * sYb));
+            PrefixSums(colWB, xOffB);
+            PrefixSums(rowHB, yOffB);
+        
+            int sumWb = 0; for (int i = 0; i < colWB.Length; i++) sumWb += colWB[i];
+            int sumHb = 0; for (int j = 0; j < rowHB.Length; j++) sumHb += rowHB[j];
+            if (sumWb != panoWidth) colWB[colWB.Length - 1] = Mathf.Max(1, colWB[colWB.Length - 1] + (panoWidth - sumWb));
+            if (sumHb != panoHeight) rowHB[rowHB.Length - 1] = Mathf.Max(1, rowHB[rowHB.Length - 1] + (panoHeight - sumHb));
+            Debug.Log($"[TilesMeta] Baseline z={baseZ} tilesX={baseGrid.tilesX} tilesY={baseGrid.tilesY} effW={baseEffW} effH={baseEffH}");
+            for (int ty = 0; ty < baseGrid.tilesY; ty++)
+            {
+                for (int tx = 0; tx < baseGrid.tilesX; tx++)
+                {
+                    int dstWb = colWB[tx];
+                    int dstHb = rowHB[ty];
+                    int dstXb = xOffB[tx];
+                    int dstYb = panoHeight - (yOffB[ty] + dstHb);
+                    float baseUScale = baseGrid.uScale[tx];
+                    float baseVScaleLocal = baseGrid.vScale[ty];
+                    yield return StartCoroutine(DownloadAndBlitTileRect(pano, baseZ, tx, ty, dstXb, dstYb, dstWb, dstHb, baseUScale, baseVScaleLocal, () => { failedTiles++; }));
+                }
+            }
+            pano.Apply(false);
 
-        // 如果失败瓦片比例过高，回退
+           
+            float baseRatio = pano.height > 0 ? (pano.width / (float)pano.height) : 2f;
+            if (Mathf.Abs(baseRatio - 2f) > 0.02f)
+            {
+                Texture2D normalizedBase = ResampleToTwoByOne(pano);
+                if (normalizedBase != null)
+                {
+                    Destroy(pano);
+                    pano = normalizedBase;
+                }
+            }
+
+            // 让基底先显示
+            if (panoramaViewer != null)
+            {
+                panoramaViewer.ApplyToSkybox(pano);
+                if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke();
+            }
+            else
+            {
+                ApplyToSkybox(pano);
+            }
+
+          
+            int refineAssembleW = Mathf.Max(1, pano.width / Mathf.Max(1, tilesX));
+            int refineAssembleH = Mathf.Max(1, pano.height / Mathf.Max(1, tilesY));
+            StartCoroutine(ProgressivelyRefineTiles(pano, requestZoom, tilesX, tilesY, refineAssembleW, refineAssembleH, pano.width, pano.height));
+        
+            yield break;
+        }
+
         int totalTiles = tilesX * tilesY;
         if (failedTiles >= Mathf.Max(1, totalTiles / 10))
         {
@@ -631,12 +782,11 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         }
 
         // Lightly smooth the internal tile seams (2px blend on grid lines)
-        FixInternalTileSeams(pano, tileW, tileH, tilesX, tilesY, 2);
+        FixInternalTileSeams(pano, assembleTileW, assembleTileH, tilesX, tilesY, 2);
         // Ensure the meridian seam (first/last column) is continuous
         FixLongitudeSeam(pano);
         pano.Apply(false);
 
-        // 若最终拼接纹理不是标准2:1，按用户要求强制拉伸为2:1再显示
         float finalRatio = pano.height > 0 ? (pano.width / (float)pano.height) : 2f;
         if (Mathf.Abs(finalRatio - 2f) > 0.02f)
         {
@@ -651,11 +801,18 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         if (panoramaViewer != null)
         {
             panoramaViewer.ApplyToSkybox(pano);
+            if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke();
         }
         else
         {
-            // Fallback: apply directly using our internal method
+          
             ApplyToSkybox(pano);
+        }
+
+    
+        if (cacheHiRes && !string.IsNullOrEmpty(tilesPanoId))
+        {
+            AddToHiResTilesCache(tilesPanoId, pano);
         }
 
         yield break;
@@ -665,6 +822,205 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     {
         // Map Tiles API Street View tile URL with session + panoId
         return $"https://tile.googleapis.com/v1/streetview/tiles/{z}/{x}/{y}?panoId={tilesPanoId}&session={tilesSessionToken}&key={googleApiKey}";
+    }
+
+    // --- NEW: per-tile grid plan based on effective pano size ---
+    private struct GridPlan
+    {
+        public int tilesX, tilesY;
+        public int[] colW;      // each column target pixel width
+        public int[] rowH;      // each row target pixel height
+        public float[] uScale;  // per-column content scale in X (<=1 on last col)
+        public float[] vScale;  // per-row content scale in Y (<=1 on last row)
+        public int panoW, panoH; // sum(colW), sum(rowH)
+        public float lambdaX, lambdaY; // outer-frame scale factors (1 if disabled)
+    }
+
+    // Compute variable-size grid + optional outer frame fit
+    private GridPlan PlanGrid(int effWidth, int effHeight, int tileW, int tileH, bool fitOuterFrame)
+    {
+        GridPlan g = new GridPlan();
+        g.tilesX = Mathf.Max(1, Mathf.CeilToInt(effWidth / (float)tileW));
+        g.tilesY = Mathf.Max(1, Mathf.CeilToInt(effHeight / (float)tileH));
+
+        g.colW = new int[g.tilesX];
+        g.rowH = new int[g.tilesY];
+        g.uScale = new float[g.tilesX];
+        g.vScale = new float[g.tilesY];
+
+        for (int cx = 0; cx < g.tilesX - 1; cx++) { g.colW[cx] = tileW; g.uScale[cx] = 1f; }
+        int wLast = effWidth - (g.tilesX - 1) * tileW;
+        wLast = Mathf.Clamp(wLast, 1, tileW);
+        g.colW[g.tilesX - 1] = wLast;
+        g.uScale[g.tilesX - 1] = Mathf.Clamp01(wLast / (float)tileW);
+
+        for (int ry = 0; ry < g.tilesY - 1; ry++) { g.rowH[ry] = tileH; g.vScale[ry] = 1f; }
+        int hLast = effHeight - (g.tilesY - 1) * tileH;
+        hLast = Mathf.Clamp(hLast, 1, tileH);
+        g.rowH[g.tilesY - 1] = hLast;
+        g.vScale[g.tilesY - 1] = Mathf.Clamp01(hLast / (float)tileH);
+
+        g.panoW = 0; for (int i = 0; i < g.tilesX; i++) g.panoW += g.colW[i];
+        g.panoH = 0; for (int j = 0; j < g.tilesY; j++) g.panoH += g.rowH[j];
+
+        g.lambdaX = 1f; g.lambdaY = 1f;
+        if (fitOuterFrame)
+        {
+            int outerW = g.tilesX * tileW;
+            int outerH = g.tilesY * tileH;
+            g.lambdaX = outerW / (float)g.panoW;
+            g.lambdaY = outerH / (float)g.panoH;
+
+            int accumW = 0;
+            for (int i = 0; i < g.tilesX; i++) { g.colW[i] = Mathf.Max(1, Mathf.RoundToInt(g.colW[i] * g.lambdaX)); accumW += g.colW[i]; }
+            int accumH = 0;
+            for (int j = 0; j < g.tilesY; j++) { g.rowH[j] = Mathf.Max(1, Mathf.RoundToInt(g.rowH[j] * g.lambdaY)); accumH += g.rowH[j]; }
+            int wDelta = outerW - accumW;
+            int hDelta = outerH - accumH;
+            if (wDelta != 0) g.colW[g.tilesX - 1] = Mathf.Max(1, g.colW[g.tilesX - 1] + wDelta);
+            if (hDelta != 0) g.rowH[g.tilesY - 1] = Mathf.Max(1, g.rowH[g.tilesY - 1] + hDelta);
+
+            g.panoW = outerW;
+            g.panoH = outerH;
+        }
+        return g;
+    }
+
+    private static void PrefixSums(int[] a, int[] prefix)
+    {
+        if (a == null || prefix == null || a.Length == 0 || prefix.Length != a.Length) return;
+        prefix[0] = 0;
+        for (int i = 1; i < a.Length; i++) prefix[i] = prefix[i - 1] + a[i - 1];
+    }
+
+   
+    private IEnumerator DownloadAndBlitTileRect(Texture2D pano, int z, int tx, int ty,
+        int dstX, int dstY, int dstW, int dstH, float uContentScale, float vContentScale, Action onFail)
+    {
+        string url = BuildStreetViewTileUrl(z, tx, ty);
+        using (UnityWebRequest req = UnityWebRequestTexture.GetTexture(url))
+        {
+            req.timeout = 20;
+            yield return req.SendWebRequest();
+#if UNITY_2020_2_OR_NEWER
+            if (req.result != UnityWebRequest.Result.Success)
+#else
+            if (req.isNetworkError || req.isHttpError)
+#endif
+            {
+                
+                onFail?.Invoke();
+                yield break;
+            }
+            Texture2D tile = DownloadHandlerTexture.GetContent(req);
+            if (tile == null) yield break;
+            if (dstW > 0 && dstH > 0)
+            {
+                bool needResample = (tile.width != dstW || tile.height != dstH) || (vContentScale < 0.999f) || (uContentScale < 0.999f);
+                if (needResample)
+                {
+                    BlitResampled(tile, pano, dstX, dstY, dstW, dstH, uContentScale, vContentScale);
+                }
+                else
+                {
+                    Color[] pixels = tile.GetPixels(0, 0, dstW, dstH);
+                    pano.SetPixels(dstX, dstY, dstW, dstH, pixels);
+                }
+                
+            }
+        }
+        yield return null;
+    }
+
+    private HashSet<long> refinedHiResTiles = new HashSet<long>();
+
+    private IEnumerator ProgressivelyRefineTiles(Texture2D pano, int z,
+        int tilesX, int tilesY, int assembleTileW, int assembleTileH, int panoWidth, int panoHeight)
+    {
+        refinedHiResTiles.Clear();
+        int totalHiRes = tilesX * tilesY;
+        int perCycleLimit = Mathf.Max(1, progressiveColumnsPerCycle * tilesY);
+        // 计算本 z 的有效尺寸，规划不等网格，并把目标矩形映射到当前 pano 尺寸
+        int downScale = Mathf.Max(0, tilesMaxZoom - z);
+        int effW = tilesImageWidth > 0 ? Mathf.Max(1, tilesImageWidth >> downScale) : Mathf.Max(1, (1 << z) * tilesTileWidth);
+        int effH = tilesImageHeight > 0 ? Mathf.Max(1, tilesImageHeight >> downScale) : Mathf.Max(1, (1 << Mathf.Max(0, z - 1)) * tilesTileHeight);
+        GridPlan grid = PlanGrid(effW, effH, tilesTileWidth, tilesTileHeight, false);
+        float sX = panoWidth / (float)Mathf.Max(1, grid.panoW);
+        float sY = panoHeight / (float)Mathf.Max(1, grid.panoH);
+        int[] xOff = new int[grid.tilesX];
+        int[] yOff = new int[grid.tilesY];
+        int[] colWArr = new int[grid.tilesX];
+        int[] rowHArr = new int[grid.tilesY];
+        for (int i = 0; i < grid.tilesX; i++) colWArr[i] = Mathf.Max(1, Mathf.RoundToInt(grid.colW[i] * sX));
+        for (int j = 0; j < grid.tilesY; j++) rowHArr[j] = Mathf.Max(1, Mathf.RoundToInt(grid.rowH[j] * sY));
+        PrefixSums(colWArr, xOff);
+        PrefixSums(rowHArr, yOff);
+
+        while (refinedHiResTiles.Count < totalHiRes)
+        {
+            Transform cam = Camera.main != null ? Camera.main.transform : null;
+            float camYaw = cam != null ? cam.eulerAngles.y : 0f;
+            float mappedYaw = (camYaw + progressiveYawOffsetDeg) % 360f;
+            if (mappedYaw < 0f) mappedYaw += 360f;
+            float halfFov = Mathf.Clamp(progressiveFovDegrees * 0.5f, 10f, 179f);
+
+            // Gather visible columns in current FOV
+            List<int> targetCols = new List<int>();
+            for (int cx = 0; cx < tilesX; cx++)
+            {
+                float colAngle = (cx / (float)tilesX) * 360f;
+                float delta = Mathf.DeltaAngle(mappedYaw, colAngle);
+                if (Mathf.Abs(delta) <= halfFov)
+                {
+                    targetCols.Add(cx);
+                }
+            }
+            // Prioritize by angular distance to center
+            targetCols.Sort((a, b) =>
+            {
+                float aAng = Mathf.Abs(Mathf.DeltaAngle(mappedYaw, (a / (float)tilesX) * 360f));
+                float bAng = Mathf.Abs(Mathf.DeltaAngle(mappedYaw, (b / (float)tilesX) * 360f));
+                return aAng.CompareTo(bAng);
+            });
+
+            int downloadedThisCycle = 0;
+            for (int i = 0; i < targetCols.Count && downloadedThisCycle < perCycleLimit; i++)
+            {
+                int tx = targetCols[i];
+                for (int ty = 0; ty < tilesY && downloadedThisCycle < perCycleLimit; ty++)
+                {
+                    long key = ((long)tx << 16) | (long)ty;
+                    if (refinedHiResTiles.Contains(key)) continue;
+                    int dW = colWArr[tx];
+                    int dH = rowHArr[ty];
+                    int dX = xOff[tx];
+                    int dY = panoHeight - (yOff[ty] + dH);
+                    float uScaleHi = grid.uScale[tx];
+                    float vScaleHi = grid.vScale[ty];
+                    yield return StartCoroutine(DownloadAndBlitTileRect(pano, z, tx, ty, dX, dY, dW, dH, uScaleHi, vScaleHi, null));
+                    refinedHiResTiles.Add(key);
+                    downloadedThisCycle++;
+                    if (downloadedThisCycle % Mathf.Max(1, progressiveApplyEveryTiles) == 0)
+                    {
+                        pano.Apply(false);
+                    }
+                }
+            }
+            if (downloadedThisCycle == 0)
+            {
+                // Nothing to download this frame; wait a bit or FOV too narrow
+                yield return new WaitForSeconds(0.1f);
+            }
+            else
+            {
+                // 稳定经线
+                FixLongitudeSeam(pano);
+                pano.Apply(false);
+                yield return null;
+            }
+        }
+        
+        yield break;
     }
 
     private IEnumerator FallbackStaticAPICubemap()
@@ -691,13 +1047,13 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         int dstW, dstH;
         if (ratio > 2f)
         {
-            // Too wide → scale height up to make 2:1
+           
             dstW = srcW;
             dstH = Mathf.Max(1, dstW / 2);
         }
         else
         {
-            // Too tall or narrow → scale width to 2:1
+          
             dstH = srcH;
             dstW = Mathf.Max(2, dstH * 2);
         }
@@ -711,7 +1067,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
 #endif
         dst.filterMode = FilterMode.Bilinear;
 
-        // Use bilinear sampling from src
+       
         src.filterMode = FilterMode.Bilinear;
         for (int y = 0; y < dstH; y++)
         {
@@ -727,7 +1083,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         return dst;
     }
 
-    // Blend a 1-pixel line across tile boundaries to hide ultra-thin seams from filtering
+    
     private static void FixInternalTileSeams(Texture2D pano, int tileW, int tileH, int tilesX, int tilesY, int blendWidth)
     {
         if (pano == null || tileW <= 0 || tileH <= 0 || tilesX <= 0 || tilesY <= 0) return;
@@ -736,7 +1092,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         int width = pano.width;
         int height = pano.height;
 
-        // Vertical boundaries between columns
+        
         for (int c = 1; c < tilesX; c++)
         {
             int xStart = c * tileW - blendWidth;
@@ -756,7 +1112,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             }
         }
 
-        // Horizontal boundaries between rows
+       
         for (int r = 1; r < tilesY; r++)
         {
             int yStart = r * tileH - blendWidth;
@@ -777,7 +1133,34 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         }
     }
 
-    // Make first and last columns identical to avoid seam at 0°/360° meridian
+    
+    private static void BlitResampled(Texture2D src, Texture2D dst, int dstX, int dstY, int dstW, int dstH, float uContentScale = 1f, float vContentScale = 1f)
+    {
+        if (src == null || dst == null || dstW <= 0 || dstH <= 0) return;
+        int srcW = src.width;
+        int srcH = src.height;
+        if (srcW <= 0 || srcH <= 0) return;
+        // Ensure bilinear on source
+        var old = src.filterMode;
+        src.filterMode = FilterMode.Bilinear;
+        for (int y = 0; y < dstH; y++)
+        {
+            float v = dstH > 1 ? (y / (float)(dstH - 1)) : 0f;
+           
+            float vSample = Mathf.Clamp01((1f - vContentScale) + vContentScale * v);
+            for (int x = 0; x < dstW; x++)
+            {
+                float u = dstW > 1 ? (x / (float)(dstW - 1)) : 0f;
+             
+                float uSample = Mathf.Clamp01(uContentScale * u);
+                Color c = src.GetPixelBilinear(uSample, vSample);
+                dst.SetPixel(dstX + x, dstY + y, c);
+            }
+        }
+        src.filterMode = old;
+    }
+
+    
     private static void FixLongitudeSeam(Texture2D pano)
     {
         int width = pano.width;
@@ -794,7 +1177,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         }
     }
 
-    // Create Map Tiles API session for streetview tiles
+ 
     private IEnumerator CreateTilesSession()
     {
         tilesSessionToken = string.Empty;
@@ -808,7 +1191,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             req.downloadHandler = new DownloadHandlerBuffer();
             req.SetRequestHeader("Content-Type", "application/json");
             req.SetRequestHeader("X-Goog-Api-Key", googleApiKey);
-            // Ask only for needed fields to avoid 400 per Map Tiles API field mask rules
+        
             req.SetRequestHeader("X-Goog-FieldMask", "session,tileWidth,tileHeight");
             yield return req.SendWebRequest();
 #if UNITY_2020_2_OR_NEWER
@@ -820,9 +1203,9 @@ public class GoogleStreetViewReal360 : MonoBehaviour
                 Debug.LogError($"[GoogleStreetViewReal360] createSession failed: {req.error} (HTTP {req.responseCode})\n{req.downloadHandler.text}");
                 yield break;
             }
-            // Expect a JSON with a session token field, e.g., { "session": "...", "tileWidth":512, ... }
+          
             var resp = req.downloadHandler.text;
-            // Prefer strong typed parsing
+            
             CreateSessionResp data = null;
             try { data = JsonUtility.FromJson<CreateSessionResp>(resp); } catch {}
             if (data != null && !string.IsNullOrEmpty(data.session))
@@ -908,7 +1291,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         {
             if (requireGoogleCopyright)
             {
-                // 严格要求 Google 版权时，不回退到 UGC，直接结束，外层可做随机重试
+              
                 yield break;
             }
             Debug.LogWarning("[GoogleStreetViewReal360] No Google-copyright pano found within radius; falling back to first metadata result (UGC allowed)");
@@ -929,77 +1312,33 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             }
         }
 
-        // Fetch tiles metadata (image size, maxZoom, tile dimensions) via Map Tiles API
+       
         yield return StartCoroutine(FetchStreetViewTilesMetadata());
     }
 
-    // 公有方法：随机坐标处加载街景（优先 Google 版权+outdoor）
-    public void LoadRandomPanorama()
+    
+    public void LoadNextCity()
     {
-        if (isLoading) return;
-        StartCoroutine(LoadRandomPanoramaCoroutine());
-    }
-
-    private IEnumerator LoadRandomPanoramaCoroutine()
-    {
-        isLoading = true;
-        isRandomLoading = true;
-        int attempts = 0;
-        string lastError = string.Empty;
-        while (attempts < Mathf.Max(1, randomMaxAttempts))
+        EnsureDefaultCityPresets();
+        if (cityPresets == null || cityPresets.Count == 0)
         {
-            attempts++;
-            // 随机生成可用的经纬度（优先覆盖白名单）
-            Vector2 latLng = PickRandomCoveredLatLng();
-            double lat = latLng.x;
-            double lng = latLng.y;
-            latitude = lat;
-            longitude = lng;
-            address = string.Empty;
-
-            if (useTilesAPI)
-            {
-                // 执行 Tiles 管线（CreateSession -> Resolve panoId -> Fetch metadata -> Download tiles）
-                yield return StartCoroutine(DownloadAndBuildTilesPanorama());
-                if (!string.IsNullOrEmpty(tilesPanoId))
-                {
-                    isLoading = false;
-                    isRandomLoading = false;
-                    yield break;
-                }
-            }
-            else
-            {
-                // 执行 Static API 管线（6 面立方体贴图）
-                CalculateTileGrid();
-                yield return StartCoroutine(DownloadAllTiles());
-                if (downloadedTiles != null && downloadedTiles.Count > 0)
-                {
-                    // 仅当至少有一面成功时再尝试生成
-                    bool any = false;
-                    for (int i = 0; i < downloadedTiles.Count; i++) { if (downloadedTiles[i] != null) { any = true; break; } }
-                    if (any)
-                    {
-                        if (useCubemap)
-                        {
-                            yield return StartCoroutine(CreateCubemap());
-                        }
-                        else
-                        {
-                            yield return StartCoroutine(CreateEquirectangularPanorama());
-                        }
-                        isLoading = false;
-                        isRandomLoading = false;
-                        yield break;
-                    }
-                }
-            }
-            yield return null;
+            Debug.LogWarning("[GoogleStreetViewReal360] cityPresets is empty; loading current location instead.");
+            StartCoroutine(LoadPanoramaCoroutine());
+            return;
         }
+      
+        StopAllCoroutines();
         isLoading = false;
-        isRandomLoading = false;
-        Debug.LogWarning("[GoogleStreetViewReal360] Random world attempts exhausted; no Google-owned pano found in allotted tries");
+        currentCityIndex = (currentCityIndex + 1) % cityPresets.Count;
+        var city = cityPresets[currentCityIndex];
+        latitude = city.latitude;
+        longitude = city.longitude;
+        address = string.Empty;
+        tilesPanoId = string.Empty;
+        StartCoroutine(LoadPanoramaCoroutine());
     }
+
+    
 
     private void EnsureDefaultCoverageWhitelist()
     {
@@ -1043,8 +1382,11 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         {
             req.timeout = 15;
             req.SetRequestHeader("X-Goog-Api-Key", googleApiKey);
-            // Request fields including neighbor links; omit location if not supported
-            req.SetRequestHeader("X-Goog-FieldMask", "imageWidth,imageHeight,tileWidth,tileHeight,links,links.heading,links.panoId");
+            // Request fields including top-level heading for pano, and neighbor link headings
+            req.SetRequestHeader(
+        "X-Goog-FieldMask",
+        "panoId,lat,lng,imageWidth,imageHeight,tileWidth,tileHeight,heading,tilt,roll,imageryType,date,copyright,links,links.panoId,links.heading,addressComponents"
+    );
             yield return req.SendWebRequest();
 #if UNITY_2020_2_OR_NEWER
             if (req.result != UnityWebRequest.Result.Success)
@@ -1056,12 +1398,31 @@ public class GoogleStreetViewReal360 : MonoBehaviour
                 yield break;
             }
             string resp = req.downloadHandler.text;
-            int.TryParse(ExtractJsonStringField(resp, "imageWidth"), out tilesImageWidth);
-            int.TryParse(ExtractJsonStringField(resp, "imageHeight"), out tilesImageHeight);
-            int.TryParse(ExtractJsonStringField(resp, "tileWidth"), out tilesTileWidth);
-            int.TryParse(ExtractJsonStringField(resp, "tileHeight"), out tilesTileHeight);
+            Debug.Log($"[TilesMeta][RAW] {resp}");
+            tilesImageWidth = ExtractJsonIntField(resp, "imageWidth", tilesImageWidth);
+            tilesImageHeight = ExtractJsonIntField(resp, "imageHeight", tilesImageHeight);
+            tilesTileWidth = ExtractJsonIntField(resp, "tileWidth", tilesTileWidth);
+            tilesTileHeight = ExtractJsonIntField(resp, "tileHeight", tilesTileHeight);
+            Debug.Log($"[TilesMeta] panoId={tilesPanoId} imageWidth={tilesImageWidth} imageHeight={tilesImageHeight} tileWidth={tilesTileWidth} tileHeight={tilesTileHeight}");
+            // Try to extract the panorama's initial heading from Tiles metadata
+            float tilesHeading;
+            if (TryExtractHeadingFromTilesMetadata(resp, out tilesHeading))
+            {
+                currentPanoHeadingDeg = tilesHeading;
+                Debug.Log($"[StreetView] Pano heading: {currentPanoHeadingDeg:F1}° (Tiles metadata)");
+            }
+            else
+            {
+                Debug.Log("[StreetView] Tiles metadata 未返回全景heading");
+            }
             // Parse neighbor links to public list
             ParseNeighborLinks(resp);
+            if (OnNeighborsUpdated != null) OnNeighborsUpdated.Invoke();
+            if (preloadNeighbors)
+            {
+                // Begin background neighbor preload (does not block main load)
+                StartCoroutine(PreloadNeighborPanoramas());
+            }
             // Tiles metadata may not include lat/lng → fetch via Static Metadata
             yield return StartCoroutine(FetchLatLngFromStaticMetadata(tilesPanoId));
             // Street View tiles documented zoom range is [0,5]; clamp later using this constant
@@ -1079,25 +1440,48 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     // Exposed list of neighbor links for UI to use
     public List<NeighborLink> neighborLinks = new List<NeighborLink>();
 
-    private void ParseNeighborLinks(string json)
+    private void ParseNeighborLinks(string json, bool clearFirst = true)
     {
-        neighborLinks.Clear();
+        if (clearFirst) neighborLinks.Clear();
         if (string.IsNullOrEmpty(json)) return;
         try
         {
-            // Very light extraction: find occurrences of panoId and heading pairs
-            // Prefer strong JSON model, but keep tolerant to field presence
-            // Split by 'links' array segments
-            if (json.IndexOf("links", StringComparison.OrdinalIgnoreCase) < 0) return;
-            // Rough parse: look for {"panoId":"...","heading":number}
-            var panoIdMatches = Regex.Matches(json, "\\\"panoId\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"");
-            var headingMatches = Regex.Matches(json, "\\\"heading\\\"\\s*:\\s*([0-9\\.\\-]+)");
+            // 仅解析 links 数组，避免把顶层当前 panoId 当作邻居
+            int linksIdx = json.IndexOf("\"links\"", StringComparison.OrdinalIgnoreCase);
+            if (linksIdx < 0) return;
+            int arrayStart = json.IndexOf('[', linksIdx);
+            if (arrayStart < 0) return;
+            int depth = 0;
+            int end = -1;
+            for (int i = arrayStart; i < json.Length; i++)
+            {
+                char c = json[i];
+                if (c == '[') depth++;
+                else if (c == ']')
+                {
+                    depth--;
+                    if (depth == 0) { end = i; break; }
+                }
+            }
+            if (end < 0) return;
+            string linksJson = json.Substring(arrayStart, end - arrayStart + 1);
+
+            
+            var panoIdMatches = Regex.Matches(linksJson, "\\\"pano(Id|_id)\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"");
+            var headingMatches = Regex.Matches(linksJson, "\\\"heading\\\"\\s*:\\s*([0-9\\.\\-]+)");
             int count = Math.Min(panoIdMatches.Count, headingMatches.Count);
             for (int i = 0; i < count; i++)
             {
-                string pid = panoIdMatches[i].Groups[1].Value;
+                string pid = panoIdMatches[i].Groups[2].Value;
+                if (string.IsNullOrEmpty(pid)) continue;
+                if (!string.IsNullOrEmpty(tilesPanoId) && string.Equals(pid, tilesPanoId, StringComparison.Ordinal)) continue;
                 float h = 0f; float.TryParse(headingMatches[i].Groups[1].Value, out h);
-                if (!string.IsNullOrEmpty(pid))
+                bool exists = false;
+                for (int k = 0; k < neighborLinks.Count; k++)
+                {
+                    if (string.Equals(neighborLinks[k].panoId, pid, StringComparison.Ordinal)) { exists = true; break; }
+                }
+                if (!exists)
                 {
                     neighborLinks.Add(new NeighborLink { panoId = pid, heading = h });
                 }
@@ -1155,6 +1539,26 @@ public class GoogleStreetViewReal360 : MonoBehaviour
                 if (autoResolvePlaceInfo)
                 {
                     StartCoroutine(ReverseGeocode(currentPanoLat, currentPanoLng));
+                }
+            }
+            // Fallback heading from Static metadata if Tiles did not provide
+            if (float.IsNaN(currentPanoHeadingDeg))
+            {
+                var yawMatch = Regex.Match(resp, "\\\"pano_yaw_deg\\\"\\s*:\\s*([0-9\\.\\-]+)");
+                if (yawMatch.Success)
+                {
+                    float raw;
+                    if (float.TryParse(yawMatch.Groups[1].Value, out raw))
+                    {
+                        float deg = raw % 360f;
+                        if (deg < 0f) deg += 360f;
+                        currentPanoHeadingDeg = deg;
+                        Debug.Log($"[StreetView] Pano heading: {currentPanoHeadingDeg:F1}° (Static metadata)");
+                    }
+                }
+                else
+                {
+                    Debug.Log("[StreetView] Static metadata 未返回全景heading");
                 }
             }
         }
@@ -1228,7 +1632,6 @@ public class GoogleStreetViewReal360 : MonoBehaviour
                 }
             }
 
-            // 2) 回退：若强类型失败或未填到，则保持 formatted_address 同时尽量用之前的简单 regex 提取
             if (string.IsNullOrEmpty(currentFormattedAddress))
             {
                 var addr = Regex.Match(json, "\\\"formatted_address\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"");
@@ -1263,12 +1666,17 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         if (neighborLinks == null || neighborLinks.Count == 0) return;
         if (index < 0 || index >= neighborLinks.Count) return;
         string nextPano = neighborLinks[index].panoId;
+        // 先停止当前所有本组件的加载协程，避免旧流程覆盖
+        StopAllCoroutines();
+        isLoading = false;
         StartCoroutine(LoadByPanoId(nextPano));
     }
 
     private IEnumerator LoadByPanoId(string panoId)
     {
         if (string.IsNullOrEmpty(panoId)) yield break;
+        // 先取消可能在后台运行的渐进细化
+        refinedHiResTiles.Clear();
         // Use current session; if none, create one
         if (string.IsNullOrEmpty(tilesSessionToken))
         {
@@ -1276,9 +1684,358 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             if (string.IsNullOrEmpty(tilesSessionToken)) yield break;
         }
         tilesPanoId = panoId;
+        // 先获取元数据以更新邻居与heading，避免命中缓存后提前返回导致邻居不更新
         yield return StartCoroutine(FetchStreetViewTilesMetadata());
+        // If we have a cached preview, apply immediately while high-res loads
+        if (useTilesAPI)
+        {
+            // Hi-res cache first
+            if (cacheHiRes && tilesHiResCache.TryGetValue(panoId, out var hiTex) && hiTex != null)
+            {
+                if (panoramaViewer != null) { panoramaViewer.ApplyToSkybox(hiTex); if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke(); } else ApplyToSkybox(hiTex);
+                yield break; // 已有高清，邻居已更新，无需再下
+            }
+            if (tilesPanoCache.TryGetValue(panoId, out var cachedPano) && cachedPano != null)
+            {
+                if (panoramaViewer != null) { panoramaViewer.ApplyToSkybox(cachedPano); if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke(); } else ApplyToSkybox(cachedPano);
+            }
+        }
+        else if (useCubemap)
+        {
+            if (cacheHiRes && cubemapHiResCache.TryGetValue(panoId, out var hiCube) && hiCube != null)
+            {
+                ApplyCubemapToSkybox(hiCube);
+                yield break;
+            }
+            if (cubemapPanoCache.TryGetValue(panoId, out var cachedCube) && cachedCube != null)
+            {
+                ApplyCubemapToSkybox(cachedCube);
+            }
+        }
         useTilesAPI = true;
+        // 指定 panoId 时，避免再次解析当前位置覆盖它
+        // DownloadAndBuildTilesPanorama 现在只在 tilesPanoId 为空时才解析
         yield return StartCoroutine(DownloadAndBuildTilesPanorama());
+    }
+
+    private IEnumerator PreloadNeighborPanoramas()
+    {
+        if (neighborLinks == null || neighborLinks.Count == 0) yield break;
+        // Make a local copy to avoid races
+        var neighbors = new List<NeighborLink>(neighborLinks);
+        // Sort by closeness to camera forward yaw if available
+        float camYaw = 0f;
+        Transform cam = Camera.main != null ? Camera.main.transform : null;
+        if (cam != null) camYaw = cam.eulerAngles.y;
+        neighbors.Sort((a, b) =>
+        {
+            float da = Mathf.Abs(Mathf.DeltaAngle(camYaw, a.heading));
+            float db = Mathf.Abs(Mathf.DeltaAngle(camYaw, b.heading));
+            return da.CompareTo(db);
+        });
+        int count = Mathf.Min(neighborPreloadCount, neighbors.Count);
+        for (int i = 0; i < count; i++)
+        {
+            string np = !string.IsNullOrEmpty(neighbors[i].panoId) ? neighbors[i].panoId : string.Empty;
+            if (string.IsNullOrEmpty(np)) continue;
+            if (useTilesAPI)
+            {
+                if (!tilesPanoCache.ContainsKey(np))
+                {
+                    int z = 0; // 预加载固定用 z=0 作为底图
+                    yield return StartCoroutine(PreloadTilesPano(np, z));
+                }
+            }
+            else if (useCubemap)
+            {
+                if (!cubemapPanoCache.ContainsKey(np))
+                {
+                    yield return StartCoroutine(PreloadCubemapPano(np));
+                }
+            }
+            yield return null;
+        }
+    }
+
+    private IEnumerator PreloadTilesPano(string panoId, int z)
+    {
+        if (string.IsNullOrEmpty(panoId)) yield break;
+        if (string.IsNullOrEmpty(tilesSessionToken))
+        {
+            yield return StartCoroutine(CreateTilesSession());
+            if (string.IsNullOrEmpty(tilesSessionToken)) yield break;
+        }
+        // Clamp
+        z = Mathf.Clamp(z, 0, tilesMaxZoom);
+        // Fetch neighbor metadata to obtain imageWidth/Height and tile size for this pano
+        int nImageW = 0, nImageH = 0, nTileW = tilesTileWidth, nTileH = tilesTileHeight;
+        string metaUrl = $"https://tile.googleapis.com/v1/streetview/metadata?panoId={UnityWebRequest.EscapeURL(panoId)}&session={tilesSessionToken}&key={googleApiKey}";
+        using (UnityWebRequest metaReq = UnityWebRequest.Get(metaUrl))
+        {
+            metaReq.timeout = 10;
+            metaReq.SetRequestHeader("X-Goog-Api-Key", googleApiKey);
+            metaReq.SetRequestHeader(
+                "X-Goog-FieldMask",
+                "panoId,lat,lng,imageWidth,imageHeight,tileWidth,tileHeight,heading,tilt,roll,imageryType,date,copyright,links,links.panoId,links.heading,addressComponents"
+            );
+            yield return metaReq.SendWebRequest();
+#if UNITY_2020_2_OR_NEWER
+            if (metaReq.result == UnityWebRequest.Result.Success)
+#else
+            if (!metaReq.isNetworkError && !metaReq.isHttpError)
+#endif
+            {
+                string resp = metaReq.downloadHandler.text;
+                nImageW = ExtractJsonIntField(resp, "imageWidth", 0);
+                nImageH = ExtractJsonIntField(resp, "imageHeight", 0);
+                nTileW = ExtractJsonIntField(resp, "tileWidth", nTileW);
+                nTileH = ExtractJsonIntField(resp, "tileHeight", nTileH);
+            }
+        }
+        int tileW = nTileW;
+        int tileH = nTileH;
+        if (tileW <= 0 || tileH <= 0) yield break;
+        int tilesX = Mathf.Max(1, 1 << z);
+        int tilesY = Mathf.Max(1, 1 << Mathf.Max(0, z - 1));
+        // Effective pano size at this zoom（统一与正式路径）
+        int downScale = Mathf.Max(0, tilesMaxZoom - z);
+        int effWidth = nImageW > 0 ? Mathf.Max(1, nImageW >> downScale) : Mathf.Max(1, (1 << z) * tileW);
+        int effHeight = nImageH > 0 ? Mathf.Max(1, nImageH >> downScale) : Mathf.Max(1, (1 << Mathf.Max(0, z - 1)) * tileH);
+        // 规划变长网格
+        GridPlan grid = PlanGrid(effWidth, effHeight, tileW, tileH, false);
+        // 以等份推导的 pano 尺寸作为目标画布（与正式路径兼容）
+        int assembleW = Mathf.Max(1, Mathf.CeilToInt(effWidth / (float)tilesX));
+        int assembleH = Mathf.Max(1, Mathf.CeilToInt(effHeight / (float)tilesY));
+        int panoWidth = assembleW * tilesX;
+        int panoHeight = assembleH * tilesY;
+        Texture2D pano = new Texture2D(panoWidth, panoHeight, TextureFormat.RGBA32, false);
+#if UNITY_2021_2_OR_NEWER
+        pano.wrapModeU = TextureWrapMode.Repeat;
+        pano.wrapModeV = TextureWrapMode.Clamp;
+#else
+        pano.wrapMode = TextureWrapMode.Repeat;
+#endif
+        pano.filterMode = FilterMode.Bilinear;
+        var clear = new Color[panoWidth * panoHeight];
+        for (int i = 0; i < clear.Length; i++) clear[i] = Color.black;
+        pano.SetPixels(0, 0, panoWidth, panoHeight, clear);
+
+        // 将 PlanGrid 的目标矩形映射到当前画布尺寸
+        float sX = panoWidth / (float)Mathf.Max(1, grid.panoW);
+        float sY = panoHeight / (float)Mathf.Max(1, grid.panoH);
+        int[] colWArr = new int[grid.tilesX];
+        int[] rowHArr = new int[grid.tilesY];
+        for (int i = 0; i < grid.tilesX; i++) colWArr[i] = Mathf.Max(1, Mathf.RoundToInt(grid.colW[i] * sX));
+        for (int j = 0; j < grid.tilesY; j++) rowHArr[j] = Mathf.Max(1, Mathf.RoundToInt(grid.rowH[j] * sY));
+        int[] xOff = new int[grid.tilesX];
+        int[] yOff = new int[grid.tilesY];
+        PrefixSums(colWArr, xOff);
+        PrefixSums(rowHArr, yOff);
+
+        for (int ty = 0; ty < grid.tilesY; ty++)
+        {
+            for (int tx = 0; tx < grid.tilesX; tx++)
+            {
+                string url = BuildStreetViewTileUrlForPano(z, tx, ty, panoId);
+                using (UnityWebRequest req = UnityWebRequestTexture.GetTexture(url))
+                {
+                    req.timeout = 15;
+                    yield return req.SendWebRequest();
+#if UNITY_2020_2_OR_NEWER
+                    if (req.result != UnityWebRequest.Result.Success)
+#else
+                    if (req.isNetworkError || req.isHttpError)
+#endif
+                    {
+                        continue;
+                    }
+                    Texture2D tile = DownloadHandlerTexture.GetContent(req);
+                    if (tile == null) continue;
+                    int dstW = colWArr[tx];
+                    int dstH = rowHArr[ty];
+                    int dstX = xOff[tx];
+                    int dstY = panoHeight - (yOff[ty] + dstH);
+                    float uS = grid.uScale[tx];
+                    float vS = grid.vScale[ty];
+
+                    bool needResample = (tile.width != dstW || tile.height != dstH) || (uS < 0.999f) || (vS < 0.999f);
+                    if (needResample)
+                    {
+                        BlitResampled(tile, pano, dstX, dstY, dstW, dstH, uS, vS);
+                    }
+                    else
+                    {
+                        Color[] pixels = tile.GetPixels(0, 0, dstW, dstH);
+                        pano.SetPixels(dstX, dstY, dstW, dstH, pixels);
+                    }
+                }
+                yield return null;
+            }
+        }
+        pano.Apply(false);
+        // 轻度修缝，稳定经线
+        FixInternalTileSeams(pano, assembleW, assembleH, tilesX, tilesY, 1);
+        FixLongitudeSeam(pano);
+        pano.Apply(false);
+        // Store in cache
+        AddToTilesCache(panoId, pano);
+        yield break;
+    }
+
+    private IEnumerator PreloadCubemapPano(string panoId)
+    {
+        if (string.IsNullOrEmpty(panoId)) yield break;
+        // Download six faces (smaller bandwidth: scale=1 size=512)
+        int[] headings = { 0, 90, 180, 270, 0, 0 };
+        int[] pitches = { 0, 0, 0, 0, 90, -90 };
+        Texture2D[] faces = new Texture2D[6];
+        for (int i = 0; i < 6; i++)
+        {
+            string url = BuildCubemapFaceUrlForPano(panoId, headings[i], pitches[i], true);
+            using (UnityWebRequest req = UnityWebRequestTexture.GetTexture(url))
+            {
+                req.timeout = 15;
+                yield return req.SendWebRequest();
+#if UNITY_2020_2_OR_NEWER
+                if (req.result != UnityWebRequest.Result.Success)
+#else
+                if (req.isNetworkError || req.isHttpError)
+#endif
+                {
+                    continue;
+                }
+                faces[i] = DownloadHandlerTexture.GetContent(req);
+            }
+            yield return null;
+        }
+        // Determine face size
+        int faceSize = 0;
+        for (int i = 0; i < 6; i++) if (faces[i] != null) { faceSize = faces[i].width; break; }
+        if (faceSize <= 0)
+        {
+            yield break;
+        }
+        Cubemap cube = new Cubemap(faceSize, TextureFormat.RGB24, true);
+        cube.wrapMode = TextureWrapMode.Clamp;
+        cube.filterMode = FilterMode.Trilinear;
+        CubemapFace[] unityFaces = {
+            CubemapFace.PositiveZ,
+            CubemapFace.PositiveX,
+            CubemapFace.NegativeZ,
+            CubemapFace.NegativeX,
+            CubemapFace.PositiveY,
+            CubemapFace.NegativeY
+        };
+        for (int i = 0; i < 6; i++)
+        {
+            Color[] pix;
+            if (faces[i] != null)
+            {
+                pix = faces[i].GetPixels();
+                FlipPixelsVertical(pix, faceSize);
+            }
+            else
+            {
+                pix = new Color[faceSize * faceSize];
+                for (int p = 0; p < pix.Length; p++) pix[p] = Color.black;
+            }
+            cube.SetPixels(pix, unityFaces[i]);
+        }
+        cube.SmoothEdges(2);
+        cube.Apply(true);
+        AddToCubemapCache(panoId, cube);
+        // Cleanup temp faces
+        for (int i = 0; i < 6; i++) if (faces[i] != null) Destroy(faces[i]);
+        yield break;
+    }
+
+    private string BuildStreetViewTileUrlForPano(int z, int x, int y, string panoId)
+    {
+        return $"https://tile.googleapis.com/v1/streetview/tiles/{z}/{x}/{y}?panoId={UnityWebRequest.EscapeURL(panoId)}&session={tilesSessionToken}&key={googleApiKey}";
+    }
+
+    private string BuildCubemapFaceUrlForPano(string panoId, int heading, int pitch, bool lowRes)
+    {
+        int fov = 90;
+        string sizeScale = lowRes ? "size=512x512&scale=1" : "size=640x640&scale=2";
+        return $"https://maps.googleapis.com/maps/api/streetview?{sizeScale}&pano={UnityWebRequest.EscapeURL(panoId)}&heading={heading}&pitch={pitch}&fov={fov}&return_error_code=true&key={googleApiKey}";
+    }
+
+    private void AddToTilesCache(string panoId, Texture2D tex)
+    {
+        if (string.IsNullOrEmpty(panoId) || tex == null) return;
+        if (tilesPanoCache.ContainsKey(panoId))
+        {
+            // Replace existing
+            var old = tilesPanoCache[panoId];
+            if (old != null && old != tex) Destroy(old);
+            tilesPanoCache[panoId] = tex;
+            return;
+        }
+        tilesPanoCache[panoId] = tex;
+        tilesCacheOrder.Enqueue(panoId);
+        while (tilesPanoCache.Count > Mathf.Max(1, preloadCacheCapacity))
+        {
+            string evict = tilesCacheOrder.Dequeue();
+            if (tilesPanoCache.TryGetValue(evict, out var t)) { if (t != null) Destroy(t); }
+            tilesPanoCache.Remove(evict);
+        }
+    }
+
+    private void AddToCubemapCache(string panoId, Cubemap cube)
+    {
+        if (string.IsNullOrEmpty(panoId) || cube == null) return;
+        if (cubemapPanoCache.ContainsKey(panoId))
+        {
+            var old = cubemapPanoCache[panoId];
+            if (old != null && old != cube) Destroy(old);
+            cubemapPanoCache[panoId] = cube;
+            return;
+        }
+        cubemapPanoCache[panoId] = cube;
+        cubemapCacheOrder.Enqueue(panoId);
+        while (cubemapPanoCache.Count > Mathf.Max(1, preloadCacheCapacity))
+        {
+            string evict = cubemapCacheOrder.Dequeue();
+            if (cubemapPanoCache.TryGetValue(evict, out var c)) { if (c != null) Destroy(c); }
+            cubemapPanoCache.Remove(evict);
+        }
+    }
+
+    private void AddToHiResTilesCache(string panoId, Texture2D tex)
+    {
+        if (!cacheHiRes || string.IsNullOrEmpty(panoId) || tex == null) return;
+        if (tilesHiResCache.ContainsKey(panoId))
+        {
+            tilesHiResCache[panoId] = tex;
+            return;
+        }
+        tilesHiResCache[panoId] = tex;
+        tilesHiResOrder.Enqueue(panoId);
+        while (tilesHiResCache.Count > Mathf.Max(1, hiResCacheCapacity))
+        {
+            string evict = tilesHiResOrder.Dequeue();
+            if (tilesHiResCache.TryGetValue(evict, out var t)) { /* keep texture; it may be in use by material */ }
+            tilesHiResCache.Remove(evict);
+        }
+    }
+
+    private void AddToHiResCubemapCache(string panoId, Cubemap cube)
+    {
+        if (!cacheHiRes || string.IsNullOrEmpty(panoId) || cube == null) return;
+        if (cubemapHiResCache.ContainsKey(panoId))
+        {
+            cubemapHiResCache[panoId] = cube;
+            return;
+        }
+        cubemapHiResCache[panoId] = cube;
+        cubemapHiResOrder.Enqueue(panoId);
+        while (cubemapHiResCache.Count > Mathf.Max(1, hiResCubemapCapacity))
+        {
+            string evict = cubemapHiResOrder.Dequeue();
+            if (cubemapHiResCache.TryGetValue(evict, out var c)) { /* keep */ }
+            cubemapHiResCache.Remove(evict);
+        }
     }
 
     private static string ExtractJsonStringField(string json, string field)
@@ -1293,6 +2050,60 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         if (end < 0 || end <= start) return string.Empty;
         return json.Substring(start, end - start);
     }
+
+    private static int ExtractJsonIntField(string json, string field, int defaultValue)
+    {
+        if (string.IsNullOrEmpty(json) || string.IsNullOrEmpty(field)) return defaultValue;
+        try
+        {
+            var m = Regex.Match(json, $"\\\"{field}\\\"\\s*:\\s*([0-9]+)");
+            if (m.Success)
+            {
+                if (int.TryParse(m.Groups[1].Value, out int v)) return v;
+            }
+        }
+        catch {}
+        return defaultValue;
+    }
+
+    private static float ExtractJsonFloatField(string json, string field, float defaultValue)
+    {
+        if (string.IsNullOrEmpty(json) || string.IsNullOrEmpty(field)) return defaultValue;
+        try
+        {
+            var m = Regex.Match(json, $"\\\"{field}\\\"\\s*:\\s*([-0-9]+\\.?[0-9]*(?:[eE][+-]?[0-9]+)?)");
+            if (m.Success)
+            {
+                if (float.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v)) return v;
+            }
+        }
+        catch {}
+        return defaultValue;
+    }
+
+    // Preferred: extract initial pano heading from Tiles metadata via JSON model (top-level field only)
+    private bool TryExtractHeadingFromTilesMetadata(string json, out float headingDeg)
+    {
+        headingDeg = 0f;
+        if (string.IsNullOrEmpty(json)) return false;
+        try
+        {
+            TilesMetaRoot root = null;
+            try { root = JsonUtility.FromJson<TilesMetaRoot>(json); } catch {}
+            if (root != null && !float.IsNaN(root.heading))
+            {
+                float deg = root.heading % 360f;
+                if (deg < 0f) deg += 360f;
+                headingDeg = deg;
+                return true;
+            }
+        }
+        catch {}
+        return false;
+    }
+
+    [Serializable]
+    private class TilesMetaRoot { public float heading; public CameraData camera; }
 
     private IEnumerator CreateCubemap()
     {
@@ -1386,7 +2197,11 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         
         // Apply cubemap to skybox
         ApplyCubemapToSkybox(cubemap);
-        
+        if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke();
+        if (cacheHiRes && !string.IsNullOrEmpty(tilesPanoId))
+        {
+            AddToHiResCubemapCache(tilesPanoId, cubemap);
+        }
         
     }
 
@@ -1662,6 +2477,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         
         // Apply to skybox
         ApplyToSkybox(panorama);
+        if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke();
         
         
         
@@ -1687,7 +2503,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         skyboxMaterial.SetTexture("_MainTex", texture);
         RenderSettings.skybox = skyboxMaterial;
         DynamicGI.UpdateEnvironment();
-        
+        if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke();
         
     }
 

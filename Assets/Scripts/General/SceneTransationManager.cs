@@ -278,11 +278,17 @@ public class SceneTransationManager : MonoBehaviour
     // General fade transition with custom action
     public IEnumerator TransitionWithFade(Action action)
     {
-        
+        // 若未挂载 FadeScreen，则直接执行动作，避免空指针
+        if (fadeScreen == null)
+        {
+            action?.Invoke();
+            yield break;
+        }
+
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
 
-        action.Invoke();
+        action?.Invoke();
 
         fadeScreen.FadeIn();
     }

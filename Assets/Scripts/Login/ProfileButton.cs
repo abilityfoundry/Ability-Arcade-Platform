@@ -11,6 +11,8 @@ public class ProfileButton : BaseButton
     public int index;
     public string clientId;
     public AccountSelector accountSelector;
+    private Tween pulseTween;
+    [SerializeField] private float pulseDurationMultiplier = 4f;
     public override void Highlighted()
     {
         ScaleUp();
@@ -65,8 +67,14 @@ public class ProfileButton : BaseButton
     {
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
-            transform.DOScale(originalScale * scaleMultiplier, transitionDuration); // Start scale up animation
-          
+            if (pulseTween != null && pulseTween.IsActive())
+            {
+                pulseTween.Kill();
+            }
+            pulseTween = transform.DOScale(originalScale * scaleMultiplier, transitionDuration * pulseDurationMultiplier)
+                .SetEase(Ease.InOutSine)
+                .SetLoops(-1, LoopType.Yoyo);
+            
         }
     }
 
@@ -75,8 +83,13 @@ public class ProfileButton : BaseButton
     {
         if (DynamicInputManager.instance.currentSettingState == DynamicInputManager.SettingState.Finished)
         {
+            if (pulseTween != null && pulseTween.IsActive())
+            {
+                pulseTween.Kill();
+                pulseTween = null;
+            }
             transform.DOScale(originalScale, transitionDuration); // Start scale down animation
-           
+            
         }
     }
 }

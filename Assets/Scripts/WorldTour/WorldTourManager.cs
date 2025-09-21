@@ -58,6 +58,28 @@ public class WorldTourManager : MonoBehaviour
         EnsureDefaultLocalCities();
         // 不使用 Unity Button onClick；由派生按钮在 GoConfirm 中回调本管理器方法
 
+        // WorldTour 首次进入需要等待全景加载，阻止 FadeScreenManager 的启动即淡入
+        FadeScreenManager.DeferFadeOnStart = true;
+
+        // 强制确保进场保持黑屏（防止其他场景残留协程将其淡入）
+        var fade = SceneTransationManager.Instance != null ? SceneTransationManager.Instance.fadeScreen : null;
+        if (fade == null)
+        {
+            fade = FindObjectOfType<FadeScreenManager>();
+        }
+        if (fade != null && fade.fadeScreenCanvasGroup != null)
+        {
+            fade.StopAllCoroutines();
+            fade.fadeScreenCanvasGroup.alpha = 1f;
+        }
+    }
+
+    private void Start()
+    {
+        Debug.Log("[WorldTour] Start");
+        // 进场：无论此刻是否已拿到 fadeScreen，都启动等待流程（避免竞态）
+        Debug.Log("[WorldTour] Starting InitialPanoramaBlockingFade");
+        StartCoroutine(InitialPanoramaBlockingFade());
     }
 
     private void AutoWireOptionButtons()
@@ -236,7 +258,8 @@ public class WorldTourManager : MonoBehaviour
             // 正确：进入下一张随机全景，隐藏选项，重置 currentButton
             if (streetView != null)
             {
-                streetView.LoadNextRandom();
+                // 使用全局黑屏过渡但不切换场景；在黑屏期间等待新全景应用完成再淡入
+                StartCoroutine(LoadNextCityWithBlockingFade());
             }
             OptionPanel?.SetActive(false);
             // 重新将 currentButton 设回 Answer
@@ -250,5 +273,104 @@ public class WorldTourManager : MonoBehaviour
             // 错误：暂不实现扣分，只打印日志
             Debug.Log("[WorldTour] Wrong answer chosen (score system TBD)");
         }
+    }
+
+    private IEnumerator LoadNextCityWithBlockingFade()
+    {
+        // 若无 SceneTransationManager 或 FadeScreen，回退为直接切换
+        if (SceneTransationManager.Instance == null || SceneTransationManager.Instance.fadeScreen == null)
+        {
+            streetView.LoadNextCity();
+            yield break;
+        }
+
+        // 1) 淡出至黑
+        Debug.Log("[WorldTour] FadeOut before LoadNextCity");
+        SceneTransationManager.Instance.fadeScreen.FadeOut();
+        yield return new WaitForSecondsRealtime(SceneTransationManager.Instance.fadeScreen.fadeDuration);
+
+        bool applied = false;
+        System.Action handler = () => { applied = true; };
+        streetView.OnPanoramaApplied += handler;
+
+        // 2) 触发加载
+        Debug.Log("[WorldTour] Trigger LoadNextCity");
+        streetView.LoadNextCity();
+
+        // 3) 等待“新全景已应用到天空盒”
+        float timeout = 15f; // 安全超时，避免极端网络阻塞
+        float t = 0f;
+        while (!applied && t < timeout)
+        {
+            t += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Debug.Log($"[WorldTour] NextCity wait done. applied={applied} t={t}");
+        streetView.OnPanoramaApplied -= handler;
+
+        // 4) 淡入恢复
+        Debug.Log("[WorldTour] FadeIn after next city apply");
+        SceneTransationManager.Instance.fadeScreen.FadeIn();
+    }
+
+    private IEnumerator InitialPanoramaBlockingFade()
+    {
+        // 等待 FadeScreenManager 可用（兼容 Start 次序），最多等 3 秒（未缩放时间）
+        FadeScreenManager fade = null;
+        float waitFadeTimeout = 3f;
+        float waitFade = 0f;
+        while (fade == null && waitFade < waitFadeTimeout)
+        {
+            fade = SceneTransationManager.Instance != null ? SceneTransationManager.Instance.fadeScreen : null;
+            if (fade == null) fade = FindObjectOfType<FadeScreenManager>();
+            if (fade != null) break;
+            waitFade += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        if (fade == null)
+        {
+            Debug.LogWarning("[WorldTour] FadeScreenManager not found. Skipping initial blocking fade.");
+            yield break;
+        }
+
+        // 强制保持黑屏，防止外部协程影响
+        if (fade.fadeScreenCanvasGroup != null)
+        {
+            fade.StopAllCoroutines();
+            fade.fadeScreenCanvasGroup.alpha = 1f;
+            Debug.Log("[WorldTour] Ensured black screen before initial load");
+        }
+
+        // 若首图已加载（已有有效 panoId），直接淡入
+        if (streetView == null || !string.IsNullOrEmpty(streetView.CurrentPanoId))
+        {
+            Debug.Log($"[WorldTour] CurrentPanoId preset: {streetView?.CurrentPanoId}");
+            fade.FadeIn();
+            yield break;
+        }
+
+        bool applied = false;
+        System.Action handler = () => { applied = true; };
+        streetView.OnPanoramaApplied += handler;
+        Debug.Log("[WorldTour] Subscribed OnPanoramaApplied");
+
+        // 触发一次首图加载（若已在加载，内部会忽略）
+        Debug.Log("[WorldTour] Trigger LoadStreetViewPanorama");
+        streetView.LoadStreetViewPanorama();
+
+        // 等待应用或超时
+        float timeout = 15f;
+        float t = 0f;
+        while (!applied && t < timeout)
+        {
+            t += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Debug.Log($"[WorldTour] Wait done. applied={applied} t={t}");
+        streetView.OnPanoramaApplied -= handler;
+
+        // 淡入显示
+        Debug.Log("[WorldTour] FadeIn after initial apply");
+        fade.FadeIn();
     }
 }

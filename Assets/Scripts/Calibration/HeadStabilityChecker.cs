@@ -1,22 +1,27 @@
 using UnityEngine;
 using TMPro;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 
 public class HeadStabilityChecker : MonoBehaviour
 {
     public Transform playerHead;
     public TextMeshProUGUI statusText;
-    public float rotationThreshold = 5f; // 头部旋转的阈值，超过这个值会重置倒计时
-    public float requiredStillTime = 3.0f; // 需要保持静止的总时间
-    public float preStillTime = 0.5f; // 需要连续静止的时间，以开始主倒计时
+    public float rotationThreshold = 5f; // Head rotation threshold; exceeding this resets the countdown
+    public float requiredStillTime = 3.0f; // Total stillness time required
+    public float preStillTime = 0.5f; // Continuous stillness time required before starting main countdown
     public GameObject xROrigin;
     public SceneTransationManager sceneTransationManager;
+    public int maxAttempts = 5; // Maximum attempts; after exceeding, use average of recorded values
 
     private Quaternion lastStableRotation;
     private float stillTimeCounter = 0f;
     private float preStillCounter = 0f;
     private bool isCounting = false;
     private bool isComplete = false;
+    private int attemptCount = 0;
+    private List<float> recordedHeightOffsets = new List<float>();
 
     private void Awake()
     {
@@ -40,7 +45,7 @@ public class HeadStabilityChecker : MonoBehaviour
         float angle = Quaternion.Angle(playerHead.rotation, lastStableRotation);
         if (angle > rotationThreshold)
         {
-            ResetChecker();
+            ResetChecker(true);
         }
         else
         {
@@ -54,7 +59,7 @@ public class HeadStabilityChecker : MonoBehaviour
                 isCounting = true;
                 stillTimeCounter = requiredStillTime;
                 statusText.text = Mathf.CeilToInt(stillTimeCounter).ToString();
-                lastStableRotation = playerHead.rotation; // 更新最后稳定的旋转状态
+                lastStableRotation = playerHead.rotation; // Update last stable rotation state
             }
             else if (isCounting)
             {
@@ -68,15 +73,32 @@ public class HeadStabilityChecker : MonoBehaviour
         }
     }
 
-    void ResetChecker()
+    void ResetChecker(bool countAttempt = false)
     {
-     
+        if (countAttempt)
+        {
+            attemptCount++;
+            // Record one estimated height offset using current gaze
+            recordedHeightOffsets.Add(ComputeEstimatedHeightOffset());
+
+            if (attemptCount >= maxAttempts)
+            {
+                float averageOffset = recordedHeightOffsets.Count > 0 ? recordedHeightOffsets.Average() : 0f;
+                GameManager.HeightOffset = averageOffset;
+                statusText.text = "Maximum attempts reached, starting with average calibration...";
+                isCounting = false;
+                isComplete = true;
+                SceneTransationManager.Instance.LoadSceneByName("Main Menu");
+                return;
+            }
+        }
+
         preStillCounter = 0f;
         stillTimeCounter = requiredStillTime;
         statusText.text = "Please sit still in a comfortable way";
         isCounting = false;
         isComplete = false;
-        lastStableRotation = playerHead.rotation; // 记录当前头部旋转作为最后稳定状态
+        lastStableRotation = playerHead.rotation; // Record current head rotation as last stable state
     }
 
     void CompleteStillness()
@@ -90,23 +112,38 @@ public class HeadStabilityChecker : MonoBehaviour
     void AdjustPlayerHeight()
     {
 
-        // 获取摄像机的前向向量
+        // Get camera forward vector
         Vector3 cameraForward = Camera.main.transform.forward;
-        cameraForward.y = 0; // 移除Y分量以获取水平方向的向量
+        cameraForward.y = 0; // Remove Y component to get horizontal direction vector
 
-        // 计算视线与水平方向的夹角
+        // Compute angle between gaze and horizontal direction
         float angle = Vector3.Angle(cameraForward, Camera.main.transform.forward);
 
-        // 检查视线是向上还是向下
+        // Check whether gaze is upward or downward
         //float heightOffset = 0;
-        if (Camera.main.transform.forward.y > 0) // 视线向上
+        if (Camera.main.transform.forward.y > 0) // Gaze upward
         {
             GameManager.HeightOffset = -Mathf.Min(angle, 45.0f) / 45.0f * 1.8f;
         }
-        else // 视线向下
+        else // Gaze downward
         {
             GameManager.HeightOffset = Mathf.Min(angle, 45.0f) / 45.0f * 1.8f;
         }
         SceneTransationManager.Instance.LoadSceneByName("Main Menu");
+    }
+
+    float ComputeEstimatedHeightOffset()
+    {
+        Vector3 cameraForward = Camera.main.transform.forward;
+        cameraForward.y = 0;
+        float angle = Vector3.Angle(cameraForward, Camera.main.transform.forward);
+        if (Camera.main.transform.forward.y > 0)
+        {
+            return -Mathf.Min(angle, 45.0f) / 45.0f * 1.8f;
+        }
+        else
+        {
+            return Mathf.Min(angle, 45.0f) / 45.0f * 1.8f;
+        }
     }
 }
