@@ -73,6 +73,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     [NonSerialized] public double currentPanoLat = 0;
     [NonSerialized] public double currentPanoLng = 0;
     [NonSerialized] public float currentPanoHeadingDeg = float.NaN;
+    [NonSerialized] public AudioClip currentAmbienceClip; // Selected city's ambience
     
     [Header("City Presets")] 
     [Tooltip("Use curated city coordinates across countries to avoid empty coverage")] 
@@ -85,6 +86,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         public string name;
         public double latitude;
         public double longitude;
+        public AudioClip ambienceClip; // Ambience for this city
     }
     [Tooltip("Preset major cities (multi-country) for stable coverage")] 
     public List<CityLocation> cityPresets = new List<CityLocation>();
@@ -105,7 +107,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     private int tilesTileWidth = 0;
     private int tilesTileHeight = 0;
     private int tilesMaxZoom = 5;
-    // 对外（Inspector/其他脚本）只读查看当前 panoId
+    // Read-only current panoId for external (Inspector/other scripts)
     public string CurrentPanoId { get { return tilesPanoId; } }
     
 
@@ -519,7 +521,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             
         }
         
-        // 优先使用 pano 参数，避免 location 在某些随机点无可用图导致 404
+        // Prefer using pano parameter to avoid 404 at random locations without imagery
         string panoParam = !string.IsNullOrEmpty(tilesPanoId)
             ? $"pano={UnityWebRequest.EscapeURL(tilesPanoId)}"
             : (!string.IsNullOrEmpty(address)
@@ -575,7 +577,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             }
         }
 
-        // 2) Resolve panoId for current location（若未指定 panoId 时才解析）
+        // 2) Resolve panoId for current location (only if panoId is not specified)
         if (string.IsNullOrEmpty(tilesPanoId))
         {
             yield return StartCoroutine(ResolveStreetViewPanoId());
@@ -615,33 +617,22 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         int panoWidth = Mathf.Max(1, assembleTileW * Mathf.Max(1, tilesX));
         int panoHeight = Mathf.Max(1, assembleTileH * Mathf.Max(1, tilesY));
 
-        // 如果已有该 pano 的预加载贴图且启用渐进细化，则直接用预加载贴图作为基底，跳过低清基底重建
+        // If a cached preview for this pano exists and progressive refinement is enabled,
+        // use the preview as the base and skip rebuilding the low-res baseline
         if (!string.IsNullOrEmpty(tilesPanoId) && tilesPanoCache.TryGetValue(tilesPanoId, out var cachedPreview) && cachedPreview != null)
         {
             if (progressiveTiles)
-        {
-            Texture2D panoBase = cachedPreview;
-            // 立即显示预载基底
-            if (panoramaViewer != null)
             {
-                panoramaViewer.ApplyToSkybox(panoBase);
-                if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke();
+                // 先显示低清预览，后台准备高分底图并启动细化，避免主线程长时间阻塞
+                if (panoramaViewer != null) { panoramaViewer.ApplyToSkybox(cachedPreview); if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke(); } else { ApplyToSkybox(cachedPreview); }
+                StartCoroutine(PrepareHiResAndRefine(cachedPreview, requestZoom, tilesX, tilesY, panoWidth, panoHeight));
+                yield break;
             }
             else
             {
-                ApplyToSkybox(panoBase);
+                if (panoramaViewer != null) { panoramaViewer.ApplyToSkybox(cachedPreview); if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke(); } else ApplyToSkybox(cachedPreview);
+                Debug.Log("[Tiles] Non-progressive mode: showing cached preview temporarily, will assemble full-res next");
             }
-          
-            int refineAssembleW = Mathf.Max(1, panoBase.width / Mathf.Max(1, tilesX));
-            int refineAssembleH = Mathf.Max(1, panoBase.height / Mathf.Max(1, tilesY));
-            StartCoroutine(ProgressivelyRefineTiles(panoBase, requestZoom, tilesX, tilesY, refineAssembleW, refineAssembleH, panoBase.width, panoBase.height));
-            yield break;
-        }
-         else{
-            if (panoramaViewer != null) { panoramaViewer.ApplyToSkybox(cachedPreview); if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke(); } else ApplyToSkybox(cachedPreview);
-            Debug.Log("[Tiles] Non-progressive mode: showing cached preview temporarily, will assemble full-res next");
-
-         }
         }
 
         // Disable mipmaps to avoid seam re-introduction during downsampling (no padding between tiles)
@@ -755,7 +746,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
                 }
             }
 
-            // 让基底先显示
+            // Show the base first
             if (panoramaViewer != null)
             {
                 panoramaViewer.ApplyToSkybox(pano);
@@ -816,6 +807,44 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         }
 
         yield break;
+    }
+
+    private IEnumerator PrepareHiResAndRefine(Texture2D cachedPreview, int requestZoom, int tilesX, int tilesY, int panoWidth, int panoHeight)
+    {
+        RenderTexture rt = RenderTexture.GetTemporary(panoWidth, panoHeight, 0, RenderTextureFormat.ARGB32);
+        rt.filterMode = FilterMode.Bilinear;
+        RenderTexture activeOld = RenderTexture.active;
+        Graphics.Blit(cachedPreview, rt);
+        RenderTexture.active = rt;
+
+        Texture2D panoHi = new Texture2D(panoWidth, panoHeight, TextureFormat.RGBA32, false);
+#if UNITY_2021_2_OR_NEWER
+        panoHi.wrapModeU = TextureWrapMode.Repeat;
+        panoHi.wrapModeV = TextureWrapMode.Clamp;
+#else
+        panoHi.wrapMode = TextureWrapMode.Repeat;
+#endif
+        panoHi.filterMode = FilterMode.Bilinear;
+        panoHi.ReadPixels(new Rect(0, 0, panoWidth, panoHeight), 0, 0, false);
+        panoHi.Apply(false);
+
+        RenderTexture.active = activeOld;
+        RenderTexture.ReleaseTemporary(rt);
+
+        // 切换到高分底图（此时仍是放大的低清），随后在其上渐进细化
+        if (panoramaViewer != null)
+        {
+            panoramaViewer.ApplyToSkybox(panoHi);
+            if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke();
+        }
+        else
+        {
+            ApplyToSkybox(panoHi);
+        }
+
+        int refineAssembleW = Mathf.Max(1, panoHi.width / Mathf.Max(1, tilesX));
+        int refineAssembleH = Mathf.Max(1, panoHi.height / Mathf.Max(1, tilesY));
+        yield return StartCoroutine(ProgressivelyRefineTiles(panoHi, requestZoom, tilesX, tilesY, refineAssembleW, refineAssembleH, panoHi.width, panoHi.height));
     }
 
     private string BuildStreetViewTileUrl(int z, int x, int y)
@@ -940,7 +969,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         refinedHiResTiles.Clear();
         int totalHiRes = tilesX * tilesY;
         int perCycleLimit = Mathf.Max(1, progressiveColumnsPerCycle * tilesY);
-        // 计算本 z 的有效尺寸，规划不等网格，并把目标矩形映射到当前 pano 尺寸
+        // Compute effective dimensions at this zoom, plan variable grid, and map target rectangles to current pano size
         int downScale = Mathf.Max(0, tilesMaxZoom - z);
         int effW = tilesImageWidth > 0 ? Mathf.Max(1, tilesImageWidth >> downScale) : Mathf.Max(1, (1 << z) * tilesTileWidth);
         int effH = tilesImageHeight > 0 ? Mathf.Max(1, tilesImageHeight >> downScale) : Mathf.Max(1, (1 << Mathf.Max(0, z - 1)) * tilesTileHeight);
@@ -1013,7 +1042,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             }
             else
             {
-                // 稳定经线
+                // Stabilize meridian seam
                 FixLongitudeSeam(pano);
                 pano.Apply(false);
                 yield return null;
@@ -1025,7 +1054,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
 
     private IEnumerator FallbackStaticAPICubemap()
     {
-        // Use Static API path to avoid Tiles扭曲/缺块（常见于UGC室内）
+        // Use Static API path to avoid Tiles distortion/missing tiles (common for UGC indoor scenes)
         useTilesAPI = false;
         useCubemap = true;
         CalculateTileGrid();
@@ -1331,6 +1360,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         isLoading = false;
         currentCityIndex = (currentCityIndex + 1) % cityPresets.Count;
         var city = cityPresets[currentCityIndex];
+        currentAmbienceClip = city != null ? city.ambienceClip : null; // Capture ambience for WorldTour
         latitude = city.latitude;
         longitude = city.longitude;
         address = string.Empty;
@@ -1364,10 +1394,10 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     {
         if (!useCoverageWhitelist || coverageWhitelist == null || coverageWhitelist.Count == 0)
         {
-            // 回退：全球采样但避免极地
+            // Fallback: sample globally but avoid polar regions
             return new Vector2(UnityEngine.Random.Range(-60f, 75f), UnityEngine.Random.Range(-180f, 180f));
         }
-        // 随机挑选一个矩形，再在该矩形内均匀采样
+        // Randomly pick a rectangle, then sample uniformly within it
         int idx = UnityEngine.Random.Range(0, coverageWhitelist.Count);
         var rect = coverageWhitelist[idx];
         float lat = UnityEngine.Random.Range(rect.minLat, rect.maxLat);
@@ -1413,7 +1443,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             }
             else
             {
-                Debug.Log("[StreetView] Tiles metadata 未返回全景heading");
+                Debug.Log("[StreetView] Tiles metadata did not return panorama heading");
             }
             // Parse neighbor links to public list
             ParseNeighborLinks(resp);
@@ -1446,7 +1476,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         if (string.IsNullOrEmpty(json)) return;
         try
         {
-            // 仅解析 links 数组，避免把顶层当前 panoId 当作邻居
+            // Parse only the links array to avoid treating the top-level panoId as a neighbor
             int linksIdx = json.IndexOf("\"links\"", StringComparison.OrdinalIgnoreCase);
             if (linksIdx < 0) return;
             int arrayStart = json.IndexOf('[', linksIdx);
@@ -1558,7 +1588,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
                 }
                 else
                 {
-                    Debug.Log("[StreetView] Static metadata 未返回全景heading");
+                    Debug.Log("[StreetView] Static metadata did not return panorama heading");
                 }
             }
         }
@@ -1594,7 +1624,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         if (string.IsNullOrEmpty(json)) return;
         try
         {
-            // 1) 尝试强类型解析（JsonUtility 支持该结构）
+            // 1) Try strong-typed parsing (JsonUtility supports this schema)
             GeocodeResponse model = null;
             try { model = JsonUtility.FromJson<GeocodeResponse>(json); } catch {}
             if (model != null && model.results != null && model.results.Length > 0)
@@ -1613,7 +1643,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
                             currentCountry = name;
                             continue;
                         }
-                        // locality or fallbacks（postal_town/administrative_area_level_2/sublocality/ward 等地区会做城市兜底）
+                        // locality or fallbacks (postal_town/administrative_area_level_2/sublocality/ward are used as city fallback)
                         if (string.IsNullOrEmpty(currentLocality))
                         {
                             if (HasType(c.types, "locality") || HasType(c.types, "postal_town") || HasType(c.types, "administrative_area_level_2") || HasType(c.types, "sublocality") || HasType(c.types, "sublocality_level_1") || HasType(c.types, "ward"))
@@ -1666,7 +1696,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         if (neighborLinks == null || neighborLinks.Count == 0) return;
         if (index < 0 || index >= neighborLinks.Count) return;
         string nextPano = neighborLinks[index].panoId;
-        // 先停止当前所有本组件的加载协程，避免旧流程覆盖
+        // Stop all ongoing loading coroutines of this component to avoid old flows overwriting
         StopAllCoroutines();
         isLoading = false;
         StartCoroutine(LoadByPanoId(nextPano));
@@ -1675,7 +1705,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
     private IEnumerator LoadByPanoId(string panoId)
     {
         if (string.IsNullOrEmpty(panoId)) yield break;
-        // 先取消可能在后台运行的渐进细化
+        // Cancel any background progressive refinement if running
         refinedHiResTiles.Clear();
         // Use current session; if none, create one
         if (string.IsNullOrEmpty(tilesSessionToken))
@@ -1684,7 +1714,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             if (string.IsNullOrEmpty(tilesSessionToken)) yield break;
         }
         tilesPanoId = panoId;
-        // 先获取元数据以更新邻居与heading，避免命中缓存后提前返回导致邻居不更新
+        // Fetch metadata first to update neighbors and heading, avoiding early return on cache which would skip neighbor update
         yield return StartCoroutine(FetchStreetViewTilesMetadata());
         // If we have a cached preview, apply immediately while high-res loads
         if (useTilesAPI)
@@ -1693,7 +1723,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             if (cacheHiRes && tilesHiResCache.TryGetValue(panoId, out var hiTex) && hiTex != null)
             {
                 if (panoramaViewer != null) { panoramaViewer.ApplyToSkybox(hiTex); if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke(); } else ApplyToSkybox(hiTex);
-                yield break; // 已有高清，邻居已更新，无需再下
+                yield break; // Already have hi-res; neighbors updated; no further download needed
             }
             if (tilesPanoCache.TryGetValue(panoId, out var cachedPano) && cachedPano != null)
             {
@@ -1713,8 +1743,8 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             }
         }
         useTilesAPI = true;
-        // 指定 panoId 时，避免再次解析当前位置覆盖它
-        // DownloadAndBuildTilesPanorama 现在只在 tilesPanoId 为空时才解析
+        // When a panoId is specified, avoid re-resolving current location which would overwrite it
+        // DownloadAndBuildTilesPanorama only resolves when tilesPanoId is empty now
         yield return StartCoroutine(DownloadAndBuildTilesPanorama());
     }
 
@@ -1742,7 +1772,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             {
                 if (!tilesPanoCache.ContainsKey(np))
                 {
-                    int z = 0; // 预加载固定用 z=0 作为底图
+                    int z = 0; // Preload uses fixed z=0 as the base
                     yield return StartCoroutine(PreloadTilesPano(np, z));
                 }
             }
@@ -1797,13 +1827,13 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         if (tileW <= 0 || tileH <= 0) yield break;
         int tilesX = Mathf.Max(1, 1 << z);
         int tilesY = Mathf.Max(1, 1 << Mathf.Max(0, z - 1));
-        // Effective pano size at this zoom（统一与正式路径）
+        // Effective pano size at this zoom (consistent with the main path)
         int downScale = Mathf.Max(0, tilesMaxZoom - z);
         int effWidth = nImageW > 0 ? Mathf.Max(1, nImageW >> downScale) : Mathf.Max(1, (1 << z) * tileW);
         int effHeight = nImageH > 0 ? Mathf.Max(1, nImageH >> downScale) : Mathf.Max(1, (1 << Mathf.Max(0, z - 1)) * tileH);
-        // 规划变长网格
+        // Plan variable-size grid
         GridPlan grid = PlanGrid(effWidth, effHeight, tileW, tileH, false);
-        // 以等份推导的 pano 尺寸作为目标画布（与正式路径兼容）
+        // Use equally divided pano size as the target canvas (compatible with main path)
         int assembleW = Mathf.Max(1, Mathf.CeilToInt(effWidth / (float)tilesX));
         int assembleH = Mathf.Max(1, Mathf.CeilToInt(effHeight / (float)tilesY));
         int panoWidth = assembleW * tilesX;
@@ -1820,7 +1850,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         for (int i = 0; i < clear.Length; i++) clear[i] = Color.black;
         pano.SetPixels(0, 0, panoWidth, panoHeight, clear);
 
-        // 将 PlanGrid 的目标矩形映射到当前画布尺寸
+        // Map PlanGrid target rectangles to current canvas size
         float sX = panoWidth / (float)Mathf.Max(1, grid.panoW);
         float sY = panoHeight / (float)Mathf.Max(1, grid.panoH);
         int[] colWArr = new int[grid.tilesX];
@@ -1873,7 +1903,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             }
         }
         pano.Apply(false);
-        // 轻度修缝，稳定经线
+        // Light seam fix and stabilize meridian
         FixInternalTileSeams(pano, assembleW, assembleH, tilesX, tilesY, 1);
         FixLongitudeSeam(pano);
         pano.Apply(false);

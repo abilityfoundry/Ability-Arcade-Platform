@@ -1408,27 +1408,56 @@ MonoBehaviour:
   useCityPresets: 1
   randomCityOnStart: 1
   cityPresets:
-  - name: Seattle, USA
+  - name: Seattle, Washington
     latitude: 47.605681
     longitude: -122.340096
-  - name: San Francisco, USA
+    ambienceClip: {fileID: 8300000, guid: 6de8194a6a7434a1ba6e862aec094a6c, type: 3}
+  - name: Tokyo, Japan
+    latitude: 35.659575
+    longitude: 139.700661
+    ambienceClip: {fileID: 8300000, guid: b512b9223919244acb6f5b7eeb7a67d0, type: 3}
+  - name: Paris, France
+    latitude: 48.858907
+    longitude: 2.293387
+    ambienceClip: {fileID: 8300000, guid: 82821cad106d74bb2a19c40f9761c9ff, type: 3}
+  - name: San Francisco, California
     latitude: 37.830196
     longitude: -122.481415
-  - name: 
+    ambienceClip: {fileID: 8300000, guid: e97bdb5d198d745c1b6b0f267d73e64a, type: 3}
+  - name: Taipei
+    latitude: 25.030234
+    longitude: 121.554189
+    ambienceClip: {fileID: 8300000, guid: ca7eff0ebcd1a40a5adbf6916fc03098, type: 3}
+  - name: Pittsburgh, Pennsylvania
     latitude: 40.438106
     longitude: -79.997754
-  - name: 
+    ambienceClip: {fileID: 8300000, guid: 4eb2bbb9edf6d4fbbbb79709ec5d79b1, type: 3}
+  - name: Hong Kong
+    latitude: 22.297486
+    longitude: 114.172156
+    ambienceClip: {fileID: 8300000, guid: c2c3cc8fa2dfa484e97ad21c6357e1d3, type: 3}
+  - name: Miami Beach, Florida
     latitude: 25.767183
     longitude: -80.135716
-  - name: 
+    ambienceClip: {fileID: 8300000, guid: a1b3c6fb0dd4e4d06b847913fe28bc84, type: 3}
+  - name: London, UK
+    latitude: 51.50094
+    longitude: -0.124598
+    ambienceClip: {fileID: 8300000, guid: 4e61f2fd54a094e8ba6471b6e8515b0e, type: 3}
+  - name: Chicago, Illinois
     latitude: 41.888488
     longitude: -87.624487
+    ambienceClip: {fileID: 8300000, guid: 163a137b564124b5db4b33c0ad4f8bef, type: 3}
+  - name: Egypt
+    latitude: 29.976302
+    longitude: 31.136529
+    ambienceClip: {fileID: 8300000, guid: 21ea36ad8952740c0a044a63d7d9fbb6, type: 3}
   coverageWhitelist: []
   preloadNeighbors: 1
   neighborPreloadCount: 2
   preloadCacheCapacity: 10
   forceLowestTilesResolution: 0
-  progressiveTiles: 0
+  progressiveTiles: 1
   progressiveFovDegrees: 90
   progressiveColumnsPerCycle: 2
   progressiveApplyEveryTiles: 2
