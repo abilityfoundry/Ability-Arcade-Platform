@@ -36,7 +36,7 @@ public class SceneTransationManager : MonoBehaviour
 
     public void LoadSceneByIndex(int sceneIndex)
     {
-        targetSceneName = SceneUtility.GetScenePathByBuildIndex(sceneIndex); // 保存目标场景名称
+        targetSceneName = SceneUtility.GetScenePathByBuildIndex(sceneIndex); // Save target scene name
         StartCoroutine(LoadingSceneRoutine(targetSceneName));
     }
     public void LoadTargetScene()
@@ -278,7 +278,7 @@ public class SceneTransationManager : MonoBehaviour
     // General fade transition with custom action
     public IEnumerator TransitionWithFade(Action action)
     {
-        // 若未挂载 FadeScreen，则直接执行动作，避免空指针
+        // If no FadeScreen, execute action directly to avoid null reference
         if (fadeScreen == null)
         {
             action?.Invoke();

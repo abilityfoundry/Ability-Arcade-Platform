@@ -38,7 +38,6 @@ RenderSettings:
   m_ReflectionIntensity: 0
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
-  m_IndirectSpecularColor: {r: 0, g: 0, b: 0, a: 0}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -24707,6 +24706,7 @@ MonoBehaviour:
   preStillTime: 0.5
   xROrigin: {fileID: 184060169}
   sceneTransationManager: {fileID: 2047449722}
+  maxAttempts: 5
 --- !u!1001 &1211204980
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26729,6 +26729,8 @@ MonoBehaviour:
   - saveSlot3.json
   selectedSaveSlot: -1
   OvertonePrefab: {fileID: 1701015354934205414, guid: e0ac0bbc3ced440fab34c76c9dc8f255, type: 3}
+  normalizeBgmVolume: 0
+  normalizedBgmTarget: 0.6
 --- !u!4 &1326981741
 Transform:
   m_ObjectHideFlags: 0

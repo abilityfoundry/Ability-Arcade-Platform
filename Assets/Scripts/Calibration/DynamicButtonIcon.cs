@@ -10,7 +10,7 @@ public class DynamicButtonIcon : MonoBehaviour
     public string prefix, suffix;
     public string formattedText;
     
-    // 新增：是否使用存储的按钮图标信息
+  
     public bool useStoredIconInfo = true;
     
     void Awake()
@@ -49,7 +49,7 @@ public class DynamicButtonIcon : MonoBehaviour
     {
         string middleValue;
         
-        // 如果使用存储的按钮图标信息
+        
         if (useStoredIconInfo)
         {
             if (isPrimary)
@@ -63,7 +63,7 @@ public class DynamicButtonIcon : MonoBehaviour
         }
         else
         {
-            // 原有的动态生成方式
+           
         string deviceType;
         if (isPrimary)
         {
@@ -78,7 +78,7 @@ public class DynamicButtonIcon : MonoBehaviour
         {
             case "mouse":
             case "keyboard":
-                middleValue = $"<sprite=\"Keyboard and Mouse_Grey\" name=\"{buttonName}\">";
+                middleValue = $"<sprite=\"Keyboard and Mouse_Flat\" name=\"{buttonName}\">";
                 break;
             case "xbox":
                 middleValue = $"<sprite=\"XBOX\" name=\"{buttonName}\">";
@@ -105,14 +105,14 @@ public class DynamicButtonIcon : MonoBehaviour
         textMeshProComponent.text = formattedText;
     }
 
-    // 新增：设置使用存储的按钮图标信息
+    
     public void SetUseStoredIconInfo(bool useStored)
     {
         useStoredIconInfo = useStored;
         UpdateButtonText();
     }
     
-    // 新增：根据动作类型设置按钮图标
+
     public void SetButtonForAction(string actionType)
     {
         string spriteTag = DynamicInputManager.GetButtonSpriteTagForAction(actionType);

@@ -623,7 +623,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         {
             if (progressiveTiles)
             {
-                // 先显示低清预览，后台准备高分底图并启动细化，避免主线程长时间阻塞
+                // Show low-res preview first; prepare hi-res and start refinement in background to avoid main-thread stall
                 if (panoramaViewer != null) { panoramaViewer.ApplyToSkybox(cachedPreview); if (OnPanoramaApplied != null) OnPanoramaApplied.Invoke(); } else { ApplyToSkybox(cachedPreview); }
                 StartCoroutine(PrepareHiResAndRefine(cachedPreview, requestZoom, tilesX, tilesY, panoWidth, panoHeight));
                 yield break;
@@ -831,7 +831,7 @@ public class GoogleStreetViewReal360 : MonoBehaviour
         RenderTexture.active = activeOld;
         RenderTexture.ReleaseTemporary(rt);
 
-        // 切换到高分底图（此时仍是放大的低清），随后在其上渐进细化
+        // Switch to hi-res base (initially upscaled low-res), then progressively refine on top
         if (panoramaViewer != null)
         {
             panoramaViewer.ApplyToSkybox(panoHi);

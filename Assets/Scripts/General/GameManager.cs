@@ -41,6 +41,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] public static GameObject currentButton;
 
     private AudioSource audioSource; 
+    [Header("BGM Normalization")]
+    public bool normalizeBgmVolume = false; // If enabled, fade-in targets normalized volume
+    [Range(0f,1f)] public float normalizedBgmTarget = 0.6f; // Target volume when normalization is on
     public static GameObject currentItem; 
     public static UIContainer CurrentPanel; 
 
@@ -243,6 +246,18 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // Background music volume controls
+    public float GetBackgroundMusicVolume()
+    {
+        return audioSource != null ? audioSource.volume : 1f;
+    }
+
+    public void SetBackgroundMusicVolume(float volume)
+    {
+        if (audioSource == null) return;
+        audioSource.volume = Mathf.Clamp01(volume);
+    }
+
     private IEnumerator SwitchMusicCoroutine(AudioClip newClip, float fadeDuration)
     {
         float startVolume = audioSource.volume;
@@ -258,10 +273,11 @@ public class GameManager : MonoBehaviour
         audioSource.volume = 0;
         for (float t = 0; t < fadeDuration; t += Time.deltaTime)
         {
-            audioSource.volume = Mathf.Lerp(0, startVolume, t / fadeDuration);
+            float target = normalizeBgmVolume ? normalizedBgmTarget : startVolume;
+            audioSource.volume = Mathf.Lerp(0, target, t / fadeDuration);
             yield return null;
         }
-        audioSource.volume = startVolume;
+        audioSource.volume = normalizeBgmVolume ? normalizedBgmTarget : startVolume;
     }
 
     public static void RaiseView()

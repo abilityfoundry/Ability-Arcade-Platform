@@ -26,6 +26,7 @@ public class WorldTourManager : MonoBehaviour
 
     private int correctIndex = -1;
     private string correctAnswer = "";
+    private float _originalBgmVolume = -1f; // Cache original BGM volume
 
     private void Awake()
     {
@@ -73,8 +74,23 @@ public class WorldTourManager : MonoBehaviour
     private void Start()
     {
         Debug.Log("[WorldTour] Start");
+        // Boost BGM only for WorldTour
+        if (_originalBgmVolume < 0f)
+        {
+            _originalBgmVolume = GameManager.instance.GetBackgroundMusicVolume();
+            GameManager.instance.SetBackgroundMusicVolume(0.8f);
+        }
         Debug.Log("[WorldTour] Starting InitialPanoramaBlockingFade");
         StartCoroutine(InitialPanoramaBlockingFade());
+    }
+
+    private void OnDestroy()
+    {
+        // Restore original volume when leaving WorldTour
+        if (_originalBgmVolume >= 0f && GameManager.instance != null)
+        {
+            GameManager.instance.SetBackgroundMusicVolume(_originalBgmVolume);
+        }
     }
 
     private void AutoWireOptionButtons()
