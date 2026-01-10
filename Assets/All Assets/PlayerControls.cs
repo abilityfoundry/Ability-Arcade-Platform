@@ -95,7 +95,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""name"": ""PrimaryAction"",
                     ""type"": ""Button"",
                     ""id"": ""c239cca6-ec46-4f04-a824-547f9b787c14"",
-                    ""expectedControlType"": ""Button"",
+                    ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false

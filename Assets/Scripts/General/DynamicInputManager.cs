@@ -13,6 +13,7 @@ using InputIcons;
 using static System.Net.Mime.MediaTypeNames;
 using Unity.XR.CoreUtils;
 using DG.Tweening.Core.Easing;
+using UnityEngine.XR;
 
 public class DynamicInputManager : MonoBehaviour
 {
@@ -1169,6 +1170,37 @@ public class DynamicInputManager : MonoBehaviour
         isTutorialMove = true;
     }
 
+    // Determine hand prefix (LEFT/RIGHT) from multiple sources: input path hints, XR nodes, and characteristics.
+    private static string GetHandPrefix(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return "";
+        var s = path.ToLowerInvariant();
+
+        // 1) Path hints ({LeftHand}/{RightHand}, explicit left/right segments, or openxr1 suffix pattern)
+        if (s.Contains("{lefthand}") || s.Contains("/lefthand") || s.Contains("/left"))
+            return "LEFT";
+        if (s.Contains("{righthand}") || s.Contains("/righthand") || s.Contains("/right") || s.EndsWith("openxr1"))
+            return "RIGHT";
+
+        // 2) XR nodes (works even when only one controller is connected)
+        var leftDevices  = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
+        var rightDevices = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
+        UnityEngine.XR.InputDevices.GetDevicesAtXRNode(XRNode.LeftHand, leftDevices);
+        UnityEngine.XR.InputDevices.GetDevicesAtXRNode(XRNode.RightHand, rightDevices);
+        if (rightDevices.Count > 0 && leftDevices.Count == 0) return "RIGHT";
+        if (leftDevices.Count  > 0 && rightDevices.Count == 0) return "LEFT";
+
+        // 3) Characteristics as an additional hint
+        var tmp = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
+        UnityEngine.XR.InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Controller | InputDeviceCharacteristics.Right, tmp);
+        if (tmp.Count > 0) return "RIGHT";
+        tmp.Clear();
+        UnityEngine.XR.InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Controller | InputDeviceCharacteristics.Left, tmp);
+        if (tmp.Count > 0) return "LEFT";
+
+        return "";
+    }
+
     // Process the input path string and return a formatted button path
     private static string ProcessInputPath(string input)
     {
@@ -1177,18 +1209,15 @@ public class DynamicInputManager : MonoBehaviour
             return "";
         }
 
-        bool isRightController = input.ToLower().Contains("oculustouchcontrolleropenxr1");
-        bool isLeftController = input.ToLower().Contains("oculustouchcontrolleropenxr");
+        string handPrefix = GetHandPrefix(input);
 
         int firstSlashIndex = input.IndexOf('/');
         if (firstSlashIndex == -1)
         {
-            if (isRightController)
-                return "RIGHT" + input.ToUpper();
-            else if (isLeftController)
-                return "LEFT" + input.ToUpper();
-            else
-                return input.ToUpper();
+            string upper = input.ToUpper();
+            if (handPrefix == "RIGHT") return "RIGHT" + upper;
+            if (handPrefix == "LEFT")  return "LEFT"  + upper;
+            return upper;
         }
         int secondSlashIndex = input.IndexOf('/', firstSlashIndex + 1);
         if (secondSlashIndex == -1)
@@ -1196,9 +1225,9 @@ public class DynamicInputManager : MonoBehaviour
             secondSlashIndex = firstSlashIndex;
         }
         string processedString = input.Substring(secondSlashIndex + 1).ToUpper();
-        if (isRightController)
+        if (handPrefix == "RIGHT")
             processedString = "RIGHT" + processedString;
-        else if (isLeftController)
+        else if (handPrefix == "LEFT")
             processedString = "LEFT" + processedString;
         return processedString;
     }
@@ -1227,19 +1256,21 @@ public class DynamicInputManager : MonoBehaviour
         {
             return "PS4";
         }
-        if (input.ToLower().Contains("oculustouchcontroller"))
+        // Quest / XR controllers (covering multiple vendor strings)
+        var s = input.ToLower();
+        if (s.Contains("openxr") || s.Contains("xrcontroller") || s.Contains("oculustouchcontroller") || s.Contains("metaquest") || s.Contains("quest"))
         {
             return "Quest";
         }
-        if (input.ToLower().Contains("switchpro"))
+        if (s.Contains("switchpro"))
         {
             return "Switch";
         }
-        if (input.ToLower().Contains("dualsense"))
+        if (s.Contains("dualsense"))
         {
             return "PS5";
         }
-        if (input.ToLower().Contains("playstation"))
+        if (s.Contains("playstation"))
         {
             return "PS5";
         }
@@ -1253,7 +1284,7 @@ public class DynamicInputManager : MonoBehaviour
     // Update the tutorial text based on the current input mode
     private void UpdateTutorialText()
     {
-        // 确保按钮图标信息已存储
+       
         if (primaryButtonIcon == null || secondaryButtonIcon == null)
         {
             Debug.LogWarning("Button icon information not available for tutorial text");
@@ -1265,14 +1296,14 @@ public class DynamicInputManager : MonoBehaviour
             case InputMode.Uninitialized:
                 break;
             case InputMode.SingleButtonHolding:
-                // 使用新的按钮图标系统
+                
                 SetTutorialTextWithButtonIcon(tutorialText1, "Press", "primary", "to go next");
                 SetTutorialTextWithButtonIcon(tutorialText2, "Double click", "primary", "to go back");
                 SetTutorialTextWithButtonIcon(tutorialText3, "Hold", "primary", "to confirm");
                 break;
             case InputMode.SingleButtonLite:
                 SetTutorialTextWithButtonIcon(tutorialText1, "Press", "primary", "to go next");
-                SetTutorialTextWithButtonIcon(tutorialText2, "", "", ""); // 空白行
+                SetTutorialTextWithButtonIcon(tutorialText2, "", "", "");
                 SetTutorialTextWithButtonIcon(tutorialText3, "Double click", "primary", "to confirm");
                 break;
             case InputMode.DualButtonHolding:
@@ -1282,13 +1313,13 @@ public class DynamicInputManager : MonoBehaviour
                 break;
             case InputMode.DualButtonLite:
                 SetTutorialTextWithButtonIcon(tutorialText1, "Press", "primary", "to go next");
-                SetTutorialTextWithButtonIcon(tutorialText2, "", "", ""); // 空白行
+                SetTutorialTextWithButtonIcon(tutorialText2, "", "", ""); 
                 SetTutorialTextWithButtonIcon(tutorialText3, "Press", "secondary", "to confirm");
                 break;
         }
     }
     
-    // 新增：使用按钮图标系统设置tutorial文本
+  
     private void SetTutorialTextWithButtonIcon(DynamicButtonIcon icon, string prefix, string actionType, string suffix)
     {
         if (icon == null) return;
@@ -1298,7 +1329,7 @@ public class DynamicInputManager : MonoBehaviour
         icon.prefix = prefix;
         icon.suffix = suffix;
         
-        // 使用新的按钮图标系统
+        
         icon.useStoredIconInfo = true;
         icon.UpdateButtonText();
     }
