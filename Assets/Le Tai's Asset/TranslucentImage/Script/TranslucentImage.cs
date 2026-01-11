@@ -6,6 +6,7 @@ using UnityEngine.Pool;
 using UnityEngine.Rendering;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
+using UnityEngine.XR;
 
 namespace LeTai.Asset.TranslucentImage
 {
@@ -301,7 +302,8 @@ public partial class TranslucentImage : Image, IActiveRegionProvider, IMeshModif
         )
             return;
 
-        if (isBirp || canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+        // 在 XR（尤其 MultiPass）下，为避免双眼视口矩阵差异导致的取样偏移，统一使用归一化屏幕空间的裁剪区域
+        if (isBirp || canvas.renderMode == RenderMode.ScreenSpaceOverlay || XRSettings.enabled)
         {
             var minMaxVector = RectUtils.ToMinMaxVector(source.BlurRegionNormalizedScreenSpace);
             materialForRendering.SetVector(ShaderID.CROP_REGION, minMaxVector);

@@ -1341,8 +1341,19 @@ public class GoogleStreetViewReal360 : MonoBehaviour
             }
         }
 
-       
-        yield return StartCoroutine(FetchStreetViewTilesMetadata());
+        // Only fetch Tiles metadata when using Tiles API.
+        // Otherwise calling without a session will cause 400 ("session is a required URL parameter").
+        if (useTilesAPI)
+        {
+            if (string.IsNullOrEmpty(tilesSessionToken))
+            {
+                yield return StartCoroutine(CreateTilesSession());
+            }
+            if (!string.IsNullOrEmpty(tilesSessionToken))
+            {
+                yield return StartCoroutine(FetchStreetViewTilesMetadata());
+            }
+        }
     }
 
     
@@ -1407,6 +1418,11 @@ public class GoogleStreetViewReal360 : MonoBehaviour
 
     private IEnumerator FetchStreetViewTilesMetadata()
     {
+        if (string.IsNullOrEmpty(tilesSessionToken))
+        {
+            Debug.LogError("[GoogleStreetViewReal360] FetchStreetViewTilesMetadata called without session. Aborting to avoid 400.");
+            yield break;
+        }
         string url = $"https://tile.googleapis.com/v1/streetview/metadata?panoId={tilesPanoId}&session={tilesSessionToken}&key={googleApiKey}";
         using (UnityWebRequest req = UnityWebRequest.Get(url))
         {

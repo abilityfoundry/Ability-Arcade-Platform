@@ -95,7 +95,7 @@ public class DynamicInputManager : MonoBehaviour
     public DynamicButtonIcon ConfirmOneButtonText, tutorialText1, tutorialText2, tutorialText3;
     private IDisposable onAnyButtonPressSubscription;
 
-    // 新增：存储按钮图标信息
+    // Added: store button icon info
     [System.Serializable]
     public class ButtonIconInfo
     {
@@ -480,7 +480,7 @@ public class DynamicInputManager : MonoBehaviour
         primaryButtonPath = ProcessInputPath(buttonPath);
         primaryDevice = DetectDeviceType(buttonPath);
         
-        // 存储主要按钮图标信息
+        // Store primary button icon info
         primaryButtonIcon = new ButtonIconInfo(primaryButtonPath, primaryDevice);
         
         Debug.Log("Primary Device is " + primaryDevice);
@@ -492,7 +492,7 @@ public class DynamicInputManager : MonoBehaviour
         secondaryButtonPath = ProcessInputPath(buttonPath);
         secondaryDevice = DetectDeviceType(buttonPath);
         
-        // 存储次要按钮图标信息
+        // Store secondary button icon info
         secondaryButtonIcon = new ButtonIconInfo(secondaryButtonPath, secondaryDevice);
         
         Debug.Log("Secondary Device is " + secondaryDevice);
@@ -970,7 +970,7 @@ public class DynamicInputManager : MonoBehaviour
         rawPrimaryButtonPath = "";
         rawSecondaryButtonPath = "";
         
-        // 清除按钮图标信息
+        // Clear button icon info
         primaryButtonIcon = null;
         secondaryButtonIcon = null;
         
@@ -997,31 +997,31 @@ public class DynamicInputManager : MonoBehaviour
         oneButtonConfirm = false;
     }
 
-    // 新增：获取主要按钮图标信息
+    // Added: getter for primary button icon
     public static ButtonIconInfo GetPrimaryButtonIcon()
     {
         return primaryButtonIcon;
     }
     
-    // 新增：获取次要按钮图标信息
+    // Added: getter for secondary button icon
     public static ButtonIconInfo GetSecondaryButtonIcon()
     {
         return secondaryButtonIcon;
     }
     
-    // 新增：获取主要按钮的sprite标签
+    // Added: get primary button sprite tag
     public static string GetPrimaryButtonSpriteTag()
     {
         return primaryButtonIcon?.spriteTag ?? "";
     }
     
-    // 新增：获取次要按钮的sprite标签
+    // Added: get secondary button sprite tag
     public static string GetSecondaryButtonSpriteTag()
     {
         return secondaryButtonIcon?.spriteTag ?? "";
     }
     
-    // 新增：根据动作类型获取对应的按钮图标
+    // Added: get button sprite tag by action type
     public static string GetButtonSpriteTagForAction(string actionType)
     {
         switch (actionType.ToLower())
@@ -1034,7 +1034,7 @@ public class DynamicInputManager : MonoBehaviour
             case "second":
                 return GetSecondaryButtonSpriteTag();
             default:
-                return GetPrimaryButtonSpriteTag(); // 默认返回主要按钮
+                return GetPrimaryButtonSpriteTag(); // default to primary button
         }
     }
 
@@ -1176,10 +1176,21 @@ public class DynamicInputManager : MonoBehaviour
         if (string.IsNullOrEmpty(path)) return "";
         var s = path.ToLowerInvariant();
 
+        // Only handle handedness for XR/Quest inputs; do not prefix for keyboard/mouse or gamepads
+        bool isXR =
+            s.Contains("openxr") ||
+            s.Contains("xrcontroller") ||
+            s.Contains("oculustouchcontroller") ||
+            s.Contains("{lefthand}") || s.Contains("{righthand}") ||
+            s.Contains("metaquest") || s.Contains("quest");
+        if (!isXR) return "";
+
         // 1) Path hints ({LeftHand}/{RightHand}, explicit left/right segments, or openxr1 suffix pattern)
-        if (s.Contains("{lefthand}") || s.Contains("/lefthand") || s.Contains("/left"))
+        bool hasLeftSeg  = s.Contains("{lefthand}")  || s.Contains("/lefthand")  || s.Contains("/left/")  || s.EndsWith("/left");
+        bool hasRightSeg = s.Contains("{righthand}") || s.Contains("/righthand") || s.Contains("/right/") || s.EndsWith("/right");
+        if (hasLeftSeg)
             return "LEFT";
-        if (s.Contains("{righthand}") || s.Contains("/righthand") || s.Contains("/right") || s.EndsWith("openxr1"))
+        if (hasRightSeg || s.EndsWith("openxr1"))
             return "RIGHT";
 
         // 2) XR nodes (works even when only one controller is connected)
@@ -1225,10 +1236,14 @@ public class DynamicInputManager : MonoBehaviour
             secondSlashIndex = firstSlashIndex;
         }
         string processedString = input.Substring(secondSlashIndex + 1).ToUpper();
-        if (handPrefix == "RIGHT")
-            processedString = "RIGHT" + processedString;
-        else if (handPrefix == "LEFT")
-            processedString = "LEFT" + processedString;
+        bool alreadyPrefixed = processedString.StartsWith("LEFT") || processedString.StartsWith("RIGHT");
+        if (!alreadyPrefixed)
+        {
+            if (handPrefix == "RIGHT")
+                processedString = "RIGHT" + processedString;
+            else if (handPrefix == "LEFT")
+                processedString = "LEFT" + processedString;
+        }
         return processedString;
     }
 

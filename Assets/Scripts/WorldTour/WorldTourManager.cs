@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.XR;
 
 public class WorldTourManager : MonoBehaviour
 {
@@ -27,6 +28,7 @@ public class WorldTourManager : MonoBehaviour
     private int correctIndex = -1;
     private string correctAnswer = "";
     private float _originalBgmVolume = -1f; // Cache original BGM volume
+    private FadeScreenManager _fadeScreenCached;
 
     private void Awake()
     {
@@ -49,6 +51,11 @@ public class WorldTourManager : MonoBehaviour
         {
             streetView = FindObjectOfType<GoogleStreetViewReal360>();
         }
+        // 禁用其 Start 自动加载，改由本管理器统一控制，避免订阅时序导致过早淡出
+        if (streetView != null)
+        {
+            streetView.loadOnStart = false;
+        }
 
       
         AutoWireOptionButtons();
@@ -57,17 +64,13 @@ public class WorldTourManager : MonoBehaviour
         EnsureDefaultLocalCities();
 
         FadeScreenManager.DeferFadeOnStart = true;
-
-   
-        var fade = SceneTransationManager.Instance != null ? SceneTransationManager.Instance.fadeScreen : null;
-        if (fade == null)
+        
+        // Ensure a FadeScreenManager exists even if the scene forgot to include one
+        _fadeScreenCached = EnsureFadeScreenPresent();
+        if (_fadeScreenCached != null && _fadeScreenCached.fadeScreenCanvasGroup != null)
         {
-            fade = FindObjectOfType<FadeScreenManager>();
-        }
-        if (fade != null && fade.fadeScreenCanvasGroup != null)
-        {
-            fade.StopAllCoroutines();
-            fade.fadeScreenCanvasGroup.alpha = 1f;
+            _fadeScreenCached.StopAllCoroutines();
+            _fadeScreenCached.fadeScreenCanvasGroup.alpha = 1f; // start with black
         }
     }
 
@@ -80,6 +83,25 @@ public class WorldTourManager : MonoBehaviour
             _originalBgmVolume = GameManager.instance.GetBackgroundMusicVolume();
             GameManager.instance.SetBackgroundMusicVolume(0.8f);
         }
+        // XR 兼容性：禁用可能导致双目畸变的后处理（基于 OnRenderImage 的效果在 MultiPass 下常出问题）
+        try
+        {
+            if (XRSettings.enabled)
+            {
+                var cam = Camera.main != null ? Camera.main : FindObjectOfType<Camera>();
+                if (cam != null)
+                {
+                    var colorblind = cam.GetComponent<Wilberforce.Colorblind>();
+                    if (colorblind != null && colorblind.enabled)
+                    {
+                        Debug.LogWarning("[WorldTour] Disabling Colorblind effect for XR compatibility");
+                        colorblind.enabled = false;
+                    }
+                    // 注意：TranslucentImageSource 需要保留以支持模糊 UI，在 XR 下保持启用
+                }
+            }
+        }
+        catch { /* ignore */ }
         Debug.Log("[WorldTour] Starting InitialPanoramaBlockingFade");
         StartCoroutine(InitialPanoramaBlockingFade());
     }
@@ -295,13 +317,16 @@ public class WorldTourManager : MonoBehaviour
         Debug.Log($"[WorldTour] NextCity wait done. applied={applied} t={t}");
         streetView.OnPanoramaApplied -= handler;
 
-        // Switch ambience before fading in
-        if (streetView.currentAmbienceClip != null)
+        // Switch ambience before fading in (fallback to default background music if city ambience missing)
         {
-            float dur = SceneTransationManager.Instance != null && SceneTransationManager.Instance.fadeScreen != null
-                ? SceneTransationManager.Instance.fadeScreen.fadeDuration
-                : 2f;
-            GameManager.instance.SwitchBackgroundMusic(streetView.currentAmbienceClip, dur);
+            var clip = streetView.currentAmbienceClip != null ? streetView.currentAmbienceClip : BackgroundMusic;
+            if (clip != null)
+            {
+                float dur = SceneTransationManager.Instance != null && SceneTransationManager.Instance.fadeScreen != null
+                    ? SceneTransationManager.Instance.fadeScreen.fadeDuration
+                    : 2f;
+                GameManager.instance.SwitchBackgroundMusic(clip, dur);
+            }
         }
 
         Debug.Log("[WorldTour] FadeIn after next city apply");
@@ -310,7 +335,7 @@ public class WorldTourManager : MonoBehaviour
 
     private IEnumerator InitialPanoramaBlockingFade()
     {
-        FadeScreenManager fade = null;
+        FadeScreenManager fade = _fadeScreenCached != null ? _fadeScreenCached : null;
         float waitFadeTimeout = 3f;
         float waitFade = 0f;
         while (fade == null && waitFade < waitFadeTimeout)
@@ -334,9 +359,10 @@ public class WorldTourManager : MonoBehaviour
             Debug.Log("[WorldTour] Ensured black screen before initial load");
         }
 
-        if (streetView == null || !string.IsNullOrEmpty(streetView.CurrentPanoId))
+        // 不再仅依据 CurrentPanoId 判断，改为事件与可见性双保险，避免未贴图就淡出
+        if (streetView == null)
         {
-            Debug.Log($"[WorldTour] CurrentPanoId preset: {streetView?.CurrentPanoId}");
+            Debug.LogWarning("[WorldTour] StreetView component missing. Fading in to avoid deadlock.");
             fade.FadeIn();
             yield break;
         }
@@ -346,8 +372,16 @@ public class WorldTourManager : MonoBehaviour
         streetView.OnPanoramaApplied += handler;
         Debug.Log("[WorldTour] Subscribed OnPanoramaApplied");
 
-        Debug.Log("[WorldTour] Trigger LoadStreetViewPanorama");
-        streetView.LoadStreetViewPanorama();
+        // 若已具备可见贴图（例如其它流程已完成），直接视为完成；否则正式触发首次加载
+        if (IsPanoramaReady())
+        {
+            applied = true;
+        }
+        else
+        {
+            Debug.Log("[WorldTour] Trigger initial LoadNextCity");
+            streetView.LoadNextCity();
+        }
 
         float timeout = 15f;
         float t = 0f;
@@ -355,20 +389,120 @@ public class WorldTourManager : MonoBehaviour
         {
             t += Time.unscaledDeltaTime;
             yield return null;
+            if (!applied && IsPanoramaReady())
+            {
+                applied = true;
+                break;
+            }
         }
         Debug.Log($"[WorldTour] Wait done. applied={applied} t={t}");
         streetView.OnPanoramaApplied -= handler;
 
-        // Switch ambience before fading in
-        if (streetView.currentAmbienceClip != null)
+        // Switch ambience before fading in (fallback to default background music if city ambience missing)
         {
-            float dur = SceneTransationManager.Instance != null && SceneTransationManager.Instance.fadeScreen != null
-                ? SceneTransationManager.Instance.fadeScreen.fadeDuration
-                : 2f;
-            GameManager.instance.SwitchBackgroundMusic(streetView.currentAmbienceClip, dur);
+            var clip = streetView.currentAmbienceClip != null ? streetView.currentAmbienceClip : BackgroundMusic;
+            if (clip != null)
+            {
+                float dur = SceneTransationManager.Instance != null && SceneTransationManager.Instance.fadeScreen != null
+                    ? SceneTransationManager.Instance.fadeScreen.fadeDuration
+                    : 2f;
+                GameManager.instance.SwitchBackgroundMusic(clip, dur);
+            }
         }
 
         Debug.Log("[WorldTour] FadeIn after initial apply");
         fade.FadeIn();
+    }
+    private bool IsPanoramaReady()
+    {
+        if (streetView == null) return false;
+        try
+        {
+            var mat = streetView.skyboxMaterial;
+            if (mat == null) return false;
+            var tex = mat.GetTexture("_MainTex");
+            return tex != null;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+    private FadeScreenManager EnsureFadeScreenPresent()
+    {
+        // Try existing references first
+        var fade = SceneTransationManager.Instance != null ? SceneTransationManager.Instance.fadeScreen : null;
+        if (fade == null)
+        {
+            fade = FindObjectOfType<FadeScreenManager>();
+        }
+        if (fade != null) return fade;
+
+        // Create a minimal full-screen fade overlay at runtime
+        Debug.LogWarning("[WorldTour] No FadeScreenManager found. Creating a runtime fallback overlay.");
+        var root = new GameObject("RuntimeFadeScreen");
+        var canvas = root.AddComponent<Canvas>();
+        // In XR, ScreenSpaceOverlay 只会在单通道下显示在左眼；改为 ScreenSpaceCamera 绑定到主摄像机以支持双眼
+        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+        // 绑定 XR 主摄像机（若此时还未就绪，将在下一帧补绑）
+        var mainCam = Camera.main;
+        if (mainCam == null)
+        {
+            // 尝试查找场景中的任意 Camera 作为兜底
+            var anyCam = GameObject.FindObjectOfType<Camera>();
+            if (anyCam != null) mainCam = anyCam;
+        }
+        canvas.worldCamera = mainCam;
+        canvas.planeDistance = 0.5f;
+        root.AddComponent<UnityEngine.UI.CanvasScaler>();
+        root.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+        var cg = root.AddComponent<CanvasGroup>();
+        cg.alpha = 1f;
+
+        var imgGo = new GameObject("Black");
+        imgGo.transform.SetParent(root.transform, false);
+        var img = imgGo.AddComponent<UnityEngine.UI.Image>();
+        img.color = Color.black;
+        var rt = img.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+
+        fade = root.AddComponent<FadeScreenManager>();
+        fade.fadeScreenCanvasGroup = cg;
+        fade.fadeOnStart = false; // we'll control fades manually
+        // 若未能在本帧获取到主摄像机，下一帧再尝试一次，避免出现仅左眼可见的问题
+        if (canvas.worldCamera == null)
+        {
+            root.AddComponent<RuntimeFadeCameraBinder>();
+        }
+
+        if (SceneTransationManager.Instance != null)
+        {
+            SceneTransationManager.Instance.fadeScreen = fade;
+        }
+
+        return fade;
+    }
+}
+
+// 运行时辅助：在下一帧确保将淡入淡出 Canvas 绑定到主摄像机（解决 XR 下双眼渲染）
+internal class RuntimeFadeCameraBinder : MonoBehaviour
+{
+    private IEnumerator Start()
+    {
+        yield return null; // 等待一帧，确保 Camera.main 可用
+        var canvas = GetComponent<Canvas>();
+        if (canvas != null && canvas.worldCamera == null)
+        {
+            var cam = Camera.main ?? GameObject.FindObjectOfType<Camera>();
+            if (cam != null)
+            {
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 0.5f;
+            }
+        }
+        Destroy(this);
     }
 }
