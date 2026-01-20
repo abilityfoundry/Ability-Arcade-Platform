@@ -3409,7 +3409,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dfde4033cbc8045a69c465b226fd4284, type: 3}
   m_Name: DisplayUtilitiesFeature Android
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 'Meta Quest: Display Utilities'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.meta-display-utilities
@@ -16358,30 +16358,30 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: 
   features:
-  - {fileID: -6994621235809771428}
-  - {fileID: -4345049487629155180}
-  - {fileID: -8514324066625452915}
-  - {fileID: 3709369963259416121}
-  - {fileID: 8052548373683760989}
-  - {fileID: 5843497585535677712}
-  - {fileID: -8996831935559244584}
-  - {fileID: -8276015559275884824}
-  - {fileID: 6883188029785914207}
-  - {fileID: -1888375993962560888}
-  - {fileID: 4766140322026601646}
-  - {fileID: -2289217407517231565}
-  - {fileID: 5150889891751436720}
-  - {fileID: -859145621395215306}
-  - {fileID: -3899528363891884705}
-  - {fileID: 2967164930918461531}
-  - {fileID: 333280904687340847}
-  - {fileID: 4264065665649391563}
-  - {fileID: 8362460335412311128}
-  - {fileID: 3147072628445026300}
-  - {fileID: 341951379289240931}
-  - {fileID: 6043568548494553693}
-  - {fileID: -6479483073087608705}
-  - {fileID: -7973018633265712848}
+  - {fileID: 3464847108357516200}
+  - {fileID: -7596558279349928878}
+  - {fileID: 6711788791084493754}
+  - {fileID: -2913459530985013769}
+  - {fileID: -4574854117039972590}
+  - {fileID: 5725243154499799264}
+  - {fileID: 7098403789771268478}
+  - {fileID: 7163257465504798145}
+  - {fileID: 3362770647985541498}
+  - {fileID: 7004047656674515223}
+  - {fileID: 7140990278047492578}
+  - {fileID: -3852752351962638328}
+  - {fileID: -1831819089514831819}
+  - {fileID: -8505975017658232973}
+  - {fileID: 4595948043693545519}
+  - {fileID: -560570177676832628}
+  - {fileID: -5170439640344504868}
+  - {fileID: 5879867678838273862}
+  - {fileID: -457360653003537007}
+  - {fileID: -3318078590781974097}
+  - {fileID: 1545604363035779364}
+  - {fileID: -4921726954000418847}
+  - {fileID: -1539821852485221578}
+  - {fileID: -664834602568516779}
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
@@ -54759,7 +54759,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b7365b139f7aec43b23d26b7a48b5a6, type: 3}
   m_Name: MetaQuestTouchPlusControllerProfile Android
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Meta Quest Touch Plus Controller Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.metaquestplus
@@ -63319,7 +63319,7 @@ MonoBehaviour:
   m_Name: VisionOS
   m_EditorClassIdentifier: 
   features:
-  - {fileID: 2859751248841684884}
+  - {fileID: -3976718167825713207}
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
@@ -65891,7 +65891,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85fd4a84074c74cb183c18e803dabb9e, type: 3}
   m_Name: ARAnchorFeature Android
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 'Meta Quest: AR Anchors'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-anchor
@@ -69073,7 +69073,7 @@ MonoBehaviour:
   m_Name: WebGL
   m_EditorClassIdentifier: 
   features:
-  - {fileID: -8649484359604787133}
+  - {fileID: 3550098865708805545}
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
@@ -69771,28 +69771,28 @@ MonoBehaviour:
   m_Name: Android
   m_EditorClassIdentifier: 
   features:
-  - {fileID: 3321001518205177783}
-  - {fileID: 8172984239374608734}
-  - {fileID: 2121044447751757189}
-  - {fileID: -5490007307928847233}
-  - {fileID: -18915379661593564}
-  - {fileID: 2089316522263672560}
-  - {fileID: 8469142963204946003}
-  - {fileID: -4678214590944987178}
-  - {fileID: 7861609695504753573}
-  - {fileID: 8645809127284414543}
-  - {fileID: -3507128571077280500}
-  - {fileID: -5175623204995302628}
-  - {fileID: 8123695868346237558}
-  - {fileID: 13612326410220127}
-  - {fileID: 2956896565764374689}
-  - {fileID: -91199652314966433}
-  - {fileID: 6243936305896725488}
-  - {fileID: -8526557386643070199}
-  - {fileID: -4270899965992445663}
-  - {fileID: 5272804048249869953}
-  - {fileID: 8765524508669881271}
-  - {fileID: -2799196258621324342}
+  - {fileID: -8920419733837080035}
+  - {fileID: 5195893884709934911}
+  - {fileID: 5185383712929781590}
+  - {fileID: -1074350569011824009}
+  - {fileID: -3712131433908561957}
+  - {fileID: -5170674798200687448}
+  - {fileID: 1467692665743455456}
+  - {fileID: -1611131628214105642}
+  - {fileID: -5095542910389407166}
+  - {fileID: -30436712133969211}
+  - {fileID: 2164278820046034811}
+  - {fileID: 3322783331450120804}
+  - {fileID: 3836671967527996620}
+  - {fileID: 5322793621037886280}
+  - {fileID: -8722811075764175333}
+  - {fileID: -8092320092623877394}
+  - {fileID: 1834123773659390770}
+  - {fileID: -5906087413214512346}
+  - {fileID: 204487229836935913}
+  - {fileID: -2137910777758576323}
+  - {fileID: 8796526645631051954}
+  - {fileID: -5792637372188348340}
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
@@ -70860,7 +70860,7 @@ MonoBehaviour:
   m_Name: iPhone
   m_EditorClassIdentifier: 
   features:
-  - {fileID: 2079175982252618296}
+  - {fileID: 878436611516943604}
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
@@ -82517,7 +82517,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e567abbf4d944210acb6315178bb015, type: 3}
   m_Name: ARCameraFeature Android
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 'Meta Quest: AR Camera (Passthrough)'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-camera
@@ -91830,7 +91830,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d00bb9c182ae8406ca03773119fa07ea, type: 3}
   m_Name: ARPlaneFeature Android
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 'Meta Quest: AR Plane Detection'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-plane
@@ -95778,7 +95778,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ec7ac3a07bc448fbb43bbcff14d5b12, type: 3}
   m_Name: ARRaycastFeature Android
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 'Meta Quest: AR Raycasts'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-raycast
@@ -107507,7 +107507,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 076937beb8763d94790d2e9cc1248ac8, type: 3}
   m_Name: ARSessionFeature Android
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 'Meta Quest: AR Session'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-session

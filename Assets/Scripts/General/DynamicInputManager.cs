@@ -252,7 +252,7 @@ public class DynamicInputManager : MonoBehaviour
         {
             string pressedButtonPath = context.control.path;
             Debug.Log("Primary action triggered by: " + pressedButtonPath);
-            HandlePrimaryButtonBind(pressedButtonPath);
+            HandlePrimaryButtonBind(pressedButtonPath, context.control.device);
             primaryActionBound = true;
             return;
         }
@@ -352,7 +352,7 @@ public class DynamicInputManager : MonoBehaviour
         if (currentSettingState == SettingState.SecondButtonOrHold)
         {
             string pressedButtonPath = context.control.path;
-            if (ProcessInputPath(pressedButtonPath) == primaryButtonPath)
+            if (ProcessInputPath(pressedButtonPath, GetHandPrefixFromUsages(context.control.device)) == primaryButtonPath)
             {
                 buttonDownTimestamp = Time.time;
                 ActivateHoldIndicator("Skip", "ButtonCharge");
@@ -370,7 +370,7 @@ public class DynamicInputManager : MonoBehaviour
         if (!secondaryActionBound)
         {
             string pressedButtonPath = context.control.path;
-            if (ProcessInputPath(pressedButtonPath) == primaryButtonPath)
+            if (ProcessInputPath(pressedButtonPath, GetHandPrefixFromUsages(context.control.device)) == primaryButtonPath)
             {
                 if (currentSettingState == SettingState.SecondButtonOrDoubleClick)
                 {
@@ -395,7 +395,7 @@ public class DynamicInputManager : MonoBehaviour
                     }
                 }
             }
-            HandleSecondaryButtonBind(pressedButtonPath);
+            HandleSecondaryButtonBind(pressedButtonPath, context.control.device);
 
             bool isSingleButton = (secondaryButtonPath == primaryButtonPath);
             FinalizeBinding(isSingleButton);
@@ -470,6 +470,11 @@ public class DynamicInputManager : MonoBehaviour
 
     private void HandlePrimaryButtonBind(string buttonPath)
     {
+        HandlePrimaryButtonBind(buttonPath, null);
+    }
+
+    private void HandlePrimaryButtonBind(string buttonPath, UnityEngine.InputSystem.InputDevice device)
+    {
         controls.DynamicControls.PrimaryAction.Disable();
         controls.DynamicControls.PrimaryAction.RemoveAllBindingOverrides();
         controls.DynamicControls.PrimaryAction.ApplyBindingOverride(buttonPath);
@@ -477,7 +482,8 @@ public class DynamicInputManager : MonoBehaviour
 
         Debug.Log("Primary action binded: " + buttonPath);
         rawPrimaryButtonPath = buttonPath;
-        primaryButtonPath = ProcessInputPath(buttonPath);
+        var handHint = GetHandPrefixFromUsages(device);
+        primaryButtonPath = ProcessInputPath(buttonPath, handHint);
         primaryDevice = DetectDeviceType(buttonPath);
         
         // Store primary button icon info
@@ -488,8 +494,14 @@ public class DynamicInputManager : MonoBehaviour
 
     private void HandleSecondaryButtonBind(string buttonPath)
     {
+        HandleSecondaryButtonBind(buttonPath, null);
+    }
+
+    private void HandleSecondaryButtonBind(string buttonPath, UnityEngine.InputSystem.InputDevice device)
+    {
         rawSecondaryButtonPath = buttonPath;
-        secondaryButtonPath = ProcessInputPath(buttonPath);
+        var handHint = GetHandPrefixFromUsages(device);
+        secondaryButtonPath = ProcessInputPath(buttonPath, handHint);
         secondaryDevice = DetectDeviceType(buttonPath);
         
         // Store secondary button icon info
@@ -970,7 +982,7 @@ public class DynamicInputManager : MonoBehaviour
         rawPrimaryButtonPath = "";
         rawSecondaryButtonPath = "";
         
-        // Clear button icon info
+        // Clear stored button icon info
         primaryButtonIcon = null;
         secondaryButtonIcon = null;
         
@@ -1170,13 +1182,13 @@ public class DynamicInputManager : MonoBehaviour
         isTutorialMove = true;
     }
 
-    // Determine hand prefix (LEFT/RIGHT) from multiple sources: input path hints, XR nodes, and characteristics.
+    // Determine hand prefix (LEFT/RIGHT) from device usages only for XR/Quest inputs.
     private static string GetHandPrefix(string path)
     {
         if (string.IsNullOrEmpty(path)) return "";
         var s = path.ToLowerInvariant();
 
-        // Only handle handedness for XR/Quest inputs; do not prefix for keyboard/mouse or gamepads
+        // 0) Only handle handedness for XR/Quest; do not prefix for keyboard/mouse or gamepads
         bool isXR =
             s.Contains("openxr") ||
             s.Contains("xrcontroller") ||
@@ -1185,29 +1197,8 @@ public class DynamicInputManager : MonoBehaviour
             s.Contains("metaquest") || s.Contains("quest");
         if (!isXR) return "";
 
-        // 1) Path hints ({LeftHand}/{RightHand}, explicit left/right segments, or openxr1 suffix pattern)
-        bool hasLeftSeg  = s.Contains("{lefthand}")  || s.Contains("/lefthand")  || s.Contains("/left/")  || s.EndsWith("/left");
-        bool hasRightSeg = s.Contains("{righthand}") || s.Contains("/righthand") || s.Contains("/right/") || s.EndsWith("/right");
-        if (hasLeftSeg)
-            return "LEFT";
-        if (hasRightSeg || s.EndsWith("openxr1"))
-            return "RIGHT";
-
-        // 2) XR nodes (works even when only one controller is connected)
-        var leftDevices  = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
-        var rightDevices = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
-        UnityEngine.XR.InputDevices.GetDevicesAtXRNode(XRNode.LeftHand, leftDevices);
-        UnityEngine.XR.InputDevices.GetDevicesAtXRNode(XRNode.RightHand, rightDevices);
-        if (rightDevices.Count > 0 && leftDevices.Count == 0) return "RIGHT";
-        if (leftDevices.Count  > 0 && rightDevices.Count == 0) return "LEFT";
-
-        // 3) Characteristics as an additional hint
-        var tmp = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
-        UnityEngine.XR.InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Controller | InputDeviceCharacteristics.Right, tmp);
-        if (tmp.Count > 0) return "RIGHT";
-        tmp.Clear();
-        UnityEngine.XR.InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Controller | InputDeviceCharacteristics.Left, tmp);
-        if (tmp.Count > 0) return "LEFT";
+        // 1) Use device usages (provided via external hint)
+        // For this path-only variant we cannot read usages; return empty to avoid false prefixing.
 
         return "";
     }
@@ -1245,6 +1236,44 @@ public class DynamicInputManager : MonoBehaviour
                 processedString = "LEFT" + processedString;
         }
         return processedString;
+    }
+
+    // Overload: apply handedness hint derived from Input System device usages
+    private static string ProcessInputPath(string input, string handHint)
+    {
+        if (string.IsNullOrEmpty(input)) return "";
+
+        int firstSlashIndex = input.IndexOf('/');
+        if (firstSlashIndex == -1)
+        {
+            string upper = input.ToUpper();
+            if (handHint == "RIGHT") return "RIGHT" + upper;
+            if (handHint == "LEFT")  return "LEFT"  + upper;
+            return upper;
+        }
+        int secondSlashIndex = input.IndexOf('/', firstSlashIndex + 1);
+        if (secondSlashIndex == -1) secondSlashIndex = firstSlashIndex;
+        string processedString = input.Substring(secondSlashIndex + 1).ToUpper();
+        bool alreadyPrefixed = processedString.StartsWith("LEFT") || processedString.StartsWith("RIGHT");
+        if (!alreadyPrefixed)
+        {
+            if (handHint == "RIGHT") processedString = "RIGHT" + processedString;
+            else if (handHint == "LEFT") processedString = "LEFT" + processedString;
+        }
+        return processedString;
+    }
+
+    // Extract handedness from Input System device.usages
+    private static string GetHandPrefixFromUsages(UnityEngine.InputSystem.InputDevice device)
+    {
+        if (device == null) return "";
+        foreach (var usage in device.usages)
+        {
+            var u = usage.ToString();
+            if (string.Equals(u, "RightHand", StringComparison.OrdinalIgnoreCase)) return "RIGHT";
+            if (string.Equals(u, "LeftHand", StringComparison.OrdinalIgnoreCase))  return "LEFT";
+        }
+        return "";
     }
 
     // Detect the device type based on the input string
