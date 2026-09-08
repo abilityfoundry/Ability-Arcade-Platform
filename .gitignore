@@ -13,10 +13,6 @@ firebase-debug.log
 .env.*
 *.env
 
-# Node/yarn lockfiles (if using Firebase CLI)
-package-lock.json
-yarn.lock
-
 # Prevent accidental logs / backups
 *.log
 *.bak
@@ -119,7 +115,10 @@ ProjectSettings/ProjectSettings.asset
 *.png
 .DS_Store
 .vscode/
-
-ProjectSettings/ProjectSettings.asset
 *.changes
-ProjectSettings/ProjectSettings.asset
+
+# Mono/Unity crash dumps
+mono_crash.*.json
+
+# Plastic SCM workspace metadata (machine-specific; project uses git)
+.plastic/
