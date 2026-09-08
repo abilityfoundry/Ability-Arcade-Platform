@@ -6,46 +6,59 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/LoadingScene.unity
+    path: Assets/_VR/Scenes/LoadingScene.unity
     guid: a1d4756c11f3f4bf29cbca164ab8bddb
   - enabled: 1
-    path: Assets/Scenes/Calibration.unity
+    path: Assets/_VR/Scenes/Calibration.unity
     guid: 86e81b219febc4348a13208227e0c968
   - enabled: 1
-    path: Assets/Scenes/Monster Mash.unity
+    path: Assets/_VR/Scenes/Monster Mash.unity
     guid: 18fcf0f058eb340878e752d5da858a16
   - enabled: 1
-    path: Assets/Scenes/Music Cafe.unity
+    path: Assets/_VR/Scenes/Music Cafe.unity
     guid: 82250a8559d8d43c7ac5f2b5731f36e6
   - enabled: 1
-    path: Assets/Scenes/Cloudy Garden.unity
+    path: Assets/_VR/Scenes/Cloudy Garden.unity
     guid: 4420ff8dca3954ad39663b8af0e7f186
   - enabled: 1
-    path: Assets/Scenes/Setting.unity
+    path: Assets/_VR/Scenes/Setting.unity
     guid: 45f4b24dc793a42aaa04192356eb12ce
   - enabled: 1
-    path: Assets/Scenes/HomeStreet.unity
+    path: Assets/_VR/Scenes/HomeStreet.unity
     guid: c8bec261bc09a41df961b3ce8fb97abb
   - enabled: 1
-    path: Assets/Scenes/HomeStreet2.unity
+    path: Assets/_VR/Scenes/HomeStreet2.unity
     guid: 8e2dd590125e64110bd3d37fc804bf21
   - enabled: 1
-    path: Assets/Scenes/HomeHouse.unity
+    path: Assets/_VR/Scenes/HomeHouse.unity
     guid: da239635b4344490fa4e0126b2f65ced
   - enabled: 1
-    path: Assets/Scenes/HomeApartment.unity
+    path: Assets/_VR/Scenes/HomeApartment.unity
     guid: 3f63229d6ae2d4b7bb60d5575b38dfb1
   - enabled: 1
-    path: Assets/Scenes/Endless Runner.unity
+    path: Assets/_VR/Scenes/Endless Runner.unity
     guid: 77016b4aab6f848f499594369036bb12
   - enabled: 1
-    path: Assets/Scenes/WorldTour.unity
+    path: Assets/_VR/Scenes/WorldTour.unity
     guid: b124478ead90647459de6d51b350fcd5
+  - enabled: 1
+    path: Assets/_Flat/Scenes/Calibration Flat.unity
+    guid: 07411770af6e42fb93b2994aa575e485
+  - enabled: 1
+    path: Assets/_Flat/Scenes/MainMenu Flat.unity
+    guid: 6bdd7a543be94f6282ab4481f2ca8410
+  - enabled: 1
+    path: Assets/_Flat/Scenes/Monster Mash Flat.unity
+    guid: b82f153f54434ded9b79a4eb2a3ac8f5
+  - enabled: 1
+    path: Assets/_Flat/Scenes/Music Cafe Flat.unity
+    guid: f6b86c4ce7114905b15f0cd8c0d44bbb
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 7450b0b4fc78e4b7384e65a00f5660e7, type: 2}
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: e337766634a1f47b993dbdb3d7b68d22, type: 2}
     UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: a4922f90de6ec4e0ca52a38e31000ca9, type: 2}
     UnityEditor.XR.VisionOS.VisionOSSettings: {fileID: 11400000, guid: 6b2de0bdbeb1e445698f1a381fb6d006, type: 2}
+    com.unity.addressableassets: {fileID: 11400000, guid: 6a13d56b2f88442089bfef552e91f014, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: c4d8b2f90ed754befa1c6aadb46abd84, type: 3}
     com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 1d95103ba9e464d5c8b7008a5d7f22f1, type: 2}
     com.unity.xr.magicleap.magic_leap_settings: {fileID: 11400000, guid: 5c2c0dc7adb3e48df87a694a991078e6, type: 2}

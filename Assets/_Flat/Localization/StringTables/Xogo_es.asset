@@ -1,0 +1,411 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Xogo_es
+  m_EditorClassIdentifier: 
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 08b12186cf4c40719fb7966c6749bfa1, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 728752128
+    m_Localized: "Pulsa el bot\xF3n que puedas usar como principal\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140736
+    m_Localized: Listo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140737
+    m_Localized: "Mant\xE9n pulsado "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140738
+    m_Localized: " todo el tiempo que te resulte c\xF3modo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140739
+    m_Localized: "Ya puedes soltar el bot\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140740
+    m_Localized: "Ha sido muy corto. Intenta mantenerlo un poco m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140741
+    m_Localized: 'Pulsa dos veces '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140742
+    m_Localized: "1. Si tienes otro bot\xF3n, p\xFAlsalo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140743
+    m_Localized: "2. Mant\xE9n pulsado "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140744
+    m_Localized: ' para saltar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140745
+    m_Localized: '2. Pulsa dos veces '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140746
+    m_Localized: Otro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140747
+    m_Localized: Saltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140748
+    m_Localized: "\xA1Listo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140749
+    m_Localized: 'Pulsa '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140750
+    m_Localized: ' para continuar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140751
+    m_Localized: Paso {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140752
+    m_Localized: 'Pulsa '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140753
+    m_Localized: ' para ir al siguiente'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140754
+    m_Localized: 'Pulsa dos veces '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140755
+    m_Localized: ' para volver'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140756
+    m_Localized: 'Pulsa '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140757
+    m_Localized: ' para volver'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140758
+    m_Localized: "Mant\xE9n pulsado "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140759
+    m_Localized: ' para confirmar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140760
+    m_Localized: 'Pulsa dos veces '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140761
+    m_Localized: ' para confirmar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140762
+    m_Localized: 'Pulsa '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140763
+    m_Localized: ' para confirmar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140764
+    m_Localized: Juegos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140765
+    m_Localized: Ajustes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140766
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140767
+    m_Localized: "Jard\xEDn nublado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140768
+    m_Localized: "Caf\xE9 musical"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140769
+    m_Localized: Taller de monstruos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140770
+    m_Localized: Carrera infinita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140771
+    m_Localized: Gira mundial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140772
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140773
+    m_Localized: Configurar mis botones otra vez
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140774
+    m_Localized: "S\xED, salir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140775
+    m_Localized: No, volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140776
+    m_Localized: 'Idioma: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140777
+    m_Localized: "Este juego a\xFAn no tiene una escena."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140778
+    m_Localized: "\"{0}\" a\xFAn no forma parte de esta versi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140779
+    m_Localized: "Cierra la pesta\xF1a del navegador para salir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140780
+    m_Localized: Salir funciona en una build, no en el editor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140781
+    m_Localized: 'Pulsa '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140782
+    m_Localized: ' para moverte'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140783
+    m_Localized: 'Pulsa dos veces '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140784
+    m_Localized: ' para volver'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140785
+    m_Localized: 'Pulsa '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140786
+    m_Localized: ' para volver'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140787
+    m_Localized: "Mant\xE9n pulsado "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140788
+    m_Localized: ' para elegir'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140789
+    m_Localized: 'Pulsa dos veces '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140790
+    m_Localized: ' para elegir'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140791
+    m_Localized: 'Pulsa '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140792
+    m_Localized: ' para elegir'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335040
+    m_Localized: Tiempo:{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335041
+    m_Localized: Intentos:{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335042
+    m_Localized: Recompensa:{0} Xogold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335043
+    m_Localized: '{0} Xogold'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335044
+    m_Localized: "\xA1Mezcla ahora!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335045
+    m_Localized: "Pulsa confirmar para mezclar una poci\xF3n en el caldero."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335046
+    m_Localized: Elige y pulsa confirmar otra vez para otro ingrediente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335047
+    m_Localized: "\xA1\xDAsala!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335048
+    m_Localized: "Pulsa confirmar para transformar al monstruo con tu poci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335049
+    m_Localized: "\xA1Empezar de nuevo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335050
+    m_Localized: Pulsa confirmar para empezar de nuevo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335051
+    m_Localized: Elige un ingrediente y pulsa confirmar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335052
+    m_Localized: Nivel completado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335053
+    m_Localized: Siguiente nivel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335054
+    m_Localized: Repetir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335055
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335056
+    m_Localized: Salir del juego
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335057
+    m_Localized: Objetivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335058
+    m_Localized: "Modo f\xE1cil: s\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335059
+    m_Localized: "Modo f\xE1cil: no"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335060
+    m_Localized: Tu monstruo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335061
+    m_Localized: Rojo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335062
+    m_Localized: Negro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335063
+    m_Localized: Azul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335064
+    m_Localized: Gelatina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335065
+    m_Localized: Salida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335066
+    m_Localized: Empezar de nuevo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335067
+    m_Localized: Hierba verde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335068
+    m_Localized: Gelatina roja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335069
+    m_Localized: Gelatina azul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335070
+    m_Localized: Gelatina negra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335071
+    m_Localized: Gelatina blanca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335072
+    m_Localized: Gelatina amarilla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335073
+    m_Localized: Tu monstruo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335074
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335075
+    m_Localized: "\u7B80\u4F53\u4E2D\u6587"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335076
+    m_Localized: "\u7E41\u9AD4\u4E2D\u6587"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335077
+    m_Localized: "\u65E5\u672C\u8A9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335078
+    m_Localized: "Espa\xF1ol"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

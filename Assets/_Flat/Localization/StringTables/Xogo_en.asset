@@ -1,0 +1,411 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Xogo_en
+  m_EditorClassIdentifier: 
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 08b12186cf4c40719fb7966c6749bfa1, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 728752128
+    m_Localized: Press any button you can use as main button...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140736
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140737
+    m_Localized: 'Hold '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140738
+    m_Localized: ' as long as you comfortably can'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140739
+    m_Localized: You can now release the button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140740
+    m_Localized: That was very short - try holding a little longer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140741
+    m_Localized: 'Double tap '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140742
+    m_Localized: 1. Press another button if available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140743
+    m_Localized: '2. Hold '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140744
+    m_Localized: ' to skip'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140745
+    m_Localized: '2. Double click '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140746
+    m_Localized: Another
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140747
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140748
+    m_Localized: All set!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140749
+    m_Localized: 'Press '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140750
+    m_Localized: ' to continue'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140751
+    m_Localized: Step {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140752
+    m_Localized: 'Press '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140753
+    m_Localized: ' to go next'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140754
+    m_Localized: 'Double click '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140755
+    m_Localized: ' to go back'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140756
+    m_Localized: 'Press '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140757
+    m_Localized: ' to go back'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140758
+    m_Localized: 'Hold '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140759
+    m_Localized: ' to confirm'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140760
+    m_Localized: 'Double click '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140761
+    m_Localized: ' to confirm'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140762
+    m_Localized: 'Press '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140763
+    m_Localized: ' to confirm'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140764
+    m_Localized: Games
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140765
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140766
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140767
+    m_Localized: Cloudy Garden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140768
+    m_Localized: Music Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140769
+    m_Localized: Monster Mash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140770
+    m_Localized: Endless Runner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140771
+    m_Localized: World Tour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140772
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140773
+    m_Localized: Set up my buttons again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140774
+    m_Localized: Yes, quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140775
+    m_Localized: No, go back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140776
+    m_Localized: 'Language: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140777
+    m_Localized: This game has no scene assigned yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140778
+    m_Localized: '"{0}" is not part of this build yet.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140779
+    m_Localized: Close the browser tab to quit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140780
+    m_Localized: Quit works in a build, not in the editor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140781
+    m_Localized: 'Press '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140782
+    m_Localized: ' to move'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140783
+    m_Localized: 'Press twice '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140784
+    m_Localized: ' to go back'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140785
+    m_Localized: 'Press '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140786
+    m_Localized: ' to go back'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140787
+    m_Localized: 'Hold '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140788
+    m_Localized: ' to choose'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140789
+    m_Localized: 'Press twice '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140790
+    m_Localized: ' to choose'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140791
+    m_Localized: 'Press '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140792
+    m_Localized: ' to choose'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335040
+    m_Localized: Time:{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335041
+    m_Localized: Attempts:{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335042
+    m_Localized: Reward:{0} Xogold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335043
+    m_Localized: '{0} Xogold'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335044
+    m_Localized: Now Mix!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335045
+    m_Localized: Press confirm to mix a potion in the Cauldron!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335046
+    m_Localized: Choose and press confirm again to select another ingredient!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335047
+    m_Localized: Use it!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335048
+    m_Localized: Press confirm to transform the monster with your potion!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335049
+    m_Localized: Start Over!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335050
+    m_Localized: Press confirm to start the game again!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335051
+    m_Localized: Choose an Ingredient and press confirm!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335052
+    m_Localized: Level Finished
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335053
+    m_Localized: Next Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335054
+    m_Localized: Replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335055
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335056
+    m_Localized: Quit Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335057
+    m_Localized: Target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335058
+    m_Localized: Easy Mode:On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335059
+    m_Localized: Easy Mode:Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335060
+    m_Localized: Your Monster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335061
+    m_Localized: Red
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335062
+    m_Localized: Black
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335063
+    m_Localized: Blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335064
+    m_Localized: Jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335065
+    m_Localized: Exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335066
+    m_Localized: Start Over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335067
+    m_Localized: Green Herb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335068
+    m_Localized: Red Jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335069
+    m_Localized: Blue Jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335070
+    m_Localized: Black Jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335071
+    m_Localized: White Jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335072
+    m_Localized: Yellow Jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335073
+    m_Localized: Your Monster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335074
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335075
+    m_Localized: "\u7B80\u4F53\u4E2D\u6587"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335076
+    m_Localized: "\u7E41\u9AD4\u4E2D\u6587"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335077
+    m_Localized: "\u65E5\u672C\u8A9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335078
+    m_Localized: "Espa\xF1ol"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

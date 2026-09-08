@@ -1,0 +1,468 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>
+/// Drives the calibration panels. Every reference is assigned in the Inspector, so
+/// the layout can be edited freely in the scene without touching this script.
+/// Panel order and copy mirror the VR project's Calibration scene.
+/// </summary>
+public class CalibrationFlowUI : MonoBehaviour
+{
+    [Header("Calibrator")]
+    [SerializeField] private BindingCalibrator calibrator;
+
+    [Header("Step panels")]
+    [SerializeField] private GameObject pressButtonPanel;
+    [SerializeField] private GameObject holdPanel;
+    [SerializeField] private GameObject doubleTapPanel;
+    [SerializeField] private GameObject secondButtonPanel;
+    [SerializeField] private GameObject donePanel;
+
+    [Header("Step buttons")]
+    [SerializeField] private CalibrationButton pressButton;
+    [SerializeField] private CalibrationButton holdButton;
+    [SerializeField] private CalibrationButton doubleTapButton;
+    [SerializeField] private CalibrationButton anotherButton;
+    [SerializeField] private CalibrationButton skipButton;
+
+    [Header("Copy")]
+    [SerializeField] private DynamicButtonLabel holdPrompt;
+    [SerializeField] private TextMeshProUGUI pressPrompt;
+    [SerializeField] private TextMeshProUGUI holdRetryLabel;
+    [SerializeField] private TextMeshProUGUI releaseHintLabel;
+    [SerializeField] private TextMeshProUGUI allSetLabel;
+    [SerializeField] private DynamicButtonLabel doubleTapPrompt;
+    [SerializeField] private DynamicButtonLabel secondButtonPrompt;
+    [SerializeField] private DynamicButtonLabel skipPrompt;
+
+    [Header("Summary lines shown once binding is done")]
+    [SerializeField] private DynamicButtonLabel tutorialLine1;
+    [SerializeField] private DynamicButtonLabel tutorialLine2;
+    [SerializeField] private DynamicButtonLabel tutorialLine3;
+    [SerializeField] private DynamicButtonLabel continuePrompt;
+
+    [Header("Hand-off")]
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+    [Header("Progress")]
+    [SerializeField] private TextMeshProUGUI stepCountLabel;
+    [SerializeField] private Image progressBarFill;
+
+    private Coroutine advanceRoutine;
+    private const float CheckmarkHold = 0.45f;
+
+    private void Awake()
+    {
+        LocalizationViewGate.Hide(this);
+        if (calibrator == null)
+        {
+            calibrator = FindObjectOfType<BindingCalibrator>();
+        }
+        SetActive(holdPanel, false);
+        SetActive(doubleTapPanel, false);
+        SetActive(secondButtonPanel, false);
+        SetActive(donePanel, false);
+        SetActive(pressButtonPanel, true);
+        if (progressBarFill != null)
+        {
+            progressBarFill.color = CalibrationPalette.ProgressFill;
+            Transform hud = progressBarFill.transform.parent;
+            if (hud != null)
+            {
+                hud.SetAsLastSibling();
+            }
+        }
+        if (stepCountLabel != null)
+        {
+            stepCountLabel.transform.SetAsLastSibling();
+        }
+        if (XogoCopy.IsReady)
+        {
+            ApplyStaticCopy();
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (calibrator != null)
+        {
+            calibrator.StateChanged += HandleStateChanged;
+            calibrator.HoldProgressChanged += HandleHoldProgress;
+            calibrator.HoldAttemptTooShort += HandleHoldTooShort;
+            calibrator.BindingCompleted += HandleBindingCompleted;
+            calibrator.ContinueRequested += HandleContinueRequested;
+            calibrator.PrimaryButtonBound += HandlePrimaryBound;
+        }
+        XogoLocale.Changed += OnLocaleChanged;
+        StartCoroutine(ApplyCopyWhenReady());
+    }
+
+    private void OnDisable()
+    {
+        XogoLocale.Changed -= OnLocaleChanged;
+        if (calibrator == null)
+        {
+            return;
+        }
+        calibrator.StateChanged -= HandleStateChanged;
+        calibrator.HoldProgressChanged -= HandleHoldProgress;
+        calibrator.HoldAttemptTooShort -= HandleHoldTooShort;
+        calibrator.BindingCompleted -= HandleBindingCompleted;
+        calibrator.ContinueRequested -= HandleContinueRequested;
+        calibrator.PrimaryButtonBound -= HandlePrimaryBound;
+    }
+
+    private System.Collections.IEnumerator ApplyCopyWhenReady()
+    {
+        yield return XogoCopy.WhenReady();
+        try
+        {
+            ApplyStaticCopy();
+            if (calibrator != null)
+            {
+                ApplyStepCopy(calibrator.CurrentSettingState);
+                ShowOnly(calibrator.CurrentSettingState);
+                UpdateProgress();
+            }
+            else
+            {
+                ShowOnly(BindingCalibrator.SettingState.None);
+            }
+        }
+        finally
+        {
+            LocalizationViewGate.Show(this);
+        }
+    }
+
+    private void HandlePrimaryBound()
+    {
+        pressButton?.PlayHoldFinish();
+    }
+
+    private void HandleStateChanged(BindingCalibrator.SettingState state)
+    {
+        UpdateProgress();
+        if (advanceRoutine != null)
+        {
+            StopCoroutine(advanceRoutine);
+        }
+        if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
+        {
+            ApplyStepVisuals(state);
+            return;
+        }
+        advanceRoutine = StartCoroutine(AdvanceTo(state));
+    }
+
+    private IEnumerator AdvanceTo(BindingCalibrator.SettingState state)
+    {
+        CalibrationButton finishing = ButtonFinishedByEntering(state);
+        if (finishing != null)
+        {
+            finishing.PlayHoldFinish();
+            yield return new WaitForSecondsRealtime(CheckmarkHold);
+        }
+        ApplyStepVisuals(state);
+        advanceRoutine = null;
+    }
+
+    private void ApplyStepVisuals(BindingCalibrator.SettingState state)
+    {
+        ShowOnly(state);
+        ApplyStepCopy(state);
+        if (state == BindingCalibrator.SettingState.Finished && calibrator != null)
+        {
+            WriteSummary(calibrator.CurrentInputMode);
+            continuePrompt?.Configure(
+                XogoCopy.Get(XogoCopy.Key.ContinuePrefix), true, false,
+                XogoCopy.Get(XogoCopy.Key.ContinueSuffix));
+        }
+    }
+
+    private CalibrationButton ButtonFinishedByEntering(BindingCalibrator.SettingState state)
+    {
+        switch (state)
+        {
+            case BindingCalibrator.SettingState.SettingHoldingTime:
+                return pressButton;
+            case BindingCalibrator.SettingState.SettingTapDuration:
+                return holdButton;
+            case BindingCalibrator.SettingState.SecondButtonOrHold:
+            case BindingCalibrator.SettingState.SecondButtonOrDoubleClick:
+                return doubleTapButton;
+            case BindingCalibrator.SettingState.Finished:
+                if (calibrator != null &&
+                    (calibrator.CurrentInputMode == BindingCalibrator.InputMode.DualButtonHolding ||
+                     calibrator.CurrentInputMode == BindingCalibrator.InputMode.DualButtonLite))
+                {
+                    return anotherButton;
+                }
+                return skipButton;
+            default:
+                return null;
+        }
+    }
+
+    private void ApplyStepCopy(BindingCalibrator.SettingState state)
+    {
+        switch (state)
+        {
+            case BindingCalibrator.SettingState.None:
+                SetLabel(pressPrompt, XogoCopy.Key.PressAny);
+                SetButtonLabel(pressButton, XogoCopy.Key.Done);
+                break;
+
+            case BindingCalibrator.SettingState.SettingHoldingTime:
+                holdButton?.SetIndicatorVisible(true);
+                holdButton?.ClearRetryFlag();
+                SetHoldRetryVisible(false);
+                holdPrompt?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.HoldPrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.HoldSuffix));
+                break;
+
+            case BindingCalibrator.SettingState.SettingTapDuration:
+                doubleTapButton?.SetIndicatorVisible(true);
+                doubleTapPrompt?.Configure(XogoCopy.Get(XogoCopy.Key.DoubleTapPrefix), true, false, "");
+                break;
+
+            case BindingCalibrator.SettingState.SecondButtonOrHold:
+                secondButtonPrompt?.Configure(XogoCopy.Get(XogoCopy.Key.AnotherButton), true, true, "");
+                skipPrompt?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.SkipHoldPrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.SkipHoldSuffix));
+                skipButton?.SetIndicatorVisible(true);
+                break;
+
+            case BindingCalibrator.SettingState.SecondButtonOrDoubleClick:
+                secondButtonPrompt?.Configure(XogoCopy.Get(XogoCopy.Key.AnotherButton), true, true, "");
+                skipPrompt?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.SkipDoublePrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.SkipHoldSuffix));
+                break;
+        }
+    }
+
+    private void HandleHoldProgress(float progress)
+    {
+        switch (calibrator.CurrentSettingState)
+        {
+            case BindingCalibrator.SettingState.SettingHoldingTime:
+                holdButton?.SetChargeProgress(progress);
+                if (calibrator.ShouldShowReleaseHint)
+                {
+                    holdButton?.ShowBonusElement(true);
+                }
+                break;
+
+            case BindingCalibrator.SettingState.SecondButtonOrHold:
+                skipButton?.SetChargeProgress(progress);
+                break;
+        }
+    }
+
+    private void HandleHoldTooShort()
+    {
+        holdButton?.FlagRetry();
+        SetHoldRetryVisible(true);
+    }
+
+    private void HandleBindingCompleted(BindingCalibrator.InputMode mode)
+    {
+        bool dual = mode == BindingCalibrator.InputMode.DualButtonHolding ||
+                    mode == BindingCalibrator.InputMode.DualButtonLite;
+        if (dual)
+        {
+            anotherButton?.ShowSuccess();
+        }
+        else
+        {
+            skipButton?.ShowSuccess();
+        }
+        WriteSummary(mode);
+        continuePrompt?.Configure(
+            XogoCopy.Get(XogoCopy.Key.ContinuePrefix), true, false,
+            XogoCopy.Get(XogoCopy.Key.ContinueSuffix));
+        UpdateProgress();
+    }
+
+    private void HandleContinueRequested()
+    {
+        string menuScene = XogoShell.ResolveSceneName(mainMenuSceneName);
+        if (!SceneLookup.IsInBuild(menuScene))
+        {
+            Debug.LogError($"{nameof(CalibrationFlowUI)}: scene '{menuScene}' is not " +
+                           "in the build settings, so the menu cannot be loaded.", this);
+            return;
+        }
+        SceneTransationManager.Ensure().LoadSceneByName(menuScene);
+    }
+
+    /// <summary>Mirrors the VR calibration summary lines driven by BindingCalibrator.</summary>
+    private void WriteSummary(BindingCalibrator.InputMode mode)
+    {
+        switch (mode)
+        {
+            case BindingCalibrator.InputMode.SingleButtonHolding:
+                tutorialLine1?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialNextPrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialNextSuffix));
+                tutorialLine2?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialBackDoublePrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialBackDoubleSuffix));
+                tutorialLine3?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialConfirmHoldPrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialConfirmHoldSuffix));
+                break;
+
+            case BindingCalibrator.InputMode.SingleButtonLite:
+                tutorialLine1?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialNextPrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialNextSuffix));
+                tutorialLine2?.Configure("", true, true, "");
+                tutorialLine3?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialConfirmDoublePrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialConfirmDoubleSuffix));
+                break;
+
+            case BindingCalibrator.InputMode.DualButtonHolding:
+                tutorialLine1?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialNextPrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialNextSuffix));
+                tutorialLine2?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialBackPressPrefix), false, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialBackPressSuffix));
+                tutorialLine3?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialConfirmHoldPrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialConfirmHoldSuffix));
+                break;
+
+            case BindingCalibrator.InputMode.DualButtonLite:
+                tutorialLine1?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialNextPrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialNextSuffix));
+                tutorialLine2?.Configure("", true, true, "");
+                tutorialLine3?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.TutorialConfirmPressPrefix), false, false,
+                    XogoCopy.Get(XogoCopy.Key.TutorialConfirmPressSuffix));
+                break;
+        }
+    }
+
+    private void ShowOnly(BindingCalibrator.SettingState state)
+    {
+        SetActive(pressButtonPanel, state == BindingCalibrator.SettingState.None);
+        SetActive(holdPanel, state == BindingCalibrator.SettingState.SettingHoldingTime);
+        SetActive(doubleTapPanel, state == BindingCalibrator.SettingState.SettingTapDuration);
+        SetActive(secondButtonPanel,
+            state == BindingCalibrator.SettingState.SecondButtonOrHold ||
+            state == BindingCalibrator.SettingState.SecondButtonOrDoubleClick);
+        SetActive(donePanel, state == BindingCalibrator.SettingState.Finished);
+    }
+
+    private void UpdateProgress()
+    {
+        if (calibrator == null)
+        {
+            return;
+        }
+        int step = calibrator.CurrentStepNumber;
+        if (stepCountLabel != null)
+        {
+            stepCountLabel.text = XogoCopy.Format(
+                XogoCopy.Key.Step, step, BindingCalibrator.TotalSteps);
+        }
+        if (progressBarFill != null)
+        {
+            progressBarFill.fillAmount = (float)step / BindingCalibrator.TotalSteps;
+        }
+    }
+
+    private void SetHoldRetryVisible(bool visible)
+    {
+        if (holdRetryLabel == null)
+        {
+            return;
+        }
+        holdRetryLabel.gameObject.SetActive(visible);
+        if (visible)
+        {
+            CalibrationButton.OverlayInFront(holdRetryLabel, 450);
+        }
+    }
+
+    private static void SetActive(GameObject go, bool active)
+    {
+        if (go != null && go.activeSelf != active)
+        {
+            go.SetActive(active);
+        }
+    }
+
+    /// <summary>Hook this up to a Restart button if you need to re-run calibration.</summary>
+    public void RestartCalibration()
+    {
+        if (calibrator == null)
+        {
+            return;
+        }
+        holdButton?.ResetIndicator();
+        holdButton?.ClearRetryFlag();
+        holdButton?.ShowBonusElement(false);
+        doubleTapButton?.ResetIndicator();
+        skipButton?.ResetIndicator();
+        anotherButton?.ResetIndicator();
+        pressButton?.ResetIndicator();
+        SetHoldRetryVisible(false);
+        calibrator.Restart();
+    }
+
+    private void OnLocaleChanged()
+    {
+        ApplyStaticCopy();
+        if (calibrator != null)
+        {
+            ApplyStepCopy(calibrator.CurrentSettingState);
+            if (calibrator.CurrentSettingState == BindingCalibrator.SettingState.Finished)
+            {
+                WriteSummary(calibrator.CurrentInputMode);
+                continuePrompt?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.ContinuePrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.ContinueSuffix));
+            }
+        }
+    }
+
+    private void ApplyStaticCopy()
+    {
+        SetLabel(pressPrompt, XogoCopy.Key.PressAny);
+        SetLabel(holdRetryLabel, XogoCopy.Key.HoldRetry);
+        SetLabel(releaseHintLabel, XogoCopy.Key.ReleaseHint);
+        SetLabel(allSetLabel, XogoCopy.Key.AllSet);
+        SetButtonLabel(pressButton, XogoCopy.Key.Done);
+        SetButtonLabel(holdButton, XogoCopy.Key.Done);
+        SetButtonLabel(doubleTapButton, XogoCopy.Key.Done);
+        SetButtonLabel(anotherButton, XogoCopy.Key.Another);
+        SetButtonLabel(skipButton, XogoCopy.Key.Skip);
+    }
+
+    private static void SetLabel(TextMeshProUGUI label, string key)
+    {
+        if (label != null)
+        {
+            label.text = XogoCopy.Get(key);
+        }
+    }
+
+    private static void SetButtonLabel(CalibrationButton button, string key)
+    {
+        if (button != null && button.label != null)
+        {
+            button.label.text = XogoCopy.Get(key);
+        }
+    }
+}

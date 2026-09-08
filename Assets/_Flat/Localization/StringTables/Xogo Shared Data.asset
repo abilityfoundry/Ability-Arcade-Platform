@@ -1,0 +1,416 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Xogo Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: Xogo
+  m_TableCollectionNameGuidString: c2b1eb32120eb4793b9468061b71312a
+  m_Entries:
+  - m_Id: 728752128
+    m_Key: calibration.press_any
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140736
+    m_Key: calibration.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140737
+    m_Key: calibration.hold_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140738
+    m_Key: calibration.hold_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140739
+    m_Key: calibration.release_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140740
+    m_Key: calibration.hold_retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140741
+    m_Key: calibration.double_tap_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140742
+    m_Key: calibration.another_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140743
+    m_Key: calibration.skip_hold_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140744
+    m_Key: calibration.skip_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140745
+    m_Key: calibration.skip_double_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140746
+    m_Key: calibration.another
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140747
+    m_Key: calibration.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140748
+    m_Key: calibration.all_set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140749
+    m_Key: calibration.continue_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140750
+    m_Key: calibration.continue_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140751
+    m_Key: calibration.step
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140752
+    m_Key: tutorial.next_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140753
+    m_Key: tutorial.next_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140754
+    m_Key: tutorial.back_double_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140755
+    m_Key: tutorial.back_double_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140756
+    m_Key: tutorial.back_press_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140757
+    m_Key: tutorial.back_press_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140758
+    m_Key: tutorial.confirm_hold_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140759
+    m_Key: tutorial.confirm_hold_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140760
+    m_Key: tutorial.confirm_double_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140761
+    m_Key: tutorial.confirm_double_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140762
+    m_Key: tutorial.confirm_press_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140763
+    m_Key: tutorial.confirm_press_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140764
+    m_Key: menu.games
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140765
+    m_Key: menu.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140766
+    m_Key: menu.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140767
+    m_Key: menu.cloudy_garden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140768
+    m_Key: menu.music_cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140769
+    m_Key: menu.monster_mash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140770
+    m_Key: menu.endless_runner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140771
+    m_Key: menu.world_tour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140772
+    m_Key: menu.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140773
+    m_Key: menu.recalibrate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140774
+    m_Key: menu.yes_quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140775
+    m_Key: menu.no_go_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140776
+    m_Key: menu.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140777
+    m_Key: menu.status.no_scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140778
+    m_Key: menu.status.not_in_build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140779
+    m_Key: menu.status.quit_webgl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140780
+    m_Key: menu.status.quit_editor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140781
+    m_Key: hint.move_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140782
+    m_Key: hint.move_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140783
+    m_Key: hint.back_double_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140784
+    m_Key: hint.back_double_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140785
+    m_Key: hint.back_press_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140786
+    m_Key: hint.back_press_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140787
+    m_Key: hint.choose_hold_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140788
+    m_Key: hint.choose_hold_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140789
+    m_Key: hint.choose_double_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140790
+    m_Key: hint.choose_double_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140791
+    m_Key: hint.choose_press_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 737140792
+    m_Key: hint.choose_press_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335040
+    m_Key: mash.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335041
+    m_Key: mash.attempts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335042
+    m_Key: mash.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335043
+    m_Key: mash.xogold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335044
+    m_Key: mash.now_mix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335045
+    m_Key: mash.mix_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335046
+    m_Key: mash.choose_another
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335047
+    m_Key: mash.use_it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335048
+    m_Key: mash.use_potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335049
+    m_Key: mash.start_over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335050
+    m_Key: mash.start_over_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335051
+    m_Key: mash.choose_ingredient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335052
+    m_Key: mash.level_finished
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335053
+    m_Key: mash.next_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335054
+    m_Key: mash.replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335055
+    m_Key: mash.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335056
+    m_Key: mash.quit_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335057
+    m_Key: mash.target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335058
+    m_Key: mash.easy_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335059
+    m_Key: mash.easy_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335060
+    m_Key: mash.your_monster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335061
+    m_Key: item.red
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335062
+    m_Key: item.black
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335063
+    m_Key: item.blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335064
+    m_Key: item.jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335065
+    m_Key: item.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335066
+    m_Key: item.start_over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335067
+    m_Key: item.green_herb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335068
+    m_Key: item.red_jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335069
+    m_Key: item.blue_jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335070
+    m_Key: item.black_jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335071
+    m_Key: item.white_jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335072
+    m_Key: item.yellow_jelly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335073
+    m_Key: item.your_monster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335074
+    m_Key: locale.en
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335075
+    m_Key: locale.zh-Hans
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335076
+    m_Key: locale.zh-Hant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335077
+    m_Key: locale.ja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 741335078
+    m_Key: locale.es
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5829965178596753432
+  references:
+    version: 2
+    RefIds:
+    - rid: 5829965178596753432
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1787307595128
