@@ -103,6 +103,45 @@ public static class InputProfile
         CanHold = canHold;
     }
 
+    /// <summary>Restores a PlayerSave calibration blob into this session.</summary>
+    public static void ApplySaved(PlayerSaveCalibration calibration)
+    {
+        if (calibration == null || !calibration.HasBinding)
+        {
+            return;
+        }
+
+        if (!System.Enum.TryParse(calibration.mode, out BindingCalibrator.InputMode mode) ||
+            mode == BindingCalibrator.InputMode.Uninitialized)
+        {
+            return;
+        }
+
+        SetPrimary(calibration.primaryPath, calibration.primaryButtonName, calibration.primaryDevice);
+        SetSecondary(calibration.secondaryPath, calibration.secondaryButtonName, calibration.secondaryDevice);
+        Complete(mode, calibration.holdTime, calibration.tapDuration, calibration.canHold);
+        IsEditorFallback = false;
+    }
+
+    public static void CaptureTo(PlayerSaveCalibration calibration)
+    {
+        if (calibration == null)
+        {
+            return;
+        }
+
+        calibration.mode = Mode.ToString();
+        calibration.holdTime = HoldTime;
+        calibration.tapDuration = TapDuration;
+        calibration.canHold = CanHold;
+        calibration.primaryPath = PrimaryPath ?? "";
+        calibration.secondaryPath = SecondaryPath ?? "";
+        calibration.primaryButtonName = PrimaryButtonName ?? "";
+        calibration.secondaryButtonName = SecondaryButtonName ?? "";
+        calibration.primaryDevice = PrimaryDevice ?? "";
+        calibration.secondaryDevice = SecondaryDevice ?? "";
+    }
+
     public static void Clear()
     {
         Mode = BindingCalibrator.InputMode.Uninitialized;

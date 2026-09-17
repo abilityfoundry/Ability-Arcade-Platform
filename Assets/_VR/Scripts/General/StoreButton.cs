@@ -73,8 +73,8 @@ public class StoreButton : UIButton
     public void UnlockItem() {
         if (GameManager.instance.CurrentUserXogold >= itemPrice)
         {
-            GameManager.instance.UpdateCurrency(-itemPrice);
-            GameManager.instance.UnlockItem(itemId);
+            GameManager.instance.UpdateCurrency(-itemPrice, XogoldChangeReason.StoreUnlock);
+            GameManager.instance.UnlockItem(itemId, itemPrice);
             UpdateLockStatus();
 
         }

@@ -68,6 +68,7 @@ public class CartGameManager : MiniGameSession<CartGameManager>
     // The runner positions the player itself, so it skips the shared origin offset.
     protected override float? SceneOffsetScale => null;
     protected override GameInputMode StartingInputMode => GameInputMode.MultiReact;
+    protected override string TrackedGameId => XogoGameId.EndlessRunner;
 
     protected override void Awake()
     {
@@ -207,6 +208,7 @@ public class CartGameManager : MiniGameSession<CartGameManager>
         }
         
         Debug.Log("Endless Runner game started by player input!");
+        GameplayAnalytics.RunStarted();
     }
 
     protected override void Update()
@@ -256,22 +258,22 @@ public class CartGameManager : MiniGameSession<CartGameManager>
         cart.StopGame();
         currentGameInputMode = GameInputMode.None;
         completionPanel.SetActive(true);
-        SessionLogger.LogSession(new Dictionary<string, object>
+        float[] eagleCopy = eagleHitAccuracies != null ? eagleHitAccuracies.ToArray() : new float[0];
+        GameplayAnalytics.RunCompleted(new RunnerRunCompletedPayload
         {
-            { "game", "CartEndlessRunner" },
-            { "timeSurvived", Timer },
-            { "distance", distance },
-            { "score", score },
-            { "healthRemaining", health },
-            { "waterRemaining", water },
-            { "coinsCollected", coinCount },
-            { "obstaclesHit", obstacleHits },
-            { "jumps", jumpCount },
-            { "laneSwitches", laneSwitchCount },
-            { "bulletsFired", bulletsFired },
-            { "ufoKills", ufoKills },
-            { "eagleHits", eagleHits },
-            { "eagleHitAccuracies", eagleHitAccuracies }
+            durationSec = Timer,
+            distance = distance,
+            score = score,
+            healthRemaining = health,
+            waterRemaining = water,
+            coinsCollected = coinCount,
+            obstaclesHit = obstacleHits,
+            jumps = jumpCount,
+            laneSwitches = laneSwitchCount,
+            bulletsFired = bulletsFired,
+            ufoKills = ufoKills,
+            eagleHits = eagleHits,
+            eagleHitAccuracies = eagleCopy
         });
         FocusCompletionButton(completionPanel, "Replay");
         

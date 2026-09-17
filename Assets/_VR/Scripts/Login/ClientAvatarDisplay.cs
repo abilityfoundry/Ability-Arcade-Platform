@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Networking;
@@ -214,3 +215,4 @@ public class ClientAvatarDisplay : MonoBehaviour
     }
 
 }
+#endif

@@ -57,7 +57,9 @@ public class ProfileButton : BaseButton
     }
 
     public void SelectProfile() {
+#if !UNITY_WEBGL || UNITY_EDITOR
         AccountManager.instance.SwitchAccount(index);
+#endif
         GameManager.isGuestMode = false;
         GameManager.currentClientName = txt.text;
         GameManager.currentClientSprite = img.sprite;

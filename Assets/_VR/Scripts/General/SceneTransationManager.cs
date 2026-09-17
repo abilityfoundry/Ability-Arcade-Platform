@@ -41,6 +41,7 @@ public class SceneTransationManager : MonoBehaviour
    
     public void LoadSceneByName(string sceneName)
     {
+        GameplayAnalytics.OnWillLeaveScene();
         string resolved = XogoShell.ResolveSceneName(sceneName);
         if (XogoShell.IsFlat)
         {
@@ -110,6 +111,7 @@ public class SceneTransationManager : MonoBehaviour
 
     public void LoadSceneByIndex(int sceneIndex)
     {
+        GameplayAnalytics.OnWillLeaveScene();
         targetSceneName = SceneUtility.GetScenePathByBuildIndex(sceneIndex); // Save target scene name
         StartCoroutine(LoadingSceneRoutine(targetSceneName));
     }
@@ -147,12 +149,14 @@ public class SceneTransationManager : MonoBehaviour
         fadeScreen.FadeOut();
         yield return new WaitForSeconds(fadeScreen.fadeDuration);
 
+#if !UNITY_WEBGL || UNITY_EDITOR
         if (TCPServer.Instance != null)
         {
             TCPServer.Instance.CurrentPlaying = scnenName;
             TCPServer.Instance.SendGameData();
             Debug.Log("CurrentPlaying" + TCPServer.Instance.CurrentPlaying);
         }
+#endif
 
 
         SceneManager.LoadScene(loadingSceneName);
@@ -170,9 +174,11 @@ public class SceneTransationManager : MonoBehaviour
     public void GoToSceneName(string sceneName)
     {
         GameManager.RecenterButtonBuffers.Clear();
+#if !UNITY_WEBGL || UNITY_EDITOR
         if (TCPServer.Instance != null) {
             TCPServer.Instance.CurrentPlaying = sceneName;
         }
+#endif
      
         StartCoroutine(GoToSceneRoutine(sceneName));
     }

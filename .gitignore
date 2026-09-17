@@ -56,6 +56,15 @@ firebase-debug.log
 
 # Visual Studio cache directory
 .vs/
+.vsconfig
+.idea/
+.claude/
+
+# Unity regenerates this from the editor; it is not project source
+/UIElementsSchema/
+
+# Plastic SCM leftover (this repo uses git)
+ignore.conf
 
 # Gradle cache directory
 .gradle/
@@ -98,6 +107,17 @@ crashlytics-build.properties
 # Packed Addressables
 /[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
 
+# Cloudflare Worker local artifacts
+/cloudflare/worker/node_modules/
+/cloudflare/worker/.wrangler/
+/cloudflare/worker/.dev.vars
+
+
+# Dropped-in Unity WebGL output (see web/game/README.md)
+/web/game/Build/
+/web/game/TemplateData/
+/web/game/StreamingAssets/
+
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
@@ -122,3 +142,9 @@ mono_crash.*.json
 
 # Plastic SCM workspace metadata (machine-specific; project uses git)
 .plastic/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

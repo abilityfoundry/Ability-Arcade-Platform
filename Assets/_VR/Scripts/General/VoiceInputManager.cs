@@ -39,6 +39,10 @@ public class VoiceInputManager : MonoBehaviour
 
     private void StartMicrophone()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        Debug.LogWarning("Microphone is not available on WebGL.");
+        return;
+#else
         if (Microphone.devices.Length > 0)
         {
             microphoneClip = Microphone.Start(null, true, clipLengthSeconds, AudioSettings.outputSampleRate);
@@ -47,6 +51,7 @@ public class VoiceInputManager : MonoBehaviour
         {
             Debug.LogError("No microphone detected!");
         }
+#endif
     }
 
 
@@ -56,6 +61,9 @@ public class VoiceInputManager : MonoBehaviour
             return 0f;
 
         float[] data = new float[sampleWindow];
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return 0f;
+#else
         int startPosition = Microphone.GetPosition(null) - sampleWindow + 1;
         if (startPosition < 0)
             return 0f;
@@ -67,5 +75,6 @@ public class VoiceInputManager : MonoBehaviour
             sum += Mathf.Abs(data[i]);
         }
         return sum / sampleWindow;
+#endif
     }
 }

@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using Firebase;
 using Firebase.Auth;
 using Firebase.Extensions;
@@ -35,3 +36,4 @@ public class FirebaseInitializer : MonoBehaviour
         });
     }
 }
+#endif

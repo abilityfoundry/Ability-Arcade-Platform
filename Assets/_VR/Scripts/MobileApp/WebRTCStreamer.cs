@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using UnityEngine;
 using Unity.WebRTC;
 using System.Collections;
@@ -424,3 +425,4 @@ public class WebRTCStreamer : MonoBehaviour
     }
 
 }
+#endif

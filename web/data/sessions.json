@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-09-16T08:00:00.000Z",
+  "source": "sample",
+  "totals": {
+    "players": 6,
+    "sessions": 8,
+    "minutes": 97
+  },
+  "sessions": [
+    {
+      "id": "s-1008",
+      "startedAt": "2026-09-15T19:12:00.000Z",
+      "platform": "web",
+      "game": "Monster Mash",
+      "minutes": 14,
+      "inputMode": "SingleButtonHolding",
+      "status": "completed"
+    },
+    {
+      "id": "s-1007",
+      "startedAt": "2026-09-15T18:40:00.000Z",
+      "platform": "web",
+      "game": "Music Café",
+      "minutes": 9,
+      "inputMode": "SingleButtonLite",
+      "status": "completed"
+    },
+    {
+      "id": "s-1006",
+      "startedAt": "2026-09-15T16:05:00.000Z",
+      "platform": "vr",
+      "game": "Cloudy Garden",
+      "minutes": 18,
+      "inputMode": "DualButtonHolding",
+      "status": "completed"
+    },
+    {
+      "id": "s-1005",
+      "startedAt": "2026-09-14T21:22:00.000Z",
+      "platform": "vr",
+      "game": "Endless Runner",
+      "minutes": 11,
+      "inputMode": "SingleButtonHolding",
+      "status": "completed"
+    },
+    {
+      "id": "s-1004",
+      "startedAt": "2026-09-14T17:48:00.000Z",
+      "platform": "web",
+      "game": "Monster Mash",
+      "minutes": 7,
+      "inputMode": "DualButtonLite",
+      "status": "completed"
+    },
+    {
+      "id": "s-1003",
+      "startedAt": "2026-09-13T15:10:00.000Z",
+      "platform": "vr",
+      "game": "World Tour",
+      "minutes": 16,
+      "inputMode": "SingleButtonHolding",
+      "status": "completed"
+    },
+    {
+      "id": "s-1002",
+      "startedAt": "2026-09-13T14:02:00.000Z",
+      "platform": "vr",
+      "game": "Music Café",
+      "minutes": 12,
+      "inputMode": "SingleButtonLite",
+      "status": "completed"
+    },
+    {
+      "id": "s-1001",
+      "startedAt": "2026-09-12T20:30:00.000Z",
+      "platform": "web",
+      "game": "Music Café",
+      "minutes": 10,
+      "inputMode": "SingleButtonHolding",
+      "status": "completed"
+    }
+  ]
+}

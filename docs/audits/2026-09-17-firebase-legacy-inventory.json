@@ -1,0 +1,70 @@
+{
+  "auditDate": "2026-09-17",
+  "project": "xogo-test",
+  "mode": "read-only",
+  "modifications": "none",
+  "legacyPaths": {
+    "storageObject": "gs://xogo-test.firebasestorage.app/game_data/{uid}.json",
+    "firestoreDocument": "client_accounts/{uid}",
+    "firestoreSaveField": "game_data (Storage download URL)"
+  },
+  "newPaths": {
+    "r2Object": "players/{uid}/save.json",
+    "d1Tables": ["players", "sessions", "gameplay_events"]
+  },
+  "firebaseAuth": {
+    "listed": false,
+    "blocker": "No Firebase Admin / gcloud / firebase-tools login on this machine. Client google-services API key cannot list users. Direct Identity Toolkit / Storage / Firestore REST calls timed out from this environment.",
+    "totalUsers": null,
+    "note": "Console reportedly shows 130+ users; this audit could not enumerate uid/email/createdAt/lastSignInAt."
+  },
+  "legacyStorage": {
+    "listed": false,
+    "usersWithGameDataJson": null
+  },
+  "legacyFirestore": {
+    "listed": false,
+    "usersWithGameDataField": null
+  },
+  "r2PlayerSaves": {
+    "listed": true,
+    "bucket": "xogo-player-saves",
+    "prefix": "players/",
+    "objectCount": 1,
+    "objects": [
+      {
+        "key": "players/XK8KzICvyrYLqyK8oeKJ9P2Vmql1/save.json",
+        "playerId": "XK8KzICvyrYLqyK8oeKJ9P2Vmql1",
+        "schemaVersion": 1,
+        "updatedAt": "2026-09-17T04:59:06.9893720Z",
+        "bytes": 812
+      }
+    ]
+  },
+  "d1Analytics": {
+    "listed": true,
+    "database": "xogo-analytics",
+    "players": [
+      {
+        "playerId": "XK8KzICvyrYLqyK8oeKJ9P2Vmql1",
+        "createdAt": "2026-09-17T04:55:29.405Z",
+        "lastSeenAt": "2026-09-17T04:59:09.792Z",
+        "lastPlatform": "vr",
+        "lastGame": "music_cafe",
+        "sessionCount": 2,
+        "eventCount": 22
+      }
+    ]
+  },
+  "summary": {
+    "totalFirebaseUsers": null,
+    "usersWithLegacyStorageSaves": null,
+    "usersWithLegacyFirestoreSaveReferences": null,
+    "usersWithEitherLegacySave": null,
+    "usersWithNewR2PlayerSave": 1,
+    "usersWithBothLegacyAndR2": null,
+    "usersWithNeither": null
+  },
+  "compatibility": "Not evaluated. Presence of a Storage JSON or Firestore URL does not mean the payload matches Phase 1 PlayerSave.",
+  "migrationDecision": "Incomplete. New stack has 1 VR player with R2 PlayerSave + D1 analytics. Whether the reported 130+ Firebase users have legacy cloud saves is unknown until Auth/Storage/Firestore can be listed with Admin credentials."
+}

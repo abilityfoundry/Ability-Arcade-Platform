@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using UnityEngine;
 using Firebase;
 using Firebase.Auth;
@@ -142,3 +143,4 @@ public class FirestoreService : MonoBehaviour
         }
     }
 }
+#endif

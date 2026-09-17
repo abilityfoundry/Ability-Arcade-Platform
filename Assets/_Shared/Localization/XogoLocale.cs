@@ -86,6 +86,17 @@ public static class XogoLocale
         return DefaultCode;
     }
 
+    /// <summary>Applies a locale stored on PlayerSave. Empty values are ignored.</summary>
+    public static void ApplySavedCode(string code)
+    {
+        if (string.IsNullOrEmpty(code))
+        {
+            return;
+        }
+
+        ApplyCode(code);
+    }
+
     private static void ApplyCode(string code)
     {
         if (string.IsNullOrEmpty(code))

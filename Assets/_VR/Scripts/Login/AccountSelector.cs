@@ -38,10 +38,12 @@ public class AccountSelector : MonoBehaviour
 
     private void Start()
     {
+#if !UNITY_WEBGL || UNITY_EDITOR
         if (ClientAvatarDisplay.instance != null)
         {
             ClientAvatarDisplay.instance.accountSelector = this;
         }
+#endif
         if (buttonList.Count == 0)
         {
             SetupUI();
@@ -58,6 +60,9 @@ public class AccountSelector : MonoBehaviour
     }
     public void SetupUI()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return;
+#else
         if (AccountManager.instance == null)
         {
             return;
@@ -119,6 +124,7 @@ public class AccountSelector : MonoBehaviour
             container.RegisterNewChildGraphics();
         }
         RebuildLayout();
+#endif
     }
 
     private void RebuildLayout()

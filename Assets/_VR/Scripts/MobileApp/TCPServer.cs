@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -551,3 +552,4 @@ public class TCPServer : MonoBehaviour
         }
     }
 }
+#endif

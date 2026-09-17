@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using UnityEngine;
 using Firebase.Auth;
 using Firebase.Firestore;
@@ -68,7 +69,10 @@ public class DataSyncHandler : MonoBehaviour
             Debug.Log("Update ClientID");
 
             SelectAACData();
-            SelectGameData();
+            if (GameManager.instance != null)
+            {
+                GameManager.instance.LoadAuthenticatedPlayerSave();
+            }
         }
     }
 
@@ -600,3 +604,4 @@ public class DataSyncHandler : MonoBehaviour
     
    
 }
+#endif

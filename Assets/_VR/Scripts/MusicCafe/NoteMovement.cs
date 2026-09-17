@@ -24,14 +24,16 @@ public class NoteMovement : MonoBehaviour
     public float greatRatio = 0.6f;   
     public float goodRatio = 1f;  
 
-    private float activationLength;  
+    private float activationLength;
     private float perfectY;
+    private float _spawnTime;
     public void SetContentPanel(Transform panel)
     {
         contentPanel = panel;
     }
     private void Awake()
     {
+        _spawnTime = Time.time;
         splashSprite = this.GetComponent<Note>().Splash;
         noteColor = this.GetComponent<Note>().NoteColor;
         noteImage = GetComponentInChildren<Image>();
@@ -126,7 +128,7 @@ public class NoteMovement : MonoBehaviour
     public void MissTone()
     {
 
-        EvaluateGrade();
+        EvaluateGrade(wasPressed: false);
         if (GameManager.currentItem == this.gameObject)
         {
             GameManager.currentItem = null;
@@ -136,13 +138,14 @@ public class NoteMovement : MonoBehaviour
         MissEffect();
         MusicManager.Instance.MissTune = true;
         MusicManager.Instance.LastTuneFinished = true;
+        MusicManager.Instance.AddNoteMissedWithoutTap();
     }
 
-   public int EvaluateGrade()
+   public int EvaluateGrade(bool wasPressed = true)
     {
         float positionY = rectTransform.anchoredPosition.y;
         int feedback;
-       
+
         float relativePosition = Mathf.Abs(positionY - perfectY) / (activationLength / 2f);
 
         if (relativePosition <= perfectRatio)
@@ -167,6 +170,19 @@ public class NoteMovement : MonoBehaviour
             Debug.Log(relativePosition+"/"+goodRatio);
             HandleMissHit();
         }
+
+        Note note = GetComponent<Note>();
+        MusicManager.Instance.RecordNoteHit(new CafeNoteHitPayload
+        {
+            noteIndex = noteIndex,
+            noteType = note != null ? note.noteType.ToString() : "",
+            grade = feedback,
+            timingError = relativePosition,
+            reactionTimeSec = Time.time - _spawnTime,
+            wasPressed = wasPressed,
+            requiredTimeSec = requiredTime
+        });
+
         return feedback;
     }
 

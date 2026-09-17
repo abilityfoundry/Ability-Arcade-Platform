@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using UnityEngine;
 using Firebase;
 using Firebase.Auth;
@@ -197,8 +198,9 @@ public class FirebaseAuthHandler : MonoBehaviour
 
         loginManager.FinishLogin();
         TCPServer.Instance.needKeyboard = false;
-        DataSyncHandler.instance.SelectAACData();
-        DataSyncHandler.instance.SelectGameData();
+            DataSyncHandler.instance.SelectAACData();
+            GameManager.instance.LoadAuthenticatedPlayerSave();
 
     }
 }
+#endif

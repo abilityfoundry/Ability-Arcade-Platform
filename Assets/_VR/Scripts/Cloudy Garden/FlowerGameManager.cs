@@ -18,6 +18,7 @@ public class FlowerGameManager : MiniGameSession<FlowerGameManager>
 
     protected override float? SceneOffsetScale => GameManager.CloudyGardenOS;
     protected override GameInputMode StartingInputMode => GameInputMode.Regular;
+    protected override string TrackedGameId => XogoGameId.CloudyGarden;
 
     protected override void Awake()
     {
@@ -88,16 +89,32 @@ public class FlowerGameManager : MiniGameSession<FlowerGameManager>
         // Recorded regardless of where the player is looking. This used to sit inside
         // the recenter-override branch below, so finishing a level while facing the
         // game logged nothing at all.
-        var levelData = gameData.CloudyGardenData.GetLevelData(currentLevelIndex);
-        levelData.SessionRecords.Add(new CloudyGardenSessionRecord(Timer, Attempts, WastedAttempts));
-        SessionLogger.LogSession(new Dictionary<string, object>
+        int flowersInLevel = currentLevelFlowers != null ? currentLevelFlowers.Length : 0;
+        int watered = 0;
+        if (currentLevelFlowers != null)
         {
-            { "game", "CloudyGarden" },
-            { "level", currentLevelIndex },
-            { "reactionTime", Timer },
-            { "attempts", Attempts },
-            { "wasteAttempts", WastedAttempts },
-            { "accuracy", SessionLogger.Accuracy(Attempts - WastedAttempts, Attempts) }
+            for (int i = 0; i < currentLevelFlowers.Length; i++)
+            {
+                if (currentLevelFlowers[i] == null)
+                {
+                    continue;
+                }
+
+                Flower flowerScript = currentLevelFlowers[i].GetComponentInChildren<Flower>();
+                if (flowerScript != null && flowerScript.isWatered)
+                {
+                    watered++;
+                }
+            }
+        }
+
+        GameplayAnalytics.LevelCompleted(XogoGameId.CloudyGarden, currentLevelIndex, new GardenLevelCompletedPayload
+        {
+            durationSec = Timer,
+            rainAttempts = Attempts,
+            rainMisses = WastedAttempts,
+            flowersInLevel = flowersInLevel,
+            flowersWatered = watered
         });
 
         FocusCompletionButton(FinishPanel, "NextLevel");
@@ -158,7 +175,10 @@ public class FlowerGameManager : MiniGameSession<FlowerGameManager>
             StartTimer();
             RenderSettings.skybox = levels[levelIndex].skyboxMaterial;
             ResetAllAnimatables();
-            DynamicGI.UpdateEnvironment(); 
+            DynamicGI.UpdateEnvironment();
+            Attempts = 0;
+            WastedAttempts = 0;
+            RecordLevelStarted();
         }
     }
     private void ResetFlowers(GameObject flowersLevelGameObject)
@@ -219,5 +239,13 @@ public class FlowerGameManager : MiniGameSession<FlowerGameManager>
 
         WastedAttempts++;
     }
-    
+
+    private void RecordLevelStarted()
+    {
+        int flowersInLevel = currentLevelFlowers != null ? currentLevelFlowers.Length : 0;
+        GameplayAnalytics.LevelStarted(XogoGameId.CloudyGarden, currentLevelIndex, new GardenLevelStartedPayload
+        {
+            flowersInLevel = flowersInLevel
+        });
+    }
 }

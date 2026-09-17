@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -181,7 +182,7 @@ public class AccountManager : MonoBehaviour
         if (auth.CurrentUser != null && auth.CurrentUser.UserId == account.userId)
         {
             DataSyncHandler.instance.SelectAACData();
-            DataSyncHandler.instance.SelectGameData();
+            GameManager.instance.LoadAuthenticatedPlayerSave();
             currentAccount = account;
             Debug.Log("Already signed in as this user: " + account.userId);
             return;
@@ -226,7 +227,7 @@ public class AccountManager : MonoBehaviour
         if (auth.CurrentUser != null && auth.CurrentUser.UserId == account.userId)
         {
             DataSyncHandler.instance.SelectAACData();
-            DataSyncHandler.instance.SelectGameData();
+            GameManager.instance.LoadAuthenticatedPlayerSave();
             currentAccount = account;
             Debug.Log("Already signed in as this user: " + account.userId);
             return;
@@ -313,18 +314,4 @@ public class AccountManager : MonoBehaviour
 
 }
 
-
-
-// Wrapper class for serializing a list of UserAccount
-[System.Serializable]
-public class UserAccountListWrapper
-{
-    public List<UserAccount> accounts;
-}
-
-[System.Serializable]
-public class UserAccount
-{
-    public string userId;
-    public string email;
-}
+#endif

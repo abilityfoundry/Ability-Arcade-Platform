@@ -33,6 +33,9 @@ public class MainMenuUI : MonoBehaviour
     [Header("Scenes")]
     [SerializeField] private string calibrationSceneName = "Calibration";
 
+    [Header("Audio")]
+    public AudioClip backgroundMusic;
+
     private int panelIndex;
     private int entryIndex;
     private MenuPanel openPanel;
@@ -44,6 +47,7 @@ public class MainMenuUI : MonoBehaviour
     private void Awake()
     {
         LocalizationViewGate.Hide(this);
+        GameManager.instance?.SwitchBackgroundMusic(backgroundMusic, 2f);
     }
 
     private void OnEnable()

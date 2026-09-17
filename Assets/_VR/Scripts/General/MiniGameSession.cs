@@ -42,6 +42,9 @@ public abstract class MiniGameSession<T> : MonoBehaviour where T : MiniGameSessi
     /// <summary>Input mode the scene should start in.</summary>
     protected abstract GameInputMode StartingInputMode { get; }
 
+    /// <summary>Canonical game id for session tracking, or null if this scene is not tracked.</summary>
+    protected abstract string TrackedGameId { get; }
+
     protected virtual void Awake()
     {
         if (Instance != null && Instance != this)
@@ -58,6 +61,7 @@ public abstract class MiniGameSession<T> : MonoBehaviour where T : MiniGameSessi
         }
         if (gm != null)
         {
+            gm.ApplyCurrentSaveToRuntime();
             if (gm.gameData == null)
             {
                 gm.gameData = new GameData();
@@ -69,6 +73,11 @@ public abstract class MiniGameSession<T> : MonoBehaviour where T : MiniGameSessi
             gameData = new GameData();
         }
         currentGameInputMode = StartingInputMode;
+
+        if (!string.IsNullOrEmpty(TrackedGameId))
+        {
+            GameplayAnalytics.EnsureSession(TrackedGameId, GameplayAnalytics.CurrentLevelFor(TrackedGameId));
+        }
     }
 
     protected virtual void Start()
@@ -101,12 +110,14 @@ public abstract class MiniGameSession<T> : MonoBehaviour where T : MiniGameSessi
     {
         Timer = 0f;
         isTimerRunning = true;
+        GameplayAnalytics.SetGameplayInProgress(true);
     }
 
     /// <summary>Stops the level timer, keeping the elapsed value for logging.</summary>
     protected void StopTimer()
     {
         isTimerRunning = false;
+        GameplayAnalytics.SetGameplayInProgress(false);
     }
 
     /// <summary>Stops the level timer and resets the elapsed value to zero.</summary>
@@ -114,6 +125,7 @@ public abstract class MiniGameSession<T> : MonoBehaviour where T : MiniGameSessi
     {
         isTimerRunning = false;
         Timer = 0f;
+        GameplayAnalytics.SetGameplayInProgress(false);
     }
 
     /// <summary>

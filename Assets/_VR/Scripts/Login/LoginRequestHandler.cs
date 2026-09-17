@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 
 using UnityEngine;
 using UnityEngine.UI;
@@ -253,3 +254,4 @@ public class LoginRequestResponse
     public string message;
     public string loginToken;
 }
+#endif

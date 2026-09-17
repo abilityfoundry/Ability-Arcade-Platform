@@ -49,9 +49,10 @@ public class AACSideOptionButton : BaseButton
 
     public void Send()
     {
-
+#if !UNITY_WEBGL || UNITY_EDITOR
         TCPServer.Instance.SendTodoListTask(aacTextManager.AACText.text);
         FirestoreService.Instance.AddTaskForClient(FirestoreService.Instance.GetClientId(),aacTextManager.category, aacTextManager.detail, aacTextManager.notes);
+#endif
         aacTextManager.ResetDetail();
         aacTextManager.OnBackButtonPressed();
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();

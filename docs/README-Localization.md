@@ -3,6 +3,10 @@
 Player-facing copy is a catalog in C#, not the Unity Localization package.
 Quest builds must not depend on Addressables string tables.
 
+The catalog lives in `Assets/_Shared/Localization/` (`XogoCopyKeys`,
+`XogoCopyCatalog`). Both shells read it. Add keys there, not in a platform
+folder.
+
 English is the source. Simplified Chinese, Traditional Chinese, Japanese, and
 Spanish ship with it. First launch follows the headset language; after that
 the choice is stored in PlayerPrefs (`Xogo.Locale`).

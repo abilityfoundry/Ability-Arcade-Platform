@@ -1,0 +1,12 @@
+/game/*
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Opener-Policy: same-origin
+
+/*.wasm
+  Content-Type: application/wasm
+
+/*.data
+  Content-Type: application/octet-stream
+
+/*.js
+  Content-Type: text/javascript; charset=utf-8

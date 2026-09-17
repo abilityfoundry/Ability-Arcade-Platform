@@ -33,10 +33,13 @@ public class MusicManager : MiniGameSession<MusicManager>
     public int levelIndex = 0;
     public GameObject ReadyPanel;
     private int Attempts = 0;
+    private int notesMissedWithoutTap = 0;
     private List<int> FeedbackList;
+    private bool _recordedLevelStart;
 
     protected override float? SceneOffsetScale => GameManager.MusicCafeOS;
     protected override GameInputMode StartingInputMode => GameInputMode.OneTap;
+    protected override string TrackedGameId => XogoGameId.MusicCafe;
 
     protected override void Awake()
     {
@@ -93,6 +96,10 @@ public class MusicManager : MiniGameSession<MusicManager>
 
         // Applies GameManager.currentOS = MusicCafeOS and the player-origin offset.
         base.Start();
+        if (!_recordedLevelStart)
+        {
+            RecordLevelStarted();
+        }
     }
 
     public void ActiveTimer() {
@@ -105,6 +112,10 @@ public class MusicManager : MiniGameSession<MusicManager>
     public void AddFeedback(int feedback) {
         FeedbackList.Add(feedback);
 
+    }
+    public void AddNoteMissedWithoutTap()
+    {
+        notesMissedWithoutTap++;
     }
     void GenerateNoteDisplay()
     {   
@@ -198,29 +209,27 @@ public class MusicManager : MiniGameSession<MusicManager>
 
        
         StopPlayingAndPlayRewardSequence();
-        var levelData = GameManager.instance.gameData.MusicCafeData.GetLevelData(levelIndex);
-        levelData.SessionRecords.Add(new MusicCafeSessionRecord(Timer, Attempts, FeedbackList));
-        int correctCount = 0;
-        foreach (var f in FeedbackList)
+        int[] grades = FeedbackList != null ? FeedbackList.ToArray() : new int[0];
+        int noteCount = CurrentLevelSequence != null ? CurrentLevelSequence.Length : 0;
+        GameplayAnalytics.LevelCompleted(XogoGameId.MusicCafe, levelIndex, new CafeLevelCompletedPayload
         {
-            if (f > 0)
-            {
-                correctCount++;
-            }
-        }
-
-        SessionLogger.LogSession(new Dictionary<string, object>
-        {
-            { "game", "MusicCafe" },
-            { "level", levelIndex },
-            { "reactionTime", Timer },
-            { "attempts", Attempts },
-            { "feedback", FeedbackList },
-            { "accuracy", SessionLogger.Accuracy(correctCount, Attempts) }
+            variant = gameData != null && gameData.MusicCafeData != null
+                ? gameData.MusicCafeData.MusicLevelVariant
+                : 0,
+            easyMode = requiredTimeScale > 1f,
+            durationSec = Timer,
+            attempts = Attempts,
+            hitGrades = grades,
+            noteCount = noteCount,
+            notesMissedWithoutTap = notesMissedWithoutTap,
+            easyModeScale = requiredTimeScale,
+            noteSequence = CurrentLevelSequence != null ? (int[])CurrentLevelSequence.Clone() : new int[0],
+            intervalSequence = CurrentIntervalSequence != null ? (float[])CurrentIntervalSequence.Clone() : new float[0]
         });
         ResetTimer();
         Attempts = 0;
-        FeedbackList.Clear();
+        notesMissedWithoutTap = 0;
+        FeedbackList = new List<int>();
     }
     public void StopPlayingAndPlayRewardSequence()
     {
@@ -320,6 +329,9 @@ public class MusicManager : MiniGameSession<MusicManager>
         levelSelectionPanel.GetComponent<UIContainer>().alpha = 0;
         levelSelectionPanel.SetActive(false);
         MusicButton.GetComponent<MusicButton>().FeedbackText.text = "";
+        Attempts = 0;
+        notesMissedWithoutTap = 0;
+        FeedbackList = new List<int>();
     }
     public void RestartLevel()
     {
@@ -328,6 +340,7 @@ public class MusicManager : MiniGameSession<MusicManager>
         GenerateNoteDisplay();   
         StopAllCoroutines();   
         StartCoroutine(LoopSequence());
+        RecordLevelStarted();
     }
     public void LoadNextLevel()
     {
@@ -380,6 +393,7 @@ public class MusicManager : MiniGameSession<MusicManager>
 
        
         StartCoroutine(LoopSequence());
+        RecordLevelStarted();
     }
     public void LoadLevelTwo(int index)
     {
@@ -433,6 +447,7 @@ public class MusicManager : MiniGameSession<MusicManager>
 
       
         StartCoroutine(LoopSequence());
+        RecordLevelStarted();
     }
     public void LoadLevelThree(int index)
     {
@@ -471,6 +486,7 @@ public class MusicManager : MiniGameSession<MusicManager>
         GenerateNoteDisplay();
         StopAllCoroutines();
         StartCoroutine(LoopSequence());
+        RecordLevelStarted();
     }
     public void QuitMusicGame() {
         SceneTransationManager.Instance.LoadSceneByName("Main Menu");
@@ -496,6 +512,24 @@ public class MusicManager : MiniGameSession<MusicManager>
         StartCoroutine(SceneTransationManager.Instance.TransitionWithFade(() => RestartLevel()));
     }
 
-    
+    /// <summary>Raw record of one note's resolution, fired from NoteMovement on every hit or timeout.</summary>
+    public void RecordNoteHit(CafeNoteHitPayload payload)
+    {
+        GameplayAnalytics.CafeNoteHit(levelIndex, payload);
+    }
 
+    private void RecordLevelStarted()
+    {
+        _recordedLevelStart = true;
+        int noteCount = CurrentLevelSequence != null ? CurrentLevelSequence.Length : 0;
+        int variant = gameData != null && gameData.MusicCafeData != null
+            ? gameData.MusicCafeData.MusicLevelVariant
+            : 0;
+        GameplayAnalytics.LevelStarted(XogoGameId.MusicCafe, levelIndex, new CafeLevelStartedPayload
+        {
+            variant = variant,
+            easyMode = requiredTimeScale > 1f,
+            noteCount = noteCount
+        });
+    }
 } 

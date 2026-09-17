@@ -31,6 +31,8 @@
       </div>
     </div>
     <script>
+      window.__xogoCloud = window.__xogoCloud || { ready: false };
+      // Worker cookies are sent only by XogoWorkerFetch.jslib (fetch credentials: include).
 
       var container = document.querySelector("#unity-container");
       var canvas = document.querySelector("#unity-canvas");
@@ -67,15 +69,19 @@
       }
 
       var buildUrl = "Build";
+      // Cloudflare Pages/Workers Assets cap individual files at 25MiB; the Unity
+      // data/wasm/framework binaries exceed that, so they're hosted on R2 instead
+      // (public via its r2.dev URL) while the small loader stays same-origin.
+      var remoteAssetsUrl = "https://pub-12f764ff662742b998cfc04e3b11fb97.r2.dev/Build";
       var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
       var config = {
-        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
-        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+        dataUrl: remoteAssetsUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: remoteAssetsUrl + "/{{{ FRAMEWORK_FILENAME }}}",
 #if USE_THREADS
         workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
 #endif
 #if USE_WASM
-        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+        codeUrl: remoteAssetsUrl + "/{{{ CODE_FILENAME }}}",
 #endif
 #if MEMORY_FILENAME
         memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
@@ -146,6 +152,7 @@
         createUnityInstance(canvas, config, (progress) => {
           progressBarFull.style.width = 100 * progress + "%";
               }).then((unityInstance) => {
+                window.unityInstance = unityInstance;
                 loadingBar.style.display = "none";
 #if SHOW_DIAGNOSTICS
                 diagnostics_icon.onclick = () => {

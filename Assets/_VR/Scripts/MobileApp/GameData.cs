@@ -57,6 +57,7 @@ public class MonsterMashGameData
         return levelData;
     }
 }
+[System.Serializable]
 public class MusicCafeGameData
 {
     public int CurrentLevel = 0;
@@ -78,7 +79,9 @@ public class MusicCafeGameData
         return levelData;
     }
 }
-public class MusicCafeSessionRecord {
+[System.Serializable]
+public class MusicCafeSessionRecord
+{
     public string Timestamp;
     public float CompletionTime;
     public float Accuracy;
@@ -93,7 +96,9 @@ public class MusicCafeSessionRecord {
     }
 
 }
-public class MusicCafeLevelDataEntry {
+[System.Serializable]
+public class MusicCafeLevelDataEntry
+{
     public int LevelID;
     public List<MusicCafeSessionRecord> SessionRecords = new List<MusicCafeSessionRecord>();
 
@@ -105,6 +110,7 @@ public class MusicCafeLevelDataEntry {
 }
 
 
+[System.Serializable]
 public class CloudyGardenGamedata
 {
     public int CurrentLevel = 0;
@@ -122,6 +128,7 @@ public class CloudyGardenGamedata
         return levelData;
     }
 }
+[System.Serializable]
 public class CloudyGardenSessionRecord
 {
     public string Timestamp;
@@ -139,6 +146,7 @@ public class CloudyGardenSessionRecord
 
     }
 }
+[System.Serializable]
 public class CloudyGardenLevelDataEntry
 {
     public int LevelID;
@@ -171,15 +179,15 @@ public class GameData
     public MonsterMashGameData MonsterMashData = new MonsterMashGameData();
     public MusicCafeGameData MusicCafeData = new MusicCafeGameData();
     public CloudyGardenGamedata CloudyGardenData = new CloudyGardenGamedata();
-    private int _xogold = 0;
+    public int xogold;
     public int Xogold
     {
-        get { return _xogold; }
+        get { return xogold; }
         set
         {
-            if (value >= 0) 
+            if (value >= 0)
             {
-                _xogold = value;
+                xogold = value;
             }
         }
     }

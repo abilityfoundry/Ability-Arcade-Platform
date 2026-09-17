@@ -19,6 +19,7 @@ public class Jelly : GameItems
     }
     public override void GoNext()
     {
+        PotGameManager.NavPressCount++;
         if (!NextItem.GetComponent<GameItems>().isSelectable)
         {
             NextItem.GetComponent<GameItems>().GoNext();
@@ -54,6 +55,7 @@ public class Jelly : GameItems
 
     public override void GoLast()
     {
+        PotGameManager.NavPressCount++;
 
         if (!LastItem.GetComponent<GameItems>().isSelectable)
         {

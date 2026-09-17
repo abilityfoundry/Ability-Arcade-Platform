@@ -9,6 +9,14 @@ using System.Text;
 using DG.Tweening.Core.Easing;
 using static InputProfile;
 
+/// <summary>
+/// Must Awake before scene gameplay managers (PotGameManager, MusicManager, …)
+/// that call <see cref="instance"/> from their own Awake. Flat Mash hosts
+/// GameManager in the same scene as PotGameManager; without an explicit order,
+/// SceneRoots put PotGameManager first and <c>instance</c> is still null.
+/// After InputRuntime (-400) and GameplayBootstrap (-200); before managers (0).
+/// </summary>
+[DefaultExecutionOrder(-100)]
 public class GameManager : MonoBehaviour
 {
     public GameData gameData;
@@ -43,7 +51,8 @@ public class GameManager : MonoBehaviour
     public static bool isLookingAway; 
     [SerializeField] public static GameObject currentButton;
 
-    private AudioSource audioSource; 
+    private AudioSource audioSource;
+    private bool _hasStarted;
     [Header("BGM Normalization")]
     public bool normalizeBgmVolume = false; // If enabled, fade-in targets normalized volume
     [Range(0f,1f)] public float normalizedBgmTarget = 0.6f; // Target volume when normalization is on
@@ -168,6 +177,8 @@ public class GameManager : MonoBehaviour
                 DontDestroyOnLoad(TTCControler);
             }
             DontDestroyOnLoad(this.gameObject);
+            EnsurePersistenceConfigured();
+            ApplyCurrentSaveToRuntime();
         }
         else
         {
@@ -178,6 +189,11 @@ public class GameManager : MonoBehaviour
         {
             currentButton = EventSystem.current.firstSelectedGameObject;
         }
+    }
+
+    private void Start()
+    {
+        _hasStarted = true;
     }
 
     private void OnDestroy()
@@ -191,6 +207,173 @@ public class GameManager : MonoBehaviour
         // back into a destroyed GameManager.
         SceneManager.sceneLoaded -= OnSceneLoaded;
         instance = null;
+    }
+
+    private void OnApplicationQuit()
+    {
+        GameplayAnalytics.OnWillLeaveScene();
+    }
+
+    private bool _persistenceConfigured;
+
+    public void EnsurePersistenceConfigured()
+    {
+        if (_persistenceConfigured && GameplayAnalytics.Sessions != null)
+        {
+            return;
+        }
+
+        PersistenceBootstrap.EnsureForCurrentPlatform(gameObject);
+        _persistenceConfigured = true;
+    }
+
+    /// <summary>
+    /// Copies the shared PlayerSave into <see cref="gameData"/>. Never invents
+    /// default progress when a current save already exists.
+    /// </summary>
+    public void ApplyCurrentSaveToRuntime()
+    {
+        PlayerSave save = GameplayAnalytics.CurrentSave;
+        if (save == null)
+        {
+            if (!GameplayAnalytics.IsAuthenticated)
+            {
+                return;
+            }
+
+            if (CloudSyncHost.Instance != null && CloudSyncHost.Instance.IsWebsiteSessionPending)
+            {
+                return;
+            }
+
+            save = PersistenceBootstrap.LoadOrCreateCurrentSave();
+        }
+
+        if (save != null)
+        {
+            ApplyPlayerSave(save);
+        }
+    }
+
+    public void LoadAuthenticatedPlayerSave()
+    {
+        if (!GameplayAnalytics.IsAuthenticated)
+        {
+            Debug.Log("Guest / unauthenticated: PlayerSave will not be loaded.");
+            return;
+        }
+
+        PlayerSave save = PersistenceBootstrap.LoadOrCreateCurrentSave();
+        if (save == null)
+        {
+            return;
+        }
+
+        currentClientId = save.playerId;
+        ApplyPlayerSave(save);
+        SyncRuntimeIntoPlayerSave();
+        GameplayAnalytics.Saves?.Save(save);
+        Debug.Log($"PlayerSave loaded for {save.playerId}");
+        CloudSyncHost.Instance?.RequestFlush();
+    }
+
+    public void ApplyPlayerSave(PlayerSave save)
+    {
+        if (save == null)
+        {
+            return;
+        }
+
+        if (gameData == null)
+        {
+            gameData = new GameData();
+        }
+
+        GameDataPlayerSaveAdapter.ApplyToGameData(save, gameData);
+        GameplayAnalytics.SetCurrentSave(save);
+
+        if (save.settings != null)
+        {
+            XogoLocale.ApplySavedCode(save.settings.locale);
+            isTTSOn = save.settings.ttsOn;
+            isARMode = save.settings.arMode;
+            IsDesaturated = save.settings.desaturated;
+            isColorEnhencedMode = save.settings.contrastEnhanced;
+        }
+
+        if (save.inputCalibration != null)
+        {
+            InputProfile.ApplySaved(save.inputCalibration);
+        }
+
+        OnCurrencyChanged?.Invoke(gameData.Xogold);
+        CloudSyncHost.Instance?.ReportRuntimeHydration();
+    }
+
+    public void SyncRuntimeIntoPlayerSave()
+    {
+        PlayerSave save = GameplayAnalytics.CurrentSave;
+        if (save == null)
+        {
+            if (!GameplayAnalytics.IsAuthenticated)
+            {
+                return;
+            }
+
+            save = PlayerSave.CreateNew(
+                GameplayAnalytics.Identity.PlayerId,
+                XogoPlatform.Current(),
+                System.DateTime.UtcNow);
+            GameplayAnalytics.SetCurrentSave(save);
+        }
+
+        if (gameData == null)
+        {
+            gameData = new GameData();
+        }
+
+        string now = XogoTime.ToIso(System.DateTime.UtcNow);
+        if (string.IsNullOrEmpty(save.createdAt))
+        {
+            save.createdAt = now;
+        }
+
+        save.schemaVersion = XogoGameId.SchemaVersion;
+        save.playerId = GameplayAnalytics.Identity.PlayerId;
+        save.updatedAt = now;
+        save.lastPlatform = XogoPlatform.Current();
+        save.xogold = gameData.Xogold;
+        save.unlockedItemIds = gameData.unlockedItems != null
+            ? gameData.unlockedItems.ToArray()
+            : new string[0];
+        save.games.monsterMash.currentLevel = gameData.MonsterMashData != null
+            ? gameData.MonsterMashData.CurrentLevel
+            : 0;
+        save.games.musicCafe.currentLevel = gameData.MusicCafeData != null
+            ? gameData.MusicCafeData.CurrentLevel
+            : 0;
+        save.games.musicCafe.levelVariant = gameData.MusicCafeData != null
+            ? gameData.MusicCafeData.MusicLevelVariant
+            : 0;
+        save.games.cloudyGarden.currentLevel = gameData.CloudyGardenData != null
+            ? gameData.CloudyGardenData.CurrentLevel
+            : 0;
+        save.settings.locale = XogoLocale.CurrentCode();
+        save.settings.ttsOn = isTTSOn;
+        save.settings.arMode = isARMode;
+        save.settings.desaturated = IsDesaturated;
+        save.settings.contrastEnhanced = isColorEnhencedMode;
+        InputProfile.CaptureTo(save.inputCalibration);
+        gameData.SaveTime = now;
+        gameData.UserId = save.playerId;
+
+        if (GameplayAnalytics.Sessions != null &&
+            GameplayAnalytics.Sessions.Current != null &&
+            GameplayAnalytics.Sessions.Current.IsOpen)
+        {
+            save.lastGame = GameplayAnalytics.Sessions.Current.game;
+            save.lastPlayedAt = now;
+        }
     }
 
     public bool checkRecenterOverrideInput() {
@@ -226,6 +409,11 @@ public class GameManager : MonoBehaviour
             Debug.Log("ResetOrigin successfully called after loading scene: " + scene.name);
         }
         currentOS = 1;
+        if (GameSceneCatalog.TryGetGame(scene.name, out string game))
+        {
+            EnsurePersistenceConfigured();
+            GameplayAnalytics.EnsureSession(game, GameplayAnalytics.CurrentLevelFor(game));
+        }
     }
 
     public static void BufferButton(GameObject button)
@@ -308,12 +496,63 @@ public class GameManager : MonoBehaviour
 
     public void SwitchBackgroundMusic(AudioClip newClip, float fadeDuration = 1f)
     {
-        EnsureAudioSource();
-        if (audioSource == null || newClip == null || newClip == audioSource.clip)
+        if (newClip == null)
         {
             return;
         }
-        StartCoroutine(SwitchMusicCoroutine(newClip, fadeDuration));
+
+        try
+        {
+            EnsureAudioSource();
+            if (audioSource == null)
+            {
+                Debug.LogWarning("[GameManager] SwitchBackgroundMusic skipped: AudioSource missing");
+                return;
+            }
+
+            if (audioSource.clip == newClip)
+            {
+                return;
+            }
+
+            // Before GameManager.Start, fade coroutines started from another object's
+            // Awake (Flat Mash) have thrown NullReferenceException on WebGL.
+            if (!_hasStarted || !isActiveAndEnabled || !gameObject.activeInHierarchy)
+            {
+                ApplyBackgroundMusicImmediate(newClip);
+                return;
+            }
+
+            StartCoroutine(SwitchMusicCoroutine(newClip, Mathf.Max(0.01f, fadeDuration)));
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[GameManager] SwitchBackgroundMusic failed, applying immediately: " + e.Message);
+            try
+            {
+                ApplyBackgroundMusicImmediate(newClip);
+            }
+            catch (Exception inner)
+            {
+                Debug.LogWarning("[GameManager] ApplyBackgroundMusicImmediate failed: " + inner.Message);
+            }
+        }
+    }
+
+    private void ApplyBackgroundMusicImmediate(AudioClip newClip)
+    {
+        EnsureAudioSource();
+        if (audioSource == null || newClip == null)
+        {
+            return;
+        }
+
+        audioSource.Stop();
+        audioSource.clip = newClip;
+        audioSource.loop = true;
+        audioSource.playOnAwake = false;
+        audioSource.volume = normalizeBgmVolume ? normalizedBgmTarget : 1f;
+        audioSource.Play();
     }
 
     private void EnsureAudioSource()
@@ -457,42 +696,18 @@ public class GameManager : MonoBehaviour
 
     public void SaveGameData()
     {
-       
-        if (isGuestMode)
+        if (isGuestMode || !GameplayAnalytics.IsAuthenticated)
         {
             Debug.Log("Guest mode: Game data will not be saved.");
             return;
         }
 
-       
-        string localFilePath = Application.persistentDataPath + "/" + currentClientId + ".json";
-
-      
-        gameData.SaveTime = DateTime.UtcNow.ToString("o");;
-
-       
-        try
+        SyncRuntimeIntoPlayerSave();
+        if (GameplayAnalytics.CurrentSave != null && GameplayAnalytics.Saves != null)
         {
-            string localJson = JsonUtility.ToJson(gameData, true); 
-            System.IO.File.WriteAllText(localFilePath, localJson); 
-            Debug.Log($"Game data saved locally at {localFilePath}");
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"Failed to save game data locally: {e.Message}");
-            return;
-        }
-
-      
-        try
-        {
-            byte[] jsonData = Encoding.UTF8.GetBytes(JsonUtility.ToJson(gameData)); 
-            DataSyncHandler.instance.UploadGameData(jsonData);
-            Debug.Log("Game data uploaded to the server.");
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"Failed to upload game data to the server: {e.Message}");
+            GameplayAnalytics.Saves.Save(GameplayAnalytics.CurrentSave);
+            Debug.Log($"PlayerSave written for {GameplayAnalytics.CurrentSave.playerId}");
+            CloudSyncHost.Instance?.RequestFlush();
         }
     }
 
@@ -509,20 +724,25 @@ public class GameManager : MonoBehaviour
             }
         }
     public event Action<int> OnCurrencyChanged;
-    public void UpdateCurrency(int amount)
+    public void UpdateCurrency(int amount, string reason = "")
     {
         CurrentUserXogold += amount;
+        if (!string.IsNullOrEmpty(reason) || amount != 0)
+        {
+            GameplayAnalytics.XogoldChanged(amount, reason, CurrentUserXogold);
+        }
     }
 
     public bool IsItemUnlocked(string itemId)
     {
         return gameData.unlockedItems.Contains(itemId);
     }
-    public void UnlockItem(string itemId)
+    public void UnlockItem(string itemId, int price = 0)
     {
         if (!gameData.unlockedItems.Contains(itemId))
         {
             gameData.unlockedItems.Add(itemId);
+            GameplayAnalytics.ContentUnlocked(itemId, price, CurrentUserXogold);
             SaveGameData();
         }
     }

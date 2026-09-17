@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account — Xogo</title>
+  <meta name="description" content="Sign in to Xogo. The 2D game uses this website session; it does not have its own login UI.">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="img/xogo-logo.svg" alt="">
+        <span>Xogo</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="games.html">Games</a></li>
+          <li><a href="play.html">Play 2D</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="account.html" aria-current="page">Account</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <h1>Account</h1>
+      <p class="lede">Sign in with the same Firebase project as VR (<code>xogo-test</code>). The site exchanges a Firebase ID token for an HttpOnly Worker cookie. Tokens are not put in the URL or localStorage.</p>
+    </section>
+
+    <p id="auth-status" class="note auth-banner" role="status">Checking session…</p>
+
+    <section id="signed-out" class="card auth-card">
+      <h2>Sign in</h2>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="btn btn-primary" id="login-button" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="signed-in" class="card auth-card" hidden>
+      <h2>Signed in</h2>
+      <p id="auth-user"></p>
+      <p id="save-status" class="note"></p>
+      <button class="btn btn-ghost" id="logout-button" type="button">Sign out</button>
+    </section>
+
+    <p id="storage-status" class="note"></p>
+    <p class="note">Worker: <code id="worker-url"></code></p>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Website login only. The WebGL player does not have a separate login screen.</p>
+    </div>
+  </footer>
+  <script type="module" src="js/account-page.js"></script>
+</body>
+</html>

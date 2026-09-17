@@ -1,15 +1,22 @@
 # Accessibility Guidelines
 
-Ability Foundry builds technology for people with disabilities. In the web repo,
-the site is the portfolio. Here it is more direct than that: **the application is
-the intervention.** A control a player cannot operate does not degrade the
-experience, it ends the session. There is no mouse to fall back to and often no
-carer able to drive it for them.
+Ability Foundry builds technology for people with disabilities. In the org
+website repo, the site is the portfolio. Here it is more direct than that:
+**the application is the intervention.** A control a player cannot operate does
+not degrade the experience, it ends the session. There is no mouse to fall back
+to and often no carer able to drive it for them.
+
+This repo is VR **and** 2D Web. Folder layout and Build Settings:
+[`README-Platform.md`](./README-Platform.md). Shared calibration:
+[`README-Input.md`](./README-Input.md). Script paths below that still say
+`Assets/Scripts/` mean `Assets/_VR/Scripts/` after the merge.
 
 The product's central accessibility claim is that **the player brings their own
-switch and their own timing, and the game adapts to both.** That claim lives in
-`Assets/Scripts/General/DynamicInputManager.cs`. Everything in §1.1 exists to
-keep the rest of the codebase from quietly breaking it.
+switch and their own timing, and the game adapts to both.** On VR that claim
+also lives in `Assets/_VR/Scripts/General/DynamicInputManager.cs`. On both
+shells the hold/tap numbers come from `Assets/_Shared/Input/BindingCalibrator.cs`.
+Everything in §1.1 exists to keep the rest of the codebase from quietly
+breaking it.
 
 **Targets.** WCAG 2.2 does not map cleanly onto world-space VR UI - there are no
 CSS pixels, and "24px large text" is meaningless on a quad floating two metres
