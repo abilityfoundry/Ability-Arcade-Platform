@@ -1,0 +1,79 @@
+import { workerUrl } from "./config.js";
+
+/** Shared by both login modes; used only for the small "no tokens leaked
+ *  into localStorage" self-check, not for reading the session itself. */
+const SENSITIVE_KEY_PATTERN = /idtoken|id_token|firebase:auth|xogo_session|xogo_caretaker_session|bearer/i;
+
+export async function readJson(response) {
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { raw: text };
+  }
+}
+
+/**
+ * POSTs a Firebase ID token to a Worker session endpoint and returns the
+ * parsed JSON body (e.g. `{ playerId, ... }` or `{ caretakerId, ... }`).
+ * Shared by Player (`/v1/auth/session`) and Caretaker
+ * (`/v1/caretaker/auth/session`) — this helper doesn't know or care which
+ * identity space the endpoint resolves into; the caller does.
+ */
+export async function exchangeIdTokenForSession(sessionPath, idToken) {
+  const response = await fetch(workerUrl(sessionPath), {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken }),
+  });
+  const body = await readJson(response);
+  if (!response.ok) {
+    const message = body && body.message ? body.message : `Worker session failed (${response.status})`;
+    throw new Error(message);
+  }
+  return body;
+}
+
+/**
+ * Read-only check for whether a session cookie is currently valid, by GETing
+ * an existing, already-authorized endpoint and looking at the status —
+ * never a new Worker route, never a side-effecting call. Used for the
+ * frontend's cross-role redirect: e.g. a Player page hits a 401 on its own
+ * session and wants to know whether the visitor is actually a signed-in
+ * Caretaker (and should be sent there instead of shown a Player login form).
+ */
+export async function probeSession(path) {
+  try {
+    const response = await fetch(workerUrl(path), { method: "GET", credentials: "include" });
+    return response.status === 200;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Mirrors identity.ts's deriveDisplayNameFromEmail exactly, for the one
+ * place the frontend needs a display name the Worker can't hand back: there
+ * is no "get my own Caretaker/Player profile" endpoint, only Firebase's own
+ * `user.email` client-side. This is a display-only fallback, not a second
+ * source of truth — the Worker's stored display_name (editable later) is
+ * what other people's requests/lists ultimately read.
+ */
+export function deriveDisplayNameFromEmail(email) {
+  if (!email) return "";
+  const at = email.indexOf("@");
+  return at > 0 ? email.slice(0, at) : email;
+}
+
+export function localStorageHasSensitiveKeys() {
+  const hits = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i) || "";
+    if (SENSITIVE_KEY_PATTERN.test(key)) {
+      hits.push(key);
+    }
+  }
+  return hits;
+}

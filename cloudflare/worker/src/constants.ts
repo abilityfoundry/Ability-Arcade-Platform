@@ -4,9 +4,20 @@ export interface Env {
   FIREBASE_PROJECT_ID: string;
   SESSION_SECRET: string;
   ALLOWED_ORIGINS?: string;
+  /**
+   * Google service account (role: Firebase Authentication Admin) used only to
+   * resolve a Player's email to a Firebase UID for Caretaker connection
+   * requests (Identity Toolkit `accounts:lookup`, via a JWT-bearer OAuth2
+   * exchange — see firebaseAdmin.ts). Not used for anything else; the Worker
+   * still verifies ID tokens via the public JWKS, not this credential.
+   * Provision as `wrangler secret put`, never a plaintext [vars] value.
+   */
+  FIREBASE_SERVICE_ACCOUNT_EMAIL?: string;
+  FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY?: string;
 }
 
 export const COOKIE_NAME = "xogo_session";
+export const CARETAKER_COOKIE_NAME = "xogo_caretaker_session";
 export const COOKIE_MAX_AGE_SEC = 60 * 60;
 export const SAVE_MAX_BYTES = 64 * 1024;
 export const SYNC_MAX_BYTES = 512 * 1024;

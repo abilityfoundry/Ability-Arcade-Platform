@@ -199,6 +199,11 @@ public class FirebaseAuthHandler : MonoBehaviour
         loginManager.FinishLogin();
         TCPServer.Instance.needKeyboard = false;
             DataSyncHandler.instance.SelectAACData();
+            // Configure() already ran (usually before this login happened), so its
+            // one-shot identity resolve either never had a Firebase user to resolve
+            // or resolved a different, now-stale user. Re-run it for whoever just
+            // signed in.
+            CloudSyncHost.Instance?.ResolveVrIdentity();
             GameManager.instance.LoadAuthenticatedPlayerSave();
 
     }

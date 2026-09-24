@@ -9,7 +9,7 @@ public static class XogoGameId
     public const string CloudyGarden = "cloudy_garden";
     public const string EndlessRunner = "endless_runner";
 
-    public const int SchemaVersion = 1;
+    public const int SchemaVersion = 2;
 }
 
 /// <summary>Where the client is running. Session.platform is the analytics source of truth.</summary>

@@ -1,9 +1,16 @@
 import * as jose from "jose";
-import { COOKIE_MAX_AGE_SEC, COOKIE_NAME, type Env } from "./constants";
+import { CARETAKER_COOKIE_NAME, COOKIE_MAX_AGE_SEC, COOKIE_NAME, type Env } from "./constants";
+import { resolvePlayerIdForFirebaseUid } from "./identity";
 
 export interface AuthContext {
   playerId: string;
+  /** Firebase Auth UID when authenticated via Bearer; empty for cookie sessions. */
+  firebaseUid: string;
   source: "bearer" | "cookie";
+}
+
+export interface CaretakerAuthContext {
+  caretakerId: string;
 }
 
 function firebaseIssuer(projectId: string): string {
@@ -18,7 +25,7 @@ export async function verifyFirebaseIdToken(
   token: string,
   projectId: string,
   getKey?: jose.JWTVerifyGetKey
-): Promise<{ sub: string }> {
+): Promise<{ sub: string; email?: string }> {
   if (!token || token.split(".").length !== 3) {
     throw new AuthError("invalid_token", "Malformed Firebase ID token.");
   }
@@ -49,7 +56,9 @@ export async function verifyFirebaseIdToken(
     throw new AuthError("invalid_token", "Token has an invalid auth_time.");
   }
 
-  return { sub };
+  const email = typeof payload.email === "string" ? payload.email.trim() : undefined;
+
+  return { sub, email: email || undefined };
 }
 
 export class AuthError extends Error {
@@ -159,9 +168,9 @@ export function parseCookie(header: string | null, name: string): string | null 
   return null;
 }
 
-export function sessionSetCookie(value: string, secure: boolean): string {
+export function sessionSetCookie(value: string, secure: boolean, cookieName: string = COOKIE_NAME): string {
   const parts = [
-    `${COOKIE_NAME}=${value}`,
+    `${cookieName}=${value}`,
     "Path=/",
     "HttpOnly",
     secure ? "SameSite=None" : "SameSite=Lax",
@@ -171,9 +180,9 @@ export function sessionSetCookie(value: string, secure: boolean): string {
   return parts.join("; ");
 }
 
-export function sessionClearCookie(secure: boolean): string {
+export function sessionClearCookie(secure: boolean, cookieName: string = COOKIE_NAME): string {
   const parts = [
-    `${COOKIE_NAME}=`,
+    `${cookieName}=`,
     "Path=/",
     "HttpOnly",
     secure ? "SameSite=None" : "SameSite=Lax",
@@ -193,34 +202,69 @@ export async function authenticateRequest(
     ? header.slice(7).trim()
     : "";
   if (bearer) {
-    const { sub } = await verifyFirebaseIdToken(
+    const { sub: firebaseUid, email } = await verifyFirebaseIdToken(
       bearer,
       env.FIREBASE_PROJECT_ID,
       getKey
     );
-    return { playerId: sub, source: "bearer" };
+    const playerId = await resolvePlayerIdForFirebaseUid(env, firebaseUid, email);
+    return { playerId, firebaseUid, source: "bearer" };
   }
 
   const cookie = parseCookie(request.headers.get("Cookie"), COOKIE_NAME);
   if (cookie) {
-    const { sub } = await verifySessionCookieValue(cookie, env.SESSION_SECRET);
-    return { playerId: sub, source: "cookie" };
+    const { sub: playerId } = await verifySessionCookieValue(cookie, env.SESSION_SECRET);
+    return { playerId, firebaseUid: "", source: "cookie" };
   }
 
   throw new AuthError("unauthorized", "Missing Authorization bearer token or session cookie.");
 }
 
-export function assertSamePlayer(
-  authenticatedPlayerId: string,
+/**
+ * Caretaker-only equivalent of authenticateRequest. Cookie-only: the
+ * Caretaker identity is website-only today (no VR/Bearer flow exists for it),
+ * so there is no bearer branch to support.
+ */
+export async function authenticateCaretakerRequest(
+  request: Request,
+  env: Env
+): Promise<CaretakerAuthContext> {
+  const cookie = parseCookie(request.headers.get("Cookie"), CARETAKER_COOKIE_NAME);
+  if (!cookie) {
+    throw new AuthError("unauthorized", "Missing Caretaker session cookie.");
+  }
+  const { sub: caretakerId } = await verifySessionCookieValue(cookie, env.SESSION_SECRET);
+  return { caretakerId };
+}
+
+export async function assertSamePlayer(
+  env: Env,
+  auth: AuthContext,
   clientPlayerId: unknown
-): void {
+): Promise<void> {
   if (clientPlayerId === undefined || clientPlayerId === null || clientPlayerId === "") {
     return;
   }
-  if (typeof clientPlayerId !== "string" || clientPlayerId !== authenticatedPlayerId) {
+  if (typeof clientPlayerId !== "string") {
     throw new AuthError(
       "unauthorized",
       "client playerId does not match the authenticated identity."
     );
   }
+  if (clientPlayerId === auth.playerId) {
+    return;
+  }
+  // Legacy clients may still send Firebase UID in PlayerSave / events.
+  if (auth.firebaseUid && clientPlayerId === auth.firebaseUid) {
+    return;
+  }
+  const { lookupPlayerIdByFirebaseUid } = await import("./identity");
+  const mapped = await lookupPlayerIdByFirebaseUid(env, clientPlayerId);
+  if (mapped === auth.playerId) {
+    return;
+  }
+  throw new AuthError(
+    "unauthorized",
+    "client playerId does not match the authenticated identity."
+  );
 }

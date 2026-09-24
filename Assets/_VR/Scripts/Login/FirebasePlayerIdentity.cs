@@ -3,10 +3,13 @@ using UnityEngine;
 
 /// <summary>
 /// Thin Firebase wrapper. Save and gameplay code talk to <see cref="IPlayerIdentity"/> only.
+/// Firebase UID authenticates; <see cref="PlayerId"/> is the Worker-resolved internal id.
 /// </summary>
 public sealed class FirebasePlayerIdentity : IPlayerIdentity
 {
-    public bool IsAuthenticated
+    private string _resolvedPlayerId = "";
+
+    public bool IsFirebaseSignedIn
     {
         get
         {
@@ -28,17 +31,33 @@ public sealed class FirebasePlayerIdentity : IPlayerIdentity
         }
     }
 
-    public string PlayerId
+    public bool IsAuthenticated => IsFirebaseSignedIn && !string.IsNullOrEmpty(_resolvedPlayerId);
+
+    /// <summary>Internal Ability Arcade player id from Worker. Empty until resolved.</summary>
+    public string PlayerId => _resolvedPlayerId ?? "";
+
+    /// <summary>Firebase Auth UID for Bearer tokens only. Never use as PlayerSave.playerId.</summary>
+    public string FirebaseUid
     {
         get
         {
-            if (!IsAuthenticated)
+            if (!IsFirebaseSignedIn)
             {
                 return "";
             }
 
             return Firebase.Auth.FirebaseAuth.DefaultInstance.CurrentUser.UserId;
         }
+    }
+
+    public void SetResolvedPlayerId(string playerId)
+    {
+        _resolvedPlayerId = playerId ?? "";
+    }
+
+    public void ClearResolvedPlayerId()
+    {
+        _resolvedPlayerId = "";
     }
 }
 #endif

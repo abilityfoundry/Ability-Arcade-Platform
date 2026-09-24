@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caretaker Dashboard — Ability Arcade</title>
+  <meta name="description" content="Caretaker dashboard for Ability Arcade.">
+  <link rel="icon" href="img/ability-arcade-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body data-role="caretaker">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="img/ability-arcade-logo.svg" alt="Ability Arcade">
+      </a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="caretaker-dashboard.html" aria-current="page">Caretaker Dashboard</a></li>
+          <li><a href="caretaker-players.html">My Players</a></li>
+          <li><a href="caretaker-account.html">Account</a></li>
+          <li><button type="button" id="nav-logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <h1 id="welcome-heading">Caretaker Dashboard</h1>
+      <p class="lede">Sign in on <a href="caretaker-account.html">Account</a> first.</p>
+    </section>
+
+    <p id="page-status" class="note auth-banner" role="status">Checking Caretaker session…</p>
+
+    <section id="signed-in" hidden>
+      <div class="stat-cards" aria-label="Overview">
+        <div class="stat"><span>Linked Players</span><b id="stat-players">—</b></div>
+        <div class="stat"><span>Pending requests</span><b id="stat-pending">—</b></div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="caretaker-players.html">Go to My Players</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Caretaker session only — separate from the Player session used by the 2D/VR game.</p>
+    </div>
+  </footer>
+  <script type="module" src="js/caretaker-dashboard.js"></script>
+</body>
+</html>

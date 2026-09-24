@@ -1,6 +1,6 @@
 /// <summary>
-/// Opaque player identity for save and analytics. Implementations may wrap
-/// Firebase, but gameplay and persistence code must not reference Firebase.
+/// Opaque internal player identity for save and analytics.
+/// Firebase UID is authentication-only and must not be used as PlayerId.
 /// </summary>
 public interface IPlayerIdentity
 {
@@ -16,8 +16,8 @@ public sealed class UnauthenticatedIdentity : IPlayerIdentity
 }
 
 /// <summary>
-/// Website Worker session identity. playerId comes from GET /v1/me/save, never
-/// from a UID the WebGL client chooses or a Firebase token inside Unity.
+/// Website Worker session identity. playerId is the internal Ability Arcade id
+/// from GET /v1/me/save — never a client-chosen UID or raw Firebase UID.
 /// </summary>
 public sealed class WebsiteSessionIdentity : IPlayerIdentity
 {

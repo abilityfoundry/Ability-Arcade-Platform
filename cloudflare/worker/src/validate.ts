@@ -111,12 +111,18 @@ function asStringArray(value: unknown, field: string): string[] {
   return value;
 }
 
+const SUPPORTED_SCHEMA_VERSIONS = new Set([1, 2]);
+
+function assertSupportedSchemaVersion(schemaVersion: number): void {
+  if (!SUPPORTED_SCHEMA_VERSIONS.has(schemaVersion)) {
+    throw new ValidationError("schemaVersion must be 1 or 2.");
+  }
+}
+
 export function validatePlayerSave(value: unknown): ValidatedPlayerSave {
   if (!isRecord(value)) throw new ValidationError("save must be an object.");
   const schemaVersion = asInt(value.schemaVersion, "schemaVersion");
-  if (schemaVersion !== 1) {
-    throw new ValidationError("schemaVersion must be 1.");
-  }
+  assertSupportedSchemaVersion(schemaVersion);
   if (!isRecord(value.games)) {
     throw new ValidationError("games must be an object.");
   }
@@ -225,9 +231,7 @@ export function validateSession(value: unknown): ValidatedSession {
     throw new ValidationError("result must be abandoned or ended.");
   }
   const schemaVersion = value.schemaVersion === undefined ? 1 : asInt(value.schemaVersion, "schemaVersion");
-  if (schemaVersion !== 1) {
-    throw new ValidationError("schemaVersion must be 1.");
-  }
+  assertSupportedSchemaVersion(schemaVersion);
   return {
     sessionId: asString(value.sessionId, "sessionId"),
     playerId: asString(value.playerId, "playerId"),
@@ -285,9 +289,7 @@ function parsePayload(value: unknown): Record<string, unknown> {
 export function validateEvent(value: unknown): ValidatedEvent {
   if (!isRecord(value)) throw new ValidationError("event must be an object.");
   const schemaVersion = value.schemaVersion === undefined ? 1 : asInt(value.schemaVersion, "schemaVersion");
-  if (schemaVersion !== 1) {
-    throw new ValidationError("schemaVersion must be 1.");
-  }
+  assertSupportedSchemaVersion(schemaVersion);
   const payload = parsePayload(value.payloadJson ?? value.payload);
   const payloadJson = JSON.stringify(payload);
   if (payloadJson.length > EVENT_PAYLOAD_MAX_CHARS) {

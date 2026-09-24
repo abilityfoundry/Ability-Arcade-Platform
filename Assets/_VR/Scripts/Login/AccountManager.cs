@@ -188,10 +188,11 @@ public class AccountManager : MonoBehaviour
             return;
         }
 
-        // Sign out the current user
-        auth.SignOut();
-
-        // Get a new custom token from the backend
+        // Request the token while still signed in as the current account, so
+        // generateCustomToken's caller is an authenticated Firebase session
+        // (required once that function's auth check is restored). Only sign
+        // out of the current account after the new token actually arrives,
+        // so a failed/cancelled request leaves the current session intact.
         GetCustomTokenFromServer(account.userId).ContinueWithOnMainThread(task =>
         {
             if (task.IsFaulted || task.IsCanceled)
@@ -201,6 +202,8 @@ public class AccountManager : MonoBehaviour
             }
 
             string customToken = task.Result;
+            auth.SignOut();
+            CloudSyncHost.Instance?.ClearVrIdentity();
             SignInWithCustomToken(customToken);
         });
     }
@@ -233,10 +236,9 @@ public class AccountManager : MonoBehaviour
             return;
         }
 
-        
-        auth.SignOut();
 
-   
+        // Same ordering as SwitchAccount: request the token while still
+        // signed in as the current account, and only sign out on success.
         GetCustomTokenFromServer(account.userId).ContinueWithOnMainThread(task =>
         {
             if (task.IsFaulted || task.IsCanceled)
@@ -246,6 +248,8 @@ public class AccountManager : MonoBehaviour
             }
 
             string customToken = task.Result;
+            auth.SignOut();
+            CloudSyncHost.Instance?.ClearVrIdentity();
             SignInWithCustomToken(customToken);
         });
     }
@@ -296,6 +300,8 @@ public class AccountManager : MonoBehaviour
 
             // Update or add the account in savedAccounts if necessary
             AddAccount(newUser);
+            CloudSyncHost.Instance?.ResolveVrIdentity();
+            GameManager.instance.LoadAuthenticatedPlayerSave();
         });
     }
 

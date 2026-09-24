@@ -80,7 +80,7 @@ async function boot() {
 
   if (!(await hasWebGlBuild())) {
     setStatus(
-      `Signed in as ${playerId}. WebGL build is not in web/game/ yet. Use Unity menu Xogo/Build/WebGL to web/game.`,
+      `Signed in as ${playerId}. WebGL build is not in web/game/ yet. Use Unity menu Build → WebGL to web/game.`,
       "error"
     );
     if (missing) missing.hidden = false;

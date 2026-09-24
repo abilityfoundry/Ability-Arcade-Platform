@@ -1,10 +1,20 @@
-# Xogo Game Platform
+# Ability Arcade
 
 **Empowering Accessible Play. Building Inclusive Realities.**
 
-Xogo is Ability Foundry's open-source game platform for players with limited
-mobility. Every experience is playable with **one or two buttons** — no
-reaching, no precise pointing, no simultaneous inputs.
+Ability Arcade is Ability Foundry's open-source game platform for players
+with limited mobility. Every experience is playable with **one or two
+buttons** — no reaching, no precise pointing, no simultaneous inputs.
+
+**"Xogo" is the legacy internal codename.** The product is Ability Arcade —
+the site, the WebGL build, and all in-game copy say so. "Xogo" survives only
+as codebase/infrastructure identifiers that aren't worth renaming wholesale:
+`XogoGameId`, `XogoCopy`, `XogoShell`, `XogoPlatform`, the `Xogo`
+Localization string table asset, the `Assets/_Flat/WebGLTemplates/Xogo/`
+template folder, and the Cloudflare resource names (`xogo-api` Worker,
+`xogo-analytics` D1, `xogo-player-saves`/`xogo-webgl-assets` R2 buckets,
+`xogo-site` Pages project). Treat that as an intentional, known split — don't
+rename these as a side effect of unrelated work.
 
 This repository is **one Unity project, two shells**:
 
@@ -64,14 +74,135 @@ gh repo clone abilityfoundry/Xogo-Game-Platform
 
 ---
 
-## Website MVP
+## Website
 
-`web/` is a static site for Netlify: the games, a 2D WebGL player slot, and a
-dashboard that shows session data. Firebase Auth / Workers / D1 / R2 are **not
-wired yet** — the dashboard reads `web/data/sessions.json` so that swap is one
-URL later.
+`web/` is a static site for Netlify: games list, 2D WebGL player, Player
+account/dashboard, and Caretaker pages. Auth goes through Firebase → Worker
+session cookies (`xogo_session` / `xogo_caretaker_session`); saves and
+analytics live on D1/R2 via the Worker.
 
 [`docs/README-Web.md`](docs/README-Web.md) · [`docs/README-Hosting.md`](docs/README-Hosting.md)
+
+---
+
+## Player identity: Firebase UID → internal Player ID
+
+`players`/`sessions`/`gameplay_events` in D1 and PlayerSave objects in R2 are
+keyed by an **internal player id**, not the Firebase Auth UID. The Worker
+resolves (and lazily migrates) this mapping on every authenticated request:
+
+- `cloudflare/worker/migrations/0002_auth_identities.sql` adds
+  `auth_identities (provider, provider_uid) → player_id`, one stable row per
+  Firebase UID.
+- `cloudflare/worker/src/identity.ts`'s `resolvePlayerIdForFirebaseUid` looks
+  up that mapping; on first sight of a UID it mints a new internal id, and if
+  a `players` row already exists keyed by the raw Firebase UID (pre-migration
+  data), it moves that row plus its `sessions`/`gameplay_events` onto the new
+  id in one atomic D1 batch. The legacy R2 save object is copied to the new
+  key — the old one is **never deleted**.
+- Both the WebGL cookie session (`handleAuthSession`) and VR's Bearer-token
+  requests (`authenticateRequest`) resolve through the same function, so the
+  Worker session cookie and `AuthContext.playerId` are always the internal id
+  — clients cannot choose or override it (`assertSamePlayer` still accepts a
+  legacy request that sends the raw Firebase UID as `playerId`, but only if
+  it resolves to the caller's own authenticated identity).
+- VR-specific: `CloudSyncHost.ResolveVrIdentity()` re-resolves after login
+  completes (`PersistenceBootstrap`'s one-shot `Configure()` usually runs
+  *before* login), and hydrates the player's existing save from the Worker in
+  the same request — this is what stops a returning player's local,
+  Firebase-UID-keyed save from looking empty and getting overwritten with a
+  blank one. `CloudSyncHost.ClearVrIdentity()` must run on sign-out before
+  signing in as a different account, or the next account inherits the
+  previous one's resolved id.
+
+This is a lazy, per-request migration — there is no bulk backfill job. A
+`players` row stays keyed by the raw Firebase UID until that specific player
+authenticates again.
+
+## Caretaker identity and player linking
+
+Caretakers are a **separate internal identity space from Players**, resolved
+the same way: Firebase UID authenticates, the Worker mints/looks up a stable
+`caretaker_id` that is never equal to the Firebase UID and never equal to a
+`player_id`.
+
+- `cloudflare/worker/migrations/0003_caretakers.sql` adds `caretakers`,
+  `caretaker_auth_identities`, and `caretaker_player_bindings`.
+- `0004_caretaker_player_requests.sql` adds the request/approve/reject flow;
+  an approved request writes a binding row.
+- `0005_display_name.sql` adds `email` / `display_name` on players and
+  caretakers (lazy-filled on next login).
+- `resolveCaretakerIdForFirebaseUid` mirrors the player mint-on-first-sight
+  pattern. There is no legacy migration — the caretaker space is new.
+- `POST /v1/caretaker/auth/session` issues `xogo_caretaker_session` (separate
+  from the Player `xogo_session`). Connection requests resolve the target
+  Player by email via Firebase Admin (`firebaseAdmin.ts`) without enumerating
+  accounts.
+- Website UI: `web/caretaker-account.html`, `caretaker-dashboard.html`,
+  `caretaker-players.html` (Player and Caretaker Firebase Auth stay in
+  separate JS modules so they do not share one browser Auth user).
+
+Production still needs the D1 migrations applied and
+`FIREBASE_SERVICE_ACCOUNT_*` secrets provisioned before Caretaker email
+lookup works live. Do not treat remote apply as part of this code merge.
+
+The older Flutter reference app (`Xogo-VR-Companion`) is left unmodified;
+Ability Arcade's path is Website → Worker → D1 only.
+
+## Known security issue: `generateCustomToken` (partially fixed, not yet deployed)
+
+The `Xogo-VR-Companion` audit found that the shared Firebase Cloud Function
+`generateCustomToken` (`firebase_cloud_functions/functions/index.js` in that
+repo) had its authentication check commented out — it mints a valid Firebase
+custom sign-in token for **any** `userId` an unauthenticated caller supplies.
+Its only real caller anywhere in this codebase or the Caretaker App is
+`Assets/_VR/Scripts/Login/AccountManager.cs`'s account-switch flow
+(`GetCustomTokenFromServer`, called from `SwitchAccount`/
+`SwitchAccountByEmail`) — reached when switching between previously-used
+accounts on the same headset. `userId` there comes from `savedAccounts.json`
+(a local, client-side file populated after past genuine logins), not from
+Firestore or a server-verified source — **`savedAccounts.json` is client-side
+state and must not be treated as a security boundary.**
+
+**RESOLVED:**
+- Unity's `AccountManager.cs` now requests the custom token for the target
+  account *before* signing out of the current one (`SwitchAccount` /
+  `SwitchAccountByEmail`), and only calls `auth.SignOut()` /
+  `CloudSyncHost.ClearVrIdentity()` after the token request actually
+  succeeds. A failed or cancelled request now leaves the current session
+  signed in, unchanged. This keeps a live, authenticated Firebase session in
+  place for the whole `generateCustomToken` call.
+- The Cloud Function now requires `request.auth` — the fix has been made in
+  `Xogo-VR-Companion` (`firebase_cloud_functions/functions/index.js`):
+  ```js
+  exports.generateCustomToken = functions.https.onCall(async (request) => {
+    if (!request.auth) {
+      throw new functions.https.HttpsError('unauthenticated', 'Request not authenticated.');
+    }
+    // ... existing body unchanged; target-UID authorization intentionally
+    // not added — see below.
+  ```
+- Once that fix is deployed, anonymous/unauthenticated callers will be
+  rejected by the Cloud Function and will no longer be able to mint an
+  arbitrary custom token at all.
+
+**The fix exists in `Xogo-VR-Companion` but has NOT yet been deployed to
+production.** `firebase deploy --only functions` has not been run — until it
+is, the vulnerable, auth-check-free version is still live.
+
+**NOT RESOLVED:**
+- The Cloud Function still does not verify that the authenticated caller is
+  authorized to request the specific target UID — `request.auth` being
+  present only proves the caller is signed in as *someone*, not that they're
+  allowed to become the `userId` they asked for.
+- An authenticated Firebase user may still potentially request a custom
+  token for an arbitrary target UID. There is currently no server-side
+  relationship proving a caller is authorized to switch to a given target
+  account.
+- `savedAccounts.json` is client-side state and is not a security boundary.
+- Target-UID authorization remains **intentionally deferred** to a later
+  security-hardening task. Do not treat `generateCustomToken` as fully
+  secure or fully fixed.
 
 ---
 
