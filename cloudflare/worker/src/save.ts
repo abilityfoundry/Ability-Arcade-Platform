@@ -38,7 +38,7 @@ export async function handlePutSave(
   }
   const payload = isRecord(body) && body.save !== undefined ? body.save : body;
   const save = validatePlayerSave(payload);
-  assertSamePlayer(auth.playerId, save.playerId);
+  await assertSamePlayer(env, auth, save.playerId);
 
   const result = await putSave(env, auth.playerId, save);
   if (result.status === "created" || result.status === "updated") {

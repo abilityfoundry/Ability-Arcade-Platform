@@ -8,6 +8,7 @@ import {
   signOut,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { FIREBASE_CONFIG, workerUrl } from "./config.js";
+import { exchangeIdTokenForSession, localStorageHasSensitiveKeys, probeSession, readJson } from "./session-exchange.js";
 
 const app = initializeApp(FIREBASE_CONFIG);
 export const auth = getAuth(app);
@@ -21,18 +22,7 @@ export async function signInWithEmail(email, password) {
 
 export async function exchangeFirebaseIdToken(user) {
   const idToken = await user.getIdToken();
-  const response = await fetch(workerUrl("/v1/auth/session"), {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ idToken }),
-  });
-  const body = await readJson(response);
-  if (!response.ok) {
-    const message = body && body.message ? body.message : `Worker session failed (${response.status})`;
-    throw new Error(message);
-  }
-  return body;
+  return exchangeIdTokenForSession("/v1/auth/session", idToken);
 }
 
 export async function fetchMeSave() {
@@ -82,20 +72,53 @@ export async function logout() {
   }
 }
 
+/** Pending Caretaker connection requests for the signed-in Player. */
+export async function fetchMyCaretakerRequests() {
+  const response = await fetch(workerUrl("/v1/me/caretaker-requests"), {
+    method: "GET",
+    credentials: "include",
+  });
+  const body = await readJson(response);
+  return { status: response.status, body };
+}
+
+export async function approveCaretakerRequest(requestId) {
+  const response = await fetch(workerUrl(`/v1/me/caretaker-requests/${encodeURIComponent(requestId)}/approve`), {
+    method: "POST",
+    credentials: "include",
+  });
+  const body = await readJson(response);
+  return { status: response.status, body };
+}
+
+export async function rejectCaretakerRequest(requestId) {
+  const response = await fetch(workerUrl(`/v1/me/caretaker-requests/${encodeURIComponent(requestId)}/reject`), {
+    method: "POST",
+    credentials: "include",
+  });
+  const body = await readJson(response);
+  return { status: response.status, body };
+}
+
+/**
+ * If there's no valid Player session but there IS a valid Caretaker one,
+ * sends the visitor into the Caretaker experience instead of leaving them
+ * looking at a Player sign-in prompt. Returns true if it redirected.
+ */
+export async function redirectIfCaretakerSignedIn() {
+  const isCaretaker = await probeSession("/v1/caretaker/players");
+  if (isCaretaker) {
+    window.location.replace("caretaker-dashboard.html");
+    return true;
+  }
+  return false;
+}
+
 export function watchAuth(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
-export function localStorageHasSensitiveKeys() {
-  const hits = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i) || "";
-    if (/idtoken|id_token|firebase:auth|xogo_session|bearer/i.test(key)) {
-      hits.push(key);
-    }
-  }
-  return hits;
-}
+export { localStorageHasSensitiveKeys };
 
 const ACCOUNT_REDIRECT_GUARD_KEY = "xogo-account-redirect-attempted";
 
@@ -117,14 +140,4 @@ export function redirectToAccountOnce(nextPage) {
 
 export function clearAccountRedirectGuard() {
   sessionStorage.removeItem(ACCOUNT_REDIRECT_GUARD_KEY);
-}
-
-async function readJson(response) {
-  const text = await response.text();
-  if (!text) return null;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return { raw: text };
-  }
 }

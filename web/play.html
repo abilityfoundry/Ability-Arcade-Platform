@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Play 2D — Xogo</title>
-  <meta name="description" content="Play the Xogo 2D WebGL build in the browser.">
+  <title>Play 2D — Ability Arcade</title>
+  <meta name="description" content="Play the Ability Arcade 2D WebGL build in the browser.">
+  <link rel="icon" href="img/ability-arcade-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -12,8 +13,7 @@
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="index.html">
-        <img src="img/xogo-logo.svg" alt="">
-        <span>Xogo</span>
+        <img src="img/ability-arcade-logo.svg" alt="Ability Arcade">
       </a>
       <nav aria-label="Primary">
         <ul>
@@ -33,9 +33,9 @@
     </section>
     <p id="play-status" class="note auth-banner" role="status">Checking session…</p>
     <div id="play-frame" class="play-frame" hidden>
-      <iframe id="play-iframe" title="Xogo 2D WebGL player" allow="gamepad; fullscreen"></iframe>
+      <iframe id="play-iframe" title="Ability Arcade 2D WebGL player" allow="gamepad; fullscreen"></iframe>
     </div>
-    <p id="play-missing" class="note" hidden>Drop a Unity WebGL build into <code>web/game/</code> (Xogo menu: Build → WebGL to web/game). Calibration still happens inside the game.</p>
+    <p id="play-missing" class="note" hidden>Drop a Unity WebGL build into <code>web/game/</code> (Unity menu: Build → WebGL to web/game). Calibration still happens inside the game.</p>
     <p class="note">Worker: <code id="worker-url"></code></p>
   </main>
   <footer class="site-footer">

@@ -241,7 +241,7 @@ public class GameManager : MonoBehaviour
                 return;
             }
 
-            if (CloudSyncHost.Instance != null && CloudSyncHost.Instance.IsWebsiteSessionPending)
+            if (CloudSyncHost.Instance != null && CloudSyncHost.Instance.IsIdentityPending)
             {
                 return;
             }

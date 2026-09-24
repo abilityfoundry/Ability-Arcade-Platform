@@ -133,6 +133,13 @@ ProjectSettings/ProjectSettings.asset
 *.blob
 *.mem.*
 *.png
+!Brand/**/*.png
+!Assets/Icons/Xogo_Logo.png
+!Assets/Icons/xogo-x.png
+!Assets/Images/Xogo-Logo-New-Colors.png
+!Assets/_Flat/Art/UI/XogoLogo.png
+!Assets/WebGLTemplates/Xogo/TemplateData/xogo-logo.png
+!Assets/_Flat/WebGLTemplates/Xogo/TemplateData/xogo-logo.png
 .DS_Store
 .vscode/
 *.changes

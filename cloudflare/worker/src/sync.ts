@@ -45,7 +45,7 @@ export async function handleSync(
   if (!isRecord(body)) throw new ValidationError("Sync body must be an object.");
 
   if (body.playerId !== undefined) {
-    assertSamePlayer(auth.playerId, body.playerId);
+    await assertSamePlayer(env, auth, body.playerId);
   }
 
   const nowIso = new Date().toISOString();
@@ -57,7 +57,7 @@ export async function handleSync(
   if (body.save !== undefined && body.save !== null) {
     try {
       const save = validatePlayerSave(body.save);
-      assertSamePlayer(auth.playerId, save.playerId);
+      await assertSamePlayer(env, auth, save.playerId);
       const write = await putSave(env, auth.playerId, save);
       if (write.status === "conflict") {
         saveConflict = true;
@@ -90,7 +90,7 @@ export async function handleSync(
   for (const item of sessionsRaw) {
     try {
       const session = validateSession(item);
-      assertSamePlayer(auth.playerId, session.playerId);
+      await assertSamePlayer(env, auth, session.playerId);
       session.playerId = auth.playerId;
       validSessions.push(session);
     } catch (err) {
@@ -126,7 +126,7 @@ export async function handleSync(
   for (const item of eventsRaw) {
     try {
       const event = validateEvent(item);
-      assertSamePlayer(auth.playerId, event.playerId);
+      await assertSamePlayer(env, auth, event.playerId);
       event.playerId = auth.playerId;
       validEvents.push(event);
     } catch (err) {
