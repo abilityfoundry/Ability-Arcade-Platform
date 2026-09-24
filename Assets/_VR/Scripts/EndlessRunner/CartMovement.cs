@@ -69,7 +69,7 @@ public class CartMovement : MonoBehaviour
     void FixedUpdate()
     {
         // Apply extra gravity when falling.
-        if (rb.velocity.y < 0)
+        if (rb.linearVelocity.y < 0)
         {
             rb.AddForce(Vector3.down * extraGravity, ForceMode.Acceleration);
         }
@@ -146,7 +146,7 @@ public class CartMovement : MonoBehaviour
         CartGameManager.Instance.bulletsFired++;
         if (rb != null)
         {
-            rb.velocity = finalVelocity;
+            rb.linearVelocity = finalVelocity;
         }
 
         
@@ -157,7 +157,7 @@ public class CartMovement : MonoBehaviour
 
     public void Jump()
     {
-        if (rb != null && Mathf.Abs(rb.velocity.y) < 0.01f)
+        if (rb != null && Mathf.Abs(rb.linearVelocity.y) < 0.01f)
         {
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
              CartGameManager.Instance.jumpCount++;

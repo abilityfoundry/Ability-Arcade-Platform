@@ -10,7 +10,7 @@ public class Bullet : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         // Set forward direction once
-        transform.forward = rb.velocity.normalized;
+        transform.forward = rb.linearVelocity.normalized;
         Destroy(gameObject, lifetime);
     }
 

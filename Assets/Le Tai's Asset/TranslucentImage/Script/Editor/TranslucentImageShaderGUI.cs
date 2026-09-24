@@ -151,10 +151,10 @@ public class TranslucentImageShaderGUI : ShaderGUI
 
         void DrawDefault(MaterialProperty prop)
         {
-            if ((prop.flags & MaterialProperty.PropFlags.HideInInspector) != 0)
+            if ((prop.propertyFlags & UnityEngine.Rendering.ShaderPropertyFlags.HideInInspector) != 0)
                 return;
 
-            if (skipUnimportants && (prop.flags & MaterialProperty.PropFlags.PerRendererData) != 0)
+            if (skipUnimportants && (prop.propertyFlags & UnityEngine.Rendering.ShaderPropertyFlags.PerRendererData) != 0)
                 return;
 
             float h = materialEditor.GetPropertyHeight(prop, prop.displayName);
