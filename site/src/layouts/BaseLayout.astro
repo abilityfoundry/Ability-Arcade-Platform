@@ -1,0 +1,38 @@
+---
+import SiteHeader, { type NavVariant } from "../components/SiteHeader.astro";
+import "../styles/site.css";
+
+interface Props {
+  /** Page name; "Ability Arcade" is appended unless this is the home page. */
+  title?: string;
+  description: string;
+  nav: NavVariant;
+  footer: string;
+  /** Adds class="wrap" to <main>; the landing page manages its own widths. */
+  wrapMain?: boolean;
+}
+
+const { title, description, nav, footer, wrapMain = true } = Astro.props;
+const fullTitle = title ? `${title} — Ability Arcade` : "Ability Arcade";
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description}>
+  <link rel="icon" href="/img/ability-arcade-mark.svg" type="image/svg+xml">
+</head>
+<body data-role={nav === "caretaker" ? "caretaker" : undefined}>
+  <SiteHeader nav={nav} />
+  <main id="main" class={wrapMain ? "wrap" : undefined}>
+    <slot />
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>{footer}</p>
+    </div>
+  </footer>
+</body>
+</html>

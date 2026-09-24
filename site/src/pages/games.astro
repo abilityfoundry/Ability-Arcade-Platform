@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { GAMES } from "../data/games";
+---
+<BaseLayout
+  title="Games"
+  description="Ability Arcade titles on VR and on the 2D web shell."
+  nav="player"
+  footer="Calibration is shared. Play 2D from the browser; VR from a Quest build."
+>
+  <section class="hero">
+    <h1>Games</h1>
+    <p class="lede">Same titles, two shells. A “2D” badge means the Flat WebGL scene exists. Unported titles stay on the headset so a phone never loads a VR scene by accident.</p>
+  </section>
+  <section class="grid">
+    {GAMES.map((game) => (
+      <article class="card">
+        <p class="kicker">{game.kicker}</p>
+        <h2>{game.name}</h2>
+        <p>{game.blurb}</p>
+        <ul class="pills">
+          {game.platforms.includes("vr") && <li class="pill pill-vr">VR</li>}
+          {game.platforms.includes("web") && <li class="pill pill-web">2D Web</li>}
+        </ul>
+        {!game.platforms.includes("web") && <p class="note">2D port not in this build.</p>}
+      </article>
+    ))}
+  </section>
+</BaseLayout>

@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="Dashboard"
+  description="Session totals and recent play data for Ability Arcade."
+  nav="player"
+  footer="Live player data from the authenticated Worker session."
+>
+  <section class="hero">
+    <h1>Dashboard</h1>
+    <p class="lede">Your own sessions and gameplay events, read live from the Worker / D1. Sign in on <a href="/account">Account</a> first.</p>
+  </section>
+  <p id="data-status" class="note" role="status">Loading session data…</p>
+  <section class="stat-row" aria-label="Totals">
+    <div class="stat"><span>Sessions</span><b id="stat-sessions">—</b></div>
+    <div class="stat"><span>Events</span><b id="stat-events">—</b></div>
+    <div class="stat"><span>Minutes</span><b id="stat-minutes">—</b></div>
+  </section>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Recent sessions</caption>
+      <thead>
+        <tr>
+          <th scope="col">Started</th>
+          <th scope="col">Platform</th>
+          <th scope="col">Game</th>
+          <th scope="col">Minutes</th>
+          <th scope="col">Level</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody id="session-rows">
+      </tbody>
+    </table>
+  </div>
+  <h2>Recent events</h2>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Recent gameplay events</caption>
+      <thead>
+        <tr>
+          <th scope="col">When</th>
+          <th scope="col">Game</th>
+          <th scope="col">Event</th>
+          <th scope="col">Level</th>
+          <th scope="col">Details</th>
+        </tr>
+      </thead>
+      <tbody id="event-rows">
+      </tbody>
+    </table>
+  </div>
+</BaseLayout>
+
+<script>
+  import "../scripts/dashboard.js";
+</script>

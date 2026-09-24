@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="Caretaker Dashboard"
+  description="Caretaker dashboard for Ability Arcade."
+  nav="caretaker"
+  footer="Caretaker session only — separate from the Player session used by the 2D/VR game."
+>
+  <section class="hero">
+    <h1 id="welcome-heading">Caretaker Dashboard</h1>
+    <p class="lede">Sign in on <a href="/caretaker-account">Account</a> first.</p>
+  </section>
+
+  <p id="page-status" class="note auth-banner" role="status">Checking Caretaker session…</p>
+
+  <section id="signed-in" hidden>
+    <div class="stat-cards" aria-label="Overview">
+      <div class="stat"><span>Linked Players</span><b id="stat-players">—</b></div>
+      <div class="stat"><span>Pending requests</span><b id="stat-pending">—</b></div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="/caretaker-players">Go to My Players</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import "../scripts/caretaker-dashboard.js";
+</script>

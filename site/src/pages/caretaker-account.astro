@@ -1,0 +1,45 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="Account"
+  description="Sign in to Ability Arcade as a Caretaker. This is a separate session from Player sign-in."
+  nav="caretaker"
+  footer="Caretaker login only — separate from the Player session used by the 2D/VR game."
+>
+  <section class="hero">
+    <h1>Caretaker Account</h1>
+    <p class="lede">Sign in with your Ability Arcade Caretaker account. This is a separate sign-in from Player accounts, even if you use the same email.</p>
+  </section>
+
+  <p id="auth-status" class="note auth-banner" role="status">Checking session…</p>
+
+  <section id="signed-out" class="card auth-card">
+    <h2>Sign in</h2>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn btn-primary" id="login-button" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <section id="signed-in" class="card auth-card" hidden>
+    <h2>Signed in</h2>
+    <dl class="account-facts">
+      <div><dt>Display name</dt><dd id="account-display-name">—</dd></div>
+      <div><dt>Email</dt><dd id="account-email">—</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="btn btn-primary" href="/caretaker-dashboard">Go to Dashboard</a>
+      <button class="btn btn-ghost" id="logout-button" type="button">Sign out</button>
+    </div>
+  </section>
+
+  <p id="storage-status" class="note"></p>
+</BaseLayout>
+
+<script>
+  import "../scripts/caretaker-account-page.js";
+</script>

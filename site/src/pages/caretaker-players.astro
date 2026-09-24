@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="My Players"
+  description="Players linked to your Ability Arcade Caretaker account."
+  nav="caretaker"
+  footer="Caretaker session only — separate from the Player session used by the 2D/VR game."
+>
+  <section class="hero">
+    <h1>My Players</h1>
+    <p class="lede">Connect with the players you support and keep track of your requests.</p>
+  </section>
+
+  <p id="page-status" class="note auth-banner" role="status">Checking Caretaker session…</p>
+
+  <section id="signed-in" hidden>
+    <form id="add-player-form" class="add-entity-form" aria-label="Add a Player">
+      <label for="player-email" class="visually-hidden">Player's email</label>
+      <input id="player-email" name="player-email" type="email" placeholder="Player's email address" autocomplete="off" required>
+      <button class="btn btn-primary" id="add-player-button" type="submit">Add Player</button>
+    </form>
+    <p id="add-player-status" class="note" role="status"></p>
+
+    <div class="section-heading">
+      <h2>Linked Players</h2>
+    </div>
+    <div id="players-empty" class="empty-state" hidden>
+      <p>No players linked yet.</p>
+    </div>
+    <ul id="players-list" class="entity-list" hidden></ul>
+
+    <div class="section-heading">
+      <h2>Pending requests</h2>
+    </div>
+    <p class="note">Requests you've sent from this browser that haven't been answered yet.</p>
+    <div id="pending-empty" class="empty-state" hidden>
+      <p>No pending requests.</p>
+    </div>
+    <ul id="pending-list" class="entity-list" hidden></ul>
+  </section>
+</BaseLayout>
+
+<script>
+  import "../scripts/caretaker-players.js";
+</script>

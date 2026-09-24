@@ -1,0 +1,47 @@
+---
+export type NavVariant = "landing" | "player" | "caretaker";
+
+interface Props {
+  nav: NavVariant;
+}
+
+const { nav } = Astro.props;
+
+const NAV_LINKS: Record<NavVariant, { href: string; label: string }[]> = {
+  landing: [
+    { href: "/", label: "Home" },
+    { href: "/games", label: "Games" },
+    { href: "/play", label: "Play 2D" },
+  ],
+  player: [
+    { href: "/", label: "Home" },
+    { href: "/games", label: "Games" },
+    { href: "/play", label: "Play 2D" },
+    { href: "/dashboard", label: "Dashboard" },
+    { href: "/account", label: "Account" },
+  ],
+  caretaker: [
+    { href: "/caretaker-dashboard", label: "Caretaker Dashboard" },
+    { href: "/caretaker-players", label: "My Players" },
+    { href: "/caretaker-account", label: "Account" },
+  ],
+};
+
+const current = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+---
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/img/ability-arcade-logo.svg" alt="Ability Arcade">
+    </a>
+    <nav aria-label="Primary">
+      <ul>
+        {NAV_LINKS[nav].map((link) => (
+          <li><a href={link.href} aria-current={link.href === current ? "page" : undefined}>{link.label}</a></li>
+        ))}
+        {nav === "caretaker" && <li><button type="button" id="nav-logout">Sign out</button></li>}
+      </ul>
+    </nav>
+  </div>
+</header>

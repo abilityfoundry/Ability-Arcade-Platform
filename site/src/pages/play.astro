@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="Play 2D"
+  description="Play the Ability Arcade 2D WebGL build in the browser."
+  nav="player"
+  footer="WebGL needs a local or HTTPS host — not a file:// URL."
+>
+  <section class="hero">
+    <h1>Play 2D</h1>
+    <p class="lede">Sign in on the website first. The WebGL player uses the HttpOnly Worker session cookie and does not show a login screen.</p>
+  </section>
+  <p id="play-status" class="note auth-banner" role="status">Checking session…</p>
+  <div id="play-frame" class="play-frame" hidden>
+    <iframe id="play-iframe" title="Ability Arcade 2D WebGL player" allow="gamepad; fullscreen"></iframe>
+  </div>
+  <p id="play-missing" class="note" hidden>Drop a Unity WebGL build into <code>site/public/game/</code> (Unity menu: Build → WebGL). Calibration still happens inside the game.</p>
+  <p class="note">API: <code id="worker-url"></code></p>
+</BaseLayout>
+
+<script>
+  import "../scripts/play-page.js";
+</script>
