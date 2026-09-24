@@ -22,13 +22,8 @@ public class AnimationFinish : MonoBehaviour
    
   
    
-    var baseBtn = fatherButton.GetComponent<BaseButton>();
-    if (baseBtn != null)
-    {
-        baseBtn.GoConfirm();          
-    }
-
-    
+    // Navigation is owned by GameplayInput / MainMenuUI after the checkmark
+    // hold. Only stop the animator so the tick stays on the last frame.
     var anim = GetComponent<Animator>();
     if (anim) anim.enabled = false;
 }

@@ -42,7 +42,7 @@ public class MainMenuUI : MonoBehaviour
     private Coroutine confirmRoutine;
     private MenuPanel confirmPanel;
     private MenuEntry confirmEntry;
-    private const float CheckmarkHold = 0.4f;
+    private const float CheckmarkHold = 0.45f;
 
     private void Awake()
     {

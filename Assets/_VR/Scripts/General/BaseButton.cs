@@ -194,9 +194,27 @@ public class BaseButton : MonoBehaviour
         {
             animator.enabled = true;
             animator.speed = 1f;
-            animator.Play("ButtonChargeFinish", 0, 0f);
+            // Main menu HoldIndicator 2 uses ButtonSelected (with AnimationFinish);
+            // calibration / Flat HoldIndicator 1 uses ButtonChargeFinish.
+            if (!TryPlayHoldFinishState(animator, "ButtonChargeFinish") &&
+                !TryPlayHoldFinishState(animator, "ButtonSelected") &&
+                !TryPlayHoldFinishState(animator, "ButtonCheck"))
+            {
+                animator.Play(0, 0, 0f);
+            }
         }
         isCharging = false;
+    }
+
+    private static bool TryPlayHoldFinishState(Animator animator, string stateName)
+    {
+        int hash = Animator.StringToHash(stateName);
+        if (!animator.HasState(0, hash))
+        {
+            return false;
+        }
+        animator.Play(hash, 0, 0f);
+        return true;
     }
 
     private void ResolveHoldIndicator()

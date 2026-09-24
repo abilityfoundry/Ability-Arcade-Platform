@@ -123,6 +123,9 @@ public class CalibrationButton : MonoBehaviour
 
     public void ShowSuccess()
     {
+        // Confirm must always be allowed to replay the tick, even if a prior
+        // charge path left holdFinishPlayed set.
+        holdFinishPlayed = false;
         PlayHoldFinish();
     }
 

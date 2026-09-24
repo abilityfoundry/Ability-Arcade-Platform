@@ -223,7 +223,9 @@ public class MenuInputRouter : MonoBehaviour
             if (held >= holdTime)
             {
                 holdFired = true;
-                ChargeEnded?.Invoke();
+                // Confirm before ChargeEnded so listeners can PlayHoldFinish /
+                // ShowSuccess on the filled ring. ChargeEnded on success would
+                // ClearCharge/CancelCharge and skip the checkmark feedback.
                 Confirm?.Invoke();
             }
         }
@@ -274,19 +276,23 @@ public class MenuInputRouter : MonoBehaviour
         PrimaryReleased?.Invoke();
 
         primaryHeld = false;
-        ChargeEnded?.Invoke();
 
         if (doubleTapHandled)
         {
             doubleTapHandled = false;
+            ChargeEnded?.Invoke();
             return;
         }
 
         if (holdFired)
         {
             holdFired = false;
+            // Successful hold already confirmed; do not ClearCharge here — the
+            // UI keeps the ring for the checkmark, then clears after navigating.
             return;
         }
+
+        ChargeEnded?.Invoke();
 
         if (UsesDoubleTap)
         {

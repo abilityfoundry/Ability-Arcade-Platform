@@ -53,6 +53,12 @@ public class GameManager : MonoBehaviour
 
     private AudioSource audioSource;
     private bool _hasStarted;
+    /// <summary>
+    /// Default BGM level on the Calibration GameManager AudioSource (m_Volume: 0.075).
+    /// Flat scenes create GameManager without a serialized AudioSource; matching this
+    /// keeps Music Cafe note SFX audible over the cafe bed.
+    /// </summary>
+    public const float DefaultBgmVolume = 0.075f;
     [Header("BGM Normalization")]
     public bool normalizeBgmVolume = false; // If enabled, fade-in targets normalized volume
     [Range(0f,1f)] public float normalizedBgmTarget = 0.6f; // Target volume when normalization is on
@@ -551,7 +557,12 @@ public class GameManager : MonoBehaviour
         audioSource.clip = newClip;
         audioSource.loop = true;
         audioSource.playOnAwake = false;
-        audioSource.volume = normalizeBgmVolume ? normalizedBgmTarget : 1f;
+        // Preserve the GameManager AudioSource level (VR Calibration uses 0.075).
+        // Forcing 1f here made Flat Music Cafe BGM drown out note SFX.
+        if (normalizeBgmVolume)
+        {
+            audioSource.volume = normalizedBgmTarget;
+        }
         audioSource.Play();
     }
 
@@ -567,6 +578,7 @@ public class GameManager : MonoBehaviour
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             audioSource.loop = true;
+            audioSource.volume = DefaultBgmVolume;
         }
     }
 

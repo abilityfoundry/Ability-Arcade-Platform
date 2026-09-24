@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using static InputProfile;
+using System.Collections;
 
 /// <summary>
 /// Maps the three calibrated intents onto the current scene: 3D items, UI buttons,
@@ -10,7 +11,10 @@ public class GameplayInput : MonoBehaviour
 {
     public static GameplayInput Instance { get; private set; }
 
+    private const float CheckmarkHold = 0.4f;
+
     [SerializeField] private MenuInputRouter router;
+    private Coroutine confirmRoutine;
 
     private void Awake()
     {
@@ -45,6 +49,11 @@ public class GameplayInput : MonoBehaviour
     private void OnDisable()
     {
         VoiceInputManager.OnVoiceTriggered -= OnVoice;
+        if (confirmRoutine != null)
+        {
+            StopCoroutine(confirmRoutine);
+            confirmRoutine = null;
+        }
         if (router == null)
         {
             return;
@@ -165,12 +174,32 @@ public class GameplayInput : MonoBehaviour
         {
             return;
         }
+        if (confirmRoutine != null)
+        {
+            return;
+        }
         if (currentGameInputMode == GameInputMode.Regular)
         {
             CurrentItem()?.SelectItem();
             return;
         }
-        CurrentButton()?.GoConfirm();
+        BaseButton button = CurrentButton();
+        if (button == null)
+        {
+            return;
+        }
+        // Match HoldIndicator checkmark → then navigate (AnimationFinish used to
+        // call GoConfirm from ButtonSelected; that event is kept as a no-op while
+        // this delay owns the action so Flat and VR share one path).
+        button.PlayHoldFinish();
+        confirmRoutine = StartCoroutine(ConfirmAfterCheckmark(button));
+    }
+
+    private IEnumerator ConfirmAfterCheckmark(BaseButton button)
+    {
+        yield return new WaitForSecondsRealtime(CheckmarkHold);
+        confirmRoutine = null;
+        button?.GoConfirm();
     }
 
     private void OnChargeProgress(float progress)
@@ -187,7 +216,7 @@ public class GameplayInput : MonoBehaviour
     private void OnChargeEnded()
     {
         timePressed = 0f;
-        if (isTutorialMove)
+        if (isTutorialMove || confirmRoutine != null)
         {
             return;
         }
