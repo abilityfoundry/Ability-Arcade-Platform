@@ -1,0 +1,85 @@
+---
+// Swaps between a light and dark version of an image based on the active
+// theme. Use this only for artwork that cannot be recolored with CSS - a
+// multi-color logo, a screenshot, a photo with a baked-in background. For a
+// single-color mark, make the SVG use `currentColor` and drive it with a text
+// token instead; that needs no second asset and cannot fall out of sync.
+//
+// The swap keys off `data-theme` on <html>, which honors an explicit
+// Light/Dark choice, not just the OS. A prefers-color-scheme fallback covers
+// the no-JS case, mirroring theme.css. Because the theme is resolved before
+// first paint, the correct image shows immediately with no flash.
+//
+// ACCESSIBILITY: both files are the same picture, so they share one `alt`.
+// The hidden copy also carries aria-hidden, so a screen reader encounters
+// exactly one image, never a duplicate.
+
+interface Props {
+  /** Shown in light theme. */
+  light: string;
+  /** Shown in dark theme. */
+  dark: string;
+  alt: string;
+  /** Applied to both <img> elements - sizing, rounding, etc. */
+  class?: string;
+  /** Required so the browser reserves space and the layout doesn't shift. */
+  width: number;
+  height: number;
+  loading?: "eager" | "lazy";
+  decoding?: "sync" | "async" | "auto";
+}
+
+const {
+  light,
+  dark,
+  alt,
+  class: className,
+  width,
+  height,
+  loading = "lazy",
+  decoding = "async",
+} = Astro.props;
+
+/* `alt` is deliberately NOT in here. Spreading it would satisfy the browser
+   but hides it from eslint-plugin-jsx-a11y, which cannot see through a
+   spread and would stop enforcing alt text on this component. */
+const imgProps = { width, height, loading, decoding };
+---
+
+<img
+  src={light}
+  alt={alt}
+  class:list={["themed-img", "themed-img--light", className]}
+  {...imgProps}
+/>
+<img
+  src={dark}
+  alt={alt}
+  class:list={["themed-img", "themed-img--dark", className]}
+  {...imgProps}
+  aria-hidden="true"
+/>
+
+<style>
+  /* Light is the default; the dark copy is hidden until a dark theme is set. */
+  .themed-img--dark {
+    display: none;
+  }
+
+  :global(html[data-theme="dark"]) .themed-img--light {
+    display: none;
+  }
+  :global(html[data-theme="dark"]) .themed-img--dark {
+    display: initial;
+  }
+
+  /* No JS + no explicit choice: follow the OS, matching theme.css. */
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .themed-img--light {
+      display: none;
+    }
+    :global(html:not([data-theme])) .themed-img--dark {
+      display: initial;
+    }
+  }
+</style>

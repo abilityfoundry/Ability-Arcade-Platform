@@ -1,0 +1,635 @@
+@import "tailwindcss";
+
+/*
+  Color lives in theme.css, which defines the palette, the per-theme runtime
+  layer, and the @theme tokens Tailwind turns into utilities. It is imported
+  after Tailwind so its @theme block registers, and it is the only file that
+  may contain a raw color value.
+*/
+@import "./theme.css";
+
+@theme {
+  /*
+    ACCESSIBILITY: Atkinson Hyperlegible Next is the site's only typeface.
+
+    It was developed by the Braille Institute specifically to raise legibility
+    and reading comprehension for people with low vision. Its letterforms
+    deliberately disambiguate the pairs readers most often confuse (I / l / 1
+    and 0 / O), and its wide apertures keep characters distinct at small sizes
+    and in low contrast.
+
+    Weights are limited to 400/600/700, and tracking is never tighter than
+    -0.01em: heavier weights close the counters and negative tracking closes
+    the gaps between letters, both of which erode the legibility the face
+    exists to provide.
+  */
+  --font-atkinson: "Atkinson Hyperlegible Next", sans-serif;
+}
+
+@layer base {
+  /* Tailwind v4 defaults borders to currentColor; a decorative rule is the
+     right default here. Interactive edges use --color-control instead. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-rule);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-atkinson);
+    /* ACCESSIBILITY: 18px body text is the site-wide minimum. */
+    font-size: 18px;
+    line-height: 1.5;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+  h2 {
+    font-size: 1.5rem;
+  }
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  /*
+    ACCESSIBILITY: inline links carry a permanent underline. WCAG 1.4.1
+    forbids color as the only cue that text is a link, and readers with color
+    vision deficiency need that non-color cue. Navigation, buttons and cards
+    that are visibly controls turn it off locally.
+  */
+  a {
+    color: var(--color-blue-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--color-blue-ink-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-rule);
+    white-space: nowrap;
+  }
+  th {
+    background: var(--color-blue-tint);
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+}
+
+/*
+  ACCESSIBILITY: the single source of focus indication (WCAG 2.4.7).
+
+  Every interactive element shares this ring so keyboard users always know
+  where they are. :focus-visible keeps it off pointer interactions.
+
+  The color comes from --color-focus rather than a fixed token, because the
+  ring is drawn outside the element and therefore lands on whatever is BEHIND
+  it. On the role panels that background is the same blue the ring is, so
+  `.panel` re-points --aa-focus to white. Any surface that collides with the
+  ring should do the same rather than suppressing it.
+
+  Do not suppress this with `outline: none` or Tailwind's `outline-hidden`.
+  A focus indicator must reach 3:1 against its background; anything fainter is
+  effectively invisible to the people who depend on it. Every pairing is
+  asserted in test/contrast.test.ts.
+*/
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  iframe,
+  [tabindex]
+):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/*
+  ACCESSIBILITY: skip link (WCAG 2.4.1). Offscreen until focused, letting
+  keyboard and screen reader users bypass the nav on every page. It must remain
+  the first focusable element in the document.
+*/
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--color-blue-ink);
+  color: var(--color-on-blue);
+  font-weight: 700;
+  border-radius: 0 0 8px 8px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+/*
+  ACCESSIBILITY: honors the OS reduced-motion setting (WCAG 2.3.3), which
+  people with vestibular disorders rely on. Covers all animation globally, so
+  individual components never need to re-implement it.
+*/
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+  Component classes must stay inside @layer components. Unlayered CSS beats
+  every layered rule regardless of specificity, so an unlayered class here
+  would silently override any Tailwind utility applied alongside it.
+
+  Several of these classes are also created from TypeScript (src/scripts/):
+  .btn-*, .tag-*, .entity-*, .auth-banner-*, .is-loading. Renaming one means
+  updating the scripts too.
+*/
+@layer components {
+  .wrap {
+    width: min(1080px, calc(100% - 32px));
+    margin-inline: auto;
+  }
+
+  /*
+    ACCESSIBILITY: caps line length at about 62 characters. Long measures make
+    it hard to find the next line, which particularly affects readers with
+    dyslexia or low vision.
+  */
+  .measure {
+    max-width: 62ch;
+  }
+
+  /*
+    ACCESSIBILITY: uppercase slows reading because it removes word-shape cues,
+    so this label style is reserved for 2-4 word text and never used on running
+    copy.
+  */
+  .kicker {
+    margin: 0 0 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-blue-ink);
+  }
+
+  .hero {
+    padding: 48px 0 24px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+  }
+
+  .lede {
+    max-width: 62ch;
+    font-size: 1.15rem;
+    color: var(--color-ink-muted);
+  }
+
+  .note {
+    color: var(--color-ink-muted);
+    font-size: 1rem;
+  }
+
+  /* Status text written by the page scripts. Color is never the only signal:
+     every message also says in words what happened. */
+  .auth-banner-ok {
+    color: var(--color-green-ink);
+  }
+  .auth-banner-error {
+    color: var(--color-red-ink);
+  }
+
+  /*
+    ACCESSIBILITY: the 48px min-height clears the 44x44px target size, which
+    matters for people with motor impairments and on touch screens.
+  */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  /* --color-on-blue, not white: in dark mode the fill lifts to a light blue
+     and the label has to go dark with it. */
+  .btn-primary {
+    background: var(--color-blue-ink);
+    color: var(--color-on-blue);
+  }
+  .btn-primary:hover {
+    background: var(--color-blue-ink-hover);
+    color: var(--color-on-blue);
+  }
+  .btn-ghost {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-color: var(--color-control);
+  }
+  .btn-ghost:hover {
+    background: var(--color-blue-tint);
+    color: var(--color-ink);
+  }
+  .btn-danger {
+    background: var(--color-surface);
+    color: var(--color-red-ink);
+    border-color: var(--color-red-ink);
+  }
+  .btn-danger:hover {
+    background: var(--color-red-tint);
+  }
+  /* Disabled controls are exempt from contrast minimums, and the reduced
+     opacity is the conventional cue; the label still says what it is. */
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn.is-loading {
+    opacity: 0.85;
+    cursor: progress;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    padding-bottom: 48px;
+  }
+
+  .card,
+  .stat {
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .card h2,
+  .card h3 {
+    margin-top: 0;
+  }
+  .stat b {
+    display: block;
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  .stat-row,
+  .stat-cards {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    margin: 24px 0;
+  }
+
+  /* Wide tables scroll inside their own box rather than the page, so the rest
+     of the page still reflows at 320px (WCAG 1.4.10 exempts data tables). */
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: 16px;
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .pill-vr {
+    background: var(--color-blue-tint);
+    color: var(--color-blue-ink);
+  }
+  .pill-web {
+    background: var(--color-orange-tint);
+    color: var(--color-orange-ink);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--color-sunken);
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .tag-ok {
+    background: var(--color-green-tint);
+    color: var(--color-green-ink);
+  }
+  .tag-pending {
+    background: var(--color-amber-tint);
+    color: var(--color-amber-ink);
+  }
+  .tag-danger {
+    background: var(--color-red-tint);
+    color: var(--color-red-ink);
+  }
+
+  /* Text inputs across the site's forms. Focus indication comes from the
+     global :focus-visible ring; the border only has to be findable. */
+  .field,
+  .auth-card input,
+  .add-entity-form input {
+    min-height: 48px;
+    padding: 8px 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-control);
+    border-radius: 8px;
+  }
+
+  .auth-card {
+    max-width: 28rem;
+    margin-bottom: 24px;
+  }
+  .auth-card form {
+    display: grid;
+    gap: 8px;
+  }
+  .auth-card label {
+    margin-top: 8px;
+    font-weight: 700;
+  }
+  .auth-card .btn {
+    margin-top: 12px;
+  }
+
+  .add-entity-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 20px 0;
+  }
+  .add-entity-form input {
+    flex: 1 1 240px;
+  }
+
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 40px;
+  }
+  .section-heading h2 {
+    margin-bottom: 4px;
+  }
+
+  .entity-list,
+  .players-list {
+    display: grid;
+    gap: 12px;
+    padding: 0;
+    margin: 16px 0 0;
+    list-style: none;
+  }
+  .entity-list li,
+  .players-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: 12px;
+  }
+  .entity-info {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .entity-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .entity-meta {
+    color: var(--color-ink-muted);
+    font-size: 0.9rem;
+  }
+  .entity-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .empty-state {
+    padding: 28px;
+    background: var(--color-surface);
+    border: 1px dashed var(--color-rule);
+    border-radius: 16px;
+    color: var(--color-ink-muted);
+  }
+
+  /* The game's stage stays dark in both themes, like any video player. */
+  .play-frame {
+    overflow: hidden;
+    min-height: 70vh;
+    background: var(--aa-ink-950);
+    border: 1px solid var(--color-rule);
+    border-radius: 16px;
+  }
+  .play-frame iframe {
+    display: block;
+    width: 100%;
+    height: 70vh;
+    border: 0;
+  }
+
+  /*
+    Any surface that stays dark in BOTH themes, so the copy on it is white
+    either way.
+
+    It also re-points the focus ring. The site-wide ring is --color-blue-ink,
+    and in light mode the Player panel is filled with that same blue, so the
+    ring would vanish on it. Setting --aa-focus locally fixes every focusable
+    descendant at once. test/contrast.test.ts asserts why this is needed.
+  */
+  .panel {
+    --aa-focus: var(--aa-neutral-000);
+    color: var(--color-on-panel);
+  }
+  .panel a {
+    color: inherit;
+  }
+
+  /* --- Home page: the role split ------------------------------------------ */
+  /* The primary choice on the home page: two full-height halves, Caretaker
+     first in DOM order (and so first when stacked on narrow screens). */
+
+  .landing-hero {
+    padding: 40px 0 8px;
+  }
+
+  .role-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 62vh;
+  }
+  /* Each half is a panel: white text in both themes, and the white focus
+     ring (see `.panel`). As a link it would otherwise take the site's blue
+     link color, which is blue-on-blue on the Player half. */
+  .role-half {
+    --aa-focus: var(--aa-neutral-000);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px clamp(24px, 5vw, 64px);
+    color: var(--color-on-panel);
+    text-decoration: none;
+  }
+  .role-half:hover {
+    color: var(--color-on-panel);
+  }
+  .role-half-caretaker {
+    background: linear-gradient(
+      160deg,
+      var(--aa-caretaker-panel),
+      var(--aa-caretaker-panel-end)
+    );
+  }
+  .role-half-player {
+    background: linear-gradient(
+      160deg,
+      var(--aa-player-panel),
+      var(--aa-player-panel-end)
+    );
+  }
+  .role-half .kicker {
+    color: var(--color-on-panel);
+  }
+  .role-half h2 {
+    margin: 4px 0 12px;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+  }
+  .role-half p {
+    max-width: 30rem;
+    font-size: 1.05rem;
+  }
+  .role-half-icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 20px;
+  }
+  /* The whole half is one link; the chip is its visible call to action. Its
+     label color is a fixed palette value because the panel behind it does
+     not change with the theme. */
+  .role-half-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    margin-top: 24px;
+    padding: 12px 28px;
+    border-radius: 999px;
+    background: var(--aa-neutral-000);
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .role-half-player .role-half-cta {
+    color: var(--aa-blue-700);
+  }
+  .role-half-caretaker .role-half-cta {
+    color: var(--aa-orange-700);
+  }
+  .role-half:hover .role-half-cta {
+    text-decoration-thickness: 2px;
+  }
+  /* The ring sits inside the half: outside it would land on the other half
+     or the page edge. White clears 3:1 on both panels. */
+  .role-half:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -8px;
+  }
+
+  @media (max-width: 760px) {
+    .role-split {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .role-half {
+      padding: 40px 24px;
+    }
+  }
+}

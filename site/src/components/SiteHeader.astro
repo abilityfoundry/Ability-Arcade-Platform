@@ -1,4 +1,7 @@
 ---
+import ThemedImage from "./ThemedImage.astro";
+import { toRoute } from "../config/routes";
+
 export type NavVariant = "landing" | "player" | "caretaker";
 
 interface Props {
@@ -27,21 +30,128 @@ const NAV_LINKS: Record<NavVariant, { href: string; label: string }[]> = {
   ],
 };
 
-const current = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+const current = toRoute(Astro.url.pathname);
 ---
-<a class="skip" href="#main">Skip to content</a>
+
+{
+  /*
+    Not sticky. A sticky header can cover the element a keyboard user has just
+    tabbed to (WCAG 2.4.11 Focus Not Obscured), and on narrow screens, where
+    the nav wraps to several rows, it would take a large share of the viewport.
+  */
+}
 <header class="site-header">
-  <div class="wrap">
+  <div class="wrap site-header__inner">
     <a class="brand" href="/">
-      <img src="/img/ability-arcade-logo.svg" alt="Ability Arcade">
+      <ThemedImage
+        light="/img/ability-arcade-logo.svg"
+        dark="/img/ability-arcade-logo-on-dark.svg"
+        alt="Ability Arcade home"
+        width={144}
+        height={40}
+        loading="eager"
+      />
     </a>
     <nav aria-label="Primary">
       <ul>
-        {NAV_LINKS[nav].map((link) => (
-          <li><a href={link.href} aria-current={link.href === current ? "page" : undefined}>{link.label}</a></li>
-        ))}
-        {nav === "caretaker" && <li><button type="button" id="nav-logout">Sign out</button></li>}
+        {
+          NAV_LINKS[nav].map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-current={link.href === current ? "page" : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        {
+          nav === "caretaker" && (
+            <li>
+              <button type="button" id="nav-logout">
+                Sign out
+              </button>
+            </li>
+          )
+        }
       </ul>
     </nav>
   </div>
 </header>
+
+<style>
+  .site-header {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 72px;
+    padding-block: 8px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+  }
+
+  .brand :global(img) {
+    height: 40px;
+    width: auto;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Nav items are visibly controls (padded, and the current one is filled),
+     so they don't need the inline-link underline. */
+  a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--color-ink);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  a:hover,
+  button:hover {
+    background: var(--color-blue-tint);
+    color: var(--color-ink);
+  }
+
+  /*
+    The current page is marked by a filled background AND bold weight, so
+    it's identifiable without relying on color alone.
+  */
+  a[aria-current="page"] {
+    background: var(--color-blue-tint);
+    color: var(--color-blue-ink);
+    font-weight: 700;
+  }
+
+  /* Caretaker pages carry data-role="caretaker" on <body>, so the same nav
+     markup shows the Caretaker color for "which experience am I in". */
+  :global(body[data-role="caretaker"]) a[aria-current="page"] {
+    background: var(--color-orange-tint);
+    color: var(--color-orange-ink);
+  }
+</style>

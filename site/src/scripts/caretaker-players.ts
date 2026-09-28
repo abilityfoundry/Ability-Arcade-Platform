@@ -158,6 +158,22 @@ async function loadPlayers(): Promise<void> {
   }
 }
 
+/**
+ * Reloads the list after a remove or cancel has already succeeded. Never
+ * throws: a failure here must not be reported as the change itself failing,
+ * because the change was saved.
+ */
+async function refreshPlayersAfterChange(): Promise<void> {
+  try {
+    await loadPlayers();
+  } catch {
+    setStatus(
+      "Your change was saved, but the player list couldn’t be refreshed. Reload the page to see it.",
+      "error",
+    );
+  }
+}
+
 function resetButton(button: HTMLButtonElement, label: string): void {
   button.disabled = false;
   button.classList.remove("is-loading");
@@ -182,7 +198,7 @@ async function onRemovePlayer(
   try {
     const result = await removeCaretakerPlayer(player.playerId);
     if (result.status === 200) {
-      await loadPlayers();
+      await refreshPlayersAfterChange();
     } else {
       window.alert(
         friendlyError(
@@ -212,7 +228,7 @@ async function onCancelRequest(
     if (result.status === 200 || result.status === 400) {
       untrackPendingRequest(caretakerId, req.requestId);
       renderPending();
-      await loadPlayers();
+      await refreshPlayersAfterChange();
     } else {
       window.alert(
         friendlyError(

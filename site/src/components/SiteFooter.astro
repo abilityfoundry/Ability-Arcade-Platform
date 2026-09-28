@@ -1,0 +1,48 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props {
+  /** One line about the page or section. */
+  note: string;
+}
+
+const { note } = Astro.props;
+---
+
+{
+  /*
+    The theme toggle lives here, on every page. The public-page audit reaches
+    dark mode by clicking it (.pa11yci.cjs), so a page without this footer
+    fails that audit rather than silently testing light mode twice.
+  */
+}
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <p>{note}</p>
+    <ThemeToggle />
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 48px;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-ink-muted);
+    font-size: 1rem;
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding-block: 24px 40px;
+  }
+
+  p {
+    margin: 0;
+    max-width: 62ch;
+  }
+</style>

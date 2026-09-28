@@ -36,6 +36,13 @@ export async function readApiResult<T>(
   return { status: response.status, body: value };
 }
 
+/**
+ * POSTs a Firebase ID token to a Worker session endpoint and returns the
+ * validated session (`{ playerId, ... }` or `{ caretakerId, ... }`). Shared by
+ * Player (`/v1/auth/session`) and Caretaker (`/v1/caretaker/auth/session`) —
+ * this helper doesn't know which identity space the endpoint resolves into;
+ * the caller does, by passing the matching validator.
+ */
 export async function exchangeIdTokenForSession<T>(
   sessionPath: string,
   idToken: string,

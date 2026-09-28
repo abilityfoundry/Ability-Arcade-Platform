@@ -1,6 +1,7 @@
-import { defineConfig, envField } from "astro/config";
+import { defineConfig, envField, fontProviders } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 import sitemap from "@astrojs/sitemap";
+import tailwindcss from "@tailwindcss/vite";
 import { isPublicRoute } from "./src/config/routes";
 
 // https://astro.build/config
@@ -21,8 +22,46 @@ export default defineConfig({
   // No Astro sessions: auth is the API Worker's HttpOnly cookie. Leaving this on
   // would make the adapter provision a KV namespace we don't use.
   session: false,
+  vite: {
+    plugins: [tailwindcss()],
+  },
+  fonts: [
+    {
+      // Designed by the Braille Institute for readers with low vision:
+      // disambiguated letterforms (I/l/1, 0/O) and open apertures. Downloaded
+      // at build time and served from this site, so no request goes to Google
+      // when a page loads.
+      provider: fontProviders.google(),
+      name: "Atkinson Hyperlegible Next",
+      cssVariable: "--font-atkinson",
+      weights: [400, 600, 700],
+      fallbacks: ["sans-serif"],
+    },
+  ],
   env: {
     schema: {
+      /*
+        Which deployment this build is for. Only "production" is indexed by
+        search engines or loads analytics; anything else gets `noindex` on
+        every page. Set at build time: PUBLIC_SITE_ENV=production npm run build.
+        The default is the safe one, so a build that forgets to set it can
+        never be indexed.
+      */
+      PUBLIC_SITE_ENV: envField.enum({
+        context: "client",
+        access: "public",
+        values: ["production", "staging", "development"],
+        default: "development",
+      }),
+      /*
+        GA4 measurement ID (G-XXXXXXXXXX). Unset means no analytics code is
+        rendered at all. Only used when PUBLIC_SITE_ENV is "production".
+      */
+      PUBLIC_GA_MEASUREMENT_ID: envField.string({
+        context: "client",
+        access: "public",
+        optional: true,
+      }),
       // Firebase Web config is public by design (it identifies the project; it
       // is not a secret). Override per environment at build time, e.g.
       // PUBLIC_FIREBASE_PROJECT_ID=... npm run build.
