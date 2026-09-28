@@ -1,3 +1,12 @@
+import {
+  isMeEvents,
+  isMeSave,
+  isMeSessions,
+  isMeSummary,
+  isPlayerRequestResult,
+  isPlayerSession,
+  isRequests,
+} from "./api-validation";
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
@@ -22,7 +31,7 @@ import {
   exchangeIdTokenForSession,
   localStorageHasSensitiveKeys,
   probeSession,
-  readJson,
+  readApiResult,
 } from "./session-exchange";
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -45,35 +54,39 @@ export async function exchangeFirebaseIdToken(
   user: User,
 ): Promise<PlayerSession> {
   const idToken = await user.getIdToken();
-  return exchangeIdTokenForSession<PlayerSession>("/v1/auth/session", idToken);
+  return exchangeIdTokenForSession<PlayerSession>(
+    "/v1/auth/session",
+    idToken,
+    isPlayerSession,
+  );
 }
 
 async function request<T>(
   path: string,
+  isBody: (value: unknown) => value is T,
   method: "GET" | "POST" = "GET",
 ): Promise<ApiResult<T>> {
   const response = await fetch(workerUrl(path), {
     method,
     credentials: "include",
   });
-  const body = await readJson<T>(response);
-  return { status: response.status, body };
+  return readApiResult(response, isBody);
 }
 
 export function fetchMeSave(): Promise<ApiResult<MeSave>> {
-  return request<MeSave>("/v1/me/save");
+  return request("/v1/me/save", isMeSave);
 }
 
 export function fetchMeSummary(): Promise<ApiResult<MeSummary>> {
-  return request<MeSummary>("/v1/me/summary");
+  return request("/v1/me/summary", isMeSummary);
 }
 
 export function fetchMeSessions(): Promise<ApiResult<MeSessions>> {
-  return request<MeSessions>("/v1/me/sessions");
+  return request("/v1/me/sessions", isMeSessions);
 }
 
 export function fetchMeEvents(): Promise<ApiResult<MeEvents>> {
-  return request<MeEvents>("/v1/me/events");
+  return request("/v1/me/events", isMeEvents);
 }
 
 export async function logout(): Promise<void> {
@@ -91,7 +104,7 @@ export async function logout(): Promise<void> {
 export function fetchMyCaretakerRequests(): Promise<
   ApiResult<{ requests: unknown[] }>
 > {
-  return request<{ requests: unknown[] }>("/v1/me/caretaker-requests");
+  return request("/v1/me/caretaker-requests", isRequests);
 }
 
 export function approveCaretakerRequest(
@@ -99,6 +112,7 @@ export function approveCaretakerRequest(
 ): Promise<ApiResult<PlayerRequestResult>> {
   return request<PlayerRequestResult>(
     `/v1/me/caretaker-requests/${encodeURIComponent(requestId)}/approve`,
+    isPlayerRequestResult,
     "POST",
   );
 }
@@ -108,6 +122,7 @@ export function rejectCaretakerRequest(
 ): Promise<ApiResult<PlayerRequestResult>> {
   return request<PlayerRequestResult>(
     `/v1/me/caretaker-requests/${encodeURIComponent(requestId)}/reject`,
+    isPlayerRequestResult,
     "POST",
   );
 }

@@ -45,7 +45,7 @@ function setAddStatus(text: string, kind: StatusKind = ""): void {
 }
 
 function friendlyError(result: ApiResult<unknown>, fallback: string): string {
-  const message = result.body && result.body.message;
+  const message = result.error?.message;
   return typeof message === "string" && message ? message : fallback;
 }
 

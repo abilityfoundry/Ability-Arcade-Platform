@@ -1,0 +1,144 @@
+import type {
+  ApiError,
+  CaretakerPlayers,
+  CaretakerSession,
+  MeEvents,
+  MeSave,
+  MeSessions,
+  MeSummary,
+  OkResult,
+  PlayerRequestResult,
+  PlayerSession,
+} from "./api-types";
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+const isString = (value: unknown): value is string => typeof value === "string";
+const isNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
+const nullableString = (value: unknown) => value === null || isString(value);
+const nullableNumber = (value: unknown) => value === null || isNumber(value);
+const optionalString = (value: unknown) =>
+  value === undefined || isString(value);
+const optionalNumber = (value: unknown) =>
+  value === undefined || isNumber(value);
+const nonemptyString = (value: unknown) =>
+  isString(value) && value.trim().length > 0;
+const validExpiry = (value: unknown) => isNumber(value) && value > 0;
+
+export function isApiError(value: unknown): value is ApiError {
+  return isRecord(value) && isString(value.error) && isString(value.message);
+}
+
+export function isPlayerSession(value: unknown): value is PlayerSession {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.playerId) &&
+    validExpiry(value.expiresInSec)
+  );
+}
+
+export function isCaretakerSession(value: unknown): value is CaretakerSession {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.caretakerId) &&
+    validExpiry(value.expiresInSec)
+  );
+}
+
+export function isMeSave(value: unknown): value is MeSave {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.playerId) &&
+    "save" in value &&
+    optionalString(value.etag) &&
+    optionalString(value.updatedAt)
+  );
+}
+
+export function isMeSummary(value: unknown): value is MeSummary {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.playerId) &&
+    optionalNumber(value.sessionCount) &&
+    optionalNumber(value.eventCount) &&
+    optionalNumber(value.openSessionCount)
+  );
+}
+
+export function isMeSessions(value: unknown): value is MeSessions {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.sessions) &&
+    value.sessions.every(
+      (row: unknown) =>
+        isRecord(row) &&
+        isString(row.session_id) &&
+        isString(row.game) &&
+        isString(row.platform) &&
+        nullableString(row.started_at) &&
+        nullableString(row.ended_at) &&
+        nullableNumber(row.duration_sec) &&
+        nullableNumber(row.start_level) &&
+        nullableNumber(row.end_level) &&
+        nullableString(row.result),
+    )
+  );
+}
+
+export function isMeEvents(value: unknown): value is MeEvents {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.events) &&
+    value.events.every(
+      (row: unknown) =>
+        isRecord(row) &&
+        isString(row.event_id) &&
+        nullableString(row.timestamp) &&
+        isString(row.game) &&
+        isString(row.event_type) &&
+        nullableNumber(row.level) &&
+        nullableString(row.payload_json),
+    )
+  );
+}
+
+export function isCaretakerPlayers(value: unknown): value is CaretakerPlayers {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.players) &&
+    value.players.every(
+      (row: unknown) =>
+        isRecord(row) &&
+        nonemptyString(row.playerId) &&
+        nullableString(row.email) &&
+        nullableString(row.displayName) &&
+        isString(row.linkedAt) &&
+        nullableString(row.playerCreatedAt) &&
+        nullableString(row.lastSeenAt) &&
+        nullableString(row.lastPlatform) &&
+        nullableString(row.lastGame),
+    )
+  );
+}
+
+export function isPlayerRequestResult(
+  value: unknown,
+): value is PlayerRequestResult {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.requestId) &&
+    isString(value.status) &&
+    ["pending", "approved", "rejected", "cancelled"].includes(value.status)
+  );
+}
+
+export function isOkResult(value: unknown): value is OkResult {
+  return isRecord(value) && value.ok === true;
+}
+
+export function isRequests(value: unknown): value is { requests: unknown[] } {
+  return isRecord(value) && Array.isArray(value.requests);
+}

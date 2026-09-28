@@ -1,4 +1,10 @@
 /*
+  Ambient declarations. This file must stay free of top-level imports: an
+  import would turn it into a module, and the `declare module` below would
+  then become an augmentation of a module that doesn't exist.
+*/
+
+/*
   Types for the one server-side import the site makes from the Workers runtime.
 
   worker-configuration.d.ts is generated with `--include-runtime=false`
@@ -10,4 +16,13 @@
 */
 declare module "cloudflare:workers" {
   export const env: Cloudflare.Env;
+}
+
+interface Window {
+  /**
+   * Installed by THEME_INIT_SCRIPT, which runs inline in <head> before the
+   * module graph loads. ThemeToggle calls it so the click path and the
+   * before-paint path share one implementation.
+   */
+  __setTheme: (choice: import("./config/theme").ThemeChoice) => void;
 }

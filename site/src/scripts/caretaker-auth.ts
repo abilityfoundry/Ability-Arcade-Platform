@@ -1,3 +1,9 @@
+import {
+  isCaretakerPlayers,
+  isCaretakerSession,
+  isOkResult,
+  isPlayerRequestResult,
+} from "./api-validation";
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
@@ -19,7 +25,7 @@ import { FIREBASE_CONFIG, workerUrl } from "./config";
 import {
   exchangeIdTokenForSession,
   probeSession,
-  readJson,
+  readApiResult,
 } from "./session-exchange";
 
 // Caretaker pages never import auth.ts (Player) and vice versa: a browser
@@ -59,6 +65,7 @@ export async function exchangeFirebaseIdTokenForCaretaker(
   return exchangeIdTokenForSession<CaretakerSession>(
     "/v1/caretaker/auth/session",
     idToken,
+    isCaretakerSession,
   );
 }
 
@@ -79,6 +86,7 @@ export function watchAuth(callback: (user: User | null) => void): () => void {
 
 async function request<T>(
   path: string,
+  isBody: (value: unknown) => value is T,
   init: RequestInit = {},
 ): Promise<ApiResult<T>> {
   const response = await fetch(workerUrl(path), {
@@ -86,15 +94,14 @@ async function request<T>(
     credentials: "include",
     ...init,
   });
-  const body = await readJson<T>(response);
-  return { status: response.status, body };
+  return readApiResult(response, isBody);
 }
 
 /** Sends a connection request to the Player at `email`. Returns `{ requestId, status }`. */
 export function createPlayerRequest(
   email: string,
 ): Promise<ApiResult<PlayerRequestResult>> {
-  return request<PlayerRequestResult>("/v1/caretaker/player-requests", {
+  return request("/v1/caretaker/player-requests", isPlayerRequestResult, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email }),
@@ -103,7 +110,7 @@ export function createPlayerRequest(
 
 /** The Caretaker's linked Players. */
 export function listCaretakerPlayers(): Promise<ApiResult<CaretakerPlayers>> {
-  return request<CaretakerPlayers>("/v1/caretaker/players");
+  return request("/v1/caretaker/players", isCaretakerPlayers);
 }
 
 export function removeCaretakerPlayer(
@@ -111,6 +118,7 @@ export function removeCaretakerPlayer(
 ): Promise<ApiResult<OkResult>> {
   return request<OkResult>(
     `/v1/caretaker/players/${encodeURIComponent(playerId)}`,
+    isOkResult,
     { method: "DELETE" },
   );
 }
@@ -120,6 +128,7 @@ export function cancelPlayerRequest(
 ): Promise<ApiResult<PlayerRequestResult>> {
   return request<PlayerRequestResult>(
     `/v1/caretaker/player-requests/${encodeURIComponent(requestId)}/cancel`,
+    isPlayerRequestResult,
     { method: "POST" },
   );
 }

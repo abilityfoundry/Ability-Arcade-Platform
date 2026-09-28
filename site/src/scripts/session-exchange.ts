@@ -1,4 +1,5 @@
-import type { ApiError } from "./api-types";
+import type { ApiResult } from "./api-types";
+import { isApiError } from "./api-validation";
 import { workerUrl } from "./config";
 
 /** Shared by both login modes; used only for the small "no tokens leaked
@@ -6,29 +7,39 @@ import { workerUrl } from "./config";
 const SENSITIVE_KEY_PATTERN =
   /idtoken|id_token|firebase:auth|xogo_session|xogo_caretaker_session|bearer/i;
 
-/** Parsed JSON body, `{ raw }` for a non-JSON body, or null for an empty one. */
-export async function readJson<T>(
+/** Keep transport errors separate from validated success data. */
+export async function readApiResult<T>(
   response: Response,
-): Promise<(T & Partial<ApiError>) | null> {
+  isBody: (value: unknown) => value is T,
+): Promise<ApiResult<T>> {
   const text = await response.text();
-  if (!text) return null;
-  try {
-    return JSON.parse(text) as T & Partial<ApiError>;
-  } catch {
-    return { raw: text } as unknown as T & Partial<ApiError>;
+  let value: unknown = null;
+  let raw: string | undefined;
+  if (text) {
+    try {
+      value = JSON.parse(text);
+    } catch {
+      raw = text;
+    }
   }
+  if (!response.ok) {
+    return {
+      status: response.status,
+      body: null,
+      ...(isApiError(value) ? { error: value } : {}),
+      ...(raw !== undefined ? { raw } : {}),
+    };
+  }
+  if (!isBody(value)) {
+    throw new Error("Invalid response from the server. Please try again.");
+  }
+  return { status: response.status, body: value };
 }
 
-/**
- * POSTs a Firebase ID token to a Worker session endpoint and returns the
- * parsed JSON body (e.g. `{ playerId, ... }` or `{ caretakerId, ... }`).
- * Shared by Player (`/v1/auth/session`) and Caretaker
- * (`/v1/caretaker/auth/session`) — this helper doesn't know or care which
- * identity space the endpoint resolves into; the caller does.
- */
 export async function exchangeIdTokenForSession<T>(
   sessionPath: string,
   idToken: string,
+  isSession: (value: unknown) => value is T,
 ): Promise<T> {
   const response = await fetch(workerUrl(sessionPath), {
     method: "POST",
@@ -36,15 +47,13 @@ export async function exchangeIdTokenForSession<T>(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ idToken }),
   });
-  const body = await readJson<T>(response);
-  if (!response.ok) {
-    const message =
-      body && body.message
-        ? body.message
-        : `Worker session failed (${response.status})`;
-    throw new Error(message);
+  const result = await readApiResult(response, isSession);
+  if (!response.ok || result.body === null) {
+    throw new Error(
+      result.error?.message || `Worker session failed (${response.status})`,
+    );
   }
-  return body as T;
+  return result.body;
 }
 
 /**

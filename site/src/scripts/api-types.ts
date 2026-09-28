@@ -8,8 +8,10 @@
 /** Every fetch helper returns the HTTP status alongside the parsed body. */
 export interface ApiResult<T> {
   status: number;
-  /** Parsed JSON, `{ raw }` for a non-JSON body, or null for an empty one. */
-  body: (T & Partial<ApiError>) | null;
+  /** Validated success data only. */
+  body: T | null;
+  error?: ApiError;
+  raw?: string;
 }
 
 /** http.ts errorResponse(): `{ error: code, message }`. */
