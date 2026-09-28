@@ -2,10 +2,10 @@
 
 Astro site deployed as a Cloudflare Worker (`ability-arcade-site`). Replaces `web/`.
 
-| Branch | Worker | URL |
-| ------ | ------ | --- |
-| `main` | `ability-arcade-site` | https://abilityarcade.com |
-| `dev` | `ability-arcade-site-dev` | https://dev.abilityarcade.com |
+| Branch | Worker                    | URL                           |
+| ------ | ------------------------- | ----------------------------- |
+| `main` | `ability-arcade-site`     | https://abilityarcade.com     |
+| `dev`  | `ability-arcade-site-dev` | https://dev.abilityarcade.com |
 
 `.github/workflows/deploy-site.yml` builds every PR and deploys on push to either branch.
 
@@ -22,7 +22,7 @@ Astro site deployed as a Cloudflare Worker (`ability-arcade-site`). Replaces `we
 - **Game catalog**: `src/data/games.ts` feeds both the Games page and the dashboard labels.
 - **Unity WebGL**: copy the build into `public/game/` (Build/ etc. are gitignored).
   Large files load from R2 via `remoteAssetsUrl` in `public/game/index.html`.
-- **Firebase config** is set in `astro.config.mjs` (`env.schema`); override per
+- **Firebase config** is set in `astro.config.ts` (`env.schema`); override per
   environment with `PUBLIC_FIREBASE_*` env vars at build time.
 
 ## Commands

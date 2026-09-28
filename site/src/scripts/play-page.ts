@@ -1,28 +1,37 @@
-import { clearAccountRedirectGuard, fetchMeSave, redirectToAccountOnce } from "./auth.js";
-import { API_DISPLAY_URL } from "./config.js";
+import {
+  clearAccountRedirectGuard,
+  fetchMeSave,
+  redirectToAccountOnce,
+} from "./auth";
+import { API_DISPLAY_URL } from "./config";
+import { byId, errorMessage, maybeById, type StatusKind } from "./dom";
 
-const statusEl = document.getElementById("play-status");
-const frame = document.getElementById("play-frame");
-const iframe = document.getElementById("play-iframe");
-const missing = document.getElementById("play-missing");
+const statusEl = maybeById("play-status");
+const frame = maybeById("play-frame");
+const iframe = maybeById<HTMLIFrameElement>("play-iframe");
+const missing = maybeById("play-missing");
 
-function setStatus(text, kind) {
+function setStatus(text: string, kind: StatusKind = ""): void {
   if (!statusEl) return;
   statusEl.textContent = text;
-  statusEl.className = "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
+  statusEl.className =
+    "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
 }
 
-function hasTokenInUrl() {
+function hasTokenInUrl(): boolean {
   return /token|idToken|uid=/i.test(location.search + location.hash);
 }
 
-async function hasWebGlBuild() {
+async function hasWebGlBuild(): Promise<boolean> {
   try {
     // The Unity template loads data/framework/wasm from R2 (remoteAssetsUrl in
     // game/index.html); only the loader is served from this site.
     const [htmlResponse, loaderResponse] = await Promise.all([
       fetch("/game/index.html", { cache: "no-store" }),
-      fetch("/game/Build/game.loader.js", { method: "HEAD", cache: "no-store" }),
+      fetch("/game/Build/game.loader.js", {
+        method: "HEAD",
+        cache: "no-store",
+      }),
     ]);
     if (!htmlResponse.ok || !loaderResponse.ok) return false;
     const html = await htmlResponse.text();
@@ -32,7 +41,7 @@ async function hasWebGlBuild() {
   }
 }
 
-function showPlayer() {
+function showPlayer(): void {
   if (missing) missing.hidden = true;
   if (frame) frame.hidden = false;
   if (iframe && !iframe.getAttribute("src")) {
@@ -40,9 +49,12 @@ function showPlayer() {
   }
 }
 
-async function boot() {
+async function boot(): Promise<void> {
   if (hasTokenInUrl()) {
-    setStatus("Refusing to load Play: auth tokens must not appear in the URL.", "error");
+    setStatus(
+      "Refusing to load Play: auth tokens must not appear in the URL.",
+      "error",
+    );
     return;
   }
 
@@ -51,7 +63,7 @@ async function boot() {
   try {
     result = await fetchMeSave();
   } catch (error) {
-    setStatus(error.message || String(error), "error");
+    setStatus(errorMessage(error), "error");
     return;
   }
 
@@ -63,7 +75,7 @@ async function boot() {
     setStatus(
       "Still not authenticated after returning from Account. This browser may be blocking cookies " +
         "for this site. See Account for details.",
-      "error"
+      "error",
     );
     return;
   }
@@ -74,7 +86,8 @@ async function boot() {
     return;
   }
 
-  const playerId = result.body && result.body.playerId ? result.body.playerId : "";
+  const playerId =
+    result.body && result.body.playerId ? result.body.playerId : "";
   if (!playerId) {
     setStatus("Worker session did not return playerId.", "error");
     return;
@@ -83,7 +96,7 @@ async function boot() {
   if (!(await hasWebGlBuild())) {
     setStatus(
       `Signed in as ${playerId}. WebGL build is not in site/public/game/ yet. Use Unity menu Build → WebGL.`,
-      "error"
+      "error",
     );
     if (missing) missing.hidden = false;
     return;
@@ -93,5 +106,5 @@ async function boot() {
   showPlayer();
 }
 
-document.getElementById("worker-url").textContent = API_DISPLAY_URL;
+byId("worker-url").textContent = API_DISPLAY_URL;
 boot();

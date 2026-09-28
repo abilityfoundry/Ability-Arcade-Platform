@@ -1,0 +1,107 @@
+/*
+  Response shapes for the API Worker's /v1 endpoints, as the page scripts read
+  them. Each type names the handler it mirrors in cloudflare/worker/src/, so a
+  change there has an obvious counterpart here. They are hand-kept copies,
+  not imports, because the Worker is a separate package with its own build.
+*/
+
+/** Every fetch helper returns the HTTP status alongside the parsed body. */
+export interface ApiResult<T> {
+  status: number;
+  /** Parsed JSON, `{ raw }` for a non-JSON body, or null for an empty one. */
+  body: (T & Partial<ApiError>) | null;
+}
+
+/** http.ts errorResponse(): `{ error: code, message }`. */
+export interface ApiError {
+  error: string;
+  message: string;
+}
+
+/** handlers.ts handleAuthSession. */
+export interface PlayerSession {
+  playerId: string;
+  expiresInSec: number;
+}
+
+/** handlers.ts handleCaretakerAuthSession. */
+export interface CaretakerSession {
+  caretakerId: string;
+  expiresInSec: number;
+}
+
+/** save.ts handleGetSave. `save` is null until the game first syncs. */
+export interface MeSave {
+  playerId: string;
+  save: unknown | null;
+  etag?: string;
+  updatedAt?: string;
+}
+
+/** handlers.ts handleMeSummary → d1.ts playerSummary. */
+export interface MeSummary {
+  playerId: string;
+  sessionCount?: number;
+  eventCount?: number;
+  openSessionCount?: number;
+}
+
+/** One row of d1.ts listSessions. */
+export interface SessionRow {
+  session_id: string;
+  game: string;
+  platform: string;
+  started_at: string | null;
+  ended_at: string | null;
+  duration_sec: number | null;
+  start_level: number | null;
+  end_level: number | null;
+  result: string | null;
+}
+
+/** handlers.ts handleMeSessions. */
+export interface MeSessions {
+  sessions: SessionRow[];
+}
+
+/** One row of d1.ts listEvents. */
+export interface EventRow {
+  event_id: string;
+  timestamp: string | null;
+  game: string;
+  event_type: string;
+  level: number | null;
+  payload_json: string | null;
+}
+
+/** handlers.ts handleMeEvents. */
+export interface MeEvents {
+  events: EventRow[];
+}
+
+/** caretakerBindings.ts handleListCaretakerPlayers. */
+export interface CaretakerPlayer {
+  playerId: string;
+  email: string | null;
+  displayName: string | null;
+  linkedAt: string;
+  playerCreatedAt: string | null;
+  lastSeenAt: string | null;
+  lastPlatform: string | null;
+  lastGame: string | null;
+}
+
+export interface CaretakerPlayers {
+  players: CaretakerPlayer[];
+}
+
+/** caretakerBindings.ts create/cancel/approve/reject responses. */
+export interface PlayerRequestResult {
+  requestId: string;
+  status: "pending" | "approved" | "rejected" | "cancelled";
+}
+
+/** Generic `{ ok: true }` (logout, remove player). */
+export interface OkResult {
+  ok: boolean;
+}

@@ -31,3 +31,7 @@ pnpm-debug.log*
 public/game/Build/
 public/game/TemplateData/
 public/game/StreamingAssets/
+
+# Playwright output
+test-results/
+playwright-report/

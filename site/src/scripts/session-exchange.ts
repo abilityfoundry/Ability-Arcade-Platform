@@ -1,16 +1,21 @@
-import { workerUrl } from "./config.js";
+import type { ApiError } from "./api-types";
+import { workerUrl } from "./config";
 
 /** Shared by both login modes; used only for the small "no tokens leaked
  *  into localStorage" self-check, not for reading the session itself. */
-const SENSITIVE_KEY_PATTERN = /idtoken|id_token|firebase:auth|xogo_session|xogo_caretaker_session|bearer/i;
+const SENSITIVE_KEY_PATTERN =
+  /idtoken|id_token|firebase:auth|xogo_session|xogo_caretaker_session|bearer/i;
 
-export async function readJson(response) {
+/** Parsed JSON body, `{ raw }` for a non-JSON body, or null for an empty one. */
+export async function readJson<T>(
+  response: Response,
+): Promise<(T & Partial<ApiError>) | null> {
   const text = await response.text();
   if (!text) return null;
   try {
-    return JSON.parse(text);
+    return JSON.parse(text) as T & Partial<ApiError>;
   } catch {
-    return { raw: text };
+    return { raw: text } as unknown as T & Partial<ApiError>;
   }
 }
 
@@ -21,19 +26,25 @@ export async function readJson(response) {
  * (`/v1/caretaker/auth/session`) — this helper doesn't know or care which
  * identity space the endpoint resolves into; the caller does.
  */
-export async function exchangeIdTokenForSession(sessionPath, idToken) {
+export async function exchangeIdTokenForSession<T>(
+  sessionPath: string,
+  idToken: string,
+): Promise<T> {
   const response = await fetch(workerUrl(sessionPath), {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ idToken }),
   });
-  const body = await readJson(response);
+  const body = await readJson<T>(response);
   if (!response.ok) {
-    const message = body && body.message ? body.message : `Worker session failed (${response.status})`;
+    const message =
+      body && body.message
+        ? body.message
+        : `Worker session failed (${response.status})`;
     throw new Error(message);
   }
-  return body;
+  return body as T;
 }
 
 /**
@@ -44,9 +55,12 @@ export async function exchangeIdTokenForSession(sessionPath, idToken) {
  * session and wants to know whether the visitor is actually a signed-in
  * Caretaker (and should be sent there instead of shown a Player login form).
  */
-export async function probeSession(path) {
+export async function probeSession(path: string): Promise<boolean> {
   try {
-    const response = await fetch(workerUrl(path), { method: "GET", credentials: "include" });
+    const response = await fetch(workerUrl(path), {
+      method: "GET",
+      credentials: "include",
+    });
     return response.status === 200;
   } catch {
     return false;
@@ -61,14 +75,16 @@ export async function probeSession(path) {
  * source of truth — the Worker's stored display_name (editable later) is
  * what other people's requests/lists ultimately read.
  */
-export function deriveDisplayNameFromEmail(email) {
+export function deriveDisplayNameFromEmail(
+  email: string | null | undefined,
+): string {
   if (!email) return "";
   const at = email.indexOf("@");
   return at > 0 ? email.slice(0, at) : email;
 }
 
-export function localStorageHasSensitiveKeys() {
-  const hits = [];
+export function localStorageHasSensitiveKeys(): string[] {
+  const hits: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i) || "";
     if (SENSITIVE_KEY_PATTERN.test(key)) {

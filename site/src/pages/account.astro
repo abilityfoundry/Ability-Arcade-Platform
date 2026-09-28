@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
+
 <BaseLayout
   title="Account"
   description="Sign in to Ability Arcade. The 2D game uses this website session; it does not have its own login UI."
@@ -9,19 +10,39 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 >
   <section class="hero">
     <h1>Account</h1>
-    <p class="lede">Sign in with the same Firebase project as VR. The site exchanges a Firebase ID token for an HttpOnly Worker cookie. Tokens are not put in the URL or localStorage.</p>
+    <p class="lede">
+      Sign in with the same Firebase project as VR. The site exchanges a
+      Firebase ID token for an HttpOnly Worker cookie. Tokens are not put in the
+      URL or localStorage.
+    </p>
   </section>
 
-  <p id="auth-status" class="note auth-banner" role="status">Checking session…</p>
+  <p id="auth-status" class="note auth-banner" role="status">
+    Checking session…
+  </p>
 
   <section id="signed-out" class="card auth-card">
     <h2>Sign in</h2>
     <form id="login-form">
       <label for="email">Email</label>
-      <input id="email" name="email" type="email" autocomplete="username" required>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="username"
+        required
+      />
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required>
-      <button class="btn btn-primary" id="login-button" type="submit">Sign in</button>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      />
+      <button class="btn btn-primary" id="login-button" type="submit"
+        >Sign in</button
+      >
     </form>
   </section>
 
@@ -29,7 +50,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <h2>Signed in</h2>
     <p id="auth-user"></p>
     <p id="save-status" class="note"></p>
-    <button class="btn btn-ghost" id="logout-button" type="button">Sign out</button>
+    <button class="btn btn-ghost" id="logout-button" type="button"
+      >Sign out</button
+    >
   </section>
 
   <p id="storage-status" class="note"></p>
@@ -37,5 +60,5 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <script>
-  import "../scripts/account-page.js";
+  import "../scripts/account-page";
 </script>

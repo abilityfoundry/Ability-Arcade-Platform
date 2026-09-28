@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The page you were looking for could not be found."
+  nav="landing"
+  footer="Ability Arcade · Ability Foundry. Playable with one or two buttons."
+>
+  <section class="hero">
+    <h1>Page not found</h1>
+    <p class="lede">
+      We couldn’t find that page. It may have moved, or the link may be wrong.
+    </p>
+  </section>
+  <ul>
+    <li><a href="/">Go to the Ability Arcade home page</a></li>
+    <li><a href="/games">Browse the games</a></li>
+    <li><a href="/account">Sign in as a Player</a></li>
+    <li><a href="/caretaker-account">Sign in as a Caretaker</a></li>
+  </ul>
+</BaseLayout>

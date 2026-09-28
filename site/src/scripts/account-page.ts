@@ -1,3 +1,4 @@
+import type { ApiResult, MeSave } from "./api-types";
 import {
   clearAccountRedirectGuard,
   exchangeFirebaseIdToken,
@@ -6,34 +7,36 @@ import {
   logout,
   signInWithEmail,
   watchAuth,
-} from "./auth.js";
-import { API_DISPLAY_URL } from "./config.js";
+} from "./auth";
+import { API_DISPLAY_URL } from "./config";
+import { byId, errorMessage, type StatusKind } from "./dom";
 
-const form = document.getElementById("login-form");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const loginButton = document.getElementById("login-button");
-const logoutButton = document.getElementById("logout-button");
-const statusEl = document.getElementById("auth-status");
-const userEl = document.getElementById("auth-user");
-const saveEl = document.getElementById("save-status");
-const storageEl = document.getElementById("storage-status");
-const signedOut = document.getElementById("signed-out");
-const signedIn = document.getElementById("signed-in");
+const form = byId<HTMLFormElement>("login-form");
+const emailInput = byId<HTMLInputElement>("email");
+const passwordInput = byId<HTMLInputElement>("password");
+const loginButton = byId<HTMLButtonElement>("login-button");
+const logoutButton = byId<HTMLButtonElement>("logout-button");
+const statusEl = byId("auth-status");
+const userEl = byId("auth-user");
+const saveEl = byId("save-status");
+const storageEl = byId("storage-status");
+const signedOut = byId("signed-out");
+const signedIn = byId("signed-in");
 
-function setStatus(text, kind) {
+function setStatus(text: string, kind: StatusKind): void {
   statusEl.textContent = text;
-  statusEl.className = "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
+  statusEl.className =
+    "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
 }
 
-function renderStorageCheck() {
+function renderStorageCheck(): void {
   const hits = localStorageHasSensitiveKeys();
   storageEl.textContent = hits.length
     ? `Unexpected localStorage keys: ${hits.join(", ")}`
     : "No auth tokens in localStorage.";
 }
 
-async function refreshWorkerSave() {
+async function refreshWorkerSave(): Promise<ApiResult<MeSave>> {
   const result = await fetchMeSave();
   if (result.status === 401) {
     saveEl.textContent = `GET /v1/me/save → ${result.status} (not authenticated)`;
@@ -63,18 +66,20 @@ watchAuth(async (user) => {
   setStatus("Firebase signed in. Exchanging ID token for Worker session…", "");
   try {
     const session = await exchangeFirebaseIdToken(user);
-    setStatus(`Worker session created for playerId ${session.playerId}. Cookie is HttpOnly (not readable by JavaScript).`, "ok");
+    setStatus(
+      `Worker session created for playerId ${session.playerId}. Cookie is HttpOnly (not readable by JavaScript).`,
+      "ok",
+    );
     const saveCheck = await refreshWorkerSave();
     if (saveCheck.status === 401) {
-      // The Worker just issued the session cookie, but it isn't coming back on the
-      // very next request. /v1 is same-origin now, so this means the browser is
-      // refusing cookies for this site altogether. Redirecting to `next` here would
-      // just bounce straight back into another 401 (the old dashboard<->account
-      // flicker bug from when the API was cross-site).
+      // The Worker just issued the session cookie, but it isn't coming back on
+      // the very next request. /v1 is same-origin, so this means the browser is
+      // refusing cookies for this site altogether. Redirecting to `next` here
+      // would bounce straight back into another 401 and loop between pages.
       setStatus(
         "Signed in with Firebase, but this browser is not keeping the session cookie. " +
           "Allow cookies for this site, or try a different browser, then reload.",
-        "error"
+        "error",
       );
       return;
     }
@@ -85,7 +90,7 @@ watchAuth(async (user) => {
       return;
     }
   } catch (error) {
-    setStatus(error.message || String(error), "error");
+    setStatus(errorMessage(error), "error");
   }
   renderStorageCheck();
 });
@@ -98,7 +103,7 @@ form.addEventListener("submit", async (event) => {
     await signInWithEmail(emailInput.value.trim(), passwordInput.value);
     passwordInput.value = "";
   } catch (error) {
-    setStatus(error.message || String(error), "error");
+    setStatus(errorMessage(error), "error");
   } finally {
     loginButton.disabled = false;
     renderStorageCheck();
@@ -112,17 +117,21 @@ logoutButton.addEventListener("click", async () => {
     setStatus("Signed out of Firebase and Worker session.", "ok");
     const after = await refreshWorkerSave();
     if (after.status !== 401) {
-      setStatus(`Logout did not return the Worker to 401 (got ${after.status}).`, "error");
+      setStatus(
+        `Logout did not return the Worker to 401 (got ${after.status}).`,
+        "error",
+      );
     }
   } catch (error) {
-    setStatus(error.message || String(error), "error");
+    setStatus(errorMessage(error), "error");
   } finally {
     logoutButton.disabled = false;
     renderStorageCheck();
   }
 });
 
-function safeNextPage() {
+/** Only known pages are honored, so `?next=` can't redirect off-site. */
+function safeNextPage(): string {
   const next = new URLSearchParams(window.location.search).get("next");
   if (next === "play" || next === "play.html") {
     return "/play";
@@ -133,5 +142,5 @@ function safeNextPage() {
   return "";
 }
 
-document.getElementById("worker-url").textContent = API_DISPLAY_URL;
+byId("worker-url").textContent = API_DISPLAY_URL;
 renderStorageCheck();

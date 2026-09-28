@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
+
 <BaseLayout
   title="Dashboard"
   description="Session totals and recent play data for Ability Arcade."
@@ -9,7 +10,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 >
   <section class="hero">
     <h1>Dashboard</h1>
-    <p class="lede">Your own sessions and gameplay events, read live from the Worker / D1. Sign in on <a href="/account">Account</a> first.</p>
+    <p class="lede">
+      Your own sessions and gameplay events, read live from the Worker / D1.
+      Sign in on <a href="/account">Account</a> first.
+    </p>
   </section>
   <p id="data-status" class="note" role="status">Loading session data…</p>
   <section class="stat-row" aria-label="Totals">
@@ -30,8 +34,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <th scope="col">Status</th>
         </tr>
       </thead>
-      <tbody id="session-rows">
-      </tbody>
+      <tbody id="session-rows"> </tbody>
     </table>
   </div>
   <h2>Recent events</h2>
@@ -47,12 +50,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <th scope="col">Details</th>
         </tr>
       </thead>
-      <tbody id="event-rows">
-      </tbody>
+      <tbody id="event-rows"> </tbody>
     </table>
   </div>
 </BaseLayout>
 
 <script>
-  import "../scripts/dashboard.js";
+  import "../scripts/dashboard";
 </script>

@@ -1,3 +1,4 @@
+import type { ApiResult, CaretakerPlayer } from "./api-types";
 import {
   cancelPlayerRequest,
   createPlayerRequest,
@@ -11,53 +12,58 @@ import {
   trackPendingRequest,
   untrackPendingRequest,
   watchAuth,
-} from "./caretaker-auth.js";
+  type TrackedPendingRequest,
+} from "./caretaker-auth";
+import { byId, maybeById, type StatusKind } from "./dom";
 
-const statusEl = document.getElementById("page-status");
-const signedInEl = document.getElementById("signed-in");
-const navLogoutButton = document.getElementById("nav-logout");
+const statusEl = byId("page-status");
+const signedInEl = byId("signed-in");
+const navLogoutButton = maybeById<HTMLButtonElement>("nav-logout");
 
-const addForm = document.getElementById("add-player-form");
-const emailInput = document.getElementById("player-email");
-const addButton = document.getElementById("add-player-button");
-const addStatusEl = document.getElementById("add-player-status");
+const addForm = byId<HTMLFormElement>("add-player-form");
+const emailInput = byId<HTMLInputElement>("player-email");
+const addButton = byId<HTMLButtonElement>("add-player-button");
+const addStatusEl = byId("add-player-status");
 
-const playersEmptyEl = document.getElementById("players-empty");
-const playersListEl = document.getElementById("players-list");
-const pendingEmptyEl = document.getElementById("pending-empty");
-const pendingListEl = document.getElementById("pending-list");
+const playersEmptyEl = byId("players-empty");
+const playersListEl = byId("players-list");
+const pendingEmptyEl = byId("pending-empty");
+const pendingListEl = byId("pending-list");
 
-let caretakerId = null;
+/** Set once the Caretaker session is confirmed; the page is hidden until then. */
+let caretakerId = "";
 
-function setStatus(text, kind) {
+function setStatus(text: string, kind: StatusKind = ""): void {
   statusEl.textContent = text;
-  statusEl.className = "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
+  statusEl.className =
+    "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
 }
 
-function setAddStatus(text, kind) {
+function setAddStatus(text: string, kind: StatusKind = ""): void {
   addStatusEl.textContent = text;
   addStatusEl.className = "note" + (kind ? ` auth-banner-${kind}` : "");
 }
 
-function friendlyError(result, fallback) {
+function friendlyError(result: ApiResult<unknown>, fallback: string): string {
   const message = result.body && result.body.message;
   return typeof message === "string" && message ? message : fallback;
 }
 
-function formatWhen(iso) {
+function messageOr(error: unknown, fallback: string): string {
+  return (error instanceof Error && error.message) || fallback;
+}
+
+function formatWhen(iso: string): string {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
 }
 
-function cell(text) {
-  const span = document.createElement("span");
-  span.textContent = text;
-  return span;
-}
-
-function renderPlayers(players) {
+function renderPlayers(players: CaretakerPlayer[]): void {
   playersListEl.replaceChildren();
   if (!players.length) {
     playersEmptyEl.hidden = false;
@@ -77,9 +83,12 @@ function renderPlayers(players) {
     name.textContent = player.displayName || player.email || "Player";
     const meta = document.createElement("span");
     meta.className = "entity-meta";
-    const metaParts = [];
+    const metaParts: string[] = [];
     if (player.email) metaParts.push(player.email);
-    if (player.lastPlatform) metaParts.push(`Last on ${player.lastPlatform === "vr" ? "VR" : "2D Web"}`);
+    if (player.lastPlatform)
+      metaParts.push(
+        `Last on ${player.lastPlatform === "vr" ? "VR" : "2D Web"}`,
+      );
     meta.textContent = metaParts.join(" · ") || "No activity yet";
     info.append(name, meta);
 
@@ -89,7 +98,9 @@ function renderPlayers(players) {
     removeButton.type = "button";
     removeButton.className = "btn btn-danger";
     removeButton.textContent = "Remove";
-    removeButton.addEventListener("click", () => onRemovePlayer(player, removeButton));
+    removeButton.addEventListener("click", () =>
+      onRemovePlayer(player, removeButton),
+    );
     actions.appendChild(removeButton);
 
     li.append(info, actions);
@@ -97,7 +108,7 @@ function renderPlayers(players) {
   }
 }
 
-function renderPending() {
+function renderPending(): void {
   const pending = getTrackedPendingRequests(caretakerId);
   pendingListEl.replaceChildren();
   if (!pending.length) {
@@ -130,7 +141,9 @@ function renderPending() {
     cancelButton.type = "button";
     cancelButton.className = "btn btn-ghost";
     cancelButton.textContent = "Cancel";
-    cancelButton.addEventListener("click", () => onCancelRequest(req, cancelButton));
+    cancelButton.addEventListener("click", () =>
+      onCancelRequest(req, cancelButton),
+    );
     actions.append(tag, cancelButton);
 
     li.append(info, actions);
@@ -138,16 +151,29 @@ function renderPending() {
   }
 }
 
-async function loadPlayers() {
+async function loadPlayers(): Promise<void> {
   const result = await listCaretakerPlayers();
   if (result.status === 200) {
-    renderPlayers(result.body.players || []);
+    renderPlayers(result.body?.players || []);
   }
 }
 
-async function onRemovePlayer(player, button) {
+function resetButton(button: HTMLButtonElement, label: string): void {
+  button.disabled = false;
+  button.classList.remove("is-loading");
+  button.textContent = label;
+}
+
+async function onRemovePlayer(
+  player: CaretakerPlayer,
+  button: HTMLButtonElement,
+): Promise<void> {
   const label = player.displayName || player.email || "this Player";
-  if (!window.confirm(`Remove ${label}? This only removes the connection — their account and progress are not affected.`)) {
+  if (
+    !window.confirm(
+      `Remove ${label}? This only removes the connection — their account and progress are not affected.`,
+    )
+  ) {
     return;
   }
   button.disabled = true;
@@ -158,20 +184,24 @@ async function onRemovePlayer(player, button) {
     if (result.status === 200) {
       await loadPlayers();
     } else {
-      window.alert(friendlyError(result, "Could not remove this Player. Please try again."));
-      button.disabled = false;
-      button.classList.remove("is-loading");
-      button.textContent = "Remove";
+      window.alert(
+        friendlyError(
+          result,
+          "Could not remove this Player. Please try again.",
+        ),
+      );
+      resetButton(button, "Remove");
     }
   } catch {
     window.alert("Could not remove this Player. Please try again.");
-    button.disabled = false;
-    button.classList.remove("is-loading");
-    button.textContent = "Remove";
+    resetButton(button, "Remove");
   }
 }
 
-async function onCancelRequest(req, button) {
+async function onCancelRequest(
+  req: TrackedPendingRequest,
+  button: HTMLButtonElement,
+): Promise<void> {
   button.disabled = true;
   button.classList.add("is-loading");
   button.textContent = "Cancelling…";
@@ -184,16 +214,17 @@ async function onCancelRequest(req, button) {
       renderPending();
       await loadPlayers();
     } else {
-      window.alert(friendlyError(result, "Could not cancel this request. Please try again."));
-      button.disabled = false;
-      button.classList.remove("is-loading");
-      button.textContent = "Cancel";
+      window.alert(
+        friendlyError(
+          result,
+          "Could not cancel this request. Please try again.",
+        ),
+      );
+      resetButton(button, "Cancel");
     }
   } catch {
     window.alert("Could not cancel this request. Please try again.");
-    button.disabled = false;
-    button.classList.remove("is-loading");
-    button.textContent = "Cancel";
+    resetButton(button, "Cancel");
   }
 }
 
@@ -209,30 +240,36 @@ addForm.addEventListener("submit", async (event) => {
 
   try {
     const result = await createPlayerRequest(email);
-    if (result.status === 200 || result.status === 201) {
+    if ((result.status === 200 || result.status === 201) && result.body) {
       trackPendingRequest(caretakerId, result.body.requestId, email);
       renderPending();
       setAddStatus(
-        result.status === 201 ? "Request sent. Waiting for the Player to approve it." : "Request already pending.",
-        "ok"
+        result.status === 201
+          ? "Request sent. Waiting for the Player to approve it."
+          : "Request already pending.",
+        "ok",
       );
       emailInput.value = "";
     } else {
-      setAddStatus(friendlyError(result, "Could not send that request."), "error");
+      setAddStatus(
+        friendlyError(result, "Could not send that request."),
+        "error",
+      );
     }
   } catch (error) {
-    setAddStatus(error.message || "Could not send that request.", "error");
+    setAddStatus(messageOr(error, "Could not send that request."), "error");
   } finally {
-    addButton.disabled = false;
-    addButton.classList.remove("is-loading");
-    addButton.textContent = "Add Player";
+    resetButton(addButton, "Add Player");
   }
 });
 
 watchAuth(async (user) => {
   if (!user) {
     if (redirectToCaretakerAccountOnce("caretaker-players")) return;
-    setStatus("Not signed in as a Caretaker. Sign in on Account first.", "error");
+    setStatus(
+      "Not signed in as a Caretaker. Sign in on Account first.",
+      "error",
+    );
     return;
   }
 
@@ -249,7 +286,10 @@ watchAuth(async (user) => {
     // session failed — most likely this is actually a Player. Send them to
     // the Player experience instead of showing a Caretaker error.
     if (await redirectIfPlayerSignedIn()) return;
-    setStatus(error.message || "Could not confirm your Caretaker session.", "error");
+    setStatus(
+      messageOr(error, "Could not confirm your Caretaker session."),
+      "error",
+    );
   }
 });
 

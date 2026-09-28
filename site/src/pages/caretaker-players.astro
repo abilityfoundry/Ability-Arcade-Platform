@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
+
 <BaseLayout
   title="My Players"
   description="Players linked to your Ability Arcade Caretaker account."
@@ -9,16 +10,33 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 >
   <section class="hero">
     <h1>My Players</h1>
-    <p class="lede">Connect with the players you support and keep track of your requests.</p>
+    <p class="lede">
+      Connect with the players you support and keep track of your requests.
+    </p>
   </section>
 
-  <p id="page-status" class="note auth-banner" role="status">Checking Caretaker session…</p>
+  <p id="page-status" class="note auth-banner" role="status">
+    Checking Caretaker session…
+  </p>
 
   <section id="signed-in" hidden>
-    <form id="add-player-form" class="add-entity-form" aria-label="Add a Player">
+    <form
+      id="add-player-form"
+      class="add-entity-form"
+      aria-label="Add a Player"
+    >
       <label for="player-email" class="visually-hidden">Player's email</label>
-      <input id="player-email" name="player-email" type="email" placeholder="Player's email address" autocomplete="off" required>
-      <button class="btn btn-primary" id="add-player-button" type="submit">Add Player</button>
+      <input
+        id="player-email"
+        name="player-email"
+        type="email"
+        placeholder="Player's email address"
+        autocomplete="off"
+        required
+      />
+      <button class="btn btn-primary" id="add-player-button" type="submit"
+        >Add Player</button
+      >
     </form>
     <p id="add-player-status" class="note" role="status"></p>
 
@@ -33,7 +51,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <div class="section-heading">
       <h2>Pending requests</h2>
     </div>
-    <p class="note">Requests you've sent from this browser that haven't been answered yet.</p>
+    <p class="note">
+      Requests you've sent from this browser that haven't been answered yet.
+    </p>
     <div id="pending-empty" class="empty-state" hidden>
       <p>No pending requests.</p>
     </div>
@@ -42,5 +62,5 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <script>
-  import "../scripts/caretaker-players.js";
+  import "../scripts/caretaker-players";
 </script>

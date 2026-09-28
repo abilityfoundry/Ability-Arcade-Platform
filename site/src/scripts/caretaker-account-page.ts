@@ -3,28 +3,33 @@ import {
   logout,
   signInWithEmail,
   watchAuth,
-} from "./caretaker-auth.js";
-import { deriveDisplayNameFromEmail, localStorageHasSensitiveKeys } from "./session-exchange.js";
+} from "./caretaker-auth";
+import { byId, errorMessage, maybeById, type StatusKind } from "./dom";
+import {
+  deriveDisplayNameFromEmail,
+  localStorageHasSensitiveKeys,
+} from "./session-exchange";
 
-const form = document.getElementById("login-form");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const loginButton = document.getElementById("login-button");
-const logoutButton = document.getElementById("logout-button");
-const navLogoutButton = document.getElementById("nav-logout");
-const statusEl = document.getElementById("auth-status");
-const displayNameEl = document.getElementById("account-display-name");
-const emailEl = document.getElementById("account-email");
-const storageEl = document.getElementById("storage-status");
-const signedOut = document.getElementById("signed-out");
-const signedIn = document.getElementById("signed-in");
+const form = byId<HTMLFormElement>("login-form");
+const emailInput = byId<HTMLInputElement>("email");
+const passwordInput = byId<HTMLInputElement>("password");
+const loginButton = byId<HTMLButtonElement>("login-button");
+const logoutButton = byId<HTMLButtonElement>("logout-button");
+const navLogoutButton = maybeById<HTMLButtonElement>("nav-logout");
+const statusEl = byId("auth-status");
+const displayNameEl = byId("account-display-name");
+const emailEl = byId("account-email");
+const storageEl = byId("storage-status");
+const signedOut = byId("signed-out");
+const signedIn = byId("signed-in");
 
-function setStatus(text, kind) {
+function setStatus(text: string, kind: StatusKind): void {
   statusEl.textContent = text;
-  statusEl.className = "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
+  statusEl.className =
+    "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
 }
 
-function renderStorageCheck() {
+function renderStorageCheck(): void {
   const hits = localStorageHasSensitiveKeys();
   storageEl.textContent = hits.length
     ? `Unexpected localStorage keys: ${hits.join(", ")}`
@@ -44,17 +49,20 @@ watchAuth(async (user) => {
 
   signedOut.hidden = true;
   signedIn.hidden = false;
-  setStatus("Firebase signed in. Exchanging ID token for a Caretaker Worker session…", "");
+  setStatus(
+    "Firebase signed in. Exchanging ID token for a Caretaker Worker session…",
+    "",
+  );
   try {
     await exchangeFirebaseIdTokenForCaretaker(user);
     displayNameEl.textContent = deriveDisplayNameFromEmail(user.email) || "—";
     emailEl.textContent = user.email || "—";
     setStatus(
       "Caretaker Worker session created. Cookie is HttpOnly (not readable by JavaScript).",
-      "ok"
+      "ok",
     );
   } catch (error) {
-    setStatus(error.message || String(error), "error");
+    setStatus(errorMessage(error), "error");
   }
   renderStorageCheck();
 });
@@ -67,7 +75,7 @@ form.addEventListener("submit", async (event) => {
     await signInWithEmail(emailInput.value.trim(), passwordInput.value);
     passwordInput.value = "";
   } catch (error) {
-    setStatus(error.message || String(error), "error");
+    setStatus(errorMessage(error), "error");
   } finally {
     loginButton.disabled = false;
     renderStorageCheck();
@@ -80,7 +88,7 @@ logoutButton.addEventListener("click", async () => {
     await logout();
     setStatus("Signed out of Firebase and the Caretaker Worker session.", "ok");
   } catch (error) {
-    setStatus(error.message || String(error), "error");
+    setStatus(errorMessage(error), "error");
   } finally {
     logoutButton.disabled = false;
     renderStorageCheck();

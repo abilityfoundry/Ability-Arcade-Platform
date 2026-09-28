@@ -7,15 +7,34 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "npm run lint && npm run test && npm run typecheck && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "wrangler types"
+    "generate-types": "wrangler types --include-runtime=false",
+    "build:only": "astro build",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "serve:dist": "sirv dist/client --port 8099 --quiet",
+    "pa11y": "pa11y-ci --config .pa11yci.cjs",
+    "test:a11y": "npm run build && start-server-and-test serve:dist http://localhost:8099 pa11y",
+    "test:a11y:nobuild": "start-server-and-test serve:dist http://localhost:8099 pa11y",
+    "test:app": "npm run build && playwright test",
+    "test:app:nobuild": "playwright test"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.3",
+    "@astrojs/sitemap": "^3.7.4",
+    "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.5",
     "firebase": "^12.19.0",
+    "lucide-astro": "^0.556.0",
+    "tailwindcss": "^4.3.3",
     "wrangler": "^4.138.0"
   },
   "allowScripts": {
@@ -24,5 +43,26 @@
     "fsevents@2.3.3": true,
     "protobufjs@7.6.6": true,
     "workerd@1.20260921.1": true
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@axe-core/playwright": "^4.13.0",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.63.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-astro": "~1.7.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "globals": "^17.12.0",
+    "jiti": "^2.7.0",
+    "knip": "^6.38.0",
+    "pa11y-ci": "^4.1.1",
+    "prettier": "^3.9.9",
+    "prettier-plugin-astro": "^0.14.1",
+    "sirv-cli": "^3.0.1",
+    "start-server-and-test": "^3.0.12",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.0",
+    "vitest": "^4.1.11"
   }
 }
