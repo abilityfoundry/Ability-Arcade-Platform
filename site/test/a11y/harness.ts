@@ -1,0 +1,214 @@
+/*
+  Shared setup for the browser suite. See documentation/README-Testing.md.
+
+  Every test runs offline: the only thing it can reach is the local build on
+  port 8099. /v1 and Firebase are answered from test/fixtures/api.ts, so the
+  suite never touches the real API, a real account, or real player data.
+*/
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, type Route } from "@playwright/test";
+
+export const ORIGIN = "http://localhost:8099";
+
+/*
+  Every WCAG 2.x A and AA rule, including 2.2. pa11y's axe runner stops at
+  2.1, which is why this suite exists alongside it.
+*/
+export const WCAG_TAGS = [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa",
+  "best-practice",
+];
+
+export type Theme = "light" | "dark";
+
+type Json = Record<string, unknown>;
+type Reply = { status?: number; json: unknown };
+
+/** A /v1 path (with method) mapped to the fake response it gets. */
+export type ApiFixtures = Record<string, Reply>;
+
+const json = (route: Route, { status = 200, json }: Reply) =>
+  route.fulfill({
+    status,
+    contentType: "application/json",
+    body: JSON.stringify(json),
+  });
+
+/**
+ * Blocks everything except the local build, then answers /v1 from `api`.
+ *
+ * A /v1 request with no fixture gets a 501 and is recorded in the returned
+ * `unplanned` list, which each test asserts is empty: a test must say what
+ * the API returns, never fall through to a default.
+ */
+export async function offline(
+  page: Page,
+  api: ApiFixtures = {},
+): Promise<{ unplanned: string[] }> {
+  const unplanned: string[] = [];
+  await page.route(
+    (url) => url.origin !== ORIGIN,
+    (route) => route.abort("blockedbyclient"),
+  );
+
+  await page.route(`${ORIGIN}/v1/**`, (route) => {
+    const url = new URL(route.request().url());
+    const key = `${route.request().method()} ${url.pathname}`;
+    const reply = api[key];
+    if (!reply) {
+      unplanned.push(key);
+      return json(route, {
+        status: 501,
+        json: { error: "no_fixture", message: `No fixture for ${key}` },
+      });
+    }
+    return json(route, reply);
+  });
+
+  return { unplanned };
+}
+
+/* --- Firebase ------------------------------------------------------------- */
+
+const base64url = (value: Json) =>
+  Buffer.from(JSON.stringify(value)).toString("base64url");
+
+/** An unsigned ID token with the claims the Firebase SDK reads. */
+function fakeIdToken(email: string, uid: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = {
+    iss: "https://securetoken.google.com/xogo-test",
+    aud: "xogo-test",
+    auth_time: now,
+    user_id: uid,
+    sub: uid,
+    iat: now,
+    exp: now + 3600,
+    email,
+    email_verified: true,
+    firebase: { identities: { email: [email] }, sign_in_provider: "password" },
+  };
+  return `${base64url({ alg: "none", typ: "JWT" })}.${base64url(payload)}.sig`;
+}
+
+/**
+ * Answers the Firebase Auth REST calls the SDK makes during an email/password
+ * sign-in. `accept: false` rejects the password the way Firebase does.
+ */
+export async function fakeFirebase(
+  page: Page,
+  { email, accept = true }: { email: string; accept?: boolean },
+) {
+  const uid = `uid_${email.split("@")[0].replace(/\W/g, "")}`;
+  await page.route("https://identitytoolkit.googleapis.com/**", (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname.endsWith("accounts:signInWithPassword")) {
+      if (!accept) {
+        return json(route, {
+          status: 400,
+          json: {
+            error: {
+              code: 400,
+              message: "INVALID_LOGIN_CREDENTIALS",
+              errors: [],
+            },
+          },
+        });
+      }
+      return json(route, {
+        json: {
+          kind: "identitytoolkit#VerifyPasswordResponse",
+          localId: uid,
+          email,
+          displayName: "",
+          idToken: fakeIdToken(email, uid),
+          registered: true,
+          refreshToken: "fake-refresh-token",
+          expiresIn: "3600",
+        },
+      });
+    }
+    if (pathname.endsWith("accounts:lookup")) {
+      return json(route, {
+        json: {
+          users: [
+            {
+              localId: uid,
+              email,
+              emailVerified: true,
+              providerUserInfo: [
+                {
+                  providerId: "password",
+                  email,
+                  federatedId: email,
+                  rawId: email,
+                },
+              ],
+              lastLoginAt: String(Date.now()),
+              createdAt: String(Date.now()),
+            },
+          ],
+        },
+      });
+    }
+    return route.abort("blockedbyclient");
+  });
+}
+
+/**
+ * Signs in through the real account page and form, so the Firebase user is
+ * stored exactly as it would be for a visitor. Pages visited afterwards in the
+ * same test see a signed-in user.
+ */
+export async function signIn(page: Page, accountPath: string, email: string) {
+  await page.goto(accountPath);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("not-a-real-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator("#signed-in")).toBeVisible();
+}
+
+/* --- Theme, audit, reflow ----------------------------------------------- */
+
+/** Switches theme through the real footer control, as a visitor would. */
+export async function useTheme(page: Page, theme: Theme) {
+  const current = await page.locator("html").getAttribute("data-theme");
+  if (current === theme) return;
+  await page
+    .locator(`[data-theme-toggle] label:has(input[value="${theme}"])`)
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+}
+
+/** Runs axe with every WCAG 2.x A/AA tag and fails with a readable list. */
+export async function expectNoAxeViolations(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const summary = results.violations.map(
+    (v) =>
+      `${v.id} (${v.impact}): ${v.help}\n` +
+      v.nodes.map((n) => `    ${n.target.join(" ")}`).join("\n"),
+  );
+  expect(summary, summary.join("\n")).toEqual([]);
+}
+
+/**
+ * WCAG 1.4.10: at 320 CSS px wide the page must not scroll sideways. Data
+ * tables are exempt and scroll inside their own box, which doesn't widen the
+ * page, so this measures the document.
+ */
+export async function expectNoHorizontalScroll(page: Page) {
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow, "page scrolls sideways at this width").toBeLessThanOrEqual(
+    0,
+  );
+}
+
+export const REFLOW_VIEWPORT = { width: 320, height: 800 };

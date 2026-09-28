@@ -18,7 +18,11 @@ import PageHeader from "../components/PageHeader.astro";
 
   {
     /* The figures come first as a list, so each number is announced with its
-       label rather than as a bare value. */
+       label rather than as a bare value.
+
+       Each table's scroll box is the named region (so it can be found and
+       focused to scroll sideways); the <section> around it stays unnamed, or
+       a screen reader would list two landmarks with the same name. */
   }
   <ul class="totals" aria-label="Totals">
     <li><b id="stat-sessions">—</b><span>Sessions played</span></li>
@@ -26,7 +30,7 @@ import PageHeader from "../components/PageHeader.astro";
     <li><b id="stat-events">—</b><span>Game events recorded</span></li>
   </ul>
 
-  <section aria-labelledby="sessions-heading">
+  <section>
     <h2 id="sessions-heading">Sessions</h2>
     <div
       class="table-wrap"
@@ -51,7 +55,7 @@ import PageHeader from "../components/PageHeader.astro";
     </div>
   </section>
 
-  <section aria-labelledby="events-heading">
+  <section>
     <h2 id="events-heading">Recent game events</h2>
     <p class="note">The individual moves and results inside each game.</p>
     <div

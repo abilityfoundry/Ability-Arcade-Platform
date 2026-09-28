@@ -34,7 +34,6 @@
      text on light grounds. -300/-200 exist because a dark ground needs a
      LIFTED blue: #0b4f9e on near-black is under 3:1. */
   --aa-blue-900: #0d2c4c;
-  --aa-blue-850: #073a76;
   --aa-blue-800: #093f7f;
   --aa-blue-700: #0b4f9e;
   --aa-blue-500: #0066cc;
@@ -146,13 +145,9 @@
   /*
     The Player and Caretaker role panels on the home page. Like every panel,
     they are dark in BOTH themes, so the white text on them never has to move.
-    Each is a gradient from the first value to the second; the text is checked
-    against both ends.
   */
   --aa-player-panel: var(--aa-blue-700);
-  --aa-player-panel-end: var(--aa-blue-850);
   --aa-caretaker-panel: var(--aa-orange-700);
-  --aa-caretaker-panel-end: var(--aa-orange-900);
   --aa-on-panel: var(--aa-neutral-000);
 
   /*
@@ -214,9 +209,7 @@
     --aa-red-tint: var(--aa-red-950);
 
     --aa-player-panel: var(--aa-blue-700);
-    --aa-player-panel-end: var(--aa-blue-850);
     --aa-caretaker-panel: var(--aa-orange-700);
-    --aa-caretaker-panel-end: var(--aa-orange-900);
     --aa-on-panel: var(--aa-neutral-000);
 
     --aa-focus: var(--aa-blue-ink);
@@ -258,9 +251,7 @@
   --aa-red-tint: var(--aa-red-950);
 
   --aa-player-panel: var(--aa-blue-700);
-  --aa-player-panel-end: var(--aa-blue-850);
   --aa-caretaker-panel: var(--aa-orange-700);
-  --aa-caretaker-panel-end: var(--aa-orange-900);
   --aa-on-panel: var(--aa-neutral-000);
 
   --aa-focus: var(--aa-blue-ink);

@@ -1,4 +1,4 @@
-// Public-page accessibility audit. See docs/README-Accessibility.md section 2.
+// Public-page accessibility audit. See documentation/README-Accessibility.md, "Verifying your work".
 //
 // CommonJS, not TypeScript: pa11y-ci `require`s its config file and cannot
 // load TypeScript, and this package is ESM, so the file needs the .cjs

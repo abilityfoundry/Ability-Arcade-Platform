@@ -5,7 +5,7 @@
     JSONC rather than JSON so each entry can carry its reason. An unexplained
     suppression is indistinguishable from an abandoned one, and a report with
     standing false positives is how the first real finding gets waved through.
-    See docs/README-Testing.md.
+    See documentation/README-Testing.md.
   */
 
   "entry": [
@@ -14,7 +14,7 @@
       It goes in `entry` rather than `ignore` so anything it imports still
       counts as reachable.
     */
-    ".pa11yci.cjs",
+    ".pa11yci.cjs"
   ],
 
   "ignoreDependencies": [
@@ -31,6 +31,6 @@
       a built-in module the Workers runtime provides, which knip reads as a
       package named "cloudflare".
     */
-    "cloudflare",
-  ],
+    "cloudflare"
+  ]
 }

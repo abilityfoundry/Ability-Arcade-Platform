@@ -84,7 +84,8 @@ function renderPlayers(players: CaretakerPlayer[]): void {
     const meta = document.createElement("span");
     meta.className = "entity-meta";
     const metaParts: string[] = [];
-    if (player.email) metaParts.push(player.email);
+    // The email is the name when there's no display name; don't repeat it.
+    if (player.email && player.displayName) metaParts.push(player.email);
     if (player.lastPlatform)
       metaParts.push(
         `Last played ${player.lastPlatform === "vr" ? "in the VR headset" : "in the browser"}`,

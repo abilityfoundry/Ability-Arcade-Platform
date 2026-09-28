@@ -9,7 +9,7 @@
   What this does NOT cover: color that never reaches a token (an inline
   style), text over an image, and anything inside the Unity game frame. The
   page audits (`npm run test:a11y`, `npm run test:app`) render real pages and
-  catch the first two. See docs/README-Accessibility.md.
+  catch the first two. See documentation/README-Accessibility.md.
 */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -130,16 +130,8 @@ const TEXT_PAIRS: Pair[] = [
   ["on-blue", "blue-ink", AA_TEXT, ".btn-primary label"],
   ["on-blue", "blue-ink-hover", AA_TEXT, ".btn-primary label, hovered"],
 
-  /* The role panels are gradients; text must clear on both ends. */
   ["on-panel", "player-panel", AA_TEXT, "text on the Player panel"],
-  ["on-panel", "player-panel-end", AA_TEXT, "text on the Player panel's end"],
   ["on-panel", "caretaker-panel", AA_TEXT, "text on the Caretaker panel"],
-  [
-    "on-panel",
-    "caretaker-panel-end",
-    AA_TEXT,
-    "text on the Caretaker panel's end",
-  ],
 ];
 
 const NON_TEXT_PAIRS: Pair[] = [
@@ -186,12 +178,7 @@ describe.each([
     one theme, and the ratio checks above would still pass only if the text
     token moved with it.
   */
-  it.each([
-    "player-panel",
-    "player-panel-end",
-    "caretaker-panel",
-    "caretaker-panel-end",
-  ])("keeps the %s dark", (panel) => {
+  it.each(["player-panel", "caretaker-panel"])("keeps the %s dark", (panel) => {
     expect(luminance(token(panel, layer))).toBeLessThan(0.2);
   });
 

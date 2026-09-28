@@ -11,8 +11,11 @@
 // first paint, the correct image shows immediately with no flash.
 //
 // ACCESSIBILITY: both files are the same picture, so they share one `alt`.
-// The hidden copy also carries aria-hidden, so a screen reader encounters
-// exactly one image, never a duplicate.
+// The copy for the other theme is `display: none`, which removes it from the
+// accessibility tree, so a screen reader meets exactly one image. Neither copy
+// may carry aria-hidden: the dark copy is the visible one in dark mode, and
+// hiding it would leave the image (and a link wrapping it) with no name.
+// test/a11y/public.spec.ts audits dark mode and catches that.
 
 interface Props {
   /** Shown in light theme. */
@@ -57,7 +60,6 @@ const imgProps = { width, height, loading, decoding };
   alt={alt}
   class:list={["themed-img", "themed-img--dark", className]}
   {...imgProps}
-  aria-hidden="true"
 />
 
 <style>

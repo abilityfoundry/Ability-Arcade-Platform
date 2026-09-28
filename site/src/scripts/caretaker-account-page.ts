@@ -43,8 +43,8 @@ function showError(text: string): void {
 function renderStorageCheck(): void {
   const hits = localStorageHasSensitiveKeys();
   storageEl.textContent = hits.length
-    ? `Unexpected sign-in data in this browser's storage: ${hits.join(", ")}`
-    : "No sign-in data is kept in this browser's storage.";
+    ? `Unexpected sign-in data in localStorage: ${hits.join(", ")}`
+    : "No sign-in tokens were found in localStorage. Sign-in uses IndexedDB and cookies.";
 }
 
 watchAuth(async (user) => {

@@ -7,7 +7,9 @@
   ACCESSIBILITY:
   - Every field has a visible <label>; there are no placeholder-only fields.
   - `autocomplete` lets password managers and browser autofill complete the
-    form (WCAG 1.3.5), and nothing blocks paste, so no one has to remember or
+    form (WCAG 1.3.5). The sign-in name is an email address, so the field is
+    type="email" with autocomplete="email"; "username" is only valid on a
+    text field. Nothing blocks paste, so no one has to remember or
     retype a password (WCAG 3.3.8 Accessible Authentication).
   - The status line above the form is a live region, and the page script
     moves focus to it when sign-in fails, so the error is announced at once.
@@ -32,13 +34,7 @@ const { otherRole } = Astro.props;
   <h2 id="sign-in-heading">Sign in</h2>
   <form id="login-form">
     <label for="email">Email</label>
-    <input
-      id="email"
-      name="email"
-      type="email"
-      autocomplete="username"
-      required
-    />
+    <input id="email" name="email" type="email" autocomplete="email" required />
     <label for="password">Password</label>
     <input
       id="password"
@@ -52,8 +48,7 @@ const { otherRole } = Astro.props;
     >
   </form>
   <p class="other-role">
-    {otherRole.question}
-    <a href={otherRole.href}>{otherRole.label}</a>
+    {otherRole.question}{" "}<a href={otherRole.href}>{otherRole.label}</a>
   </p>
 </section>
 

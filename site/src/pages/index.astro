@@ -148,20 +148,14 @@ const webGames = GAMES.filter((game) => game.platforms.includes("web"));
     color: var(--color-on-panel);
   }
 
+  /* Flat role colors, dark in both themes, so the white text on them never
+     moves. test/contrast.test.ts checks the text against each. */
   .role--caretaker {
-    background: linear-gradient(
-      160deg,
-      var(--aa-caretaker-panel),
-      var(--aa-caretaker-panel-end)
-    );
+    background-color: var(--aa-caretaker-panel);
   }
 
   .role--player {
-    background: linear-gradient(
-      160deg,
-      var(--aa-player-panel),
-      var(--aa-player-panel-end)
-    );
+    background-color: var(--aa-player-panel);
   }
 
   .role__who {

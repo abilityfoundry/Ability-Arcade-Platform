@@ -232,6 +232,10 @@
     color: var(--color-ink-muted);
     font-size: 1rem;
   }
+  /* A status line sits in its own space above the content it describes. */
+  .auth-banner {
+    margin: 0 0 16px;
+  }
 
   /* Status text written by the page scripts. Color is never the only signal:
      every message also says in words what happened. */

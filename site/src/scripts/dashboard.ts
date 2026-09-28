@@ -57,7 +57,7 @@ function eventTypeLabel(eventType: string | null): string {
 }
 
 function platformLabel(platform: string): string {
-  return platform === "vr" ? "VR" : "2D Web";
+  return platform === "vr" ? "VR headset" : "Browser";
 }
 
 function formatWhen(iso: string | null): string {
@@ -277,14 +277,17 @@ async function boot(): Promise<void> {
     fetchMeSessions(),
     fetchMeEvents(),
   ]);
-  const sessions =
-    sessionsResult.status === 200 && sessionsResult.body
-      ? sessionsResult.body.sessions || []
-      : [];
-  const events =
-    eventsResult.status === 200 && eventsResult.body
-      ? eventsResult.body.events || []
-      : [];
+  if (
+    sessionsResult.status !== 200 ||
+    !sessionsResult.body ||
+    eventsResult.status !== 200 ||
+    !eventsResult.body
+  ) {
+    statusEl.textContent = LOAD_FAILED;
+    return;
+  }
+  const sessions = sessionsResult.body.sessions;
+  const events = eventsResult.body.events;
 
   sessionsEl.textContent = String(summary.sessionCount ?? sessions.length);
   eventsEl.textContent = String(summary.eventCount ?? events.length);

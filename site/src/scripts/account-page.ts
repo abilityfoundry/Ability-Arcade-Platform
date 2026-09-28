@@ -17,6 +17,10 @@ const emailInput = byId<HTMLInputElement>("email");
 const passwordInput = byId<HTMLInputElement>("password");
 const loginButton = byId<HTMLButtonElement>("login-button");
 const logoutButton = byId<HTMLButtonElement>("logout-button");
+const retryLogoutButton = byId<HTMLButtonElement>("retry-logout-button");
+let signingOut = false;
+const LOAD_FAILED =
+  "Your saved progress couldn’t be loaded. Reload the page to try again.";
 const statusEl = byId("auth-status");
 const userEl = byId("auth-user");
 const playerIdEl = byId("auth-player-id");
@@ -44,17 +48,28 @@ function showError(text: string): void {
 function renderStorageCheck(): void {
   const hits = localStorageHasSensitiveKeys();
   storageEl.textContent = hits.length
-    ? `Unexpected sign-in data in this browser's storage: ${hits.join(", ")}`
-    : "No sign-in data is kept in this browser's storage.";
+    ? `Unexpected sign-in data in localStorage: ${hits.join(", ")}`
+    : "No sign-in tokens were found in localStorage. Sign-in uses IndexedDB and cookies.";
 }
 
 async function refreshWorkerSave(): Promise<ApiResult<MeSave>> {
-  const result = await fetchMeSave();
+  let result;
+  try {
+    result = await fetchMeSave();
+  } catch (error) {
+    saveEl.textContent = LOAD_FAILED;
+    throw error;
+  }
   if (result.status === 401) {
     saveEl.textContent = "";
     return result;
   }
-  saveEl.textContent = result.body?.save
+  if (result.status !== 200 || !result.body) {
+    saveEl.textContent = LOAD_FAILED;
+    showError(LOAD_FAILED);
+    return result;
+  }
+  saveEl.textContent = result.body.save
     ? "Your game progress is saved to your account."
     : "No saved progress yet. It's saved the first time you play.";
   return result;
@@ -68,7 +83,8 @@ watchAuth(async (user) => {
     userEl.textContent = "";
     playerIdEl.textContent = "";
     saveEl.textContent = "";
-    setStatus("You're signed out.", "");
+    if (!signingOut && retryLogoutButton.hidden)
+      setStatus("You're signed out.", "");
     return;
   }
 
@@ -93,6 +109,7 @@ watchAuth(async (user) => {
       );
       return;
     }
+    if (saveCheck.status !== 200 || !saveCheck.body) return;
     clearAccountRedirectGuard();
     const next = safeNextPage();
     if (next) {
@@ -120,26 +137,34 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-logoutButton.addEventListener("click", async () => {
+async function attemptLogout(): Promise<void> {
+  if (signingOut) return;
+  signingOut = true;
   logoutButton.disabled = true;
+  retryLogoutButton.disabled = true;
   try {
     await logout();
-    setStatus("You're signed out.", "ok");
-    const after = await refreshWorkerSave();
+    const after = await fetchMeSave();
     if (after.status !== 401) {
-      showError(
-        "You may still be signed in on this browser. Close the browser to finish signing out.",
-      );
+      throw new Error("Sign-out could not be confirmed.");
     }
+    retryLogoutButton.hidden = true;
+    setStatus("You're signed out.", "ok");
   } catch {
+    retryLogoutButton.hidden = false;
     showError(
-      "Signing out didn't finish. Check your internet connection and try again.",
+      "Sign-out couldn't be confirmed. Check your internet connection, then select Retry sign out.",
     );
   } finally {
+    signingOut = false;
     logoutButton.disabled = false;
+    retryLogoutButton.disabled = false;
     renderStorageCheck();
   }
-});
+}
+
+logoutButton.addEventListener("click", attemptLogout);
+retryLogoutButton.addEventListener("click", attemptLogout);
 
 /** Only known pages are honored, so `?next=` can't redirect off-site. */
 function safeNextPage(): string {

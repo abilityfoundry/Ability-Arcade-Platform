@@ -1,0 +1,184 @@
+/*
+  Synthetic API responses for the browser suite (test/a11y/). Nothing here is
+  real data, and no test ever calls the real API.
+
+  Typed against src/scripts/api-types.ts, and test/fixtures.test.ts runs each
+  one through the same runtime validators the page scripts use, so a fixture
+  that no longer matches what the site accepts fails there first.
+*/
+import type {
+  CaretakerPlayers,
+  CaretakerSession,
+  MeEvents,
+  MeSave,
+  MeSessions,
+  MeSummary,
+  PlayerRequestResult,
+  PlayerSession,
+} from "../../src/scripts/api-types";
+
+export const PLAYER_ID = "p_test_0001";
+export const CARETAKER_ID = "c_test_0001";
+export const PLAYER_EMAIL = "sam.player@example.com";
+export const CARETAKER_EMAIL = "alex.caretaker@example.com";
+
+export const playerSession: PlayerSession = {
+  playerId: PLAYER_ID,
+  expiresInSec: 3600,
+};
+
+export const caretakerSession: CaretakerSession = {
+  caretakerId: CARETAKER_ID,
+  expiresInSec: 3600,
+};
+
+export const saveWithProgress: MeSave = {
+  playerId: PLAYER_ID,
+  save: { version: 1 },
+  etag: '"abc123"',
+  updatedAt: "2026-09-27T15:04:00.000Z",
+};
+
+export const saveEmpty: MeSave = { playerId: PLAYER_ID, save: null };
+
+export const summaryPopulated: MeSummary = {
+  playerId: PLAYER_ID,
+  sessionCount: 3,
+  eventCount: 4,
+  openSessionCount: 1,
+};
+
+export const summaryEmpty: MeSummary = {
+  playerId: PLAYER_ID,
+  sessionCount: 0,
+  eventCount: 0,
+  openSessionCount: 0,
+};
+
+export const sessionsPopulated: MeSessions = {
+  sessions: [
+    {
+      session_id: "s3",
+      game: "music_cafe",
+      platform: "web",
+      started_at: "2026-09-27T15:00:00.000Z",
+      ended_at: null,
+      duration_sec: null,
+      start_level: 2,
+      end_level: null,
+      result: null,
+    },
+    {
+      session_id: "s2",
+      game: "monster_mash",
+      platform: "vr",
+      started_at: "2026-09-26T10:30:00.000Z",
+      ended_at: "2026-09-26T10:48:00.000Z",
+      duration_sec: 1080,
+      start_level: 1,
+      end_level: 4,
+      result: "completed",
+    },
+    {
+      session_id: "s1",
+      game: "cloudy_garden",
+      platform: "vr",
+      started_at: "2026-09-25T09:00:00.000Z",
+      ended_at: "2026-09-25T09:05:00.000Z",
+      duration_sec: 300,
+      start_level: 1,
+      end_level: 1,
+      result: "abandoned",
+    },
+  ],
+};
+
+export const eventsPopulated: MeEvents = {
+  events: [
+    {
+      event_id: "e4",
+      timestamp: "2026-09-27T15:02:00.000Z",
+      game: "music_cafe",
+      event_type: "cafe_note_hit",
+      level: 2,
+      payload_json: JSON.stringify({
+        noteIndex: 3,
+        noteType: "tap",
+        grade: "good",
+        timingError: 0.12,
+        wasPressed: true,
+      }),
+    },
+    {
+      event_id: "e3",
+      timestamp: "2026-09-26T10:40:00.000Z",
+      game: "monster_mash",
+      event_type: "mash_attempt",
+      level: 3,
+      payload_json: JSON.stringify({
+        firstColor: "red",
+        secondColor: "blue",
+        resultColor: "purple",
+        targetColor: "purple",
+        isMatch: true,
+      }),
+    },
+    {
+      event_id: "e2",
+      timestamp: "2026-09-26T10:47:00.000Z",
+      game: "monster_mash",
+      event_type: "level_completed",
+      level: 4,
+      payload_json: JSON.stringify({ attempts: 5, xogoldAwarded: 10 }),
+    },
+    {
+      event_id: "e1",
+      timestamp: "2026-09-25T09:01:00.000Z",
+      game: "cloudy_garden",
+      event_type: "level_started",
+      level: 1,
+      payload_json: "{}",
+    },
+  ],
+};
+
+export const sessionsEmpty: MeSessions = { sessions: [] };
+export const eventsEmpty: MeEvents = { events: [] };
+
+export const playersPopulated: CaretakerPlayers = {
+  players: [
+    {
+      playerId: PLAYER_ID,
+      email: PLAYER_EMAIL,
+      displayName: "Sam",
+      linkedAt: "2026-09-20T12:00:00.000Z",
+      playerCreatedAt: "2026-09-01T12:00:00.000Z",
+      lastSeenAt: "2026-09-27T15:00:00.000Z",
+      lastPlatform: "web",
+      lastGame: "music_cafe",
+    },
+    {
+      playerId: "p_test_0002",
+      email: "jordan.player@example.com",
+      displayName: null,
+      linkedAt: "2026-09-21T12:00:00.000Z",
+      playerCreatedAt: null,
+      lastSeenAt: null,
+      lastPlatform: null,
+      lastGame: null,
+    },
+  ],
+};
+
+export const playersEmpty: CaretakerPlayers = { players: [] };
+
+export const requestCreated: PlayerRequestResult = {
+  requestId: "r_test_0001",
+  status: "pending",
+};
+
+/** http.ts errorResponse() shape. */
+export const apiError = (error: string, message: string) => ({
+  error,
+  message,
+});
