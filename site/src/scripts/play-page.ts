@@ -4,7 +4,7 @@ import {
   redirectToAccountOnce,
 } from "./auth";
 import { API_DISPLAY_URL } from "./config";
-import { byId, errorMessage, maybeById, type StatusKind } from "./dom";
+import { byId, maybeById, type StatusKind } from "./dom";
 
 const statusEl = maybeById("play-status");
 const frame = maybeById("play-frame");
@@ -52,29 +52,33 @@ function showPlayer(): void {
 async function boot(): Promise<void> {
   if (hasTokenInUrl()) {
     setStatus(
-      "Refusing to load Play: auth tokens must not appear in the URL.",
+      "This link includes sign-in details, which isn't safe. Open Play from the menu instead.",
       "error",
     );
     return;
   }
 
-  setStatus("Checking website Worker session…");
+  setStatus("Checking that you're signed in…");
   let result;
   try {
     result = await fetchMeSave();
   } catch (error) {
-    setStatus(errorMessage(error), "error");
+    console.error("Play failed to load:", error);
+    setStatus(
+      "The game couldn't be loaded. Check your internet connection, then reload the page.",
+      "error",
+    );
     return;
   }
 
   if (result.status === 401) {
     if (redirectToAccountOnce("play")) {
-      setStatus("Not signed in. Redirecting to Account…");
+      setStatus("You're not signed in. Taking you to sign in…");
       return;
     }
     setStatus(
-      "Still not authenticated after returning from Account. This browser may be blocking cookies " +
-        "for this site. See Account for details.",
+      "You still aren't signed in. This browser may be blocking cookies for this site. " +
+        "Allow them, then sign in again from your account page.",
       "error",
     );
     return;
@@ -82,27 +86,33 @@ async function boot(): Promise<void> {
   clearAccountRedirectGuard();
 
   if (result.status !== 200) {
-    setStatus(`GET /v1/me/save failed (${result.status}).`, "error");
+    setStatus(
+      "Your saved progress couldn't be loaded. Reload the page to try again.",
+      "error",
+    );
     return;
   }
 
   const playerId =
     result.body && result.body.playerId ? result.body.playerId : "";
   if (!playerId) {
-    setStatus("Worker session did not return playerId.", "error");
+    setStatus(
+      "Your account couldn't be loaded. Sign out and sign in again.",
+      "error",
+    );
     return;
   }
 
   if (!(await hasWebGlBuild())) {
     setStatus(
-      `Signed in as ${playerId}. WebGL build is not in site/public/game/ yet. Use Unity menu Build → WebGL.`,
+      "The browser version of the game isn't available right now. You can still play in the VR headset.",
       "error",
     );
     if (missing) missing.hidden = false;
     return;
   }
 
-  setStatus(`Signed in. Loading WebGL for Worker playerId ${playerId}.`, "ok");
+  setStatus("Loading the game…", "ok");
   showPlayer();
 }
 

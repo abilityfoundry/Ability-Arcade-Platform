@@ -1,0 +1,38 @@
+---
+/*
+  The top of every page: its one <h1>, and an optional sentence or two saying
+  what the page is for, in plain words.
+
+  ACCESSIBILITY: this is where each page's single <h1> lives, so pages must not
+  add another. Put an `id` on it only when a script needs to rewrite it.
+*/
+interface Props {
+  title: string;
+  /** Plain-language summary of the page. Kept to about two sentences. */
+  lede?: string;
+  /** Only for pages whose script personalises the heading. */
+  headingId?: string;
+}
+
+const { title, lede, headingId } = Astro.props;
+---
+
+<header class="page-header">
+  <h1 id={headingId}>{title}</h1>
+  {lede && <p class="lede">{lede}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-header {
+    padding-block: 56px 32px;
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  .lede {
+    margin: 16px 0 0;
+  }
+</style>

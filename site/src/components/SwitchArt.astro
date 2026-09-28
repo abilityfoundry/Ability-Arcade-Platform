@@ -1,0 +1,92 @@
+---
+/*
+  The home page's hero illustration: an adaptive switch, the large round button
+  many Ability Arcade players use instead of a controller. The cap is the
+  joystick gold from the logo.
+
+  Decorative only. It is aria-hidden and carries no information the headline
+  beside it doesn't already give, so it needs no alt text and no contrast
+  minimum.
+
+  It presses once when the page loads, to show what the object is for. That
+  is the page's single piece of motion; with reduced motion requested it
+  stays still (the global rule in global.css flattens the animation).
+*/
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  class:list={["switch-art", className]}
+  viewBox="0 0 320 240"
+  aria-hidden="true"
+  focusable="false"
+>
+  <ellipse class="switch-art__ground" cx="160" cy="204" rx="150" ry="28"
+  ></ellipse>
+  <path
+    class="switch-art__base"
+    d="M30 150 C30 118 94 100 160 100 C226 100 290 118 290 150 L290 176 C290 206 226 222 160 222 C94 222 30 206 30 176 Z"
+  ></path>
+  <g class="switch-art__cap">
+    <ellipse class="switch-art__cap-side" cx="160" cy="136" rx="112" ry="40"
+    ></ellipse>
+    <ellipse class="switch-art__cap-top" cx="160" cy="118" rx="112" ry="40"
+    ></ellipse>
+    <ellipse class="switch-art__shine" cx="124" cy="106" rx="42" ry="11"
+    ></ellipse>
+  </g>
+</svg>
+
+<style>
+  .switch-art {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .switch-art__ground {
+    fill: var(--aa-art-ground);
+  }
+
+  .switch-art__base {
+    fill: var(--aa-art-base);
+  }
+
+  .switch-art__cap-side {
+    fill: color-mix(in srgb, var(--aa-gold-500) 72%, var(--aa-orange-900));
+  }
+
+  .switch-art__cap-top {
+    fill: var(--aa-gold-500);
+  }
+
+  .switch-art__shine {
+    fill: var(--aa-neutral-000);
+    opacity: 0.45;
+  }
+
+  /* One press, shortly after load: down, hold, release. */
+  .switch-art__cap {
+    animation: switch-press 1.4s ease-in-out 0.6s 1 both;
+  }
+
+  @keyframes switch-press {
+    0%,
+    30% {
+      transform: translateY(0);
+    }
+    45%,
+    60% {
+      transform: translateY(14px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+</style>

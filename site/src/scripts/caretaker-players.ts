@@ -87,9 +87,9 @@ function renderPlayers(players: CaretakerPlayer[]): void {
     if (player.email) metaParts.push(player.email);
     if (player.lastPlatform)
       metaParts.push(
-        `Last on ${player.lastPlatform === "vr" ? "VR" : "2D Web"}`,
+        `Last played ${player.lastPlatform === "vr" ? "in the VR headset" : "in the browser"}`,
       );
-    meta.textContent = metaParts.join(" · ") || "No activity yet";
+    meta.textContent = metaParts.join(". ") || "Hasn't played yet";
     info.append(name, meta);
 
     const actions = document.createElement("div");
@@ -98,6 +98,12 @@ function renderPlayers(players: CaretakerPlayer[]): void {
     removeButton.type = "button";
     removeButton.className = "btn btn-danger";
     removeButton.textContent = "Remove";
+    // The visible word plus whose row it is, so a list of controls read out
+    // of context still says which player each button removes.
+    removeButton.setAttribute(
+      "aria-label",
+      `Remove ${player.displayName || player.email || "this player"}`,
+    );
     removeButton.addEventListener("click", () =>
       onRemovePlayer(player, removeButton),
     );
@@ -140,7 +146,8 @@ function renderPending(): void {
     const cancelButton = document.createElement("button");
     cancelButton.type = "button";
     cancelButton.className = "btn btn-ghost";
-    cancelButton.textContent = "Cancel";
+    cancelButton.textContent = "Cancel request";
+    cancelButton.setAttribute("aria-label", `Cancel request to ${req.email}`);
     cancelButton.addEventListener("click", () =>
       onCancelRequest(req, cancelButton),
     );
@@ -187,7 +194,7 @@ async function onRemovePlayer(
   const label = player.displayName || player.email || "this Player";
   if (
     !window.confirm(
-      `Remove ${label}? This only removes the connection — their account and progress are not affected.`,
+      `Remove ${label}? This only removes your connection to them. Their account and progress aren't affected.`,
     )
   ) {
     return;
@@ -203,13 +210,13 @@ async function onRemovePlayer(
       window.alert(
         friendlyError(
           result,
-          "Could not remove this Player. Please try again.",
+          "This player couldn't be removed. Try again in a moment.",
         ),
       );
       resetButton(button, "Remove");
     }
   } catch {
-    window.alert("Could not remove this Player. Please try again.");
+    window.alert("This player couldn't be removed. Try again in a moment.");
     resetButton(button, "Remove");
   }
 }
@@ -233,14 +240,14 @@ async function onCancelRequest(
       window.alert(
         friendlyError(
           result,
-          "Could not cancel this request. Please try again.",
+          "This request couldn't be cancelled. Try again in a moment.",
         ),
       );
-      resetButton(button, "Cancel");
+      resetButton(button, "Cancel request");
     }
   } catch {
-    window.alert("Could not cancel this request. Please try again.");
-    resetButton(button, "Cancel");
+    window.alert("This request couldn't be cancelled. Try again in a moment.");
+    resetButton(button, "Cancel request");
   }
 }
 
@@ -261,21 +268,30 @@ addForm.addEventListener("submit", async (event) => {
       renderPending();
       setAddStatus(
         result.status === 201
-          ? "Request sent. Waiting for the Player to approve it."
-          : "Request already pending.",
+          ? "Request sent. It's waiting for the player to accept it."
+          : "You've already sent this player a request. It's waiting for them to accept it.",
         "ok",
       );
       emailInput.value = "";
     } else {
       setAddStatus(
-        friendlyError(result, "Could not send that request."),
+        friendlyError(
+          result,
+          "That request couldn't be sent. Check the email address and try again.",
+        ),
         "error",
       );
     }
   } catch (error) {
-    setAddStatus(messageOr(error, "Could not send that request."), "error");
+    setAddStatus(
+      messageOr(
+        error,
+        "That request couldn't be sent. Check the email address and try again.",
+      ),
+      "error",
+    );
   } finally {
-    resetButton(addButton, "Add Player");
+    resetButton(addButton, "Send request");
   }
 });
 
@@ -283,13 +299,13 @@ watchAuth(async (user) => {
   if (!user) {
     if (redirectToCaretakerAccountOnce("caretaker-players")) return;
     setStatus(
-      "Not signed in as a Caretaker. Sign in on Account first.",
+      "You're not signed in as a Caretaker. Sign in from your Caretaker account page.",
       "error",
     );
     return;
   }
 
-  setStatus("Confirming Caretaker session…");
+  setStatus("Checking that you're signed in…");
   try {
     const session = await exchangeFirebaseIdTokenForCaretaker(user);
     caretakerId = session.caretakerId;
@@ -303,7 +319,10 @@ watchAuth(async (user) => {
     // the Player experience instead of showing a Caretaker error.
     if (await redirectIfPlayerSignedIn()) return;
     setStatus(
-      messageOr(error, "Could not confirm your Caretaker session."),
+      messageOr(
+        error,
+        "You couldn't be signed in just now. Try again in a moment.",
+      ),
       "error",
     );
   }

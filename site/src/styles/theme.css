@@ -77,12 +77,13 @@
   /* Gold, from the logo's controller. Fill only. */
   --aa-gold-500: #fdc217;
 
-  /* Light neutrals. The page is a warm paper rather than pure white, which
-     softens glare on long reads; cards stay white so they lift off it. */
+  /* Light neutrals. The page is a cool mist rather than pure white, which
+     softens glare and sits with the logo's navy, blue and gold; cards stay
+     white so they lift off it. */
   --aa-neutral-000: #ffffff;
-  --aa-warm-050: #f7f4ee;
-  --aa-warm-100: #efe9de;
-  --aa-warm-200: #e6dfd2;
+  --aa-mist-050: #f3f6fa;
+  --aa-mist-100: #e8eef5;
+  --aa-mist-200: #dde5ee;
   --aa-slate-200: #d5dde6;
   --aa-slate-500: #6b7887;
   --aa-slate-600: #3d536b;
@@ -112,10 +113,10 @@
   /* Grounds. The relationship that must hold in both themes: a card
      (--aa-surface) is distinguishable from the section behind it
      (--aa-paper), which is distinguishable from the page (--aa-canvas). */
-  --aa-canvas: var(--aa-warm-050);
-  --aa-paper: var(--aa-warm-100);
+  --aa-canvas: var(--aa-mist-050);
+  --aa-paper: var(--aa-mist-100);
   --aa-surface: var(--aa-neutral-000);
-  --aa-sunken: var(--aa-warm-200);
+  --aa-sunken: var(--aa-mist-200);
 
   --aa-ink: var(--aa-blue-900);
   --aa-ink-muted: var(--aa-slate-600);
@@ -163,6 +164,12 @@
     because it never puts an element into :focus-visible.
   */
   --aa-focus: var(--aa-blue-ink);
+
+  /* The hero switch illustration. Decorative (aria-hidden), so it has no
+     contrast minimum, but its base must still read as an object on the page:
+     navy on the light mist, a lifted blue on the dark page. */
+  --aa-art-base: var(--aa-blue-900);
+  --aa-art-ground: var(--aa-mist-200);
 
   --aa-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --aa-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
@@ -214,6 +221,9 @@
 
     --aa-focus: var(--aa-blue-ink);
 
+    --aa-art-base: var(--aa-blue-700);
+    --aa-art-ground: var(--aa-ink-700);
+
     --aa-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.4);
     --aa-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.6);
   }
@@ -254,6 +264,9 @@
   --aa-on-panel: var(--aa-neutral-000);
 
   --aa-focus: var(--aa-blue-ink);
+
+  --aa-art-base: var(--aa-blue-700);
+  --aa-art-ground: var(--aa-ink-700);
 
   --aa-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.4);
   --aa-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.6);

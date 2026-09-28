@@ -34,7 +34,7 @@ export const DEFAULT_THEME: ThemeChoice = "system";
  * test/theme.test.ts asserts the two agree.
  */
 export const THEME_COLOR: Record<ResolvedTheme, string> = {
-  light: "#f7f4ee",
+  light: "#f3f6fa",
   dark: "#0b131c",
 };
 

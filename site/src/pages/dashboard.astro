@@ -1,60 +1,122 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
 ---
 
 <BaseLayout
-  title="Dashboard"
-  description="Session totals and recent play data for Ability Arcade."
+  title="Your progress"
+  description="Your Ability Arcade sessions, time played, and recent game events."
   nav="player"
-  footer="Live player data from the authenticated Worker session."
+  footer="Sessions from the VR headset and the browser both appear here."
 >
-  <section class="hero">
-    <h1>Dashboard</h1>
-    <p class="lede">
-      Your own sessions and gameplay events, read live from the Worker / D1.
-      Sign in on <a href="/account">Account</a> first.
-    </p>
+  <PageHeader
+    title="Your progress"
+    lede="Every session you've played, in the headset or the browser, with the most recent first."
+  />
+
+  <p id="data-status" class="note" role="status">Loading your progress…</p>
+
+  {
+    /* The figures come first as a list, so each number is announced with its
+       label rather than as a bare value. */
+  }
+  <ul class="totals" aria-label="Totals">
+    <li><b id="stat-sessions">—</b><span>Sessions played</span></li>
+    <li><b id="stat-minutes">—</b><span>Minutes played</span></li>
+    <li><b id="stat-events">—</b><span>Game events recorded</span></li>
+  </ul>
+
+  <section aria-labelledby="sessions-heading">
+    <h2 id="sessions-heading">Sessions</h2>
+    <div
+      class="table-wrap"
+      role="region"
+      aria-labelledby="sessions-heading"
+      tabindex="0"
+    >
+      <table>
+        <caption class="sr-only">Your sessions, most recent first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Started</th>
+            <th scope="col">Where</th>
+            <th scope="col">Game</th>
+            <th scope="col">Minutes</th>
+            <th scope="col">Levels</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody id="session-rows"></tbody>
+      </table>
+    </div>
   </section>
-  <p id="data-status" class="note" role="status">Loading session data…</p>
-  <section class="stat-row" aria-label="Totals">
-    <div class="stat"><span>Sessions</span><b id="stat-sessions">—</b></div>
-    <div class="stat"><span>Events</span><b id="stat-events">—</b></div>
-    <div class="stat"><span>Minutes</span><b id="stat-minutes">—</b></div>
+
+  <section aria-labelledby="events-heading">
+    <h2 id="events-heading">Recent game events</h2>
+    <p class="note">The individual moves and results inside each game.</p>
+    <div
+      class="table-wrap"
+      role="region"
+      aria-labelledby="events-heading"
+      tabindex="0"
+    >
+      <table>
+        <caption class="sr-only">Recent game events, most recent first</caption>
+        <thead>
+          <tr>
+            <th scope="col">When</th>
+            <th scope="col">Game</th>
+            <th scope="col">Event</th>
+            <th scope="col">Level</th>
+            <th scope="col">Details</th>
+          </tr>
+        </thead>
+        <tbody id="event-rows"></tbody>
+      </table>
+    </div>
   </section>
-  <div class="table-wrap">
-    <table>
-      <caption class="sr-only">Recent sessions</caption>
-      <thead>
-        <tr>
-          <th scope="col">Started</th>
-          <th scope="col">Platform</th>
-          <th scope="col">Game</th>
-          <th scope="col">Minutes</th>
-          <th scope="col">Level</th>
-          <th scope="col">Status</th>
-        </tr>
-      </thead>
-      <tbody id="session-rows"> </tbody>
-    </table>
-  </div>
-  <h2>Recent events</h2>
-  <div class="table-wrap">
-    <table>
-      <caption class="sr-only">Recent gameplay events</caption>
-      <thead>
-        <tr>
-          <th scope="col">When</th>
-          <th scope="col">Game</th>
-          <th scope="col">Event</th>
-          <th scope="col">Level</th>
-          <th scope="col">Details</th>
-        </tr>
-      </thead>
-      <tbody id="event-rows"> </tbody>
-    </table>
-  </div>
 </BaseLayout>
 
 <script>
   import "../scripts/dashboard";
 </script>
+
+<style>
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 24px 48px;
+    margin: 24px 0 48px;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A heavy rule above each figure, the same device as the home page's
+     columns, rather than a box around it. */
+  .totals li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 16px;
+    border-top: 4px solid var(--color-ink);
+  }
+
+  .totals b {
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .totals span {
+    color: var(--color-ink-muted);
+    font-weight: 700;
+  }
+
+  section + section {
+    margin-top: 48px;
+  }
+
+  section h2 {
+    margin: 0 0 16px;
+  }
+</style>

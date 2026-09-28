@@ -1,39 +1,76 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
 ---
 
 <BaseLayout
-  title="Caretaker Dashboard"
-  description="Caretaker dashboard for Ability Arcade."
+  title="Caretaker dashboard"
+  description="An overview of the players you support on Ability Arcade."
   nav="caretaker"
-  footer="Caretaker session only — separate from the Player session used by the 2D/VR game."
+  footer="Caretaker sign-in is separate from Player sign-in, even when both use the same email."
 >
-  <section class="hero">
-    <h1 id="welcome-heading">Caretaker Dashboard</h1>
-    <p class="lede">
-      Sign in on <a href="/caretaker-account">Account</a> first.
-    </p>
-  </section>
+  {
+    /* The script replaces the heading with a welcome once it knows who is
+       signed in; "Your dashboard" is what shows before that, or without it. */
+  }
+  <PageHeader title="Your dashboard" headingId="welcome-heading" />
 
   <p id="page-status" class="note auth-banner" role="status">
-    Checking Caretaker session…
+    Checking that you're signed in…
   </p>
 
-  <section id="signed-in" hidden>
-    <div class="stat-cards" aria-label="Overview">
-      <div class="stat">
-        <span>Linked Players</span><b id="stat-players">—</b>
-      </div>
-      <div class="stat">
-        <span>Pending requests</span><b id="stat-pending">—</b>
-      </div>
-    </div>
-    <div class="actions">
-      <a class="btn btn-primary" href="/caretaker-players">Go to My Players</a>
-    </div>
+  <section id="signed-in" aria-label="Overview" hidden>
+    <ul class="totals">
+      <li><b id="stat-players">—</b><span>Players you support</span></li>
+      <li>
+        <b id="stat-pending">—</b><span>Requests waiting for a reply</span>
+      </li>
+    </ul>
+    <p class="next">
+      <a class="btn btn-primary" href="/caretaker-players"
+        >Manage your players</a
+      >
+    </p>
   </section>
 </BaseLayout>
 
 <script>
   import "../scripts/caretaker-dashboard";
 </script>
+
+<style>
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 24px 48px;
+    max-width: 720px;
+    margin: 24px 0 40px;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The Caretaker color marks the top rule, so this page reads as the
+     Caretaker side of the site. */
+  .totals li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 16px;
+    border-top: 4px solid var(--color-orange-ink);
+  }
+
+  .totals b {
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .totals span {
+    color: var(--color-ink-muted);
+    font-weight: 700;
+  }
+
+  .next {
+    margin: 0;
+  }
+</style>

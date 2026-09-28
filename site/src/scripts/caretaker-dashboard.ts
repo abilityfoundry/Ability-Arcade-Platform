@@ -27,20 +27,20 @@ watchAuth(async (user) => {
   if (!user) {
     if (redirectToCaretakerAccountOnce("caretaker-dashboard")) return;
     setStatus(
-      "Not signed in as a Caretaker. Sign in on Account first.",
+      "You're not signed in as a Caretaker. Sign in from your Caretaker account page.",
       "error",
     );
     return;
   }
 
-  setStatus("Confirming Caretaker session…");
+  setStatus("Checking that you're signed in…");
   try {
     const session = await exchangeFirebaseIdTokenForCaretaker(user);
     const displayName =
       deriveDisplayNameFromEmail(user.email) || user.email || "";
     headingEl.textContent = displayName
       ? `Welcome, ${displayName}`
-      : "Caretaker Dashboard";
+      : "Your dashboard";
     signedInEl.hidden = false;
     setStatus("");
 
@@ -60,7 +60,7 @@ watchAuth(async (user) => {
     if (await redirectIfPlayerSignedIn()) return;
     setStatus(
       (error instanceof Error && error.message) ||
-        "Could not confirm your Caretaker session.",
+        "You couldn't be signed in just now. Try again in a moment.",
       "error",
     );
   }

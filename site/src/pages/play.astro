@@ -1,36 +1,56 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import TechnicalDetails from "../components/TechnicalDetails.astro";
 ---
 
 <BaseLayout
-  title="Play 2D"
-  description="Play the Ability Arcade 2D WebGL build in the browser."
+  title="Play in your browser"
+  description="Play Ability Arcade games in your web browser, with the same switch setup as the VR headset."
   nav="player"
-  footer="WebGL needs a local or HTTPS host — not a file:// URL."
+  footer="Your switch setup is shared with the VR headset, so there's nothing new to set up here."
 >
-  <section class="hero">
-    <h1>Play 2D</h1>
-    <p class="lede">
-      Sign in on the website first. The WebGL player uses the HttpOnly Worker
-      session cookie and does not show a login screen.
-    </p>
-  </section>
+  <PageHeader
+    title="Play in your browser"
+    lede="The game uses your Ability Arcade sign-in, so there's no separate sign-in inside it. Your progress is saved as you play."
+  />
+
   <p id="play-status" class="note auth-banner" role="status">
-    Checking session…
+    Checking that you're signed in…
   </p>
+
+  {
+    /*
+      ACCESSIBILITY: the game runs in a frame with a descriptive title, so a
+      screen reader announces what it is. Keyboard focus can leave the frame
+      with Tab or Shift+Tab; the link below the frame is a way back to the
+      rest of the page for anyone whose focus stays in the game.
+    */
+  }
   <div id="play-frame" class="play-frame" hidden>
     <iframe
       id="play-iframe"
-      title="Ability Arcade 2D WebGL player"
+      title="Ability Arcade game"
       allow="gamepad; fullscreen"></iframe>
   </div>
   <p id="play-missing" class="note" hidden>
-    Drop a Unity WebGL build into <code>site/public/game/</code> (Unity menu: Build
-    → WebGL). Calibration still happens inside the game.
+    Want to play now? The full set of games is on the VR headset. <a
+      href="/games">See which games are available where</a
+    >.
   </p>
-  <p class="note">API: <code id="worker-url"></code></p>
+  <p class="after-game"><a href="#main">Back to the top of the page</a></p>
+
+  <TechnicalDetails>
+    <p>Service address: <code id="worker-url"></code></p>
+  </TechnicalDetails>
 </BaseLayout>
 
 <script>
   import "../scripts/play-page";
 </script>
+
+<style>
+  .after-game {
+    margin: 16px 0 0;
+  }
+</style>

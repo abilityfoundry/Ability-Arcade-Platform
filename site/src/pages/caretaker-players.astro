@@ -1,66 +1,97 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
 ---
 
 <BaseLayout
-  title="My Players"
-  description="Players linked to your Ability Arcade Caretaker account."
+  title="Your players"
+  description="Connect with the players you support on Ability Arcade and keep track of your requests."
   nav="caretaker"
-  footer="Caretaker session only — separate from the Player session used by the 2D/VR game."
+  footer="Removing a player only removes your connection. Their account and progress stay as they are."
 >
-  <section class="hero">
-    <h1>My Players</h1>
-    <p class="lede">
-      Connect with the players you support and keep track of your requests.
-    </p>
-  </section>
+  <PageHeader
+    title="Your players"
+    lede="To connect with a player, send a request to the email they sign in with. Once they accept it, you'll see their progress here."
+  />
 
   <p id="page-status" class="note auth-banner" role="status">
-    Checking Caretaker session…
+    Checking that you're signed in…
   </p>
 
-  <section id="signed-in" hidden>
-    <form
-      id="add-player-form"
-      class="add-entity-form"
-      aria-label="Add a Player"
-    >
-      <label for="player-email" class="sr-only">Player's email</label>
-      <input
-        id="player-email"
-        name="player-email"
-        type="email"
-        placeholder="Player's email address"
-        autocomplete="off"
-        required
-      />
-      <button class="btn btn-primary" id="add-player-button" type="submit"
-        >Add Player</button
-      >
-    </form>
-    <p id="add-player-status" class="note" role="status"></p>
+  <div id="signed-in" hidden>
+    <section class="card add-player" aria-labelledby="add-heading">
+      <h2 id="add-heading">Connect with a player</h2>
+      <form id="add-player-form" class="add-entity-form">
+        <label for="player-email" class="label add-player__label">
+          Player's email address
+        </label>
+        <input
+          id="player-email"
+          name="player-email"
+          type="email"
+          autocomplete="off"
+          required
+        />
+        <button class="btn btn-primary" id="add-player-button" type="submit">
+          Send request
+        </button>
+      </form>
+      <p id="add-player-status" class="note" role="status"></p>
+    </section>
 
-    <div class="section-heading">
-      <h2>Linked Players</h2>
-    </div>
-    <div id="players-empty" class="empty-state" hidden>
-      <p>No players linked yet.</p>
-    </div>
-    <ul id="players-list" class="entity-list" hidden></ul>
+    <section aria-labelledby="players-heading">
+      <h2 id="players-heading">Players you support</h2>
+      <div id="players-empty" class="empty-state" hidden>
+        <p>
+          You're not connected to any players yet. Send a request above, and the
+          player will appear here once they accept it.
+        </p>
+      </div>
+      <ul id="players-list" class="entity-list" hidden></ul>
+    </section>
 
-    <div class="section-heading">
-      <h2>Pending requests</h2>
-    </div>
-    <p class="note">
-      Requests you've sent from this browser that haven't been answered yet.
-    </p>
-    <div id="pending-empty" class="empty-state" hidden>
-      <p>No pending requests.</p>
-    </div>
-    <ul id="pending-list" class="entity-list" hidden></ul>
-  </section>
+    <section aria-labelledby="pending-heading">
+      <h2 id="pending-heading">Requests waiting for a reply</h2>
+      <p class="note">
+        Requests sent from this browser that the player hasn't answered yet.
+      </p>
+      <div id="pending-empty" class="empty-state" hidden>
+        <p>No requests are waiting.</p>
+      </div>
+      <ul id="pending-list" class="entity-list" hidden></ul>
+    </section>
+  </div>
 </BaseLayout>
 
 <script>
   import "../scripts/caretaker-players";
 </script>
+
+<style>
+  section + section,
+  .add-player + section {
+    margin-top: 48px;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+  }
+
+  .add-player {
+    max-width: 720px;
+  }
+
+  /* The label spans the row above the field and button. */
+  .add-player__label {
+    flex-basis: 100%;
+    color: var(--color-ink);
+  }
+
+  .add-player .note:empty {
+    display: none;
+  }
+
+  .empty-state p {
+    margin: 0;
+  }
+</style>

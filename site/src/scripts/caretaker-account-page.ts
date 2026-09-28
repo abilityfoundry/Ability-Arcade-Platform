@@ -1,10 +1,11 @@
+import { signInErrorMessage } from "./auth-errors";
 import {
   exchangeFirebaseIdTokenForCaretaker,
   logout,
   signInWithEmail,
   watchAuth,
 } from "./caretaker-auth";
-import { byId, errorMessage, maybeById, type StatusKind } from "./dom";
+import { byId, maybeById, type StatusKind } from "./dom";
 import {
   deriveDisplayNameFromEmail,
   localStorageHasSensitiveKeys,
@@ -29,11 +30,21 @@ function setStatus(text: string, kind: StatusKind): void {
     "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
 }
 
+/**
+ * ACCESSIBILITY: an error is also focused, not only written into the polite
+ * status region, so a screen reader reads it at once and a keyboard user
+ * lands next to the form they need to correct.
+ */
+function showError(text: string): void {
+  setStatus(text, "error");
+  statusEl.focus();
+}
+
 function renderStorageCheck(): void {
   const hits = localStorageHasSensitiveKeys();
   storageEl.textContent = hits.length
-    ? `Unexpected localStorage keys: ${hits.join(", ")}`
-    : "No auth tokens in localStorage.";
+    ? `Unexpected sign-in data in this browser's storage: ${hits.join(", ")}`
+    : "No sign-in data is kept in this browser's storage.";
 }
 
 watchAuth(async (user) => {
@@ -43,26 +54,20 @@ watchAuth(async (user) => {
     signedIn.hidden = true;
     displayNameEl.textContent = "—";
     emailEl.textContent = "—";
-    setStatus("Signed out.", "");
+    setStatus("You're signed out.", "");
     return;
   }
 
   signedOut.hidden = true;
   signedIn.hidden = false;
-  setStatus(
-    "Firebase signed in. Exchanging ID token for a Caretaker Worker session…",
-    "",
-  );
+  setStatus("Signing you in…", "");
   try {
     await exchangeFirebaseIdTokenForCaretaker(user);
     displayNameEl.textContent = deriveDisplayNameFromEmail(user.email) || "—";
     emailEl.textContent = user.email || "—";
-    setStatus(
-      "Caretaker Worker session created. Cookie is HttpOnly (not readable by JavaScript).",
-      "ok",
-    );
+    setStatus("You're signed in as a Caretaker.", "ok");
   } catch (error) {
-    setStatus(errorMessage(error), "error");
+    showError(signInErrorMessage(error));
   }
   renderStorageCheck();
 });
@@ -70,12 +75,12 @@ watchAuth(async (user) => {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   loginButton.disabled = true;
-  setStatus("Signing in with Firebase…", "");
+  setStatus("Signing you in…", "");
   try {
     await signInWithEmail(emailInput.value.trim(), passwordInput.value);
     passwordInput.value = "";
   } catch (error) {
-    setStatus(errorMessage(error), "error");
+    showError(signInErrorMessage(error));
   } finally {
     loginButton.disabled = false;
     renderStorageCheck();
@@ -86,9 +91,11 @@ logoutButton.addEventListener("click", async () => {
   logoutButton.disabled = true;
   try {
     await logout();
-    setStatus("Signed out of Firebase and the Caretaker Worker session.", "ok");
-  } catch (error) {
-    setStatus(errorMessage(error), "error");
+    setStatus("You're signed out.", "ok");
+  } catch {
+    showError(
+      "Signing out didn't finish. Check your internet connection and try again.",
+    );
   } finally {
     logoutButton.disabled = false;
     renderStorageCheck();

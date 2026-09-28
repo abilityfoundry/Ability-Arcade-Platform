@@ -124,6 +124,27 @@ export default [
     },
   },
 
+  /*
+    A table that scrolls sideways sits in a labelled `role="region"` with
+    tabindex="0", so a keyboard user can focus it and scroll with the arrow
+    keys (axe: scrollable-region-focusable). That is the one non-interactive
+    role allowed to take focus; everything else still has to be a real
+    control.
+  */
+  {
+    files: ["src/**/*.astro"],
+    rules: {
+      "astro/jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        {
+          tags: [],
+          roles: ["tabpanel", "region"],
+          allowExpressionValues: true,
+        },
+      ],
+    },
+  },
+
   // Turn off rules that conflict with Prettier's formatting. Must stay last.
   prettier,
 ];

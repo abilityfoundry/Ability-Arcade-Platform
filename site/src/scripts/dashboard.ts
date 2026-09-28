@@ -6,10 +6,13 @@ import {
   fetchMeSummary,
   redirectToAccountOnce,
 } from "./auth";
-import { byId, errorMessage } from "./dom";
+import { byId } from "./dom";
 import { gameLabel } from "../data/games";
 
 const statusEl = byId("data-status");
+
+const LOAD_FAILED =
+  "Your progress couldn't be loaded. Check your internet connection, then reload the page.";
 const sessionsEl = byId("stat-sessions");
 const eventsEl = byId("stat-events");
 const minutesEl = byId("stat-minutes");
@@ -113,8 +116,27 @@ function tag(text: string, ok: boolean): HTMLSpanElement {
   return span;
 }
 
+/**
+ * A single full-width row saying why a table is empty. The table keeps its
+ * headers, so a screen reader user still hears what would be listed here.
+ */
+function emptyRow(columns: number, text: string): HTMLTableRowElement {
+  const tr = document.createElement("tr");
+  const td = cell(text);
+  td.colSpan = columns;
+  td.className = "empty-row";
+  tr.appendChild(td);
+  return tr;
+}
+
 function renderSessions(sessions: SessionRow[]): void {
   sessionRowsEl.replaceChildren();
+  if (!sessions.length) {
+    sessionRowsEl.appendChild(
+      emptyRow(6, "No sessions yet. They appear here after you play a game."),
+    );
+    return;
+  }
   for (const session of sessions) {
     const tr = document.createElement("tr");
     tr.appendChild(cell(formatWhen(session.started_at)));
@@ -192,6 +214,15 @@ function payloadSummary(evt: EventRow): string {
 
 function renderEvents(events: EventRow[]): void {
   eventRowsEl.replaceChildren();
+  if (!events.length) {
+    eventRowsEl.appendChild(
+      emptyRow(
+        5,
+        "Nothing recorded yet. Each move you make in a game is listed here.",
+      ),
+    );
+    return;
+  }
   for (const evt of events.slice(0, EVENTS_SHOWN)) {
     const tr = document.createElement("tr");
     tr.appendChild(cell(formatWhen(evt.timestamp)));
@@ -219,26 +250,26 @@ async function boot(): Promise<void> {
   let summaryResult;
   try {
     summaryResult = await fetchMeSummary();
-  } catch (error) {
-    statusEl.textContent = errorMessage(error);
+  } catch {
+    statusEl.textContent = LOAD_FAILED;
     return;
   }
 
   if (summaryResult.status === 401) {
     if (redirectToAccountOnce("dashboard")) {
-      statusEl.textContent = "Not signed in. Redirecting to Account…";
+      statusEl.textContent = "You're not signed in. Taking you to sign in…";
       return;
     }
     statusEl.textContent =
-      "Still not authenticated after returning from Account. This browser may be blocking cookies " +
-      "for this site. See Account for details.";
+      "You still aren't signed in. This browser may be blocking cookies for this site. " +
+      "Allow them, then sign in again from your account page.";
     return;
   }
   clearAccountRedirectGuard();
 
   const summary = summaryResult.body;
   if (summaryResult.status !== 200 || !summary) {
-    statusEl.textContent = `GET /v1/me/summary failed (${summaryResult.status}).`;
+    statusEl.textContent = LOAD_FAILED;
     return;
   }
 
@@ -262,12 +293,17 @@ async function boot(): Promise<void> {
   renderSessions(sessions);
   renderEvents(events);
 
-  const shownEvents = Math.min(events.length, EVENTS_SHOWN);
-  statusEl.textContent =
-    `Signed in as ${summary.playerId}. Showing ${sessions.length} most recent session(s) ` +
-    `and ${shownEvents} of the ${events.length} most recently fetched event(s) (${summary.eventCount ?? "?"} total).`;
+  statusEl.textContent = sessions.length
+    ? `Showing your ${plural(sessions.length, "most recent session")} and ` +
+      `${plural(Math.min(events.length, EVENTS_SHOWN), "most recent game event")}.`
+    : "You haven't played yet. Your sessions will appear here after your first game.";
+}
+
+function plural(count: number, noun: string): string {
+  return count === 1 ? `1 ${noun}` : `${count} ${noun}s`;
 }
 
 boot().catch((error: unknown) => {
-  statusEl.textContent = errorMessage(error);
+  console.error("Dashboard failed to load:", error);
+  statusEl.textContent = LOAD_FAILED;
 });
