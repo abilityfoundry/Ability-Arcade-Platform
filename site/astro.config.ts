@@ -3,6 +3,19 @@ import cloudflare from "@astrojs/cloudflare";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { isPublicRoute } from "./src/config/routes";
+import {
+  DEFAULT_SITE_ENV,
+  parseSiteEnv,
+  SITE_ENVS,
+} from "./src/config/site-env";
+import { searchVisibility } from "./src/integrations/search-visibility";
+
+/*
+  Read from the process environment (CI sets it per branch), not from .env
+  files, so the value that decides indexing is always visible in the build
+  command. See src/config/site-env.ts.
+*/
+const siteEnv = parseSiteEnv(process.env.PUBLIC_SITE_ENV);
 
 // https://astro.build/config
 export default defineConfig({
@@ -14,6 +27,7 @@ export default defineConfig({
   // results, and are audited from src/config/routes.ts instead.
   integrations: [
     sitemap({ filter: (url) => isPublicRoute(new URL(url).pathname) }),
+    searchVisibility(siteEnv),
   ],
   // The site renders no astro:assets images, so passthrough avoids
   // provisioning a Cloudflare Images binding. Switch to "compile" (build-time
@@ -50,8 +64,18 @@ export default defineConfig({
       PUBLIC_SITE_ENV: envField.enum({
         context: "client",
         access: "public",
-        values: ["production", "staging", "development"],
-        default: "development",
+        values: [...SITE_ENVS],
+        default: DEFAULT_SITE_ENV,
+      }),
+      /*
+        The commit this build was made from, published at /version.json so a
+        deploy can be checked against the commit that was meant to ship. CI
+        sets it to the Git SHA; local builds report "local".
+      */
+      PUBLIC_BUILD_COMMIT: envField.string({
+        context: "client",
+        access: "public",
+        default: "local",
       }),
       /*
         GA4 measurement ID (G-XXXXXXXXXX). Unset means no analytics code is
