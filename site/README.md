@@ -2,6 +2,10 @@
 
 Astro site deployed as a Cloudflare Worker (`ability-arcade-site`). Replaces `web/`.
 
+**Start with [`documentation/`](./documentation/README.md)**: accessibility
+rules, the style guide, and how the site is tested. Accessibility is the first
+requirement for every change.
+
 | Branch | Worker                    | URL                           |
 | ------ | ------------------------- | ----------------------------- |
 | `main` | `ability-arcade-site`     | https://abilityarcade.com     |

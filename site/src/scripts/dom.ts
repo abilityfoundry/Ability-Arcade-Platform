@@ -18,8 +18,3 @@ export function maybeById<T extends HTMLElement = HTMLElement>(
 
 /** Visual state of a status banner. "" is neutral. */
 export type StatusKind = "" | "ok" | "error";
-
-/** Text for an unknown thrown value: its message, or failing that, itself. */
-export function errorMessage(error: unknown): string {
-  return (error instanceof Error && error.message) || String(error);
-}

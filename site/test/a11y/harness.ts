@@ -8,13 +8,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Route } from "@playwright/test";
 
-export const ORIGIN = "http://localhost:8099";
+const ORIGIN = "http://localhost:8099";
 
 /*
   Every WCAG 2.x A and AA rule, including 2.2. pa11y's axe runner stops at
   2.1, which is why this suite exists alongside it.
 */
-export const WCAG_TAGS = [
+const WCAG_TAGS = [
   "wcag2a",
   "wcag2aa",
   "wcag21a",

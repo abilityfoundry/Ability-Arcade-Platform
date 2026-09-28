@@ -17,8 +17,8 @@ import type {
   PlayerSession,
 } from "../../src/scripts/api-types";
 
-export const PLAYER_ID = "p_test_0001";
-export const CARETAKER_ID = "c_test_0001";
+const PLAYER_ID = "p_test_0001";
+const CARETAKER_ID = "c_test_0001";
 export const PLAYER_EMAIL = "sam.player@example.com";
 export const CARETAKER_EMAIL = "alex.caretaker@example.com";
 

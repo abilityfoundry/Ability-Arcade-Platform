@@ -1,0 +1,103 @@
+# Testing
+
+Several layers of checks, each catching a different class of problem.
+Accessibility checking is described in `README-Accessibility.md`, section 2;
+this document covers how the checks work and how to extend them.
+
+---
+
+## 1. The layers
+
+| Command             | Catches                                                                                        | Can't see                                | Runs in           |
+| ------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------- | ----------------- |
+| `npm run lint`      | Markup accessibility (jsx-a11y), unused code, bad imports                                      | Anything that depends on rendering       | `build`           |
+| `npm run typecheck` | Type errors in pages, components, scripts, tests                                               | Behavior                                 | `build`           |
+| `npm test`          | Color contrast, route coverage, API validation, sign-in errors, SEO titles, fixtures           | Anything rendered                        | `build`           |
+| `npm run test:app`  | Every page and state in a real browser: axe with WCAG 2.2, reflow, sign-in rules, theme toggle | Focus appearance, the game's own screens | By hand and in CI |
+| `npm run test:a11y` | Public pages with pa11y (axe + HTML CodeSniffer), both themes                                  | Signed-in pages, WCAG 2.2 rules          | By hand and in CI |
+| `npm run knip`      | Unused files, exports and dependencies                                                         | Whether reachable code works             | By hand           |
+
+**The everyday loop:** `npm run build` (it runs the first three), then
+`npm run test:app`. Before review, also `npm run test:a11y`.
+
+Both browser suites serve the **built** site on port 8099, not the dev
+server, so they test what deploys. Build first (the `test:app` and `test:a11y`
+scripts do), and run only one browser suite at a time: each rebuild empties
+`dist/`.
+
+Both drive the Chrome already installed on the machine
+(`channel: "chrome"`), so neither downloads a browser.
+
+---
+
+## 2. Unit tests (Vitest)
+
+`test/*.test.ts`, run by `npm test`.
+
+| File                                                 | Protects                                                                                                                                                                                 |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contrast.test.ts`                                   | Every color pair the site renders, in both themes, parsed from `theme.css`. Also that the two dark blocks match, that tints sit on the visible side of cards, and that panels stay dark. |
+| `theme.test.ts`                                      | The before-paint colors in `src/config/theme.ts` match the canvas tokens.                                                                                                                |
+| `routes.test.ts`                                     | Every page in `src/pages/` is listed for an audit in `src/config/routes.ts`, and every listed page exists.                                                                               |
+| `seo.test.ts`                                        | Page titles and canonical URLs; every page title fits a search result.                                                                                                                   |
+| `api-validation.test.ts`, `session-exchange.test.ts` | API responses are validated before use; errors and odd bodies are never treated as success.                                                                                              |
+| `auth-errors.test.ts`                                | Sign-in errors are specific, actionable, and free of system vocabulary.                                                                                                                  |
+| `fixtures.test.ts`                                   | The browser suite's fake API responses pass the same validators the page scripts use.                                                                                                    |
+
+---
+
+## 3. The browser suite (Playwright + axe)
+
+`test/a11y/*.spec.ts`, run by `npm run test:app`.
+
+| File             | Covers                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `public.spec.ts` | Public pages and `/404`, both themes, all WCAG A/AA axe rules including 2.2; 320px reflow                                     |
+| `app.spec.ts`    | Every state in `routes.ts`, both themes, same rules; reflow; that signed-out visits redirect                                  |
+| `auth.spec.ts`   | `autocomplete`, paste allowed, wrong password announced and focused, signed-in account view                                   |
+| `theme.spec.ts`  | Default follows the system; a choice persists; Auto follows live changes; theme is set before first paint; keyboard operation |
+
+### Offline by design
+
+`harness.ts` blocks every request except the local build. The suite never
+reaches the real API, a real Firebase account, or real player data.
+
+- **The API** is answered from `test/fixtures/api.ts`, per test. A `/v1` call
+  with no fixture gets a 501 and is recorded; tests assert there were none, so
+  a page can't quietly depend on a response the test didn't plan for.
+- **Firebase** sign-in is answered by `fakeFirebase()`, which returns an
+  unsigned test token. `signIn()` then signs in through the real form, so the
+  page stores the user exactly as it would for a visitor.
+- **The game frame** is replaced with a minimal page, so audits of `/play`
+  cover the page around the game and never need a Unity build.
+
+### Adding a signed-in page or state
+
+1. Add the route to `APP_ROUTES` in `src/config/routes.ts` (the route
+   coverage test fails until you do).
+2. Add a state to `APP_STATES` in `test/a11y/routes.ts`: the API responses it
+   needs, whether a Caretaker signs in first, and a `ready()` check that
+   proves the intended content rendered.
+3. Add any new response shape to `test/fixtures/api.ts` and to
+   `fixtures.test.ts`.
+
+`ready()` matters: without it, a page that redirected or was still loading
+would be audited instead of the state you meant.
+
+### Adding a public page
+
+Add it to `PUBLIC_ROUTES`. It then appears in the sitemap, and both
+`public.spec.ts` and pa11y pick it up automatically.
+
+---
+
+## 4. What none of this covers
+
+- **Focus appearance.** No audit puts an element into `:focus-visible`, so a
+  focus ring the same color as what's behind it can only be caught by the
+  token assertions in `contrast.test.ts` or by hand.
+- **The game.** Nothing here checks the Unity game's own screens.
+- **Real sign-in and real data.** The suite fakes both. Staging, with test
+  accounts, is where the real services are exercised.
+- **A person using assistive technology.** See the manual checks in
+  `README-Accessibility.md`.
