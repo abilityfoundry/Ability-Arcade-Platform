@@ -155,7 +155,7 @@ address catches up.
 | `/version.json` has this commit and environment                                     | The build that answers is the one just deployed, in the right place |
 | Home page has its heading and `site-env` tag                                        | Pages render, not just return 200                                   |
 | `/account` has the sign-in form                                                     | A second page renders                                               |
-| `/v1/me/summary` → 401 JSON `unauthorized`                                          | `/v1` reaches the API; `API_ORIGIN` is right                        |
+| `/v1/me/summary` → 401 JSON `unauthorized`                                          | `/v1` reaches the API through the service binding is right          |
 | `/v1/<unknown>` → 404 JSON `not_found`                                              | `/v1` is routed to the proxy, not the site's HTML 404               |
 | `/game/index.html` isolation headers                                                | The Unity build can load                                            |
 | Staging: noindex header, meta tag and robots.txt. Live: none of them, and a sitemap | Search visibility matches the environment                           |
@@ -197,7 +197,9 @@ Read which check failed; the log prints what it saw.
   files. Check `compatibility_flags` in `wrangler.jsonc` still includes
   `global_fetch_strictly_public`, and that the deploy used
   `dist/server/wrangler.json`.
-- **/v1 checks fail**: the API Worker is down or `API_ORIGIN` is wrong.
+- **/v1 checks fail**: the API Worker (`ability-foundry-api`) is down or
+  not deployed, or the `API` service binding in `wrangler.jsonc` names the
+  wrong Worker.
 - **Search visibility**: the build had the wrong `PUBLIC_SITE_ENV`. Use the
   `deploy:` commands rather than building and deploying by hand.
 - **Can't resolve the address** (`ENOTFOUND`) right after a first deploy: DNS

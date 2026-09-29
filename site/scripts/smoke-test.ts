@@ -120,7 +120,8 @@ export async function runSmokeChecks(
   );
 
   // 3. /v1 reaches the API. A 401 with the API's own JSON proves the proxy
-  //    and API_ORIGIN; the site's HTML 404 would mean /v1 isn't routed.
+  //    and its service binding; the site's HTML 404 would mean /v1 isn't
+  //    routed.
   {
     const { response, body } = await text(fetchImpl, url("/v1/me/summary"));
     check(

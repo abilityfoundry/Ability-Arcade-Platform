@@ -25,25 +25,28 @@ browser ──/v1/*──▶ site Worker (abilityarcade.com) ──HTTPS──�
 - **The browser only ever calls its own origin**, at `/v1/...`. Page scripts
   build URLs with `workerUrl()` (`src/scripts/config.ts`), which returns a
   same-origin path.
-- **`src/pages/v1/[...path].ts` forwards every `/v1` request** to
-  `API_ORIGIN` (`wrangler.jsonc`), unchanged: method, headers, body, query.
+- **`src/pages/v1/[...path].ts` forwards every `/v1` request** through the
+  `API` service binding (`wrangler.jsonc`), unchanged: method, headers, body,
+  query. A service binding is a direct Worker-to-Worker call on the same
+  Cloudflare account; the request never crosses the public internet.
   Redirects aren't followed (`redirect: "manual"`), and the API's response
   comes back as it is. `src/middleware.ts` then adds the site's security
   headers, keeping any the API already set.
 - **Why a proxy.** The session cookie is set by the API, but because the
   browser receives it from `abilityarcade.com` it's a first-party cookie.
   Browsers that block third-party cookies still keep it, and there's no CORS:
-  the API's `ALLOWED_ORIGINS` doesn't need the site's domains. It's an HTTP
-  proxy rather than a service binding only because the API is on a different
-  Cloudflare account (xogo-rehab) for now. Moving it later means changing
-  `API_ORIGIN` or switching to a binding; no page code changes.
+  the API's `ALLOWED_ORIGINS` doesn't need the site's domains. The API has no
+  public `workers.dev` address, so `abilityarcade.com/v1` is its only public
+  entrance.
 - **Staging and live share one API, one database and one Firebase project.**
   Anything done on staging happens to real records. See
   [README-Hosting.md](./README-Hosting.md).
 
 ### Local development hits the real API
 
-`npm run dev` forwards `/v1` to the same deployed API as staging and live.
+`npm run dev` forwards `/v1` to the same deployed API as staging and live
+(the binding is marked `remote`, so local development calls the deployed
+Worker; it needs `npx wrangler login`).
 Signing in locally signs in to real accounts, and approving a request locally
 really connects a Caretaker to a Player. **Use the dedicated test accounts
 only.** The browser suite (section 6) never reaches the API at all.

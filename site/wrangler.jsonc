@@ -20,21 +20,22 @@
     "enabled": true,
   },
   "routes": [{ "pattern": "abilityarcade.com", "custom_domain": true }],
-  "vars": {
-    // The API Worker, D1 and R2 live on the xogo-rehab Cloudflare account, so
-    // this Worker can't bind them directly. /v1/* is proxied to it over HTTPS
-    // instead (src/pages/v1/[...path].ts), which keeps the session cookie
-    // first-party on this domain.
-    "API_ORIGIN": "https://xogo-api.xogo-rehab.workers.dev",
-  },
+  // /v1/* is forwarded to the API Worker (src/pages/v1/[...path].ts) through
+  // this service binding: Worker to Worker on the same account, never over the
+  // public internet. The browser only ever talks to this origin, which keeps
+  // the API's session cookie first-party. `remote` makes `npm run dev` use the
+  // deployed API too. Bindings aren't inherited, so staging sets its own.
+  "services": [
+    { "binding": "API", "service": "ability-foundry-api", "remote": true },
+  ],
   "env": {
     "staging": {
       "routes": [
         { "pattern": "staging.abilityarcade.com", "custom_domain": true },
       ],
-      "vars": {
-        "API_ORIGIN": "https://xogo-api.xogo-rehab.workers.dev",
-      },
+      "services": [
+        { "binding": "API", "service": "ability-foundry-api", "remote": true },
+      ],
     },
   },
 }
