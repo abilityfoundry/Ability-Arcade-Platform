@@ -9,6 +9,7 @@ import {
   watchAuth,
   type PlayerNextPage,
 } from "./auth";
+import { accountProblem, type AccountProblem } from "./account-problems";
 import { signInErrorMessage } from "./auth-errors";
 import { forgetSignedInRole } from "../config/signed-in-role";
 import {
@@ -28,6 +29,8 @@ let signingOut = false;
 const LOAD_FAILED =
   "Your saved progress couldn’t be loaded. Reload the page to try again.";
 const statusEl = byId("auth-status");
+const accountFix = byId("account-fix");
+const accountFixLink = byId<HTMLAnchorElement>("account-fix-link");
 const userEl = byId("auth-user");
 const playerIdEl = byId("auth-player-id");
 const saveEl = byId("save-status");
@@ -36,6 +39,7 @@ const signedOut = byId("signed-out");
 const signedIn = byId("signed-in");
 
 function setStatus(text: string, kind: StatusKind): void {
+  accountFix.hidden = true;
   statusEl.textContent = text;
   statusEl.className =
     "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
@@ -49,6 +53,28 @@ function setStatus(text: string, kind: StatusKind): void {
 function showError(text: string): void {
   setStatus(text, "error");
   statusEl.focus();
+}
+
+/**
+ * Sign-in worked but the account can't be used here: sign-up isn't finished,
+ * or it's the other account type. Says so, offers the page that fixes it,
+ * and shows the sign-in form again. The Firebase sign-in is kept, so the
+ * page the link leads to carries on without asking for the password again.
+ */
+function showAccountProblem(problem: AccountProblem): void {
+  forgetSignedInRole("player");
+  signedOut.hidden = false;
+  signedIn.hidden = true;
+  showError(problem.message);
+  accountFixLink.href = problem.link.href;
+  accountFixLink.textContent = problem.link.label;
+  accountFix.hidden = false;
+}
+
+function showSignInFailure(error: unknown): void {
+  const problem = accountProblem(error, "player");
+  if (problem) showAccountProblem(problem);
+  else showError(signInErrorMessage(error));
 }
 
 function renderStorageCheck(): void {
@@ -126,7 +152,7 @@ watchAuth(async (user) => {
     }
     await showCaretakerRequests();
   } catch (error) {
-    showError(signInErrorMessage(error));
+    showSignInFailure(error);
   }
   renderStorageCheck();
 });
@@ -139,7 +165,7 @@ form.addEventListener("submit", async (event) => {
     await signInWithEmail(emailInput.value.trim(), passwordInput.value);
     passwordInput.value = "";
   } catch (error) {
-    showError(signInErrorMessage(error));
+    showSignInFailure(error);
   } finally {
     loginButton.disabled = false;
     renderStorageCheck();

@@ -1,4 +1,5 @@
 import type {
+  AccountCreated,
   ApiError,
   CaretakerPlayers,
   CaretakerSession,
@@ -31,6 +32,14 @@ const validExpiry = (value: unknown) => isNumber(value) && value > 0;
 
 export function isApiError(value: unknown): value is ApiError {
   return isRecord(value) && isString(value.error) && isString(value.message);
+}
+
+export function isAccountCreated(value: unknown): value is AccountCreated {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.accountId) &&
+    (value.role === "player" || value.role === "caretaker")
+  );
 }
 
 export function isPlayerSession(value: unknown): value is PlayerSession {

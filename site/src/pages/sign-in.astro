@@ -7,7 +7,7 @@ import RoleChoice from "../components/RoleChoice.astro";
 <BaseLayout
   title="Sign in"
   description="Sign in to Ability Arcade as a Caretaker or as a Player."
-  footer="Caretaker and Player accounts are separate, even when both use the same email."
+  footer="Each email address is one account: either a Player or a Caretaker."
 >
   <PageHeader
     title="Sign in"
@@ -17,14 +17,23 @@ import RoleChoice from "../components/RoleChoice.astro";
   <div class="sign-in-choice">
     <RoleChoice titleLevel="h2" />
   </div>
+
+  <p class="new-here">
+    New to Ability Arcade? <a href="/sign-up">Create an account</a>
+  </p>
 </BaseLayout>
 
 <style>
   /* Inside the page's width the panels read as two cards, so they get the
      site's card corners; on the home page they run edge to edge. */
   .sign-in-choice {
-    margin-bottom: 64px;
+    margin-bottom: 32px;
     border-radius: 16px;
     overflow: hidden;
+  }
+
+  .new-here {
+    margin: 0 0 64px;
+    font-size: 1.125rem;
   }
 </style>

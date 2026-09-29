@@ -20,6 +20,15 @@ export interface ApiError {
   message: string;
 }
 
+/** The two account types. An account has exactly one, chosen at sign-up. */
+export type Role = "player" | "caretaker";
+
+/** handlers.ts handleCreateAccount (sign-up): 201 created, 200 already registered. */
+export interface AccountCreated {
+  accountId: string;
+  role: Role;
+}
+
 /** handlers.ts handleAuthSession. */
 export interface PlayerSession {
   playerId: string;

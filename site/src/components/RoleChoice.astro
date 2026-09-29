@@ -1,8 +1,8 @@
 ---
 /*
   The Caretaker / Player choice: two panels, each a single link to that role's
-  sign-in page, so the whole panel is the target. Used on the home page and on
-  /sign-in, which the header's "Sign in" link goes to.
+  sign-in or sign-up page, so the whole panel is the target. Used on the home
+  page and /sign-in (the header's "Sign in" link goes there), and on /sign-up.
 
   Caretaker comes first in reading order, and so first when the panels stack
   on narrow screens.
@@ -10,29 +10,40 @@
 interface Props {
   /** The panel titles' heading level, one below the heading they sit under. */
   titleLevel: "h2" | "h3";
+  /** Whether the panels lead to sign-in (the default) or to sign-up. */
+  mode?: "sign-in" | "sign-up";
 }
 
-const { titleLevel: Title } = Astro.props;
+const { titleLevel: Title, mode = "sign-in" } = Astro.props;
+const signUp = mode === "sign-up";
 ---
 
 <div class="role-choice">
-  <a class="role role--caretaker" href="/caretaker-account">
+  <a
+    class="role role--caretaker"
+    href={signUp ? "/caretaker-sign-up" : "/caretaker-account"}
+  >
     <p class="label role__who">For caretakers</p>
     <Title class="role__title">I support a player</Title>
     <p class="role__text">
       See how the players you support are doing, and manage who you're connected
       to.
     </p>
-    <span class="role__action">Sign in as a Caretaker</span>
+    <span class="role__action">
+      {signUp ? "Create a Caretaker account" : "Sign in as a Caretaker"}
+    </span>
   </a>
-  <a class="role role--player" href="/account">
+  <a class="role role--player" href={signUp ? "/player-sign-up" : "/account"}>
     <p class="label role__who">For players</p>
     <Title class="role__title">I play the games</Title>
     <p class="role__text">
-      Sign in to play in your browser, keep your progress, and look back at your
-      sessions.
+      {signUp
+        ? "Play in your browser and on the VR headset, and keep your progress in one place."
+        : "Sign in to play in your browser, keep your progress, and look back at your sessions."}
     </p>
-    <span class="role__action">Sign in as a Player</span>
+    <span class="role__action">
+      {signUp ? "Create a Player account" : "Sign in as a Player"}
+    </span>
   </a>
 </div>
 

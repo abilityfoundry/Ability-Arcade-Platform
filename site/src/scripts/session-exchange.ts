@@ -1,6 +1,27 @@
-import type { ApiResult } from "./api-types";
-import { isApiError } from "./api-validation";
+import type { AccountCreated, ApiResult, Role } from "./api-types";
+import { isAccountCreated, isApiError } from "./api-validation";
 import { workerUrl } from "./config";
+
+/**
+ * A refused API call, keeping the status and the API's error code so a page
+ * can tell "sign-up isn't finished" (403 account_required) from "this is the
+ * other account type" (409 role_conflict) from a plain failure.
+ */
+export class ApiRequestError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | undefined,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
+/** The API error code of a failed call, if it was one. */
+export function apiErrorCode(error: unknown): string | undefined {
+  return error instanceof ApiRequestError ? error.code : undefined;
+}
 
 /** Shared by both login modes; used only for the small "no tokens leaked
  *  into localStorage" self-check, not for reading the session itself. */
@@ -56,8 +77,40 @@ export async function exchangeIdTokenForSession<T>(
   });
   const result = await readApiResult(response, isSession);
   if (!response.ok || result.body === null) {
-    throw new Error(
+    throw new ApiRequestError(
+      response.status,
+      result.error?.error,
       result.error?.message || `Worker session failed (${response.status})`,
+    );
+  }
+  return result.body;
+}
+
+/**
+ * Sign-up: creates the account for the signed-in Firebase user, with the
+ * chosen role. The API takes the identity and email from the ID token, so
+ * the body carries the role only. Safe to repeat: an existing account with
+ * the same role comes back as it is.
+ */
+export async function createAccount(
+  idToken: string,
+  role: Role,
+): Promise<AccountCreated> {
+  const response = await fetch(workerUrl("/v1/accounts"), {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify({ role }),
+  });
+  const result = await readApiResult(response, isAccountCreated);
+  if (!response.ok || result.body === null) {
+    throw new ApiRequestError(
+      response.status,
+      result.error?.error,
+      result.error?.message || `Sign-up failed (${response.status})`,
     );
   }
   return result.body;
@@ -84,12 +137,10 @@ export async function probeSession(path: string): Promise<boolean> {
 }
 
 /**
- * Mirrors identity.ts's deriveDisplayNameFromEmail exactly, for the one
- * place the frontend needs a display name the Worker can't hand back: there
- * is no "get my own Caretaker/Player profile" endpoint, only Firebase's own
- * `user.email` client-side. This is a display-only fallback, not a second
- * source of truth — the Worker's stored display_name (editable later) is
- * what other people's requests/lists ultimately read.
+ * Mirrors the API's deriveDisplayNameFromEmail (cloudflare/worker/src/
+ * accounts.ts), so a page can show the default display name from Firebase's
+ * `user.email` without another request. Display only: the API's stored
+ * display_name is what other people's requests and lists read.
  */
 export function deriveDisplayNameFromEmail(
   email: string | null | undefined,

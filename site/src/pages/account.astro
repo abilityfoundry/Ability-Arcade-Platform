@@ -16,6 +16,7 @@ import TechnicalDetails from "../components/TechnicalDetails.astro";
   />
 
   <SignInForm
+    signUp={{ href: "/player-sign-up", label: "Create a Player account" }}
     otherRole={{
       href: "/caretaker-account",
       question: "Supporting a player?",
@@ -45,14 +46,12 @@ import TechnicalDetails from "../components/TechnicalDetails.astro";
     Retry sign out
   </button>
 
-  {
-    /*
+  {/*
       The Player's side of a Caretaker's connection request. Shown only while
       signed in, by src/scripts/caretaker-requests.ts. The status line takes
       focus after each answer, because the answered row (and the button that
       had focus) is removed.
-    */
-  }
+    */}
   <section
     id="caretaker-requests"
     class="caretaker-requests"

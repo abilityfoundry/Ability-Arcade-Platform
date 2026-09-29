@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SignUpFlow from "../components/SignUpFlow.astro";
+---
+
+<BaseLayout
+  title="Create a Caretaker account"
+  description="Create an Ability Arcade Caretaker account to follow the players you support."
+  footer="A Caretaker account is for supporting players. To play the games yourself, create a Player account with a different email."
+>
+  <PageHeader
+    title="Create a Caretaker account"
+    lede="For parents, carers and therapists who support players. After you confirm your email address, you can ask to connect with the players you support."
+  />
+
+  <SignUpFlow
+    roleName="Caretaker"
+    signInHref="/caretaker-account"
+    otherRole={{
+      href: "/player-sign-up",
+      question: "Playing the games yourself?",
+      label: "Create a Player account",
+    }}
+  />
+</BaseLayout>
+
+<script>
+  import { signUp } from "../scripts/caretaker-auth";
+  import { runSignUpPage } from "../scripts/sign-up-page";
+
+  runSignUpPage(signUp, "/caretaker-dashboard");
+</script>

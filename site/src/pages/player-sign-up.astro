@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SignUpFlow from "../components/SignUpFlow.astro";
+---
+
+<BaseLayout
+  title="Create a Player account"
+  description="Create an Ability Arcade Player account to play in your browser and on the VR headset."
+  footer="Use the same email and password in the browser and on the VR headset. Your progress is shared between them."
+>
+  <PageHeader
+    title="Create a Player account"
+    lede="For people who play the games. You'll confirm your email address, then you're ready to play."
+  />
+
+  <SignUpFlow
+    roleName="Player"
+    signInHref="/account"
+    otherRole={{
+      href: "/caretaker-sign-up",
+      question: "Supporting a player instead?",
+      label: "Create a Caretaker account",
+    }}
+  />
+</BaseLayout>
+
+<script>
+  import { signUp } from "../scripts/auth";
+  import { runSignUpPage } from "../scripts/sign-up-page";
+
+  runSignUpPage(signUp, "/dashboard");
+</script>
