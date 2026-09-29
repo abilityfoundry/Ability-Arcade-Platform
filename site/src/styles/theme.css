@@ -1,0 +1,331 @@
+/* ---------------------------------------------------------------------------
+   theme.css - Ability Arcade design tokens
+   ---------------------------------------------------------------------------
+   Three layers, and components may only touch the third:
+
+     1. PALETTE   raw color values. Fixed, theme-independent, never used
+                  directly in markup.
+     2. RUNTIME   --aa-* variables that point at palette values and are
+                  reassigned per theme. This is the only layer that changes.
+     3. SEMANTIC  Tailwind @theme tokens naming a role (paper, ink, rule).
+                  They resolve through the runtime layer, so `bg-paper` is
+                  correct in both themes with no `dark:` variant on the element.
+
+   A component says what a color is FOR, never what it IS, so adding or
+   retuning a theme touches this file alone. This is the only file in the site
+   that may contain a raw color value.
+
+   ACCESSIBILITY: every pairing the site renders is verified by
+   test/contrast.test.ts, which parses THIS file, in both themes. `npm test`
+   gates `npm run build`, so a token edit that drops a pair under its WCAG
+   minimum fails the build. Run `npm test` for current ratios rather than
+   trusting a number in a comment.
+
+   Behavior - storage, defaults, the no-flash script - lives in
+   src/config/theme.ts.
+--------------------------------------------------------------------------- */
+
+/* --- 1. Palette ---------------------------------------------------------- */
+/* Named by hue and lightness, not by use. Add a value here before giving it a
+   role below. */
+:root {
+  /* Blue: links, primary action, and the Player role.
+     -500 is the logo blue and a fill only; -700/-800 are the inks that carry
+     text on light grounds. -300/-200 exist because a dark ground needs a
+     LIFTED blue: #0b4f9e on near-black is under 3:1. */
+  --aa-blue-900: #0d2c4c;
+  --aa-blue-800: #093f7f;
+  --aa-blue-700: #0b4f9e;
+  --aa-blue-500: #0066cc;
+  --aa-blue-300: #7ab8f5;
+  --aa-blue-200: #a5d0fa;
+  --aa-blue-050: #e7f0fb;
+  --aa-blue-950: #243a55;
+
+  /* Orange: the Caretaker role. -500 is the brand orange and fill only (under
+     3:1 on white); -900 is the ink that carries text. -700 is the Caretaker
+     panel, dark enough to carry white text. */
+  --aa-orange-900: #8a3a00;
+  --aa-orange-700: #b64f00;
+  --aa-orange-500: #ff6b00;
+  --aa-orange-300: #f0a566;
+  --aa-orange-050: #fff0e3;
+  --aa-orange-950: #4a361f;
+
+  /* Green: success. -500 is the brand green and fill only (about 2:1 on
+     white); -800 is the ink. */
+  --aa-green-800: #00563f;
+  --aa-green-500: #00cc99;
+  --aa-green-300: #5fd7b4;
+  --aa-green-050: #e0f5ee;
+  --aa-green-950: #1f423a;
+
+  /* Amber: pending and waiting states. */
+  --aa-amber-800: #6f5300;
+  --aa-amber-300: #e8c867;
+  --aa-amber-050: #fff4d6;
+  --aa-amber-950: #40361a;
+
+  /* Red: destructive actions and errors. */
+  --aa-red-800: #8a1f1f;
+  --aa-red-700: #b42525;
+  --aa-red-300: #f3a3a3;
+  --aa-red-050: #fbe3e3;
+  --aa-red-950: #4a2323;
+
+  /* Gold, from the logo's controller. Fill only. */
+  --aa-gold-500: #fdc217;
+
+  /* Light neutrals. The page is a cool mist rather than pure white, which
+     softens glare and sits with the logo's navy, blue and gold; cards stay
+     white so they lift off it. */
+  --aa-neutral-000: #ffffff;
+  --aa-mist-050: #f3f6fa;
+  --aa-mist-100: #e8eef5;
+  --aa-mist-200: #dde5ee;
+  --aa-slate-200: #d5dde6;
+  --aa-slate-500: #6b7887;
+  --aa-slate-600: #3d536b;
+
+  /* Dark ramp. Navy-tinted rather than neutral gray, so dark mode reads as
+     the brand's own near-black rather than as a generic inversion.
+     Deliberately not pure black: a near-black avoids the halation that makes
+     light text on #000 look smeared. */
+  --aa-ink-950: #070d14; /* wells */
+  --aa-ink-900: #0b131c; /* page */
+  --aa-ink-800: #131c27; /* alternating sections */
+  --aa-ink-700: #1c2733; /* cards, header, footer */
+  --aa-ink-600: #2a3644; /* lines */
+  --aa-ink-400: #7d8a9a; /* control borders */
+  --aa-ink-300: #a7b3c1; /* secondary text */
+  --aa-ink-050: #e8edf3; /* body text */
+}
+
+/* --- 2. Runtime layer ---------------------------------------------------- */
+
+/* Light is the default, so a document with no data-theme still renders
+   correctly if scripting is unavailable. */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Grounds. The relationship that must hold in both themes: a card
+     (--aa-surface) is distinguishable from the section behind it
+     (--aa-paper), which is distinguishable from the page (--aa-canvas). */
+  --aa-canvas: var(--aa-mist-050);
+  --aa-paper: var(--aa-mist-100);
+  --aa-surface: var(--aa-neutral-000);
+  --aa-sunken: var(--aa-mist-200);
+
+  --aa-ink: var(--aa-blue-900);
+  --aa-ink-muted: var(--aa-slate-600);
+
+  /* --aa-rule is decorative (dividers, card edges). --aa-control is the edge
+     of anything interactive - inputs, ghost buttons - and must clear 3:1
+     against the ground it sits on (WCAG 1.4.11). */
+  --aa-rule: var(--aa-slate-200);
+  --aa-control: var(--aa-slate-500);
+
+  --aa-blue-ink: var(--aa-blue-700);
+  --aa-blue-ink-hover: var(--aa-blue-800);
+  --aa-blue-tint: var(--aa-blue-050);
+  /* What sits on top of a --aa-blue-ink fill. Flips to near-black in dark,
+     because there the fill itself becomes light. */
+  --aa-on-blue: var(--aa-neutral-000);
+
+  --aa-orange-ink: var(--aa-orange-900);
+  --aa-orange-tint: var(--aa-orange-050);
+  --aa-green-ink: var(--aa-green-800);
+  --aa-green-tint: var(--aa-green-050);
+  --aa-amber-ink: var(--aa-amber-800);
+  --aa-amber-tint: var(--aa-amber-050);
+  --aa-red-ink: var(--aa-red-700);
+  --aa-red-tint: var(--aa-red-050);
+
+  /*
+    The Player and Caretaker role panels on the home page. Like every panel,
+    they are dark in BOTH themes, so the white text on them never has to move.
+  */
+  --aa-player-panel: var(--aa-blue-700);
+  --aa-caretaker-panel: var(--aa-orange-700);
+  --aa-on-panel: var(--aa-neutral-000);
+
+  /*
+    ACCESSIBILITY: the focus ring color, as a variable so a surface can
+    re-point it. The ring is drawn with outline-offset, so it lands on
+    whatever is BEHIND the focused element. On a panel that is the panel's own
+    color, where a blue ring would vanish - `.panel` in global.css re-points
+    this to white. An automated page audit cannot catch that class of bug,
+    because it never puts an element into :focus-visible.
+  */
+  --aa-focus: var(--aa-blue-ink);
+
+  /* The hero switch illustration. Decorative (aria-hidden), so it has no
+     contrast minimum, but its base must still read as an object on the page:
+     navy on the light mist, a lifted blue on the dark page. */
+  --aa-art-base: var(--aa-blue-900);
+  --aa-art-ground: var(--aa-mist-200);
+
+  --aa-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --aa-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+}
+
+/* No stored preference and no script: honor the OS. The :not() keeps this
+   from fighting an explicit choice. Must stay identical to the explicit dark
+   block below; contrast.test.ts asserts it. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --aa-canvas: var(--aa-ink-900);
+    --aa-paper: var(--aa-ink-800);
+    --aa-surface: var(--aa-ink-700);
+    --aa-sunken: var(--aa-ink-950);
+
+    --aa-ink: var(--aa-ink-050);
+    --aa-ink-muted: var(--aa-ink-300);
+
+    --aa-rule: var(--aa-ink-600);
+    --aa-control: var(--aa-ink-400);
+
+    --aa-blue-ink: var(--aa-blue-300);
+    --aa-blue-ink-hover: var(--aa-blue-200);
+    /*
+      Tints sit ABOVE --aa-surface here, where in light mode they sit below
+      it. A tint has to read as a distinct patch on the card behind it, and on
+      a dark card a darker tint reads as a hole rather than a plate.
+      contrast.test.ts asserts the direction, not just the ratio.
+    */
+    --aa-blue-tint: var(--aa-blue-950);
+    --aa-on-blue: var(--aa-ink-950);
+
+    --aa-orange-ink: var(--aa-orange-300);
+    --aa-orange-tint: var(--aa-orange-950);
+    --aa-green-ink: var(--aa-green-300);
+    --aa-green-tint: var(--aa-green-950);
+    --aa-amber-ink: var(--aa-amber-300);
+    --aa-amber-tint: var(--aa-amber-950);
+    --aa-red-ink: var(--aa-red-300);
+    --aa-red-tint: var(--aa-red-950);
+
+    --aa-player-panel: var(--aa-blue-700);
+    --aa-caretaker-panel: var(--aa-orange-700);
+    --aa-on-panel: var(--aa-neutral-000);
+
+    --aa-focus: var(--aa-blue-ink);
+
+    --aa-art-base: var(--aa-blue-700);
+    --aa-art-ground: var(--aa-ink-700);
+
+    --aa-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --aa-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --aa-canvas: var(--aa-ink-900);
+  --aa-paper: var(--aa-ink-800);
+  --aa-surface: var(--aa-ink-700);
+  --aa-sunken: var(--aa-ink-950);
+
+  --aa-ink: var(--aa-ink-050);
+  --aa-ink-muted: var(--aa-ink-300);
+
+  --aa-rule: var(--aa-ink-600);
+  --aa-control: var(--aa-ink-400);
+
+  --aa-blue-ink: var(--aa-blue-300);
+  --aa-blue-ink-hover: var(--aa-blue-200);
+  --aa-blue-tint: var(--aa-blue-950);
+  --aa-on-blue: var(--aa-ink-950);
+
+  --aa-orange-ink: var(--aa-orange-300);
+  --aa-orange-tint: var(--aa-orange-950);
+  --aa-green-ink: var(--aa-green-300);
+  --aa-green-tint: var(--aa-green-950);
+  --aa-amber-ink: var(--aa-amber-300);
+  --aa-amber-tint: var(--aa-amber-950);
+  --aa-red-ink: var(--aa-red-300);
+  --aa-red-tint: var(--aa-red-950);
+
+  --aa-player-panel: var(--aa-blue-700);
+  --aa-caretaker-panel: var(--aa-orange-700);
+  --aa-on-panel: var(--aa-neutral-000);
+
+  --aa-focus: var(--aa-blue-ink);
+
+  --aa-art-base: var(--aa-blue-700);
+  --aa-art-ground: var(--aa-ink-700);
+
+  --aa-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --aa-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.6);
+}
+
+/* --- 3. Semantic layer --------------------------------------------------- */
+/* Tailwind reads this and emits the matching utilities (bg-paper, text-ink,
+   border-rule, ...). Each points at the runtime layer, so one utility is
+   correct in every theme. global.css imports Tailwind ahead of this file. */
+
+@theme static {
+  /* Tailwind's default palette is removed, so a raw color utility such as
+     `bg-orange-500` or `text-white/70` doesn't exist. Every color in markup
+     goes through a token below, which is what lets contrast.test.ts see it. */
+  --color-*: initial;
+
+  /* Grounds */
+  --color-canvas: var(--aa-canvas);
+  --color-paper: var(--aa-paper);
+  --color-surface: var(--aa-surface);
+  --color-sunken: var(--aa-sunken);
+
+  /* Text */
+  --color-ink: var(--aa-ink);
+  --color-ink-muted: var(--aa-ink-muted);
+
+  /* Lines. `control` is for interactive edges; `rule` is decorative. */
+  --color-rule: var(--aa-rule);
+  --color-control: var(--aa-control);
+
+  /* Blue: links, primary action, the Player role */
+  --color-blue-ink: var(--aa-blue-ink);
+  --color-blue-ink-hover: var(--aa-blue-ink-hover);
+  --color-blue-tint: var(--aa-blue-tint);
+  --color-on-blue: var(--aa-on-blue);
+
+  /* Orange: the Caretaker role */
+  --color-orange-ink: var(--aa-orange-ink);
+  --color-orange-tint: var(--aa-orange-tint);
+
+  /* Status */
+  --color-green-ink: var(--aa-green-ink);
+  --color-green-tint: var(--aa-green-tint);
+  --color-amber-ink: var(--aa-amber-ink);
+  --color-amber-tint: var(--aa-amber-tint);
+  --color-red-ink: var(--aa-red-ink);
+  --color-red-tint: var(--aa-red-tint);
+
+  /* Role panels, dark in both themes */
+  --color-player-panel: var(--aa-player-panel);
+  --color-caretaker-panel: var(--aa-caretaker-panel);
+  --color-on-panel: var(--aa-on-panel);
+
+  /* Focus ring. Surfaces may re-point --aa-focus locally; see `.panel`. */
+  --color-focus: var(--aa-focus);
+}
+
+/* Lets `dark:` target our attribute for the rare case a utility genuinely
+   needs to differ beyond color. Reach for a semantic token first; `dark:` in
+   a component is a sign the token layer is missing something. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Repainting every surface at once looks broken mid-transition, so color
+   transitions are suppressed for one frame while the theme swaps. The toggle
+   adds and removes this class. */
+:root.theme-switching,
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
+}

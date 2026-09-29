@@ -1,0 +1,166 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { GAMES, type Platform } from "../data/games";
+
+const PLATFORM_NAMES: Record<Platform, string> = {
+  vr: "VR headset",
+  web: "Web browser",
+};
+
+const webGameNames = GAMES.filter((game) => game.platforms.includes("web")).map(
+  (game) => game.name,
+);
+---
+
+<BaseLayout
+  title="Games"
+  description="Five games people actually want to play, each played with one or two switches at the player's own pace, in a VR headset or a web browser."
+  footer="Calibration is shared between the headset and the browser, so a player sets up their switch once."
+>
+  <PageHeader
+    title="Games people actually want to play"
+    lede="Most accessible games feel like exercises. These are built to be fun, because a game someone enjoys is one they come back to, and that repeat play is what builds skill and confidence. Every game works with one or two switches, at the player's own pace."
+  >
+    <p class="games__where">
+      All five run on the VR headset. {webGameNames.join(" and ")} also run in a web
+      browser on any computer.
+    </p>
+  </PageHeader>
+
+  {
+    /*
+      One article per game, each with its own heading, so a screen reader user
+      can jump between games by heading. The heading comes first in reading
+      order; on wide screens the screenshot sits to its left. The facts are a
+      description list, each announced as a label and its value.
+    */
+  }
+  <div class="games">
+    {
+      GAMES.map((game, index) => (
+        <article class="game" aria-labelledby={`game-${game.id}`}>
+          <h2 id={`game-${game.id}`} class="game__title">
+            {game.name}
+          </h2>
+          <img
+            class="game__shot"
+            src={game.screenshot.src}
+            width={game.screenshot.width}
+            height={game.screenshot.height}
+            alt={game.screenshot.alt}
+            loading={index === 0 ? "eager" : "lazy"}
+            decoding="async"
+          />
+          <div class="game__body">
+            <p class="game__description">{game.description}</p>
+            <dl class="game__facts">
+              <div>
+                <dt class="label">How you play</dt>
+                <dd>{game.howToPlay}</dd>
+              </div>
+              <div>
+                <dt class="label">Where</dt>
+                <dd>
+                  <ul class="pills">
+                    {game.platforms.map((platform) => (
+                      <li class:list={["pill", `pill-${platform}`]}>
+                        {PLATFORM_NAMES[platform]}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <p class="games__play">
+    <a class="btn btn-primary" href="/play"> Play in your browser </a>
+  </p>
+</BaseLayout>
+
+<style>
+  .games__where {
+    margin: 16px 0 0;
+    color: var(--color-ink-muted);
+  }
+
+  .games {
+    border-top: 4px solid var(--color-ink);
+  }
+
+  /* Screenshot on the left, the words beside it; stacked on narrow screens,
+     with the name above the picture. */
+  .game {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas:
+      "shot title"
+      "shot body";
+    grid-template-rows: auto 1fr;
+    gap: 12px 40px;
+    padding-block: 40px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .game__title {
+    grid-area: title;
+    align-self: end;
+    margin: 0;
+  }
+
+  .game__shot {
+    grid-area: shot;
+    align-self: center;
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: 16px;
+  }
+
+  .game__body {
+    grid-area: body;
+  }
+
+  .game__description {
+    max-width: 44ch;
+    margin: 0 0 20px;
+  }
+
+  .game__facts {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+  }
+
+  .game__facts dd {
+    margin: 4px 0 0;
+    font-weight: 700;
+  }
+
+  .game__facts .pills {
+    margin: 0;
+  }
+
+  .games__play {
+    margin: 40px 0 64px;
+  }
+
+  @media (max-width: 800px) {
+    .game {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "title"
+        "shot"
+        "body";
+      grid-template-rows: auto;
+      gap: 16px;
+      padding-block: 32px;
+    }
+  }
+</style>

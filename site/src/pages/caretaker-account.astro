@@ -1,0 +1,67 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SignInForm from "../components/SignInForm.astro";
+import TechnicalDetails from "../components/TechnicalDetails.astro";
+---
+
+<BaseLayout
+  title="Caretaker account"
+  description="Sign in to Ability Arcade as a Caretaker to follow the players you support."
+  footer="Caretaker sign-in is separate from Player sign-in, even when both use the same email."
+>
+  <PageHeader
+    title="Caretaker account"
+    lede="Sign in to see how the players you support are doing. Caretaker accounts are separate from Player accounts, even if you use the same email for both."
+  />
+
+  <SignInForm
+    otherRole={{
+      href: "/account",
+      question: "Playing the games yourself?",
+      label: "Sign in as a Player",
+    }}
+  >
+    <Fragment slot="signed-in">
+      <dl class="account-facts">
+        <div>
+          <dt class="label">Name</dt>
+          <dd id="account-display-name">—</dd>
+        </div>
+        <div>
+          <dt class="label">Email</dt>
+          <dd id="account-email">—</dd>
+        </div>
+      </dl>
+      <div class="actions">
+        <a class="btn btn-primary" href="/caretaker-dashboard">
+          Go to your dashboard
+        </a>
+        <button class="btn btn-ghost" id="logout-button" type="button">
+          Sign out
+        </button>
+      </div>
+    </Fragment>
+  </SignInForm>
+
+  <TechnicalDetails>
+    <p id="storage-status"></p>
+  </TechnicalDetails>
+</BaseLayout>
+
+<script>
+  import "../scripts/caretaker-account-page";
+</script>
+
+<style>
+  .account-facts {
+    display: grid;
+    gap: 12px;
+    margin: 16px 0 0;
+  }
+
+  .account-facts dd {
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+</style>

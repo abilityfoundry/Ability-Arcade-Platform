@@ -1,0 +1,170 @@
+---
+import { Font } from "astro:assets";
+import { PUBLIC_GA_MEASUREMENT_ID, PUBLIC_SITE_ENV } from "astro:env/client";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { HEAD_ICON_LINKS, OG_IMAGE } from "../config/icons";
+import { signInGateFor } from "../config/navigation";
+import { isPublicRoute, toRoute } from "../config/routes";
+import {
+  SIGNED_IN_ROLE_INIT_SCRIPT,
+  signInGateScript,
+} from "../config/signed-in-role";
+import {
+  CRITICAL_THEME_CSS,
+  THEME_COLOR,
+  THEME_INIT_SCRIPT,
+} from "../config/theme";
+import {
+  canonicalUrl,
+  pageTitle,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "../lib/seo";
+import "../styles/global.css";
+
+interface Props {
+  /** Page name; the site name is appended. Omit on the home page. */
+  title?: string;
+  description?: string;
+  /** One line about the page, shown in the footer. */
+  footer: string;
+  /** Adds class="wrap" to <main>; the landing page manages its own widths. */
+  wrapMain?: boolean;
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  footer,
+  wrapMain = true,
+} = Astro.props;
+
+const fullTitle = pageTitle(title);
+const canonical = canonicalUrl(Astro.url.pathname);
+const signInGate = signInGateFor(toRoute(Astro.url.pathname));
+/* Share previews need an absolute URL; the image is the same on every page. */
+const ogImageUrl = new URL(`/${OG_IMAGE.file}`, SITE_URL).toString();
+
+/*
+  Only public pages on the production site are indexed. Signed-in pages and
+  the 404 page are never search results, and nothing on staging or a local
+  build is, whatever the page.
+*/
+const isProduction = PUBLIC_SITE_ENV === "production";
+const indexable = isProduction && isPublicRoute(Astro.url.pathname);
+
+/* Analytics runs on production only, and only once a property is configured. */
+const gaId = isProduction ? PUBLIC_GA_MEASUREMENT_ID : undefined;
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  publisher: {
+    "@type": "NGO",
+    "@id": "https://abilityfoundry.org/#organization",
+    name: "Ability Foundry",
+    url: "https://abilityfoundry.org",
+  },
+};
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!--
+      ACCESSIBILITY: the theme has to resolve before the first paint. Both of
+      these are inline and must stay ahead of the stylesheet and the font -
+      deferring or bundling either one reintroduces a flash of the wrong theme,
+      which for someone with light sensitivity is a full-screen white burst,
+      not a cosmetic blemish. See src/config/theme.ts.
+    -->
+    <meta name="theme-color" content={THEME_COLOR.light} />
+    <style is:inline set:html={CRITICAL_THEME_CSS}></style>
+    <script is:inline set:html={THEME_INIT_SCRIPT} />
+    {/* Picks the header's account links before first paint, for the same
+         reason: see src/config/signed-in-role.ts. */}
+    <script is:inline set:html={SIGNED_IN_ROLE_INIT_SCRIPT} />
+    {
+      /* Signed-in pages only: someone not signed in as the page's role is sent
+         to sign in before anything is drawn. See signInGateScript. */
+      signInGate && (
+        <script
+          is:inline
+          set:html={signInGateScript(signInGate.role, signInGate.signInHref)}
+        />
+      )
+    }
+    <Font cssVariable="--font-atkinson" preload={true} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="site-env" content={PUBLIC_SITE_ENV} />
+    {HEAD_ICON_LINKS.map((link) => (
+      <link {...link} />
+    ))}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta property="og:image:alt" content={OG_IMAGE.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
+
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(websiteSchema)}
+    />
+    {gaId && (
+      <>
+        <script
+          is:inline
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+        />
+        <script is:inline define:vars={{ gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            // GA4 requires the Arguments object here; rest params push a
+            // real Array and break tracking.
+            // eslint-disable-next-line prefer-rest-params
+            window.dataLayer.push(arguments);
+          }
+          gtag("js", new Date());
+          gtag("config", gaId);
+        </script>
+      </>
+    )}
+  </head>
+  <body>
+    <a href="#main" class="skip-link">
+      Skip to main content
+    </a>
+    <SiteHeader />
+    {/* The one <main> landmark on every page, and the skip link's target.
+         Pages must not add their own <main>. tabindex lets the skip link move
+         focus here, not just scroll. */}
+    <main id="main" tabindex="-1" class={wrapMain ? "wrap" : undefined}>
+      <slot />
+    </main>
+    <SiteFooter note={footer} />
+  </body>
+</html>

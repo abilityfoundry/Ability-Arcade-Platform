@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The page you were looking for could not be found."
+  footer="Ability Arcade is a project of Ability Foundry. Every game can be played with one or two buttons."
+>
+  <PageHeader
+    title="Page not found"
+    lede="There's no page at this address. It may have moved, or the link may have a typo."
+  />
+  <h2>Where to go instead</h2>
+  <ul class="destinations">
+    <li>
+      <a href="/">Go to the Ability Arcade home page</a>
+    </li>
+    <li>
+      <a href="/games">See every game</a>
+    </li>
+    <li>
+      <a href="/account">Sign in as a Player</a>
+    </li>
+    <li>
+      <a href="/caretaker-account">Sign in as a Caretaker</a>
+    </li>
+  </ul>
+</BaseLayout>
+
+<style>
+  h2 {
+    margin: 0 0 12px;
+  }
+
+  .destinations {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .destinations li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  /* Each link fills its row, so the whole row is a 48px target. */
+  .destinations a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding-block: 8px;
+  }
+</style>

@@ -18,11 +18,11 @@ rename these as a side effect of unrelated work.
 
 This repository is **one Unity project, two shells**:
 
-| Shell | Folder | Ships as |
-| ----- | ------ | -------- |
-| **VR / Quest** | `Assets/_VR/` | Headset build |
-| **2D Web / desktop** | `Assets/_Flat/` | WebGL (Netlify) and standalone |
-| **Shared** | `Assets/_Shared/` | Both — copy, calibration, Monster Mash art |
+| Shell                | Folder            | Ships as                                          |
+| -------------------- | ----------------- | ------------------------------------------------- |
+| **VR / Quest**       | `Assets/_VR/`     | Headset build                                     |
+| **2D Web / desktop** | `Assets/_Flat/`   | WebGL (the website's `/play` page) and standalone |
+| **Shared**           | `Assets/_Shared/` | Both — copy, calibration, Monster Mash art        |
 
 This README is the map. Per-system notes live under [`docs/`](docs/).
 
@@ -43,13 +43,13 @@ devices: [`docs/README-Input.md`](docs/README-Input.md).
 
 ## Games
 
-| Game | VR | 2D Web |
-| ---- | -- | ------ |
-| **Monster Mash** | yes | yes |
-| **Music Café** | yes | yes |
-| **Cloudy Garden** | yes | not ported |
+| Game               | VR  | 2D Web     |
+| ------------------ | --- | ---------- |
+| **Monster Mash**   | yes | yes        |
+| **Music Café**     | yes | yes        |
+| **Cloudy Garden**  | yes | not ported |
 | **Endless Runner** | yes | not ported |
-| **World Tour** | yes | not ported |
+| **World Tour**     | yes | not ported |
 
 How a session starts, and which scenes to tick in Build Settings:
 [`docs/README-Platform.md`](docs/README-Platform.md).
@@ -76,12 +76,13 @@ gh repo clone abilityfoundry/Xogo-Game-Platform
 
 ## Website
 
-`web/` is a static site for Netlify: games list, 2D WebGL player, Player
-account/dashboard, and Caretaker pages. Auth goes through Firebase → Worker
-session cookies (`xogo_session` / `xogo_caretaker_session`); saves and
-analytics live on D1/R2 via the Worker.
+`site/` is the public website at abilityarcade.com: an Astro site on
+Cloudflare Workers with the games list, the 2D WebGL player, and Player and
+Caretaker pages. Auth goes through Firebase → Worker session cookies
+(`xogo_session` / `xogo_caretaker_session`); saves and analytics live on
+D1/R2 via the API Worker.
 
-[`docs/README-Web.md`](docs/README-Web.md) · [`docs/README-Hosting.md`](docs/README-Hosting.md)
+[`site/README.md`](site/README.md) · [`site/documentation/`](site/documentation/README.md) · [`docs/README-Hosting.md`](docs/README-Hosting.md) (the WebGL build)
 
 ---
 
@@ -108,7 +109,7 @@ resolves (and lazily migrates) this mapping on every authenticated request:
   it resolves to the caller's own authenticated identity).
 - VR-specific: `CloudSyncHost.ResolveVrIdentity()` re-resolves after login
   completes (`PersistenceBootstrap`'s one-shot `Configure()` usually runs
-  *before* login), and hydrates the player's existing save from the Worker in
+  _before_ login), and hydrates the player's existing save from the Worker in
   the same request — this is what stops a returning player's local,
   Firebase-UID-keyed save from looking empty and getting overwritten with a
   blank one. `CloudSyncHost.ClearVrIdentity()` must run on sign-out before
@@ -138,9 +139,10 @@ the same way: Firebase UID authenticates, the Worker mints/looks up a stable
   from the Player `xogo_session`). Connection requests resolve the target
   Player by email via Firebase Admin (`firebaseAdmin.ts`) without enumerating
   accounts.
-- Website UI: `web/caretaker-account.html`, `caretaker-dashboard.html`,
-  `caretaker-players.html` (Player and Caretaker Firebase Auth stay in
-  separate JS modules so they do not share one browser Auth user).
+- Website UI: `site/src/pages/caretaker-account.astro`,
+  `caretaker-dashboard.astro`, `caretaker-players.astro` (Player and Caretaker
+  Firebase Auth stay in separate modules, `site/src/scripts/auth.ts` and
+  `caretaker-auth.ts`, so they do not share one browser Auth user).
 
 Production still needs the D1 migrations applied and
 `FIREBASE_SERVICE_ACCOUNT_*` secrets provisioned before Caretaker email
@@ -165,8 +167,9 @@ Firestore or a server-verified source — **`savedAccounts.json` is client-side
 state and must not be treated as a security boundary.**
 
 **RESOLVED:**
+
 - Unity's `AccountManager.cs` now requests the custom token for the target
-  account *before* signing out of the current one (`SwitchAccount` /
+  account _before_ signing out of the current one (`SwitchAccount` /
   `SwitchAccountByEmail`), and only calls `auth.SignOut()` /
   `CloudSyncHost.ClearVrIdentity()` after the token request actually
   succeeds. A failed or cancelled request now leaves the current session
@@ -191,9 +194,10 @@ production.** `firebase deploy --only functions` has not been run — until it
 is, the vulnerable, auth-check-free version is still live.
 
 **NOT RESOLVED:**
+
 - The Cloud Function still does not verify that the authenticated caller is
   authorized to request the specific target UID — `request.auth` being
-  present only proves the caller is signed in as *someone*, not that they're
+  present only proves the caller is signed in as _someone_, not that they're
   allowed to become the `userId` they asked for.
 - An authenticated Firebase user may still potentially request a custom
   token for an arbitrary target UID. There is currently no server-side
@@ -208,15 +212,15 @@ is, the vulnerable, auth-check-free version is still live.
 
 ## Documentation
 
-| Doc | What it covers |
-| --- | --- |
+| Doc                                                            | What it covers                                             |
+| -------------------------------------------------------------- | ---------------------------------------------------------- |
 | [`docs/README-Accessibility.md`](docs/README-Accessibility.md) | The ship bar. **Read before adding UI or touching input.** |
-| [`docs/README-Input.md`](docs/README-Input.md) | Calibration, four modes, glyphs, who may read devices |
-| [`docs/README-Platform.md`](docs/README-Platform.md) | `_VR` / `_Flat` / `_Shared`, Build Settings, how to run |
-| [`docs/README-Localization.md`](docs/README-Localization.md) | Five-language catalog, language cycling, CJK |
-| [`docs/README-Games.md`](docs/README-Games.md) | What each title does, input mode, port status |
-| [`docs/README-Hosting.md`](docs/README-Hosting.md) | WebGL build, Netlify, compression |
-| [`docs/README-Web.md`](docs/README-Web.md) | The public site and dashboard MVP |
+| [`docs/README-Input.md`](docs/README-Input.md)                 | Calibration, four modes, glyphs, who may read devices      |
+| [`docs/README-Platform.md`](docs/README-Platform.md)           | `_VR` / `_Flat` / `_Shared`, Build Settings, how to run    |
+| [`docs/README-Localization.md`](docs/README-Localization.md)   | Five-language catalog, language cycling, CJK               |
+| [`docs/README-Games.md`](docs/README-Games.md)                 | What each title does, input mode, port status              |
+| [`docs/README-Hosting.md`](docs/README-Hosting.md)             | The WebGL build for the website, compression               |
+| [`site/documentation/`](site/documentation/README.md)          | The website: accessibility, style, testing, hosting        |
 
 `Tools/a11y_contrast.py` audits fill/ink pairs. Run it rather than quoting a
 ratio from memory.
@@ -232,4 +236,5 @@ it, and leave the narrator on while you do.
 ---
 
 **Ability Foundry**
+
 > Building technology for a more inclusive future.

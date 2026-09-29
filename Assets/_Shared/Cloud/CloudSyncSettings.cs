@@ -11,7 +11,22 @@ public static class CloudSyncSettings
     public const float InitialRetrySeconds = 5f;
     public const float MaxRetrySeconds = 120f;
 
-    public static string BaseUrl { get; set; } = DefaultBaseUrl;
+    public static string BaseUrl { get; set; } = ResolveDefaultBaseUrl();
+
+    // WebGL is served by the site Worker, which forwards /v1/* to the API on the
+    // same origin. Calling that origin keeps the HttpOnly session cookie first-party;
+    // calling workers.dev directly would make it third-party and browsers drop it.
+    static string ResolveDefaultBaseUrl()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out Uri page)
+            && (page.Scheme == Uri.UriSchemeHttps || page.Scheme == Uri.UriSchemeHttp))
+        {
+            return page.GetLeftPart(UriPartial.Authority);
+        }
+#endif
+        return DefaultBaseUrl;
+    }
 
     public static string LoadBaseUrl(string persistentDirectory)
     {

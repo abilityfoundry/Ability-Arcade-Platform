@@ -1,0 +1,46 @@
+---
+/*
+  Diagnostics that help support staff and developers (session checks, the API
+  address) without putting system vocabulary in front of everyone else.
+
+  Built on <details>/<summary>, so it opens with Enter or Space, announces its
+  expanded state, and needs no script. Anything a script writes into it must
+  still make sense read aloud on its own.
+*/
+---
+
+<details class="technical-details">
+  <summary>Technical details</summary>
+  <div class="technical-details__body">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .technical-details {
+    margin-top: 32px;
+    color: var(--color-ink-muted);
+    font-size: 1rem;
+  }
+
+  /* A 48px target, and a visible cue that it opens. */
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .technical-details__body {
+    padding: 8px 0 0 16px;
+    border-left: 3px solid var(--color-rule);
+  }
+
+  .technical-details__body :global(p) {
+    margin: 0 0 8px;
+  }
+</style>

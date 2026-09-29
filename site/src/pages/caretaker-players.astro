@@ -1,0 +1,96 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+---
+
+<BaseLayout
+  title="Your players"
+  description="Connect with the players you support on Ability Arcade and keep track of your requests."
+  footer="Removing a player only removes your connection. Their account and progress stay as they are."
+>
+  <PageHeader
+    title="Your players"
+    lede="To connect with a player, send a request to the email they sign in with. They approve it from their Player account page, and then you'll see their progress here."
+  />
+
+  <p id="page-status" class="note auth-banner" role="status">
+    Checking that you're signed in…
+  </p>
+
+  <div id="signed-in" hidden>
+    <section class="card add-player" aria-labelledby="add-heading">
+      <h2 id="add-heading">Connect with a player</h2>
+      <form id="add-player-form" class="add-entity-form">
+        <label for="player-email" class="label add-player__label">
+          Player's email address
+        </label>
+        <input
+          id="player-email"
+          name="player-email"
+          type="email"
+          autocomplete="off"
+          required
+        />
+        <button class="btn btn-primary" id="add-player-button" type="submit">
+          Send request
+        </button>
+      </form>
+      <p id="add-player-status" class="note" role="status"></p>
+    </section>
+
+    <section aria-labelledby="players-heading">
+      <h2 id="players-heading">Players you support</h2>
+      <div id="players-empty" class="empty-state" hidden>
+        <p>
+          You're not connected to any players yet. Send a request above, and the
+          player will appear here once they approve it.
+        </p>
+      </div>
+      <ul id="players-list" class="entity-list" hidden></ul>
+    </section>
+
+    <section aria-labelledby="pending-heading">
+      <h2 id="pending-heading">Requests waiting for a reply</h2>
+      <p class="note">
+        Requests sent from this browser that the player hasn't answered yet.
+      </p>
+      <div id="pending-empty" class="empty-state" hidden>
+        <p>No requests are waiting.</p>
+      </div>
+      <ul id="pending-list" class="entity-list" hidden></ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import "../scripts/caretaker-players";
+</script>
+
+<style>
+  section + section,
+  .add-player + section {
+    margin-top: 48px;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+  }
+
+  .add-player {
+    max-width: 720px;
+  }
+
+  /* The label spans the row above the field and button. */
+  .add-player__label {
+    flex-basis: 100%;
+    color: var(--color-ink);
+  }
+
+  .add-player .note:empty {
+    display: none;
+  }
+
+  .empty-state p {
+    margin: 0;
+  }
+</style>

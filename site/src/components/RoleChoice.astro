@@ -1,0 +1,128 @@
+---
+/*
+  The Caretaker / Player choice: two panels, each a single link to that role's
+  sign-in page, so the whole panel is the target. Used on the home page and on
+  /sign-in, which the header's "Sign in" link goes to.
+
+  Caretaker comes first in reading order, and so first when the panels stack
+  on narrow screens.
+*/
+interface Props {
+  /** The panel titles' heading level, one below the heading they sit under. */
+  titleLevel: "h2" | "h3";
+}
+
+const { titleLevel: Title } = Astro.props;
+---
+
+<div class="role-choice">
+  <a class="role role--caretaker" href="/caretaker-account">
+    <p class="label role__who">For caretakers</p>
+    <Title class="role__title">I support a player</Title>
+    <p class="role__text">
+      See how the players you support are doing, and manage who you're connected
+      to.
+    </p>
+    <span class="role__action">Sign in as a Caretaker</span>
+  </a>
+  <a class="role role--player" href="/account">
+    <p class="label role__who">For players</p>
+    <Title class="role__title">I play the games</Title>
+    <p class="role__text">
+      Sign in to play in your browser, keep your progress, and look back at your
+      sessions.
+    </p>
+    <span class="role__action">Sign in as a Player</span>
+  </a>
+</div>
+
+<style>
+  .role-choice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Each half is a panel: white text in both themes, and a white focus ring
+     (see `.panel` in global.css). As a link it would otherwise take the
+     site's blue link color, which is blue-on-blue on the Player half. */
+  .role {
+    --aa-focus: var(--aa-neutral-000);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: clamp(40px, 6vw, 80px) clamp(24px, 6vw, 72px);
+    color: var(--color-on-panel);
+    text-decoration: none;
+  }
+
+  .role:hover {
+    color: var(--color-on-panel);
+  }
+
+  /* Flat role colors, dark in both themes, so the white text on them never
+     moves. test/contrast.test.ts checks the text against each. */
+  .role--caretaker {
+    background-color: var(--aa-caretaker-panel);
+  }
+
+  .role--player {
+    background-color: var(--aa-player-panel);
+  }
+
+  .role__who {
+    color: var(--color-on-panel);
+  }
+
+  .role__title {
+    margin: 0;
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
+  }
+
+  .role__text {
+    max-width: 30rem;
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  /* The visible call to action. The whole half is the link; this chip says
+     where it goes. Its label is a fixed palette color because the panel
+     behind it doesn't change with the theme. */
+  .role__action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    margin-top: 16px;
+    padding: 12px 28px;
+    border-radius: 999px;
+    background: var(--aa-neutral-000);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .role--caretaker .role__action {
+    color: var(--aa-orange-700);
+  }
+
+  .role--player .role__action {
+    color: var(--aa-blue-700);
+  }
+
+  .role:hover .role__action {
+    text-decoration-thickness: 3px;
+  }
+
+  /* The ring sits inside the panel: outside, it would land on the other
+     panel or off the page edge. */
+  .role:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -10px;
+  }
+
+  @media (max-width: 760px) {
+    .role-choice {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

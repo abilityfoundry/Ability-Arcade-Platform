@@ -32,8 +32,7 @@ TemplateData/   logo, progress bar, CSS
 StreamingAssets/   Addressables catalog, if present
 ```
 
-Netlify, GitHub Pages, and similar hosts serve whatever you put at the site
-root. If `index.html` is at `/` and `StreamingAssets/` is missing, the player
+Static hosts serve whatever you put at the site root. If `index.html` is at `/` and `StreamingAssets/` is missing, the player
 still starts — WebGL copy comes from `XogoCopyCatalog` — but you will see a
 404 for `/StreamingAssets/aa/settings.json` in the console. That 404 is noisy,
 not fatal, on the catalog-only path.
@@ -52,8 +51,8 @@ bytes as JavaScript and stops at 0%.
 
 This project has **Decompression Fallback** on (`webGLDecompressionFallback: 1`
 in `ProjectSettings`). Unity inflates in the page when the header is missing.
-Keep that on for Netlify / Pages. If you have nginx and can set the header,
-you can turn it off later for a smaller download.
+Keep that on for any host that doesn't send the header. On a host that
+does, it can be turned off for a smaller download.
 
 Do not open `index.html` via `file://`.
 
@@ -79,7 +78,7 @@ not the black-screen bug.
 
 ## 5. Inventory
 
-| Path | What it is |
-| --- | --- |
+| Path                          | What it is                                                   |
+| ----------------------------- | ------------------------------------------------------------ |
 | `Assets/WebGLTemplates/Xogo/` | Loader: Xogo mark, progress bar. Selected as `PROJECT:Xogo`. |
-| `Assets/Art/UI/XogoLogo.png` | Wordmark on the main menu and the loader. |
+| `Assets/Art/UI/XogoLogo.png`  | Wordmark on the main menu and the loader.                    |

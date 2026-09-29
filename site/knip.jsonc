@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+
+  /*
+    JSONC rather than JSON so each entry can carry its reason. An unexplained
+    suppression is indistinguishable from an abandoned one, and a report with
+    standing false positives is how the first real finding gets waved through.
+    See documentation/README-Testing.md.
+  */
+
+  "entry": [
+    /*
+      `pa11y-ci` receives this through a CLI flag, so no import points at it.
+      It goes in `entry` rather than `ignore` so anything it imports still
+      counts as reachable.
+    */
+    ".pa11yci.cjs",
+  ],
+
+  "ignoreDependencies": [
+    /*
+      Not an npm package: `cloudflare:workers` (src/pages/v1/[...path].ts) is
+      a built-in module the Workers runtime provides, which knip reads as a
+      package named "cloudflare".
+    */
+    "cloudflare",
+  ],
+}

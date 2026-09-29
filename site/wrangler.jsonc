@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Live: `main` branch → Worker ability-arcade-site → abilityarcade.com.
+  // Staging: `staging` branch → Worker ability-arcade-site-staging →
+  // staging.abilityarcade.com. Built with CLOUDFLARE_ENV=staging, which the
+  // adapter flattens into dist/server/wrangler.json; CI deploys that file.
+  // See documentation/README-Hosting.md.
+  "name": "ability-arcade-site",
+  "compatibility_date": "2026-09-21",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "routes": [{ "pattern": "abilityarcade.com", "custom_domain": true }],
+  "vars": {
+    // The API Worker, D1 and R2 live on the xogo-rehab Cloudflare account, so
+    // this Worker can't bind them directly. /v1/* is proxied to it over HTTPS
+    // instead (src/pages/v1/[...path].ts), which keeps the session cookie
+    // first-party on this domain.
+    "API_ORIGIN": "https://xogo-api.xogo-rehab.workers.dev",
+  },
+  "env": {
+    "staging": {
+      "routes": [
+        { "pattern": "staging.abilityarcade.com", "custom_domain": true },
+      ],
+      "vars": {
+        "API_ORIGIN": "https://xogo-api.xogo-rehab.workers.dev",
+      },
+    },
+  },
+}

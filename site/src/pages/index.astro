@@ -1,0 +1,158 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RoleChoice from "../components/RoleChoice.astro";
+import SwitchArt from "../components/SwitchArt.astro";
+import { GAMES } from "../data/games";
+
+const vrGames = GAMES.filter((game) => game.platforms.includes("vr"));
+const webGames = GAMES.filter((game) => game.platforms.includes("web"));
+---
+
+<BaseLayout
+  description="Games for people with limited mobility, played with one or two buttons at the player's own pace, in a VR headset or a web browser."
+  footer="Ability Arcade is a project of Ability Foundry. Every game can be played with one or two buttons."
+  wrapMain={false}
+>
+  <section class="intro wrap" aria-labelledby="intro-heading">
+    <div class="intro__text">
+      <h1 id="intro-heading">Games you can play with one button.</h1>
+      <p class="lede">
+        Ability Arcade is a set of games for people with limited mobility. Each
+        one works with a single switch or two, at the player's own pace, in a VR
+        headset or a web browser.
+      </p>
+    </div>
+    <SwitchArt class="intro__art" />
+  </section>
+
+  <section class="roles" aria-labelledby="roles-heading">
+    <h2 id="roles-heading" class="sr-only">Sign in</h2>
+    <RoleChoice titleLevel="h3" />
+  </section>
+
+  <section class="ways wrap" aria-labelledby="ways-heading">
+    <h2 id="ways-heading">Two ways to play</h2>
+    <div class="ways__grid">
+      <div class="way">
+        <h3>In a VR headset</h3>
+        <p>
+          On Meta Quest, with gaze, a narrator, and adaptive switches all
+          supported.
+        </p>
+        <ul class="way__games">
+          {vrGames.map((game) => <li>{game.name}</li>)}
+        </ul>
+      </div>
+      <div class="way">
+        <h3>In a web browser</h3>
+        <p>
+          The same calibration and input modes as the headset, on any computer.
+        </p>
+        <ul class="way__games">
+          {webGames.map((game) => <li>{game.name}</li>)}
+        </ul>
+        <p>
+          <a href="/play">Play in your browser</a>
+        </p>
+      </div>
+    </div>
+    <p class="ways__more">
+      <a href="/games">See every game and how it's played</a>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  /* --- Intro ---------------------------------------------------------- */
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px 48px;
+    padding-block: 64px 56px;
+  }
+
+  .intro h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 1.6rem + 4.2vw, 4.4rem);
+    line-height: 1.02;
+  }
+
+  .intro .lede {
+    margin: 24px 0 0;
+  }
+
+  .intro__art {
+    justify-self: center;
+  }
+
+  @media (max-width: 760px) {
+    .intro {
+      grid-template-columns: 1fr;
+      padding-block: 40px 32px;
+    }
+
+    /* On narrow screens the illustration is a small accent below the text,
+       so the sign-in choice stays close to the top. */
+    .intro__art {
+      max-width: 128px;
+      justify-self: start;
+    }
+  }
+
+  /* --- Ways to play ----------------------------------------------------- */
+
+  .ways {
+    padding-block: 72px 24px;
+  }
+
+  .ways h2 {
+    margin: 0 0 32px;
+  }
+
+  .ways__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 40px 64px;
+  }
+
+  /* A heavy top rule marks each column's start; there are no card boxes. */
+  .way {
+    padding-top: 20px;
+    border-top: 4px solid var(--color-ink);
+  }
+
+  .way h3 {
+    margin: 0 0 8px;
+    font-size: 1.55rem;
+  }
+
+  .way p {
+    max-width: 44ch;
+    margin: 0 0 16px;
+    color: var(--color-ink-muted);
+  }
+
+  .way p:last-child {
+    margin-bottom: 0;
+  }
+
+  .way__games {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .way__games li {
+    padding-block: 8px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .ways__more {
+    margin: 40px 0 0;
+    font-weight: 700;
+  }
+</style>
