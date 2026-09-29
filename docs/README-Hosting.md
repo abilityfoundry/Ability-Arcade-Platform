@@ -43,9 +43,10 @@ shows a blank page.
 ### The large files on R2
 
 The R2 bucket `ability-foundry-webgl-assets` serves the three large files
-publicly, read-only, at `https://assets.abilityarcade.com/Build/`. Its CORS
-rules, which list the site origins allowed to load them, are in
-[`cloudflare/r2/webgl-assets-cors.json`](../cloudflare/r2/webgl-assets-cors.json).
+publicly, read-only, at `https://assets.abilityarcade.com/Build/`. Anyone can
+download them. Its CORS rules, in
+[`cloudflare/r2/webgl-assets-cors.json`](../cloudflare/r2/webgl-assets-cors.json),
+only decide which web pages a browser lets use them.
 After a new build, upload them from `cloudflare/worker/` with
 `--content-type application/gzip --remote` (without `--remote`, wrangler only
 writes a local copy):

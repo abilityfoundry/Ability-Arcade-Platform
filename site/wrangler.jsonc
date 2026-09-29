@@ -1,11 +1,14 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Live: `main` branch → Worker ability-arcade-site → abilityarcade.com.
-  // Staging: `staging` branch → Worker ability-arcade-site-staging →
-  // staging.abilityarcade.com. Built with CLOUDFLARE_ENV=staging, which the
-  // adapter flattens into dist/server/wrangler.json; CI deploys that file.
-  // See documentation/README-Hosting.md.
+  // Live: Worker ability-arcade-site → abilityarcade.com.
+  // Staging: Worker ability-arcade-site-staging → staging.abilityarcade.com,
+  // built with CLOUDFLARE_ENV=staging, which the adapter flattens into
+  // dist/server/wrangler.json. Deploys are manual (`npm run deploy:staging`,
+  // `npm run deploy:production`). See documentation/README-Hosting.md.
   "name": "ability-arcade-site",
+  // The Cloudflare account that owns abilityarcade.com. Pinned so wrangler
+  // never asks, or picks another account a login can also see.
+  "account_id": "6e6f7e1d87158cd2ab1a887a7c1b5473",
   "compatibility_date": "2026-09-21",
   "compatibility_flags": ["global_fetch_strictly_public"],
   "main": "@astrojs/cloudflare/entrypoints/server",
