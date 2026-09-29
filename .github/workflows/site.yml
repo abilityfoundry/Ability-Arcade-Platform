@@ -1,32 +1,25 @@
-# The Ability Arcade site (site/): checks every pull request, and deploys
-#   staging → ability-arcade-site-staging → https://staging.abilityarcade.com
-#   main    → ability-arcade-site         → https://abilityarcade.com
+# The Ability Arcade site (site/): builds, tests and audits every pull request
+# and every push to main.
 #
-# One build per commit. It is checked (lint, unit tests, types), audited
-# (Playwright + axe, pa11y), and the same files are deployed - nothing is
-# rebuilt between the audit and the deploy. See
-# site/documentation/README-Hosting.md.
+# This workflow never deploys. Deploys are manual: a maintainer runs
+# `npm run deploy:staging` or `npm run deploy:production` (see
+# site/documentation/README-Hosting.md). GitHub holds no Cloudflare
+# credentials.
 #
 # Required status check for branch protection: "site-ci". It always reports,
 # including on pull requests that don't touch site/, so it never leaves a PR
 # waiting.
-#
-# Needs GitHub environments "staging" and "production", each with the secrets
-# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. "production" has required
-# reviewers, so a merge to main waits for an Approve click before deploying.
 name: Site
 
 on:
   pull_request:
   push:
-    branches: [main, staging]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
   group: site-${{ github.ref }}
-  # Superseded pull request runs are cancelled; a deploy is never cut off
-  # halfway.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -40,6 +33,7 @@ jobs:
     name: Detect site changes
     runs-on: ubuntu-latest
     outputs:
+      # A push to main is always checked, whatever it changed.
       site: ${{ github.event_name != 'pull_request' || steps.filter.outputs.site == 'true' }}
     steps:
       - uses: actions/checkout@v4
@@ -59,14 +53,12 @@ jobs:
     defaults:
       run:
         working-directory: site
-    outputs:
-      site-env: ${{ steps.target.outputs.site-env }}
     steps:
       - uses: actions/checkout@v4
 
-      # A pull request is built for the branch it merges into, so what is
-      # audited is what that branch would deploy. main builds for production;
-      # everything else builds for staging, which is never indexed.
+      # A pull request into main (and main itself) is built as a production
+      # build, so the audit sees exactly what `npm run deploy:production`
+      # would ship. Everything else builds as staging.
       - id: target
         name: Choose environment
         run: |
@@ -163,50 +155,3 @@ jobs:
             echo "Build and audit passed."; exit 0
           fi
           echo "build: ${{ needs.build.result }}, audit: ${{ needs.audit.result }}"; exit 1
-
-  deploy:
-    name: Deploy
-    needs: [build, site-ci]
-    if: >-
-      !cancelled() &&
-      needs.site-ci.result == 'success' &&
-      needs.build.result == 'success' &&
-      github.event_name != 'pull_request' &&
-      (github.ref_name == 'main' || github.ref_name == 'staging')
-    runs-on: ubuntu-latest
-    environment:
-      name: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
-      url: ${{ github.ref_name == 'main' && 'https://abilityarcade.com' || 'https://staging.abilityarcade.com' }}
-    defaults:
-      run:
-        working-directory: site
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: site/package-lock.json
-
-      - run: npm ci
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: site-dist
-          path: site/dist
-
-      # The adapter wrote the environment's Worker name and domain into this
-      # file at build time, so it deploys to the right place by itself.
-      - name: Deploy to Cloudflare
-        run: npx wrangler deploy -c dist/server/wrangler.json
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      - name: Smoke test
-        run: >-
-          node scripts/smoke-test.ts
-          --base "${{ github.ref_name == 'main' && 'https://abilityarcade.com' || 'https://staging.abilityarcade.com' }}"
-          --env "${{ needs.build.outputs.site-env }}"
-          --commit "${{ github.sha }}"

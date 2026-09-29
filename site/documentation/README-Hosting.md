@@ -7,14 +7,18 @@ goes wrong.
 
 ## 1. Two environments
 
-|                | Staging                           | Live                                           |
-| -------------- | --------------------------------- | ---------------------------------------------- |
-| Branch         | `staging`                         | `main`                                         |
-| Worker         | `ability-arcade-site-staging`     | `ability-arcade-site`                          |
-| Address        | https://staging.abilityarcade.com | https://abilityarcade.com                      |
-| Deploys        | On every push to `staging`        | On every push to `main`, **after an approval** |
-| Search engines | Hidden (see below)                | Public pages indexed; signed-in pages never    |
-| Analytics      | Never                             | Only once `PUBLIC_GA_MEASUREMENT_ID` is set    |
+**Deploys are manual. Nothing deploys automatically.** A maintainer runs the
+deploy command when they choose to. GitHub checks
+every change but never deploys, and holds no Cloudflare credentials.
+
+|                | Staging                           | Live                                         |
+| -------------- | --------------------------------- | -------------------------------------------- |
+| Deploy command | `npm run deploy:staging`          | `npm run deploy:production`                  |
+| Deploy from    | Any branch you want to try out    | `main` only, at a commit that passed site-ci |
+| Worker         | `ability-arcade-site-staging`     | `ability-arcade-site`                        |
+| Address        | https://staging.abilityarcade.com | https://abilityarcade.com                    |
+| Search engines | Hidden (see below)                | Public pages indexed; signed-in pages never  |
+| Analytics      | Never                             | Only once `PUBLIC_GA_MEASUREMENT_ID` is set  |
 
 Both environments currently use the **same API, database and Firebase
 project**. Staging is not a sandbox: anything done there happens to real
@@ -69,43 +73,64 @@ a year serves an expired file**; the smoke test fails on one.
 ## 2. How a change reaches the site
 
 ```
-feature branch ──PR──▶ staging ──push──▶ build ▶ check ▶ audit ▶ deploy ▶ smoke test
-                          │                                            staging.abilityarcade.com
-                          │  test on staging, then
-                          ▼
-                        PR to main ──merge──▶ build ▶ check ▶ audit ▶ ⏸ approve ▶ deploy ▶ smoke test
-                                                                                abilityarcade.com
+feature branch ──PR──▶ main          GitHub: build ▶ check ▶ audit ▶ site-ci ✔
+      │                  │
+      │ npm run deploy:staging        (optional: try it on staging first)
+      ▼                  │
+  staging.abilityarcade.com           test with test accounts
+                         │
+                         │ npm run deploy:production   (from main, after site-ci ✔)
+                         ▼
+                   abilityarcade.com
 ```
 
-All of it is `.github/workflows/site.yml`:
+### What GitHub does: checks only
 
-| Job                 | Runs                                       | Does                                                                                                             |
-| ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Detect site changes | Always                                     | Decides whether `site/` changed. Pushes to `staging`/`main` always count as changed.                             |
-| Build and check     | When `site/` changed                       | `npm ci`, then `npm run build` (lint, unit tests, typecheck, build) for the target environment. Uploads `dist/`. |
-| Accessibility audit | After the build                            | Downloads that same `dist/` and runs the Playwright suite and pa11y against it.                                  |
-| **site-ci**         | Always                                     | The one required status check. Passes if `site/` didn't change, or if build and audit both passed.               |
-| Deploy              | Push to `staging` or `main`, after site-ci | Deploys the audited `dist/` with `wrangler deploy -c dist/server/wrangler.json`, then runs the smoke test.       |
+`.github/workflows/site.yml` runs on every pull request and every push to
+`main`:
 
-**One build per commit.** What is audited is exactly what deploys; nothing is
-rebuilt in between. The environment is baked in at build time, so a pull
-request is built for the branch it merges into: a PR into `main` is audited
-as a live build.
+| Job                 | Runs                 | Does                                                                                                          |
+| ------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Detect site changes | Always               | Decides whether `site/` changed. A push to `main` always counts as changed.                                   |
+| Build and check     | When `site/` changed | `npm ci`, then `npm run build` (lint, unit tests, typecheck, build). A PR into `main` is built as production. |
+| Accessibility audit | After the build      | Runs the Playwright suite and pa11y against that exact build.                                                 |
+| **site-ci**         | Always               | The one required status check. Passes if `site/` didn't change, or if build and audit both passed.            |
 
-**Live is rebuilt from `main`, not copied from staging.** The merge to `main`
-runs every check again on its own build, and that build is what the approval
-releases.
+It never deploys.
 
-### The approval
+### What you do: deploy
 
-The `production` GitHub environment requires a reviewer. After a merge to
-`main`, the workflow builds and audits, then stops at **Review deployments**
-until someone clicks **Approve**. Merging and releasing can happen on
-different days. Staging deploys without approval.
+Deploying needs Wrangler signed in to the Cloudflare account that owns
+`abilityarcade.com` (`npx wrangler login`; check with `npx wrangler whoami`). Then, from
+`site/`:
 
-### Before approving a release to live
+```sh
+npm run deploy:staging       # any branch, to try something out
+npm run deploy:production    # main only, see the checklist below
+```
 
-On staging, with test accounts:
+Each command:
+
+1. Builds for that environment. The build runs lint, the unit tests and the
+   typecheck first, and stops the deploy if any fail.
+2. Deploys that build to the environment's Worker.
+3. Runs the smoke test (section 3) against the real address, and reports any
+   failure.
+
+The build records the current commit, so deploy from a clean working tree:
+what you deploy should be exactly what's committed.
+
+The accessibility audits (`npm run test:app`, `npm run test:a11y`) are **not**
+part of the deploy command. For live, rely on site-ci having passed on that
+commit in GitHub, or run both suites yourself before deploying.
+
+### Before deploying to live
+
+1. You're on `main`, up to date with GitHub (`git pull`), with no uncommitted
+   changes.
+2. site-ci passed on that commit in GitHub.
+3. On staging (`npm run deploy:staging` from the same commit), with test
+   accounts:
 
 - [ ] Player: sign in, see progress, open Play, sign out.
 - [ ] Caretaker: sign in, see the dashboard, send a request, cancel it, remove
@@ -121,9 +146,10 @@ unauthenticated request is refused before the API reads its secrets.
 
 ## 3. The smoke test
 
-`scripts/smoke-test.ts` runs in the deploy job against the real address, and
-fails the job if any check fails. It retries for up to two minutes while a new
-deploy spreads across Cloudflare.
+`scripts/smoke-test.ts` runs at the end of every deploy command, against the
+real address, and reports any check that fails. It retries for up to two
+minutes while a new deploy spreads across Cloudflare, or while DNS for a new
+address catches up.
 
 | Check                                                                               | Proves                                                              |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -138,12 +164,16 @@ deploy spreads across Cloudflare.
 | `security.txt` has a contact and a future expiry                                    | Security reports have somewhere to go                               |
 | No `googletagmanager.com`                                                           | Analytics is off until deliberately turned on                       |
 
-Run it by hand against any deployment:
+Run it by hand at any time. It only reads, and changes nothing:
 
 ```sh
-node scripts/smoke-test.ts --base https://staging.abilityarcade.com \
-  --env staging --commit "$(git rev-parse HEAD)"
+npm run smoke:staging
+npm run smoke:production
 ```
+
+Both compare against your current commit, so after you've committed
+something new, the `version.json` check fails until that commit is deployed.
+That's the check doing its job: it tells you the site is behind.
 
 `test/smoke-test.test.ts` proves each check fails when it should.
 
@@ -162,15 +192,18 @@ this first; fix forward afterwards.
 Read which check failed; the log prints what it saw.
 
 - **version.json**: an older build is still answering (it retried for two
-  minutes), or the deploy went to the other Worker. Check the deploy step's
-  log for the Worker name.
+  minutes), the deploy went to the other Worker (check the Worker name in the
+  deploy output), or you've committed since the deploy.
 - **Every page 404s, but /v1 works**: the Worker isn't serving its static
   files. Check `compatibility_flags` in `wrangler.jsonc` still includes
   `global_fetch_strictly_public`, and that the deploy used
   `dist/server/wrangler.json`.
 - **/v1 checks fail**: the API Worker is down or `API_ORIGIN` is wrong.
-- **Search visibility**: the build had the wrong `PUBLIC_SITE_ENV`. See the
-  "Choose environment" step in the build job.
+- **Search visibility**: the build had the wrong `PUBLIC_SITE_ENV`. Use the
+  `deploy:` commands rather than building and deploying by hand.
+- **Can't resolve the address** (`ENOTFOUND`) right after a first deploy: DNS
+  for the new address hasn't reached the local resolver yet. It clears within
+  30 minutes, or flush the operating system's DNS cache.
 
 ### The audit failed
 
@@ -182,24 +215,24 @@ element. See `README-Testing.md`.
 
 ## 5. One-time setup
 
-Done once per repository; kept here so it can be checked and redone.
+Done once; kept here so it can be checked and redone.
 
-**Cloudflare** (Ray Abel account)
+**Cloudflare** (the account that owns `abilityarcade.com`)
 
 1. The `abilityarcade.com` zone is on this account, with its nameservers
    active.
-2. An API token from the "Edit Cloudflare Workers" template, limited to this
-   account and the `abilityarcade.com` zone.
-3. The first deploy of each Worker creates its custom domain and certificate.
-4. `www`: a proxied `AAAA www 100::` record, plus a redirect rule from `www` to
+2. The first `npm run deploy:staging` and `npm run deploy:production` create
+   each Worker and attach its custom domain. On a brand-new Worker the first
+   run can fail right after "Uploaded" with "This Worker does not exist on
+   your account" (Cloudflare hasn't finished registering it). Run the same
+   command again.
+3. `www`: a proxied `AAAA www 100::` record, plus a redirect rule from `www` to
    the root (301).
 
 **GitHub**
 
-1. A `staging` branch, created from `main`.
-2. Environments **staging** and **production**, each with the secrets
-   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-3. **production** → Required reviewers → the people who can release to live.
-   Deployment branches: `main` only.
-4. Branch protection on `staging` and `main`: require a pull request, require
-   the **site-ci** status check, no direct pushes.
+1. Branch protection on `main`: require a pull request, require the
+   **site-ci** status check, no direct pushes.
+
+No Cloudflare token, secrets, or GitHub environments are needed, because
+GitHub never deploys.

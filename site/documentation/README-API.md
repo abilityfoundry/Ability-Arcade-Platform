@@ -1,0 +1,340 @@
+# The API, from the website's side
+
+How the site talks to the Ability Arcade API: how requests get there, how
+sign-in works, every endpoint the site calls, and how to add or change one.
+
+This covers the **website** only. The games (Unity, VR and WebGL) use the same
+API differently: a bearer token instead of a cookie, and the save and sync
+endpoints. They'll get their own document.
+
+The API itself is a separate Cloudflare Worker in `cloudflare/worker/`
+(`xogo-api`), with its own package, tests and deploys. When this document and
+the Worker's code disagree, the code is right; fix this document.
+
+---
+
+## 1. How a request gets there
+
+```
+browser ──/v1/*──▶ site Worker (abilityarcade.com) ──HTTPS──▶ API Worker (xogo-api)
+                   src/pages/v1/[...path].ts                 cloudflare/worker/
+                                                                 ├─ D1 (sessions, events, Caretakers)
+                                                                 └─ R2 (saves)
+```
+
+- **The browser only ever calls its own origin**, at `/v1/...`. Page scripts
+  build URLs with `workerUrl()` (`src/scripts/config.ts`), which returns a
+  same-origin path.
+- **`src/pages/v1/[...path].ts` forwards every `/v1` request** to
+  `API_ORIGIN` (`wrangler.jsonc`), unchanged: method, headers, body, query.
+  Redirects aren't followed (`redirect: "manual"`), and the API's response
+  comes back as it is. `src/middleware.ts` then adds the site's security
+  headers, keeping any the API already set.
+- **Why a proxy.** The session cookie is set by the API, but because the
+  browser receives it from `abilityarcade.com` it's a first-party cookie.
+  Browsers that block third-party cookies still keep it, and there's no CORS:
+  the API's `ALLOWED_ORIGINS` doesn't need the site's domains. It's an HTTP
+  proxy rather than a service binding only because the API is on a different
+  Cloudflare account (xogo-rehab) for now. Moving it later means changing
+  `API_ORIGIN` or switching to a binding; no page code changes.
+- **Staging and live share one API, one database and one Firebase project.**
+  Anything done on staging happens to real records. See
+  [README-Hosting.md](./README-Hosting.md).
+
+### Local development hits the real API
+
+`npm run dev` forwards `/v1` to the same deployed API as staging and live.
+Signing in locally signs in to real accounts, and approving a request locally
+really connects a Caretaker to a Player. **Use the dedicated test accounts
+only.** The browser suite (section 6) never reaches the API at all.
+
+---
+
+## 2. Signing in
+
+Both roles sign in with Firebase email and password, then exchange the
+Firebase ID token for the API's own session cookie. After that, every API
+call is authorized by the cookie alone; the page never handles a token again.
+
+```
+1. signInWithEmailAndPassword          (Firebase, in the browser)
+2. POST /v1/auth/session  { idToken }  (API verifies it with Google's public keys)
+3. ◀── 200 { playerId, expiresInSec }  + Set-Cookie: xogo_session=…; HttpOnly
+4. GET /v1/me/…                        (cookie sent automatically)
+```
+
+|          | Player                  | Caretaker                         |
+| -------- | ----------------------- | --------------------------------- |
+| Module   | `src/scripts/auth.ts`   | `src/scripts/caretaker-auth.ts`   |
+| Exchange | `POST /v1/auth/session` | `POST /v1/caretaker/auth/session` |
+| Cookie   | `xogo_session`          | `xogo_caretaker_session`          |
+| Sign out | `POST /v1/auth/logout`  | `POST /v1/caretaker/auth/logout`  |
+| Returns  | `playerId`              | `caretakerId`                     |
+
+Things to know:
+
+- **The two roles are separate identities**, even with the same email: a
+  Firebase user maps to a `playerId` in one table and a `caretakerId` in
+  another. Each role has its own module, its own Firebase app instance and
+  its own cookie, so the two sign-ins never overwrite each other. **A page
+  imports one of the two modules, never both.**
+- **IDs are the API's own** (`playerId`, `caretakerId`), never Firebase UIDs.
+  Don't send or store Firebase UIDs.
+- **The cookie lasts one hour** (`Max-Age=3600`) and nothing renews it in
+  the background. Firebase keeps its user in IndexedDB, so a new cookie can be
+  had without asking for the password again:
+  - **Caretaker pages** re-exchange on every load: `watchAuth` reports the
+    Firebase user, and the page calls `exchangeFirebaseIdTokenForCaretaker`
+    before loading data.
+  - **Player pages** (`/dashboard`, `/play`) just use the cookie. When it has
+    expired they get a 401 and go to `/account?next=…`, which re-exchanges
+    (`exchangeFirebaseIdToken`) and sends them straight back. The visitor sees
+    a quick bounce, not a sign-in form.
+
+  A page left open for over an hour gets 401s on its next call, until it's
+  reloaded.
+
+- **The cookie is `HttpOnly`**, so page scripts can't read it. Whether someone
+  is signed in is only known by asking the API. The header's "signed in as"
+  hint (`src/config/signed-in-role.ts`) is a display hint saved at sign-in,
+  never a credential.
+- **Sign-out clears both** the API cookie and the Firebase user
+  (`logout()` in each module). The Player account page then confirms it with
+  a follow-up request that must return 401, and offers a retry if it doesn't.
+
+### When a signed-in page gets a 401
+
+Each role has a "redirect once" guard in `sessionStorage`:
+
+- **The first 401** on a signed-in page sends the visitor to that role's
+  sign-in page with `?next=<page>` (`redirectToAccountOnce` /
+  `redirectToCaretakerAccountOnce`). After signing in, the sign-in page sends
+  them back. Only known page names are accepted for `next`, so it can't be
+  used to send someone to another site.
+- **A second 401 for the same page** shows an error instead of redirecting
+  again. It usually means the browser is refusing the cookie, and redirecting
+  would loop forever.
+- **A successful load clears the guard** (`clearAccountRedirectGuard` /
+  `clearCaretakerAccountRedirectGuard`). Every signed-in page and both sign-in
+  pages must clear it, or the next expiry in that tab shows an error instead
+  of going to sign-in.
+- **Cross-role:** if a Caretaker page's exchange fails, it checks whether the
+  visitor is a signed-in Player (`redirectIfPlayerSignedIn`, via
+  `probeSession`) and sends them to the Player dashboard instead.
+
+---
+
+## 3. Calling the API from page code
+
+Every call goes through a helper in `auth.ts` or `caretaker-auth.ts`, which
+returns an `ApiResult<T>` (`src/scripts/api-types.ts`):
+
+```ts
+interface ApiResult<T> {
+  status: number; // the HTTP status
+  body: T | null; // validated success data, or null
+  error?: ApiError; // { error, message } when the API sent one
+  raw?: string; // a body that wasn't JSON
+}
+```
+
+- **Always `credentials: "include"`**, so the cookie is sent. The helpers do
+  this; don't call `fetch` on `/v1` directly from page code.
+- **Every success body is validated before use.** `readApiResult`
+  (`src/scripts/session-exchange.ts`) runs the response through a validator
+  from `src/scripts/api-validation.ts`. A 2xx response with the wrong shape
+  throws ("Invalid response from the server"), so a changed API fails loudly
+  instead of rendering `undefined`. A non-2xx response never becomes `body`.
+- **Check `status` before `body`.** Handle 401 (signed out) separately from
+  everything else. Treat anything else that isn't 200 as a failure, and say
+  so. Never show an empty state for a failed load: "No sessions yet" when the
+  request failed is a false statement about someone's progress.
+- **Transport errors throw.** Wrap calls in `try`; a dropped connection is
+  not a 500.
+
+### Errors
+
+Every error body has one shape (`errorResponse` in the Worker's `http.ts`):
+
+```json
+{ "error": "unauthorized", "message": "Missing Caretaker session cookie." }
+```
+
+| Status | `error`           | When                                                                                                                                 |
+| ------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 400    | `invalid_request` | Bad input, and also "not found" and "conflict" for requests and connections (see section 7)                                          |
+| 401    | `unauthorized`    | No cookie (or bearer token) at all                                                                                                   |
+| 401    | `invalid_token`   | An expired or tampered cookie, or a Firebase token that fails verification                                                           |
+| 401    | `missing_secret`  | **The API is misconfigured** (`SESSION_SECRET` isn't set). Looks like signed out to a page, so check for it when every sign-in fails |
+| 404    | `not_found`       | Unknown route only. A missing record is a 400, not a 404                                                                             |
+| 500    | `internal_error`  | Anything unexpected                                                                                                                  |
+
+**Branch on `status`, not on `message`.** The messages are written for
+developers ("Request is no longer pending.") and can change. Pages show their
+own plain-language text instead (see the voice rules in
+[README-StyleGuide.md](./README-StyleGuide.md)). Sign-in errors, which come
+from Firebase, are mapped to plain words in `src/scripts/auth-errors.ts`.
+
+---
+
+## 4. Endpoints the site uses
+
+All paths are under `/v1`. "Cookie" means the role's session cookie from
+section 2. Timestamps are ISO 8601 strings. Field names are camelCase except
+in session and event rows, which come straight from the database in
+snake_case.
+
+### Player
+
+| Endpoint                                  | Auth               | Returns                                                                              | Called from                     |
+| ----------------------------------------- | ------------------ | ------------------------------------------------------------------------------------ | ------------------------------- |
+| `POST /auth/session`                      | Body `{ idToken }` | `{ playerId, expiresInSec }` + cookie                                                | `auth.ts` → account page        |
+| `POST /auth/logout`                       | None               | `{ ok: true }`, clears the cookie                                                    | `auth.ts` → account page        |
+| `GET /me/save`                            | Cookie             | `{ playerId, save, etag?, updatedAt? }`. `save` is `null` until the game first syncs | account page, `/play`           |
+| `GET /me/summary`                         | Cookie             | `{ playerId, sessionCount, eventCount, openSessionCount, player, lastSession }`      | dashboard, header session check |
+| `GET /me/sessions`                        | Cookie             | `{ sessions: SessionRow[] }`, newest first, **at most 50**                           | dashboard                       |
+| `GET /me/events`                          | Cookie             | `{ events: EventRow[] }`, newest first, **at most 100**                              | dashboard                       |
+| `GET /me/caretaker-requests`              | Cookie             | `{ requests: CaretakerRequest[] }`, pending only, newest first                       | account page                    |
+| `POST /me/caretaker-requests/:id/approve` | Cookie             | `{ requestId, status: "approved" }`; connects the Caretaker                          | account page                    |
+| `POST /me/caretaker-requests/:id/reject`  | Cookie             | `{ requestId, status: "rejected" }`                                                  | account page                    |
+
+- The site's `MeSummary` type only declares the three counts. `player` and
+  `lastSession` are returned but unused.
+- The session and event lists have no paging. The dashboard says it's showing
+  the most recent ones.
+- Approve and reject return **400** if the request isn't pending anymore
+  (answered elsewhere, or withdrawn by the Caretaker) or isn't this Player's.
+  The account page explains that and reloads the list.
+
+### Caretaker
+
+| Endpoint                                     | Auth                     | Returns                                                                                               | Called from                                |
+| -------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `POST /caretaker/auth/session`               | Body `{ idToken }`       | `{ caretakerId, expiresInSec }` + cookie                                                              | `caretaker-auth.ts` → every Caretaker page |
+| `POST /caretaker/auth/logout`                | None                     | `{ ok: true }`, clears the cookie                                                                     | Caretaker account page                     |
+| `GET /caretaker/players`                     | Cookie                   | `{ players: CaretakerPlayer[] }`, newest connection first                                             | dashboard, Your players                    |
+| `POST /caretaker/player-requests`            | Cookie, body `{ email }` | **201** `{ requestId, status: "pending" }` when new; **200** with the existing one if already pending | Your players                               |
+| `POST /caretaker/player-requests/:id/cancel` | Cookie                   | `{ requestId, status: "cancelled" }`                                                                  | Your players                               |
+| `DELETE /caretaker/players/:playerId`        | Cookie                   | `{ ok: true }`. Removes the connection only, never the Player's account or progress                   | Your players                               |
+
+- Sending a request returns **400** if no Player account uses that email, or
+  if this Caretaker is already connected to that Player.
+- Cancel returns **400** if the request isn't pending anymore; remove returns
+  **400** if there's no such connection.
+- **There's no endpoint listing a Caretaker's own sent requests.** Your
+  players remembers the requests _this browser_ sent, in `localStorage`
+  (`xogo-caretaker-pending-requests:<caretakerId>`), so requests sent from
+  another device don't appear there.
+
+### Shapes
+
+The site's copies of every shape are in `src/scripts/api-types.ts`, each
+naming the Worker handler it mirrors. The ones you'll meet most:
+
+```ts
+interface CaretakerRequest {
+  // GET /me/caretaker-requests
+  requestId: string;
+  status: "pending";
+  createdAt: string;
+  caretaker: {
+    caretakerId: string;
+    email: string | null;
+    displayName: string | null;
+  };
+}
+
+interface CaretakerPlayer {
+  // GET /caretaker/players
+  playerId: string;
+  email: string | null;
+  displayName: string | null;
+  linkedAt: string;
+  playerCreatedAt: string | null;
+  lastSeenAt: string | null;
+  lastPlatform: string | null;
+  lastGame: string | null; // a game id; gameLabel() turns it into a name
+}
+```
+
+A person's `displayName` and `email` can both be `null`. Always have a
+fallback ("this player", "A Caretaker").
+
+Game ids (`monster_mash`, `music_cafe`, ...) match `src/data/games.ts`. Use
+`gameLabel()` to display one. It shows an unknown id as-is instead of hiding
+it.
+
+---
+
+## 5. Adding or changing an endpoint
+
+The Worker and the site are separate packages, so the site keeps its own
+copy of each shape. A change on one side needs its counterpart on the other,
+in the same pull request where possible:
+
+1. **Worker:** the handler in `cloudflare/worker/src/`, the route in
+   `index.ts`, and the Worker's own tests.
+2. **Type:** add or update the interface in `src/scripts/api-types.ts`, with a
+   comment naming the handler.
+3. **Validator:** a matching `is…` function in `src/scripts/api-validation.ts`
+   that checks every field the page reads, including `null`s. Add a valid and
+   an invalid case to `test/api-validation.test.ts`.
+4. **Helper:** a function in `auth.ts` or `caretaker-auth.ts`, depending on
+   which cookie the endpoint needs, returning `ApiResult<T>` through
+   `request()`.
+5. **Fixtures:** realistic responses in `test/fixtures/api.ts`, with
+   `@example.com` emails only, each listed in `test/fixtures.test.ts` so it's
+   checked against the validator.
+6. **Browser tests:** the page's populated, empty and failed states in
+   `test/a11y/` (or `APP_STATES` in `test/a11y/routes.ts` for a signed-in
+   page), and add the new route to every existing test that loads that page.
+   An unplanned `/v1` call fails the test (section 6).
+7. **This document:** the endpoint tables in section 4.
+
+---
+
+## 6. Testing without the API
+
+Nothing in the test suites reaches the real API or Firebase.
+
+- **Unit tests** (`npm test`) mock the helper modules. `test/page-failures.test.ts`
+  drives the page scripts through failures (a 500, a thrown fetch) and checks
+  that they never claim empty data.
+- **The browser suite** (`npm run test:app`) blocks every request that isn't
+  for the local build. `offline(page, fixtures)` in `test/a11y/harness.ts`
+  answers `/v1` from a map of `"METHOD /v1/path"` to a response. A request
+  with no fixture gets a 501 and is recorded, and tests assert that list is
+  empty, so a page that starts calling a new endpoint fails until the test
+  says what it returns.
+- **Firebase** sign-in is answered by `fakeFirebase()`, and `signIn()` goes
+  through the real form, so the page scripts run their real sign-in path.
+
+What they can't prove: that the real API returns what the fixtures claim.
+The validators turn a mismatch into a visible error rather than a broken
+page. The post-deploy smoke test ([README-Hosting.md](./README-Hosting.md))
+proves `/v1` is routed and answering, and a staging sign-in with a test
+account proves the rest.
+
+---
+
+## 7. Known gaps
+
+API behavior worth knowing before building on it:
+
+- **400 stands in for 404 and 409.** "No such request", "already answered",
+  "already connected" and "no Player with that email" are all 400
+  `invalid_request`. Pages can't tell them apart except by message, which
+  they shouldn't rely on.
+- **Sending a request tells the Caretaker whether an email has a Player
+  account.** The 400 for an unknown email differs from the 201 for a known
+  one. Fine while Caretakers are trusted, but worth changing before open
+  sign-up.
+- **Players can't remove a Caretaker.** Only the Caretaker can end a
+  connection (`DELETE /caretaker/players/:playerId`).
+- **No list of a Caretaker's sent requests** (section 4), so the pending list
+  on Your players is per browser.
+- **Session cookies aren't renewed.** A page left open for over an hour gets
+  401s until it's reloaded (section 2).
+- **A misconfigured API looks like a signed-out visitor.** A missing
+  `SESSION_SECRET` is a 401 (`missing_secret`), not a 500.
+- **Sessions and events aren't paged**: the newest 50 and 100 only.

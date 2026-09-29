@@ -6,13 +6,17 @@ Astro site deployed as a Cloudflare Worker. Replaces `web/`.
 rules, the style guide, testing, and hosting. Accessibility is the first
 requirement for every change.
 
-| Branch    | Environment | Worker                        | URL                               |
-| --------- | ----------- | ----------------------------- | --------------------------------- |
-| `staging` | staging     | `ability-arcade-site-staging` | https://staging.abilityarcade.com |
-| `main`    | live        | `ability-arcade-site`         | https://abilityarcade.com         |
+**Deploys are manual.** Nothing deploys automatically: a maintainer runs the
+deploy command when they choose to.
 
-`.github/workflows/site.yml` checks and audits every pull request, deploys
-`staging` on push, and deploys `main` after an approval. See
+| Environment | Deploy command                                 | Worker                        | URL                               |
+| ----------- | ---------------------------------------------- | ----------------------------- | --------------------------------- |
+| staging     | `npm run deploy:staging`                       | `ability-arcade-site-staging` | https://staging.abilityarcade.com |
+| live        | `npm run deploy:production` (from `main` only) | `ability-arcade-site`         | https://abilityarcade.com         |
+
+Each deploy command builds (lint, tests and typecheck first), deploys, then
+smoke-tests the real address. `.github/workflows/site.yml` builds, tests and
+audits every pull request and push to `main`, but **never deploys**. See
 [`documentation/README-Hosting.md`](./documentation/README-Hosting.md).
 
 ## How it fits together
@@ -49,9 +53,10 @@ npm run build            # lint + unit tests + typecheck, then a local build
 npm run test:app         # build, then the browser suite
 npm run test:a11y        # build, then pa11y
 
-# What CI builds for each environment:
-PUBLIC_SITE_ENV=staging CLOUDFLARE_ENV=staging npm run build
-PUBLIC_SITE_ENV=production npm run build
+# Deploy (manual only; see documentation/README-Hosting.md):
+npm run deploy:staging
+npm run deploy:production       # from main, after site-ci has passed
+npm run smoke:staging           # re-check a deployed site (read-only)
 
 npx wrangler dev -c dist/server/wrangler.json   # serve the last build in workerd
 npm run generate-types                          # after changing wrangler.jsonc
