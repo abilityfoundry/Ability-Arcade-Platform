@@ -153,62 +153,30 @@ lookup works live. Do not treat remote apply as part of this code merge.
 The older Flutter reference app (`Xogo-VR-Companion`) is left unmodified;
 Ability Arcade's path is Website → Worker → D1 only.
 
-## Known security issue: `generateCustomToken` (partially fixed, not yet deployed)
+## Known security issue: the legacy `xogo-test` Firebase project
 
-The `Xogo-VR-Companion` audit found that the shared Firebase Cloud Function
-`generateCustomToken` (`firebase_cloud_functions/functions/index.js` in that
-repo) had its authentication check commented out — it mints a valid Firebase
-custom sign-in token for **any** `userId` an unauthenticated caller supplies.
-Its only real caller anywhere in this codebase or the Caretaker App is
-`Assets/_VR/Scripts/Login/AccountManager.cs`'s account-switch flow
-(`GetCustomTokenFromServer`, called from `SwitchAccount`/
-`SwitchAccountByEmail`) — reached when switching between previously-used
-accounts on the same headset. `userId` there comes from `savedAccounts.json`
-(a local, client-side file populated after past genuine logins), not from
-Firestore or a server-verified source — **`savedAccounts.json` is client-side
-state and must not be treated as a security boundary.**
+Headsets and companion apps already installed still use the legacy Firebase
+project `xogo-test`. In that project:
 
-**RESOLVED:**
+- The Cloud Function `generateCustomToken` has its authentication check
+  commented out, so it mints a sign-in token for **any** `userId` an
+  unauthenticated caller supplies. Its caller is
+  `Assets/_VR/Scripts/Login/AccountManager.cs`'s account switch.
+  `AccountManager.cs` already requests the token before signing out of the
+  current account, so restoring the check doesn't break switching.
+- The Firestore and Storage rules allow anyone to read and write everything.
 
-- Unity's `AccountManager.cs` now requests the custom token for the target
-  account _before_ signing out of the current one (`SwitchAccount` /
-  `SwitchAccountByEmail`), and only calls `auth.SignOut()` /
-  `CloudSyncHost.ClearVrIdentity()` after the token request actually
-  succeeds. A failed or cancelled request now leaves the current session
-  signed in, unchanged. This keeps a live, authenticated Firebase session in
-  place for the whole `generateCustomToken` call.
-- The Cloud Function now requires `request.auth` — the fix has been made in
-  `Xogo-VR-Companion` (`firebase_cloud_functions/functions/index.js`):
-  ```js
-  exports.generateCustomToken = functions.https.onCall(async (request) => {
-    if (!request.auth) {
-      throw new functions.https.HttpsError('unauthenticated', 'Request not authenticated.');
-    }
-    // ... existing body unchanged; target-UID authorization intentionally
-    // not added — see below.
-  ```
-- Once that fix is deployed, anonymous/unauthenticated callers will be
-  rejected by the Cloud Function and will no longer be able to mint an
-  arbitrary custom token at all.
+The replacement removes both: the new Firebase project has no Cloud
+Functions, Firestore or Storage (see [`firebase/README.md`](firebase/README.md)),
+and player switching becomes an API call the API authorizes. Until every
+installed client has moved, `xogo-test` stays up and must be locked down:
+restore the auth check, and scope the rules to what the old clients need.
+[`unity-migration.md`](unity-migration.md) and
+[`companion-app-migration.md`](companion-app-migration.md) cover the client
+side.
 
-**The fix exists in `Xogo-VR-Companion` but has NOT yet been deployed to
-production.** `firebase deploy --only functions` has not been run — until it
-is, the vulnerable, auth-check-free version is still live.
-
-**NOT RESOLVED:**
-
-- The Cloud Function still does not verify that the authenticated caller is
-  authorized to request the specific target UID — `request.auth` being
-  present only proves the caller is signed in as _someone_, not that they're
-  allowed to become the `userId` they asked for.
-- An authenticated Firebase user may still potentially request a custom
-  token for an arbitrary target UID. There is currently no server-side
-  relationship proving a caller is authorized to switch to a given target
-  account.
-- `savedAccounts.json` is client-side state and is not a security boundary.
-- Target-UID authorization remains **intentionally deferred** to a later
-  security-hardening task. Do not treat `generateCustomToken` as fully
-  secure or fully fixed.
+`savedAccounts.json` on the headset is client-side state and is never a
+security boundary.
 
 ---
 
@@ -223,6 +191,10 @@ is, the vulnerable, auth-check-free version is still live.
 | [`docs/README-Games.md`](docs/README-Games.md)                 | What each title does, input mode, port status              |
 | [`docs/README-Hosting.md`](docs/README-Hosting.md)             | The WebGL build for the website, compression               |
 | [`site/documentation/`](site/documentation/README.md)          | The website: accessibility, style, testing, hosting        |
+| [`cloudflare/worker/README.md`](cloudflare/worker/README.md)   | The API: Cloudflare resources, setup, endpoints            |
+| [`firebase/README.md`](firebase/README.md)                     | What Firebase is used for, security rules                  |
+| [`unity-migration.md`](unity-migration.md)                     | Unity changes for the new hosting and Firebase project     |
+| [`companion-app-migration.md`](companion-app-migration.md)     | Companion app changes for the new Firebase project and API |
 
 `Tools/a11y_contrast.py` audits fill/ink pairs. Run it rather than quoting a
 ratio from memory.
