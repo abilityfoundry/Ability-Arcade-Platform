@@ -202,7 +202,12 @@ async function loadOwnedRequest(
  * rows), but the binding INSERT uses `ON CONFLICT (caretaker_id, player_id)
  * DO NOTHING` against the table's existing PRIMARY KEY — the second insert
  * is a no-op, so the database still ends with exactly one binding row. This
- * is enforced by the schema's uniqueness constraint, not a JS check.
+ * is enforced by the schema's uniqueness constraint, not a JS check. *
+ * Case C — the request is rejected by the Player or cancelled by the
+ * Caretaker between the read below and the write: the UPDATE matches no row,
+ * and the binding INSERT selects from the request only where it is approved
+ * with this approval's timestamp, so it inserts nothing. No link is created
+ * for a request that ended any other way.
  */
 export async function handleApproveCaretakerRequest(
 	request: Request,
@@ -222,11 +227,17 @@ export async function handleApproveCaretakerRequest(
 			`UPDATE caretaker_player_requests SET status = 'approved', responded_at = ?
        WHERE request_id = ? AND player_id = ? AND status = 'pending'`,
 		).bind(nowIso, requestId, auth.playerId),
+		// The link comes from the request row itself, and only if the UPDATE
+		// above is what approved it: if a reject or cancel landed first, the
+		// row isn't 'approved' with this approval's time, and nothing is
+		// inserted. Both statements run in one atomic batch.
 		env.DB.prepare(
 			`INSERT INTO caretaker_player_bindings (caretaker_id, player_id, created_at)
-       VALUES (?, ?, ?)
+       SELECT caretaker_id, player_id, ?
+       FROM caretaker_player_requests
+       WHERE request_id = ? AND player_id = ? AND status = 'approved' AND responded_at = ?
        ON CONFLICT (caretaker_id, player_id) DO NOTHING`,
-		).bind(row.caretaker_id, row.player_id, nowIso),
+		).bind(nowIso, requestId, auth.playerId, nowIso),
 	]);
 
 	const updateChanges = results[0]?.meta?.changes ?? 0;
