@@ -62,11 +62,73 @@ VR Unity authenticates with `Authorization: Bearer <Firebase ID token>`.
 
 ## API
 
-- `POST /v1/auth/session`
-- `POST /v1/auth/logout`
-- `GET|PUT /v1/save`
-- `POST /v1/sync`
-- `GET /v1/me/save`
-- `GET /v1/me/sessions`
-- `GET /v1/me/events`
-- `GET /v1/me/summary`
+Every route is under `/v1`. Players and Caretakers authenticate with a
+Firebase ID token (`Authorization: Bearer …`) or a session cookie from the
+website. See [`../../site/documentation/README-API.md`](../../site/documentation/README-API.md)
+for the flows the website uses.
+
+**Accounts**
+
+| Route                                                    | Auth                           | Does                                                                                                                                                                                                         |
+| -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /v1/accounts`                                      | Firebase token, verified email | Sign-up. Body `{ "role": "player" \| "caretaker" }` and nothing else. `201` created, `200` already registered with that role (safe to retry), `409 role_conflict` for the other role, `403 email_unverified` |
+| `GET /v1/account`                                        | Firebase token                 | `{ accountId, role, email, displayName }`, or `403 account_required` if sign-up isn't finished                                                                                                               |
+| `POST /v1/auth/session`                                  | Firebase token in the body     | Player session cookie `xogo_session`                                                                                                                                                                         |
+| `POST /v1/caretaker/auth/session`                        | Firebase token in the body     | Caretaker session cookie `xogo_caretaker_session`                                                                                                                                                            |
+| `POST /v1/auth/logout`, `POST /v1/caretaker/auth/logout` | none                           | Clear the cookie                                                                                                                                                                                             |
+
+**Player**
+
+| Route                                                            | Does                                              |
+| ---------------------------------------------------------------- | ------------------------------------------------- |
+| `GET\|PUT /v1/save`, `GET /v1/me/save`                           | The Player's save (R2)                            |
+| `POST /v1/sync`                                                  | Save, sessions and gameplay events in one request |
+| `GET /v1/me/sessions`, `GET /v1/me/events`, `GET /v1/me/summary` | The Player's history and progress                 |
+| `GET /v1/me/caretaker-requests`                                  | Pending link requests from Caretakers             |
+| `POST /v1/me/caretaker-requests/{id}/approve`, `…/reject`        | Answer a request                                  |
+
+**Caretaker** (session cookie)
+
+| Route                                            | Does                                                                       |
+| ------------------------------------------------ | -------------------------------------------------------------------------- |
+| `POST /v1/caretaker/player-requests`             | Ask to link with a Player, by email. The Player must have a verified email |
+| `POST /v1/caretaker/player-requests/{id}/cancel` | Cancel a pending request                                                   |
+| `GET /v1/caretaker/players`                      | Linked Players                                                             |
+| `DELETE /v1/caretaker/players/{playerId}`        | Remove a link                                                              |
+
+**Errors** are JSON `{ "error": code, "message": … }`:
+
+| Status | Code                            | Means                                 |
+| ------ | ------------------------------- | ------------------------------------- |
+| 400    | `invalid_request`               | Malformed or unexpected input         |
+| 401    | `unauthorized`, `invalid_token` | No valid token or session             |
+| 403    | `account_required`              | Signed in, but sign-up isn't finished |
+| 403    | `email_unverified`              | Sign-up needs a verified email        |
+| 409    | `role_conflict`                 | The account has the other role        |
+
+Only `POST /v1/accounts` creates an account. Every other route looks the
+account up and never creates one.
+
+## Database
+
+D1 `ability-foundry`, schema in [`migrations/`](migrations/):
+
+| Table                                                    | Holds                                                                                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `accounts`                                               | One row per account: random ID and role (`player` or `caretaker`), never changed                                         |
+| `account_identities`                                     | Sign-in identity (provider + UID, e.g. a Firebase UID) → account. One identity, one account; an account may have several |
+| `players`, `caretakers`                                  | Role-specific details, keyed by the account ID and pinned to their role by a composite foreign key                       |
+| `sessions`, `gameplay_events`                            | A Player's play history                                                                                                  |
+| `caretaker_player_requests`, `caretaker_player_bindings` | Link requests and the approved links                                                                                     |
+
+## Tests
+
+```sh
+npm test        # Vitest, on real SQLite with every migration applied
+npm run types   # typechecks src/ (Workers types) and test/ (Node types)
+```
+
+`test/sqlite-d1.ts` is a D1 database on Node's built-in `node:sqlite` (Node
+22.13 or later), the engine D1 runs on, loaded with the real migration files
+and with foreign keys enforced. `.github/workflows/api.yml` runs both on
+every pull request that touches this folder.

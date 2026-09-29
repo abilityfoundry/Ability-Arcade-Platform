@@ -88,70 +88,59 @@ D1/R2 via the API Worker.
 
 ---
 
-## Player identity: Firebase UID → internal Player ID
+## Accounts, roles and identity
 
-`players`/`sessions`/`gameplay_events` in D1 and PlayerSave objects in R2 are
-keyed by an **internal player id**, not the Firebase Auth UID. The Worker
-resolves (and lazily migrates) this mapping on every authenticated request:
+Every person has one **account** in the API's D1 database, with a random
+internal ID and exactly one **role**: **Player** (someone who plays) or
+**Caretaker** (someone who supports Players). The role is chosen once at
+sign-up and never changes; someone who is both uses two accounts.
 
-- `cloudflare/worker/migrations/0002_auth_identities.sql` adds
-  `auth_identities (provider, provider_uid) → player_id`, one stable row per
-  Firebase UID.
-- `cloudflare/worker/src/identity.ts`'s `resolvePlayerIdForFirebaseUid` looks
-  up that mapping; on first sight of a UID it mints a new internal id, and if
-  a `players` row already exists keyed by the raw Firebase UID (pre-migration
-  data), it moves that row plus its `sessions`/`gameplay_events` onto the new
-  id in one atomic D1 batch. The legacy R2 save object is copied to the new
-  key — the old one is **never deleted**.
-- Both the WebGL cookie session (`handleAuthSession`) and VR's Bearer-token
-  requests (`authenticateRequest`) resolve through the same function, so the
-  Worker session cookie and `AuthContext.playerId` are always the internal id
-  — clients cannot choose or override it (`assertSamePlayer` still accepts a
-  legacy request that sends the raw Firebase UID as `playerId`, but only if
-  it resolves to the caller's own authenticated identity).
-- VR-specific: `CloudSyncHost.ResolveVrIdentity()` re-resolves after login
-  completes (`PersistenceBootstrap`'s one-shot `Configure()` usually runs
-  _before_ login), and hydrates the player's existing save from the Worker in
-  the same request — this is what stops a returning player's local,
-  Firebase-UID-keyed save from looking empty and getting overwritten with a
-  blank one. `CloudSyncHost.ClearVrIdentity()` must run on sign-out before
-  signing in as a different account, or the next account inherits the
-  previous one's resolved id.
+- **Firebase knows who you are; the API knows what you are.** Firebase
+  Authentication checks the password (or Google, or Apple) and issues a
+  short-lived ID token, signed by Google, naming the Firebase UID. The API
+  verifies that signature and looks the UID up in `account_identities` to
+  find the account and its role. Firebase is never told the role.
+- **Internal IDs everywhere.** Saves (R2), sessions, gameplay events and
+  Caretaker links all use the account ID. The Firebase UID is stored only in
+  `account_identities`, which allows several sign-in identities per account,
+  so a future change of sign-in system adds identities and rewrites no data.
+- **The database enforces one role.** An identity belongs to one account
+  (primary key), and a `players` or `caretakers` row can only point at an
+  account of its own role (composite foreign key). See
+  `cloudflare/worker/migrations/0006_accounts.sql`.
+- **Only sign-up creates an account.** `POST /v1/accounts` takes the chosen
+  role and a Firebase ID token with a verified email. Every other request
+  looks the account up and never creates one: no account is
+  `403 account_required`, the other role is `409 role_conflict`.
+- **Sessions carry the role.** The website exchanges the ID token for a
+  session cookie (`xogo_session` for Players, `xogo_caretaker_session` for
+  Caretakers). The role is signed into the cookie, and every request checks
+  the account still exists with that role.
+- **Clients never choose an ID.** A `playerId` sent in a save, session or
+  event must be the caller's own account ID (`assertSamePlayer`).
 
-This is a lazy, per-request migration — there is no bulk backfill job. A
-`players` row stays keyed by the raw Firebase UID until that specific player
-authenticates again.
+**Caretakers and Players link by request.** A Caretaker asks by the Player's
+email; the API finds the Firebase user by email (Firebase Admin,
+`firebaseAdmin.ts`), and only a Player account with a verified email can be
+asked. Every "not found" case returns the same message, so the endpoint can't
+reveal which emails have accounts. The Player approves or rejects on their
+dashboard; approval creates the link, and either side can remove it.
 
-## Caretaker identity and player linking
+Website pages: `site/src/pages/account.astro` and `caretaker-account.astro`
+(sign-in), `dashboard.astro`, `caretaker-dashboard.astro`,
+`caretaker-players.astro`. Player and Caretaker sign-in stay in separate
+modules (`site/src/scripts/auth.ts`, `caretaker-auth.ts`) so they never share
+one browser session.
 
-Caretakers are a **separate internal identity space from Players**, resolved
-the same way: Firebase UID authenticates, the Worker mints/looks up a stable
-`caretaker_id` that is never equal to the Firebase UID and never equal to a
-`player_id`.
+**VR:** `CloudSyncHost.ResolveVrIdentity()` resolves the account after login
+completes (`PersistenceBootstrap`'s one-shot `Configure()` usually runs
+_before_ login) and loads the Player's save in the same request, so a
+returning Player's local save isn't overwritten with a blank one.
+`CloudSyncHost.ClearVrIdentity()` must run on sign-out before another account
+signs in, or the next account inherits the previous one's ID.
 
-- `cloudflare/worker/migrations/0003_caretakers.sql` adds `caretakers`,
-  `caretaker_auth_identities`, and `caretaker_player_bindings`.
-- `0004_caretaker_player_requests.sql` adds the request/approve/reject flow;
-  an approved request writes a binding row.
-- `0005_display_name.sql` adds `email` / `display_name` on players and
-  caretakers (lazy-filled on next login).
-- `resolveCaretakerIdForFirebaseUid` mirrors the player mint-on-first-sight
-  pattern. There is no legacy migration — the caretaker space is new.
-- `POST /v1/caretaker/auth/session` issues `xogo_caretaker_session` (separate
-  from the Player `xogo_session`). Connection requests resolve the target
-  Player by email via Firebase Admin (`firebaseAdmin.ts`) without enumerating
-  accounts.
-- Website UI: `site/src/pages/caretaker-account.astro`,
-  `caretaker-dashboard.astro`, `caretaker-players.astro` (Player and Caretaker
-  Firebase Auth stay in separate modules, `site/src/scripts/auth.ts` and
-  `caretaker-auth.ts`, so they do not share one browser Auth user).
-
-Production still needs the D1 migrations applied and
-`FIREBASE_SERVICE_ACCOUNT_*` secrets provisioned before Caretaker email
-lookup works live. Do not treat remote apply as part of this code merge.
-
-The older Flutter reference app (`Xogo-VR-Companion`) is left unmodified;
-Ability Arcade's path is Website → Worker → D1 only.
+API details: [`cloudflare/worker/README.md`](cloudflare/worker/README.md) and
+[`site/documentation/README-API.md`](site/documentation/README-API.md).
 
 ## The legacy `xogo-test` Firebase project
 

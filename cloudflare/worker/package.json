@@ -6,13 +6,14 @@
 		"dev": "wrangler dev",
 		"test": "vitest run",
 		"deploy": "wrangler deploy",
-		"types": "tsc --noEmit"
+		"types": "tsc --noEmit && tsc --noEmit -p test"
 	},
 	"dependencies": {
 		"jose": "^6.2.12"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20260929.1",
+		"@types/node": "26.6.3",
 		"typescript": "^6.0.3",
 		"vitest": "^5.0.2",
 		"wrangler": "^4.143.1"

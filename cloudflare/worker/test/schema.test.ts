@@ -5,192 +5,206 @@
   with real data, and that recreating the tables kept every index,
   constraint and default.
 */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { SqliteD1 } from "./sqlite-d1";
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { SqliteD1 } from './sqlite-d1';
 
-const NOW = "2026-01-01T00:00:00.000Z";
+const NOW = '2026-01-01T00:00:00.000Z';
 
 function insertAccount(d1: SqliteD1, id: string | null, role: string) {
-  d1.db.prepare(`INSERT INTO accounts (account_id, role, created_at) VALUES (?, ?, ?)`).run(id, role, NOW);
+	d1.db.prepare(`INSERT INTO accounts (account_id, role, created_at) VALUES (?, ?, ?)`).run(id, role, NOW);
 }
 function insertPlayer(d1: SqliteD1, id: string | null) {
-  d1.db
-    .prepare(`INSERT INTO players (player_id, created_at, last_seen_at) VALUES (?, ?, ?)`)
-    .run(id, NOW, NOW);
+	d1.db
+		.prepare(`INSERT INTO players (player_id, created_at, last_seen_at) VALUES (?, ?, ?)`)
+		.run(id, NOW, NOW);
 }
 function insertCaretaker(d1: SqliteD1, id: string | null) {
-  d1.db
-    .prepare(`INSERT INTO caretakers (caretaker_id, created_at, last_seen_at) VALUES (?, ?, ?)`)
-    .run(id, NOW, NOW);
+	d1.db
+		.prepare(`INSERT INTO caretakers (caretaker_id, created_at, last_seen_at) VALUES (?, ?, ?)`)
+		.run(id, NOW, NOW);
 }
 function insertIdentity(d1: SqliteD1, uid: string, accountId: string) {
-  d1.db
-    .prepare(
-      `INSERT INTO account_identities (provider, provider_uid, account_id, created_at) VALUES ('firebase', ?, ?, ?)`
-    )
-    .run(uid, accountId, NOW);
+	d1.db
+		.prepare(
+			`INSERT INTO account_identities (provider, provider_uid, account_id, created_at) VALUES ('firebase', ?, ?, ?)`,
+		)
+		.run(uid, accountId, NOW);
 }
 
-describe("accounts schema", () => {
-  it("links a Player row to a player account and a Caretaker row to a caretaker account", () => {
-    const d1 = new SqliteD1();
-    insertAccount(d1, "a-player", "player");
-    insertPlayer(d1, "a-player");
-    insertAccount(d1, "a-caretaker", "caretaker");
-    insertCaretaker(d1, "a-caretaker");
-    expect(d1.rows("players")).toHaveLength(1);
-    expect(d1.rows("caretakers")).toHaveLength(1);
-  });
+describe('accounts schema', () => {
+	it('links a Player row to a player account and a Caretaker row to a caretaker account', () => {
+		const d1 = new SqliteD1();
+		insertAccount(d1, 'a-player', 'player');
+		insertPlayer(d1, 'a-player');
+		insertAccount(d1, 'a-caretaker', 'caretaker');
+		insertCaretaker(d1, 'a-caretaker');
+		expect(d1.rows('players')).toHaveLength(1);
+		expect(d1.rows('caretakers')).toHaveLength(1);
+	});
 
-  it("refuses a Player row for a caretaker account, and the reverse", () => {
-    const d1 = new SqliteD1();
-    insertAccount(d1, "a-caretaker", "caretaker");
-    insertAccount(d1, "a-player", "player");
-    expect(() => insertPlayer(d1, "a-caretaker")).toThrow(/FOREIGN KEY/);
-    expect(() => insertCaretaker(d1, "a-player")).toThrow(/FOREIGN KEY/);
-  });
+	it('refuses a Player row for a caretaker account, and the reverse', () => {
+		const d1 = new SqliteD1();
+		insertAccount(d1, 'a-caretaker', 'caretaker');
+		insertAccount(d1, 'a-player', 'player');
+		expect(() => insertPlayer(d1, 'a-caretaker')).toThrow(/FOREIGN KEY/);
+		expect(() => insertCaretaker(d1, 'a-player')).toThrow(/FOREIGN KEY/);
+	});
 
-  it("refuses a Player or Caretaker row with no account", () => {
-    const d1 = new SqliteD1();
-    expect(() => insertPlayer(d1, "nobody")).toThrow(/FOREIGN KEY/);
-    expect(() => insertCaretaker(d1, "nobody")).toThrow(/FOREIGN KEY/);
-  });
+	it('refuses a Player or Caretaker row with no account', () => {
+		const d1 = new SqliteD1();
+		expect(() => insertPlayer(d1, 'nobody')).toThrow(/FOREIGN KEY/);
+		expect(() => insertCaretaker(d1, 'nobody')).toThrow(/FOREIGN KEY/);
+	});
 
-  it("refuses NULL IDs everywhere, so nothing can skip the foreign keys", () => {
-    const d1 = new SqliteD1();
-    expect(() => insertAccount(d1, null, "player")).toThrow(/NOT NULL/);
-    expect(() => insertPlayer(d1, null)).toThrow(/NOT NULL/);
-    expect(() => insertCaretaker(d1, null)).toThrow(/NOT NULL/);
-  });
+	it('refuses NULL IDs everywhere, so nothing can skip the foreign keys', () => {
+		const d1 = new SqliteD1();
+		expect(() => insertAccount(d1, null, 'player')).toThrow(/NOT NULL/);
+		expect(() => insertPlayer(d1, null)).toThrow(/NOT NULL/);
+		expect(() => insertCaretaker(d1, null)).toThrow(/NOT NULL/);
+	});
 
-  it("refuses a role other than player or caretaker, and a role row claiming the other role", () => {
-    const d1 = new SqliteD1();
-    expect(() => insertAccount(d1, "x", "admin")).toThrow(/CHECK/);
-    insertAccount(d1, "a-caretaker", "caretaker");
-    expect(() =>
-      d1.db
-        .prepare(`INSERT INTO players (player_id, role, created_at, last_seen_at) VALUES (?, 'caretaker', ?, ?)`)
-        .run("a-caretaker", NOW, NOW)
-    ).toThrow(/CHECK/);
-  });
+	it('refuses a role other than player or caretaker, and a role row claiming the other role', () => {
+		const d1 = new SqliteD1();
+		expect(() => insertAccount(d1, 'x', 'admin')).toThrow(/CHECK/);
+		insertAccount(d1, 'a-caretaker', 'caretaker');
+		expect(() =>
+			d1.db
+				.prepare(
+					`INSERT INTO players (player_id, role, created_at, last_seen_at) VALUES (?, 'caretaker', ?, ?)`,
+				)
+				.run('a-caretaker', NOW, NOW),
+		).toThrow(/CHECK/);
+	});
 
-  it("lets one identity belong to only one account", () => {
-    const d1 = new SqliteD1();
-    insertAccount(d1, "a1", "player");
-    insertAccount(d1, "a2", "caretaker");
-    insertIdentity(d1, "uid-1", "a1");
-    expect(() => insertIdentity(d1, "uid-1", "a2")).toThrow(/UNIQUE|PRIMARY KEY/);
-  });
+	it('lets one identity belong to only one account', () => {
+		const d1 = new SqliteD1();
+		insertAccount(d1, 'a1', 'player');
+		insertAccount(d1, 'a2', 'caretaker');
+		insertIdentity(d1, 'uid-1', 'a1');
+		expect(() => insertIdentity(d1, 'uid-1', 'a2')).toThrow(/UNIQUE|PRIMARY KEY/);
+	});
 
-  it("lets one account have several identities", () => {
-    const d1 = new SqliteD1();
-    insertAccount(d1, "a1", "player");
-    insertIdentity(d1, "uid-1", "a1");
-    insertIdentity(d1, "uid-2", "a1");
-    expect(d1.rows("account_identities")).toHaveLength(2);
-  });
+	it('lets one account have several identities', () => {
+		const d1 = new SqliteD1();
+		insertAccount(d1, 'a1', 'player');
+		insertIdentity(d1, 'uid-1', 'a1');
+		insertIdentity(d1, 'uid-2', 'a1');
+		expect(d1.rows('account_identities')).toHaveLength(2);
+	});
 
-  it("refuses an identity for an account that doesn't exist", () => {
-    const d1 = new SqliteD1();
-    expect(() => insertIdentity(d1, "uid-1", "nobody")).toThrow(/FOREIGN KEY/);
-  });
+	it("refuses an identity for an account that doesn't exist", () => {
+		const d1 = new SqliteD1();
+		expect(() => insertIdentity(d1, 'uid-1', 'nobody')).toThrow(/FOREIGN KEY/);
+	});
 
-  it("refuses deleting an account that still has its role row", () => {
-    const d1 = new SqliteD1();
-    insertAccount(d1, "a1", "player");
-    insertPlayer(d1, "a1");
-    expect(() => d1.db.prepare(`DELETE FROM accounts WHERE account_id = 'a1'`).run()).toThrow(/FOREIGN KEY/);
-  });
+	it('refuses deleting an account that still has its role row', () => {
+		const d1 = new SqliteD1();
+		insertAccount(d1, 'a1', 'player');
+		insertPlayer(d1, 'a1');
+		expect(() => d1.db.prepare(`DELETE FROM accounts WHERE account_id = 'a1'`).run()).toThrow(/FOREIGN KEY/);
+	});
 });
 
-describe("migration 0006 guard", () => {
-  it("applies to an empty database", () => {
-    const d1 = new SqliteD1("0005_display_name.sql");
-    expect(() => d1.applyMigration("0006_accounts.sql")).not.toThrow();
-  });
+describe('migration 0006 guard', () => {
+	it('applies to an empty database', () => {
+		const d1 = new SqliteD1('0005_display_name.sql');
+		expect(() => d1.applyMigration('0006_accounts.sql')).not.toThrow();
+	});
 
-  it("applies with one Player and nothing else (the test account)", () => {
-    const d1 = new SqliteD1("0005_display_name.sql");
-    d1.db.prepare(`INSERT INTO players (player_id, created_at, last_seen_at) VALUES ('p', ?, ?)`).run(NOW, NOW);
-    expect(() => d1.applyMigration("0006_accounts.sql")).not.toThrow();
-  });
+	it('applies with one Player and nothing else (the test account)', () => {
+		const d1 = new SqliteD1('0005_display_name.sql');
+		d1.db
+			.prepare(`INSERT INTO players (player_id, created_at, last_seen_at) VALUES ('p', ?, ?)`)
+			.run(NOW, NOW);
+		expect(() => d1.applyMigration('0006_accounts.sql')).not.toThrow();
+	});
 
-  it.each([
-    ["two Players", `INSERT INTO players (player_id, created_at, last_seen_at) VALUES ('p1', '${NOW}', '${NOW}'), ('p2', '${NOW}', '${NOW}')`],
-    ["a Caretaker", `INSERT INTO caretakers (caretaker_id, created_at, last_seen_at) VALUES ('c', '${NOW}', '${NOW}')`],
-    [
-      "a session",
-      `INSERT INTO players (player_id, created_at, last_seen_at) VALUES ('p', '${NOW}', '${NOW}');
+	it.each([
+		[
+			'two Players',
+			`INSERT INTO players (player_id, created_at, last_seen_at) VALUES ('p1', '${NOW}', '${NOW}'), ('p2', '${NOW}', '${NOW}')`,
+		],
+		[
+			'a Caretaker',
+			`INSERT INTO caretakers (caretaker_id, created_at, last_seen_at) VALUES ('c', '${NOW}', '${NOW}')`,
+		],
+		[
+			'a session',
+			`INSERT INTO players (player_id, created_at, last_seen_at) VALUES ('p', '${NOW}', '${NOW}');
        INSERT INTO sessions (session_id, player_id, game, platform, started_at, received_at, updated_at)
        VALUES ('s', 'p', 'monster_mash', 'vr', '${NOW}', '${NOW}', '${NOW}')`,
-    ],
-  ])("refuses, changing nothing, when the database has %s", (_label, seed) => {
-    const d1 = new SqliteD1("0005_display_name.sql");
-    d1.db.exec(seed);
-    const before = d1.db.prepare(`SELECT name FROM sqlite_master ORDER BY name`).all();
-    expect(() => d1.db.exec(`BEGIN; ${readMigration()} COMMIT;`)).toThrow(/CHECK/);
-    d1.db.exec("ROLLBACK");
-    expect(d1.db.prepare(`SELECT name FROM sqlite_master ORDER BY name`).all()).toEqual(before);
-  });
+		],
+	])('refuses, changing nothing, when the database has %s', (_label, seed) => {
+		const d1 = new SqliteD1('0005_display_name.sql');
+		d1.db.exec(seed);
+		const before = d1.db.prepare(`SELECT name FROM sqlite_master ORDER BY name`).all();
+		expect(() => d1.db.exec(`BEGIN; ${readMigration()} COMMIT;`)).toThrow(/CHECK/);
+		d1.db.exec('ROLLBACK');
+		expect(d1.db.prepare(`SELECT name FROM sqlite_master ORDER BY name`).all()).toEqual(before);
+	});
 });
 
-describe("migration 0006 keeps the recreated tables whole", () => {
-  const RECREATED = ["sessions", "gameplay_events", "caretaker_player_bindings", "caretaker_player_requests"];
+describe('migration 0006 keeps the recreated tables whole', () => {
+	const RECREATED = ['sessions', 'gameplay_events', 'caretaker_player_bindings', 'caretaker_player_requests'];
 
-  function describeTable(d1: SqliteD1, table: string) {
-    const columns = d1.db.prepare(`PRAGMA table_xinfo(${table})`).all();
-    const foreignKeys = d1.db.prepare(`PRAGMA foreign_key_list(${table})`).all();
-    const indexes = d1.db
-      .prepare(`SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL ORDER BY name`)
-      .all(table);
-    const createSql = (
-      d1.db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?`).get(table) as { sql: string }
-    ).sql;
-    const checks = createSql.match(/CHECK\s*\([^)]*\)/g) ?? [];
-    return { columns, foreignKeys, indexes, checks };
-  }
+	function describeTable(d1: SqliteD1, table: string) {
+		const columns = d1.db.prepare(`PRAGMA table_xinfo(${table})`).all();
+		const foreignKeys = d1.db.prepare(`PRAGMA foreign_key_list(${table})`).all();
+		const indexes = d1.db
+			.prepare(
+				`SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL ORDER BY name`,
+			)
+			.all(table);
+		const createSql = (
+			d1.db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?`).get(table) as {
+				sql: string;
+			}
+		).sql;
+		const checks = createSql.match(/CHECK\s*\([^)]*\)/g) ?? [];
+		return { columns, foreignKeys, indexes, checks };
+	}
 
-  it.each(RECREATED)("%s: same columns, defaults, foreign keys, CHECKs and indexes", (table) => {
-    const before = new SqliteD1("0005_display_name.sql");
-    const after = new SqliteD1();
-    const normalize = (value: unknown) => JSON.parse(JSON.stringify(value).replace(/\s+/g, " "));
-    expect(normalize(describeTable(after, table))).toEqual(normalize(describeTable(before, table)));
-  });
+	it.each(RECREATED)('%s: same columns, defaults, foreign keys, CHECKs and indexes', (table) => {
+		const before = new SqliteD1('0005_display_name.sql');
+		const after = new SqliteD1();
+		const normalize = (value: unknown) => JSON.parse(JSON.stringify(value).replace(/\s+/g, ' '));
+		expect(normalize(describeTable(after, table))).toEqual(normalize(describeTable(before, table)));
+	});
 
-  it("keeps all 11 secondary indexes on the recreated tables", () => {
-    const d1 = new SqliteD1();
-    const count = d1.db
-      .prepare(
-        `SELECT count(*) AS n FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL
-         AND tbl_name IN ('sessions', 'gameplay_events', 'caretaker_player_bindings', 'caretaker_player_requests')`
-      )
-      .get() as { n: number };
-    expect(count.n).toBe(11);
-  });
+	it('keeps all 11 secondary indexes on the recreated tables', () => {
+		const d1 = new SqliteD1();
+		const count = d1.db
+			.prepare(
+				`SELECT count(*) AS n FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL
+         AND tbl_name IN ('sessions', 'gameplay_events', 'caretaker_player_bindings', 'caretaker_player_requests')`,
+			)
+			.get() as { n: number };
+		expect(count.n).toBe(11);
+	});
 
-  it("keeps the players and caretakers columns, adding only the role column", () => {
-    const before = new SqliteD1("0005_display_name.sql");
-    const after = new SqliteD1();
-    for (const table of ["players", "caretakers"]) {
-      const names = (d1: SqliteD1) =>
-        (d1.db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name).sort();
-      expect(names(after)).toEqual([...names(before), "role"].sort());
-    }
-  });
+	it('keeps the players and caretakers columns, adding only the role column', () => {
+		const before = new SqliteD1('0005_display_name.sql');
+		const after = new SqliteD1();
+		for (const table of ['players', 'caretakers']) {
+			const names = (d1: SqliteD1) =>
+				(d1.db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name).sort();
+			expect(names(after)).toEqual([...names(before), 'role'].sort());
+		}
+	});
 
-  it("removes the old per-role identity tables", () => {
-    const d1 = new SqliteD1();
-    const tables = (d1.db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as { name: string }[]).map(
-      (t) => t.name
-    );
-    expect(tables).not.toContain("auth_identities");
-    expect(tables).not.toContain("caretaker_auth_identities");
-    expect(tables).not.toContain("migration_0006_guard");
-  });
+	it('removes the old per-role identity tables', () => {
+		const d1 = new SqliteD1();
+		const tables = (
+			d1.db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as { name: string }[]
+		).map((t) => t.name);
+		expect(tables).not.toContain('auth_identities');
+		expect(tables).not.toContain('caretaker_auth_identities');
+		expect(tables).not.toContain('migration_0006_guard');
+	});
 });
 
 function readMigration(): string {
-  return readFileSync(join(import.meta.dirname, "..", "migrations", "0006_accounts.sql"), "utf8");
+	return readFileSync(join(import.meta.dirname, '..', 'migrations', '0006_accounts.sql'), 'utf8');
 }

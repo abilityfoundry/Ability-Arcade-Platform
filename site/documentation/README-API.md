@@ -76,10 +76,12 @@ call is authorized by the cookie alone; the page never handles a token again.
 
 Things to know:
 
-- **The two roles are separate identities**, even with the same email: a
-  Firebase user maps to a `playerId` in one table and a `caretakerId` in
-  another. Each role has its own module, its own Firebase app instance and
-  its own cookie, so the two sign-ins never overwrite each other. **A page
+- **An account has one role.** A Firebase sign-in belongs to one account,
+  which is either a Player or a Caretaker, chosen at sign-up
+  (`POST /v1/accounts`). The session exchange never creates an account: it
+  returns `403 account_required` when sign-up isn't finished and
+  `409 role_conflict` when the account is the other role. Each role still has
+  its own module, its own Firebase app instance and its own cookie. **A page
   imports one of the two modules, never both.**
 - **IDs are the API's own** (`playerId`, `caretakerId`), never Firebase UIDs.
   Don't send or store Firebase UIDs.
