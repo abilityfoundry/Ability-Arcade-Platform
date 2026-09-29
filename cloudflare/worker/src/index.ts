@@ -29,6 +29,8 @@ import type * as jose from 'jose';
 export { verifyFirebaseIdToken } from './auth';
 export type { Env };
 
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		return handleRequest(request, env);
@@ -44,6 +46,20 @@ export async function handleRequest(
 	const origin = request.headers.get('Origin');
 	const allowed = parseAllowedOrigins(env.ALLOWED_ORIGINS);
 	const url = new URL(request.url);
+
+	// Cross-site request forgery: a request that changes something and comes
+	// from a browser page (so carries an Origin) must come from the site.
+	// Session cookies are also SameSite=Lax, so a browser doesn't send them
+	// on another site's POST; this check is the second layer, and it also
+	// stops another site from starting a sign-in. The headset and companion
+	// app send no Origin and authenticate with tokens.
+	if (!SAFE_METHODS.has(request.method) && origin !== null && !allowed.includes(origin)) {
+		return applyCors(
+			errorResponse(403, 'forbidden_origin', 'Requests that change data must come from Ability Arcade.'),
+			origin,
+			allowed,
+		);
+	}
 
 	if (request.method === 'OPTIONS') {
 		return new Response(null, { status: 204, headers: corsHeaders(origin, allowed) });

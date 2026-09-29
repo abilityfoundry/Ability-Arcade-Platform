@@ -86,7 +86,7 @@ describe('authentication', () => {
 		expect(setCookie).toContain(COOKIE_NAME);
 		expect(setCookie.toLowerCase()).toContain('httponly');
 		expect(setCookie).toContain('Max-Age=3600');
-		expect(setCookie.toLowerCase()).toContain('samesite=none');
+		expect(setCookie.toLowerCase()).toContain('samesite=lax');
 		expect(setCookie.toLowerCase()).toContain('secure');
 
 		const cookie = setCookie.split(';')[0];

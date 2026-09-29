@@ -98,13 +98,22 @@ for the flows the website uses.
 
 **Errors** are JSON `{ "error": code, "message": … }`:
 
-| Status | Code                            | Means                                 |
-| ------ | ------------------------------- | ------------------------------------- |
-| 400    | `invalid_request`               | Malformed or unexpected input         |
-| 401    | `unauthorized`, `invalid_token` | No valid token or session             |
-| 403    | `account_required`              | Signed in, but sign-up isn't finished |
-| 403    | `email_unverified`              | Sign-up needs a verified email        |
-| 409    | `role_conflict`                 | The account has the other role        |
+| Status | Code                            | Means                                                                     |
+| ------ | ------------------------------- | ------------------------------------------------------------------------- |
+| 400    | `invalid_request`               | Malformed or unexpected input                                             |
+| 401    | `unauthorized`, `invalid_token` | No valid token or session                                                 |
+| 403    | `forbidden_origin`              | A request that changes data came from a web page not in `ALLOWED_ORIGINS` |
+| 403    | `account_required`              | Signed in, but sign-up isn't finished                                     |
+| 403    | `email_unverified`              | Sign-up needs a verified email                                            |
+| 409    | `role_conflict`                 | The account has the other role                                            |
+
+**Cross-site request forgery.** Session cookies are `HttpOnly`, `Secure` and
+`SameSite=Lax`, so browsers don't send them on another site's POST. And a
+request that changes data and carries an `Origin` header (every browser page
+does) must come from one of `ALLOWED_ORIGINS`, or it gets `403
+forbidden_origin` before any handler runs. The headset and companion app send
+no `Origin` and use tokens. A new local-development origin (another port)
+has to be added to `ALLOWED_ORIGINS` in `.dev.vars` for sign-in to work there.
 
 Only `POST /v1/accounts` creates an account. Every other route looks the
 account up and never creates one.

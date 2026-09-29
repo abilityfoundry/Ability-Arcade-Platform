@@ -34,10 +34,15 @@ browser ──/v1/*──▶ site Worker (abilityarcade.com) ──HTTPS──�
   headers, keeping any the API already set.
 - **Why a proxy.** The session cookie is set by the API, but because the
   browser receives it from `abilityarcade.com` it's a first-party cookie.
-  Browsers that block third-party cookies still keep it, and there's no CORS:
-  the API's `ALLOWED_ORIGINS` doesn't need the site's domains. The API has no
-  public `workers.dev` address, so `abilityarcade.com/v1` is its only public
-  entrance.
+  Browsers that block third-party cookies still keep it, and there's no CORS.
+  The API has no public `workers.dev` address, so `abilityarcade.com/v1` is
+  its only public entrance.
+- **Cross-site request forgery.** The cookies are `SameSite=Lax`, so another
+  site's POST doesn't carry them, and the API refuses any POST, PUT or DELETE
+  whose `Origin` isn't in its `ALLOWED_ORIGINS` (`403 forbidden_origin`).
+  The site's own origins (live, staging, `localhost:4321` for `npm run dev`)
+  must stay in that list, or signing in and every change from the site
+  fails.
 - **Staging and live share one API, one database and one Firebase project.**
   Anything done on staging happens to real records. See
   [README-Hosting.md](./README-Hosting.md).

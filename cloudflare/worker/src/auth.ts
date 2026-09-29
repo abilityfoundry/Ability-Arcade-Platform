@@ -173,7 +173,7 @@ export function sessionSetCookie(value: string, secure: boolean, cookieName: str
 		`${cookieName}=${value}`,
 		'Path=/',
 		'HttpOnly',
-		secure ? 'SameSite=None' : 'SameSite=Lax',
+		'SameSite=Lax',
 		`Max-Age=${COOKIE_MAX_AGE_SEC}`,
 	];
 	if (secure) parts.push('Secure');
@@ -181,13 +181,7 @@ export function sessionSetCookie(value: string, secure: boolean, cookieName: str
 }
 
 export function sessionClearCookie(secure: boolean, cookieName: string = COOKIE_NAME): string {
-	const parts = [
-		`${cookieName}=`,
-		'Path=/',
-		'HttpOnly',
-		secure ? 'SameSite=None' : 'SameSite=Lax',
-		'Max-Age=0',
-	];
+	const parts = [`${cookieName}=`, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=0'];
 	if (secure) parts.push('Secure');
 	return parts.join('; ');
 }
