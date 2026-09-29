@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import RoleChoice from "../components/RoleChoice.astro";
+---
+
+<BaseLayout
+  title="Sign in"
+  description="Sign in to Ability Arcade as a Caretaker or as a Player."
+  footer="Caretaker and Player accounts are separate, even when both use the same email."
+>
+  <PageHeader
+    title="Sign in"
+    lede="Caretakers and Players sign in separately. Choose the one that fits you."
+  />
+
+  <RoleChoice titleLevel="h2" class="sign-in-choice" />
+</BaseLayout>
+
+<style>
+  /* Inside the page's width the panels read as two cards, so they get the
+     site's card corners; on the home page they run edge to edge. */
+  .sign-in-choice {
+    margin-bottom: 64px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+</style>

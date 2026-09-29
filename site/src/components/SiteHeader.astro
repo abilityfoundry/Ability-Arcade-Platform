@@ -1,48 +1,55 @@
 ---
+/*
+  The site header: the same on every page.
+
+  - The logo links home.
+  - Primary links never change, so they're always in the same place and the
+    same order (WCAG 3.2.3 Consistent Navigation). Someone scanning with a
+    switch learns the header once.
+  - Account links depend only on who is signed in: "Sign in" when nobody is,
+    or that role's pages. Signing out happens on each role's Account page,
+    where the result can be confirmed and announced.
+
+  Who is signed in is known when the site is built only on signed-in pages
+  (they redirect everyone else). Everywhere else all three sets of account
+  links are in the HTML, and CSS shows the one matching the data-signed-in-as
+  attribute that the inline script in BaseLayout sets before first paint. See
+  src/config/signed-in-role.ts.
+*/
 import ThemedImage from "./ThemedImage.astro";
 import { toRoute } from "../config/routes";
+import {
+  ACCOUNT_LINKS,
+  accountLinkCurrent,
+  PRIMARY_LINKS,
+  SIGN_IN_ROUTES,
+  signedInRoleForRoute,
+  type AccountState,
+} from "../config/navigation";
 
-export type NavVariant = "landing" | "player" | "caretaker";
+const route = toRoute(Astro.url.pathname);
+const knownRole = signedInRoleForRoute(route);
+const accountStates: AccountState[] = knownRole
+  ? [knownRole]
+  : ["signed-out", "player", "caretaker"];
 
-interface Props {
-  nav: NavVariant;
-}
-
-const { nav } = Astro.props;
-
-const NAV_LINKS: Record<NavVariant, { href: string; label: string }[]> = {
-  landing: [
-    { href: "/", label: "Home" },
-    { href: "/games", label: "Games" },
-    { href: "/play", label: "Play" },
-  ],
-  player: [
-    { href: "/", label: "Home" },
-    { href: "/games", label: "Games" },
-    { href: "/play", label: "Play" },
-    { href: "/dashboard", label: "Your progress" },
-    { href: "/account", label: "Account" },
-  ],
-  caretaker: [
-    { href: "/caretaker-dashboard", label: "Dashboard" },
-    { href: "/caretaker-players", label: "Your players" },
-    { href: "/caretaker-account", label: "Account" },
-  ],
-};
-
-const current = toRoute(Astro.url.pathname);
+// The sign-in pages sign the visitor in and out themselves and update the
+// header as they do, so only the other public pages ask the API.
+const checkSession =
+  !knownRole && !Object.values(SIGN_IN_ROUTES).includes(route);
 ---
 
 {
   /*
     Not sticky. A sticky header can cover the element a keyboard user has just
     tabbed to (WCAG 2.4.11 Focus Not Obscured), and on narrow screens, where
-    the nav wraps to several rows, it would take a large share of the viewport.
+    the header wraps to several rows, it would take a large share of the
+    viewport.
   */
 }
 <header class="site-header">
   <div class="wrap site-header__inner">
-    <a class="brand" href="/">
+    <a class="brand" href="/" aria-current={route === "/" ? "page" : undefined}>
       <ThemedImage
         light="/img/ability-arcade-logo.svg"
         dark="/img/ability-arcade-logo-on-dark.svg"
@@ -52,33 +59,54 @@ const current = toRoute(Astro.url.pathname);
         loading="eager"
       />
     </a>
-    <nav aria-label="Primary">
+    <nav class="site-nav" aria-label="Primary">
       <ul>
         {
-          NAV_LINKS[nav].map((link) => (
+          PRIMARY_LINKS.map((link) => (
             <li>
               <a
                 href={link.href}
-                aria-current={link.href === current ? "page" : undefined}
+                aria-current={link.href === route ? "page" : undefined}
               >
                 {link.label}
               </a>
             </li>
           ))
         }
-        {
-          nav === "caretaker" && (
-            <li>
-              <button type="button" id="nav-logout">
-                Sign out
-              </button>
-            </li>
-          )
-        }
       </ul>
+    </nav>
+    <nav
+      class:list={[
+        "site-nav",
+        "site-nav--account",
+        { "is-dynamic": !knownRole },
+      ]}
+      aria-label="Account"
+      data-account-check={checkSession ? "" : undefined}
+    >
+      {
+        accountStates.map((state) => (
+          <ul data-account={state}>
+            {ACCOUNT_LINKS[state].map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={accountLinkCurrent(link, route)}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
     </nav>
   </div>
 </header>
+
+<script>
+  import "../scripts/site-header";
+</script>
 
 <style>
   .site-header {
@@ -90,8 +118,7 @@ const current = toRoute(Astro.url.pathname);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 8px 16px;
     min-height: 72px;
     padding-block: 8px;
   }
@@ -100,11 +127,18 @@ const current = toRoute(Astro.url.pathname);
     display: flex;
     align-items: center;
     min-height: 48px;
+    margin-right: 8px;
   }
 
   .brand :global(img) {
     height: 40px;
     width: auto;
+  }
+
+  /* Pushes the account links to the far end of the row; when the header
+     wraps they start a row of their own at the left. */
+  .site-nav--account {
+    margin-left: auto;
   }
 
   ul {
@@ -116,24 +150,41 @@ const current = toRoute(Astro.url.pathname);
     list-style: none;
   }
 
+  /*
+    Only one set of account links shows. On signed-in pages only that role's
+    set is in the HTML; elsewhere the attribute from the before-paint script
+    picks one, and with no attribute (signed out, or storage blocked) it's
+    "Sign in".
+  */
+  .is-dynamic [data-account] {
+    display: none;
+  }
+
+  :global(:root:not([data-signed-in-as]))
+    .is-dynamic
+    [data-account="signed-out"],
+  :global(:root[data-signed-in-as="player"])
+    .is-dynamic
+    [data-account="player"],
+  :global(:root[data-signed-in-as="caretaker"])
+    .is-dynamic
+    [data-account="caretaker"] {
+    display: flex;
+  }
+
   /* Nav items are visibly controls (padded, and the current one is filled),
      so they don't need the inline-link underline. */
-  a,
-  button {
+  .site-nav a {
     display: inline-flex;
     align-items: center;
     min-height: 48px;
     padding: 8px 14px;
-    border: 0;
     border-radius: 8px;
-    background: none;
     color: var(--color-ink);
     text-decoration: none;
-    cursor: pointer;
   }
 
-  a:hover,
-  button:hover {
+  .site-nav a:hover {
     background: var(--color-blue-tint);
     color: var(--color-ink);
   }
@@ -142,15 +193,19 @@ const current = toRoute(Astro.url.pathname);
     The current page is marked by a filled background AND bold weight, so
     it's identifiable without relying on color alone.
   */
-  a[aria-current="page"] {
+  .site-nav a[aria-current] {
     background: var(--color-blue-tint);
     color: var(--color-blue-ink);
     font-weight: 700;
   }
 
-  /* Caretaker pages carry data-role="caretaker" on <body>, so the same nav
-     markup shows the Caretaker color for "which experience am I in". */
-  :global(body[data-role="caretaker"]) a[aria-current="page"] {
+  /* Caretaker links use the Caretaker color, so "which experience am I in"
+     is visible in the header. */
+  [data-account="caretaker"] a:hover {
+    background: var(--color-orange-tint);
+  }
+
+  [data-account="caretaker"] a[aria-current] {
     background: var(--color-orange-tint);
     color: var(--color-orange-ink);
   }

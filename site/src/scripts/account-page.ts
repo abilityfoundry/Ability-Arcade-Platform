@@ -9,6 +9,7 @@ import {
   watchAuth,
 } from "./auth";
 import { signInErrorMessage } from "./auth-errors";
+import { forgetSignedInRole } from "../config/signed-in-role";
 import { API_DISPLAY_URL } from "./config";
 import { byId, type StatusKind } from "./dom";
 
@@ -78,6 +79,7 @@ async function refreshWorkerSave(): Promise<ApiResult<MeSave>> {
 watchAuth(async (user) => {
   renderStorageCheck();
   if (!user) {
+    forgetSignedInRole("player");
     signedOut.hidden = false;
     signedIn.hidden = true;
     userEl.textContent = "";

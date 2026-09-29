@@ -5,7 +5,8 @@ import {
   signInWithEmail,
   watchAuth,
 } from "./caretaker-auth";
-import { byId, maybeById, type StatusKind } from "./dom";
+import { forgetSignedInRole } from "../config/signed-in-role";
+import { byId, type StatusKind } from "./dom";
 import {
   deriveDisplayNameFromEmail,
   localStorageHasSensitiveKeys,
@@ -16,7 +17,6 @@ const emailInput = byId<HTMLInputElement>("email");
 const passwordInput = byId<HTMLInputElement>("password");
 const loginButton = byId<HTMLButtonElement>("login-button");
 const logoutButton = byId<HTMLButtonElement>("logout-button");
-const navLogoutButton = maybeById<HTMLButtonElement>("nav-logout");
 const statusEl = byId("auth-status");
 const displayNameEl = byId("account-display-name");
 const emailEl = byId("account-email");
@@ -50,6 +50,7 @@ function renderStorageCheck(): void {
 watchAuth(async (user) => {
   renderStorageCheck();
   if (!user) {
+    forgetSignedInRole("caretaker");
     signedOut.hidden = false;
     signedIn.hidden = true;
     displayNameEl.textContent = "—";
@@ -101,16 +102,5 @@ logoutButton.addEventListener("click", async () => {
     renderStorageCheck();
   }
 });
-
-if (navLogoutButton) {
-  navLogoutButton.addEventListener("click", async () => {
-    navLogoutButton.disabled = true;
-    try {
-      await logout();
-    } finally {
-      navLogoutButton.disabled = false;
-    }
-  });
-}
 
 renderStorageCheck();

@@ -25,7 +25,11 @@
     "test:a11y": "npm run build && start-server-and-test serve:dist http://localhost:8099 pa11y",
     "test:a11y:nobuild": "start-server-and-test serve:dist http://localhost:8099 pa11y",
     "test:app": "npm run build && playwright test",
-    "test:app:nobuild": "playwright test"
+    "test:app:nobuild": "playwright test",
+    "deploy:staging": "rm -rf dist && PUBLIC_SITE_ENV=staging CLOUDFLARE_ENV=staging PUBLIC_BUILD_COMMIT=$(git rev-parse HEAD) npm run build && wrangler deploy -c dist/server/wrangler.json",
+    "deploy:production": "rm -rf dist && PUBLIC_SITE_ENV=production PUBLIC_BUILD_COMMIT=$(git rev-parse HEAD) npm run build && wrangler deploy -c dist/server/wrangler.json",
+    "smoke:staging": "node scripts/smoke-test.ts --base https://staging.abilityarcade.com --env staging --commit $(git rev-parse HEAD)",
+    "smoke:production": "node scripts/smoke-test.ts --base https://abilityarcade.com --env production --commit $(git rev-parse HEAD)"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.3",

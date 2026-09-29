@@ -15,6 +15,7 @@
 export const PUBLIC_ROUTES = [
   "/",
   "/games",
+  "/sign-in",
   "/account",
   "/caretaker-account",
 ] as const;

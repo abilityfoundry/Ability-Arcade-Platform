@@ -21,6 +21,10 @@ import type {
   OkResult,
   PlayerRequestResult,
 } from "./api-types";
+import {
+  forgetSignedInRole,
+  rememberSignedInRole,
+} from "../config/signed-in-role";
 import { FIREBASE_CONFIG, workerUrl } from "./config";
 import {
   exchangeIdTokenForSession,
@@ -62,11 +66,13 @@ export async function exchangeFirebaseIdTokenForCaretaker(
   user: User,
 ): Promise<CaretakerSession> {
   const idToken = await user.getIdToken();
-  return exchangeIdTokenForSession<CaretakerSession>(
+  const session = await exchangeIdTokenForSession<CaretakerSession>(
     "/v1/caretaker/auth/session",
     idToken,
     isCaretakerSession,
   );
+  rememberSignedInRole("caretaker");
+  return session;
 }
 
 export async function logout(): Promise<void> {
@@ -76,6 +82,7 @@ export async function logout(): Promise<void> {
       credentials: "include",
     });
   } finally {
+    forgetSignedInRole("caretaker");
     await signOut(auth);
   }
 }

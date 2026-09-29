@@ -5,7 +5,6 @@ import {
   exchangeFirebaseIdTokenForCaretaker,
   getTrackedPendingRequests,
   listCaretakerPlayers,
-  logout,
   redirectIfPlayerSignedIn,
   redirectToCaretakerAccountOnce,
   removeCaretakerPlayer,
@@ -14,11 +13,10 @@ import {
   watchAuth,
   type TrackedPendingRequest,
 } from "./caretaker-auth";
-import { byId, maybeById, type StatusKind } from "./dom";
+import { byId, type StatusKind } from "./dom";
 
 const statusEl = byId("page-status");
 const signedInEl = byId("signed-in");
-const navLogoutButton = maybeById<HTMLButtonElement>("nav-logout");
 
 const addForm = byId<HTMLFormElement>("add-player-form");
 const emailInput = byId<HTMLInputElement>("player-email");
@@ -328,14 +326,3 @@ watchAuth(async (user) => {
     );
   }
 });
-
-if (navLogoutButton) {
-  navLogoutButton.addEventListener("click", async () => {
-    navLogoutButton.disabled = true;
-    try {
-      await logout();
-    } finally {
-      navLogoutButton.disabled = false;
-    }
-  });
-}

@@ -2,12 +2,11 @@ import {
   exchangeFirebaseIdTokenForCaretaker,
   getTrackedPendingRequests,
   listCaretakerPlayers,
-  logout,
   redirectIfPlayerSignedIn,
   redirectToCaretakerAccountOnce,
   watchAuth,
 } from "./caretaker-auth";
-import { byId, maybeById, type StatusKind } from "./dom";
+import { byId, type StatusKind } from "./dom";
 import { deriveDisplayNameFromEmail } from "./session-exchange";
 
 const statusEl = byId("page-status");
@@ -15,7 +14,6 @@ const signedInEl = byId("signed-in");
 const headingEl = byId("welcome-heading");
 const statPlayersEl = byId("stat-players");
 const statPendingEl = byId("stat-pending");
-const navLogoutButton = maybeById<HTMLButtonElement>("nav-logout");
 
 function setStatus(text: string, kind: StatusKind = ""): void {
   statusEl.textContent = text;
@@ -65,14 +63,3 @@ watchAuth(async (user) => {
     );
   }
 });
-
-if (navLogoutButton) {
-  navLogoutButton.addEventListener("click", async () => {
-    navLogoutButton.disabled = true;
-    try {
-      await logout();
-    } finally {
-      navLogoutButton.disabled = false;
-    }
-  });
-}
