@@ -43,12 +43,12 @@ const { otherRole } = Astro.props;
       autocomplete="current-password"
       required
     />
-    <button class="btn btn-primary" id="login-button" type="submit"
-      >Sign in</button
-    >
+    <button class="btn btn-primary" id="login-button" type="submit">
+      Sign in
+    </button>
   </form>
   <p class="other-role">
-    {otherRole.question}{" "}<a href={otherRole.href}>{otherRole.label}</a>
+    {otherRole.question} <a href={otherRole.href}>{otherRole.label}</a>
   </p>
 </section>
 

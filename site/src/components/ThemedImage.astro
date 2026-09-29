@@ -44,7 +44,7 @@ const {
 } = Astro.props;
 
 /* `alt` is deliberately NOT in here. Spreading it would satisfy the browser
-   but hides it from eslint-plugin-jsx-a11y, which cannot see through a
+   but hides it from the jsx-a11y lint rules, which cannot see through a
    spread and would stop enforcing alt text on this component. */
 const imgProps = { width, height, loading, decoding };
 ---

@@ -11,6 +11,8 @@ export const prerender = false;
  */
 export const ALL: APIRoute = async ({ request, url }) => {
   const upstream = new URL(url.pathname + url.search, env.API_ORIGIN);
-  const response = await fetch(new Request(upstream, request), { redirect: "manual" });
+  const response = await fetch(new Request(upstream, request), {
+    redirect: "manual",
+  });
   return new Response(response.body, response);
 };

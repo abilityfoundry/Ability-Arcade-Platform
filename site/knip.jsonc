@@ -14,23 +14,15 @@
       It goes in `entry` rather than `ignore` so anything it imports still
       counts as reachable.
     */
-    ".pa11yci.cjs"
+    ".pa11yci.cjs",
   ],
 
   "ignoreDependencies": [
-    /*
-      Required at runtime by eslint-plugin-astro@1.7.0's
-      `flat/jsx-a11y-recommended` config, which does not declare it in its own
-      dependencies. No import exists for knip to find, so it looks removable.
-      It is not: uninstalling it makes `npm run lint` throw on load and takes
-      the accessibility lint rules down with it.
-    */
-    "eslint-plugin-jsx-a11y",
     /*
       Not an npm package: `cloudflare:workers` (src/pages/v1/[...path].ts) is
       a built-in module the Workers runtime provides, which knip reads as a
       package named "cloudflare".
     */
-    "cloudflare"
-  ]
+    "cloudflare",
+  ],
 }

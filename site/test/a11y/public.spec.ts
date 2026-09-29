@@ -6,7 +6,10 @@
   the signed-out state a first-time visitor sees.
 */
 import { expect, test } from "@playwright/test";
-import { PUBLIC_ROUTES, SEPARATELY_AUDITED_ROUTES } from "../../src/config/routes";
+import {
+  PUBLIC_ROUTES,
+  SEPARATELY_AUDITED_ROUTES,
+} from "../../src/config/routes";
 import * as fx from "../fixtures/api";
 import {
   expectNoAxeViolations,
@@ -27,7 +30,9 @@ const PAGES = [...PUBLIC_ROUTES, ...SEPARATELY_AUDITED_ROUTES].map((route) =>
 
 for (const path of PAGES) {
   for (const theme of ["light", "dark"] as Theme[]) {
-    test(`${path} has no WCAG violations in ${theme} theme`, async ({ page }) => {
+    test(`${path} has no WCAG violations in ${theme} theme`, async ({
+      page,
+    }) => {
       const { unplanned } = await offline(page, signedOut);
       await page.goto(path);
       await useTheme(page, theme);
@@ -37,7 +42,9 @@ for (const path of PAGES) {
     });
   }
 
-  test(`${path} reflows at 320px without sideways scrolling`, async ({ page }) => {
+  test(`${path} reflows at 320px without sideways scrolling`, async ({
+    page,
+  }) => {
     await page.setViewportSize(REFLOW_VIEWPORT);
     await offline(page, signedOut);
     await page.goto(path);

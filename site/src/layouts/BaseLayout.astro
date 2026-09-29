@@ -84,12 +84,9 @@ const websiteSchema = {
     <meta name="theme-color" content={THEME_COLOR.light} />
     <style is:inline set:html={CRITICAL_THEME_CSS}></style>
     <script is:inline set:html={THEME_INIT_SCRIPT} />
-    {
-      /* Picks the header's account links before first paint, for the same
-         reason: see src/config/signed-in-role.ts. */
-    }
+    {/* Picks the header's account links before first paint, for the same
+         reason: see src/config/signed-in-role.ts. */}
     <script is:inline set:html={SIGNED_IN_ROLE_INIT_SCRIPT} />
-
     <Font cssVariable="--font-atkinson" preload={true} />
 
     <title>{fullTitle}</title>
@@ -97,7 +94,9 @@ const websiteSchema = {
     <link rel="canonical" href={canonical} />
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <meta name="site-env" content={PUBLIC_SITE_ENV} />
-    {HEAD_ICON_LINKS.map((link) => <link {...link} />)}
+    {HEAD_ICON_LINKS.map((link) => (
+      <link {...link} />
+    ))}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -119,38 +118,35 @@ const websiteSchema = {
       is:inline
       set:html={JSON.stringify(websiteSchema)}
     />
-
-    {
-      gaId && (
-        <>
-          <script
-            is:inline
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-          />
-          <script is:inline define:vars={{ gaId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              // GA4 requires the Arguments object here; rest params push a
-              // real Array and break tracking.
-              // eslint-disable-next-line prefer-rest-params
-              window.dataLayer.push(arguments);
-            }
-            gtag("js", new Date());
-            gtag("config", gaId);
-          </script>
-        </>
-      )
-    }
+    {gaId && (
+      <>
+        <script
+          is:inline
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+        />
+        <script is:inline define:vars={{ gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            // GA4 requires the Arguments object here; rest params push a
+            // real Array and break tracking.
+            // eslint-disable-next-line prefer-rest-params
+            window.dataLayer.push(arguments);
+          }
+          gtag("js", new Date());
+          gtag("config", gaId);
+        </script>
+      </>
+    )}
   </head>
   <body>
-    <a href="#main" class="skip-link">Skip to main content</a>
+    <a href="#main" class="skip-link">
+      Skip to main content
+    </a>
     <SiteHeader />
-    {
-      /* The one <main> landmark on every page, and the skip link's target.
+    {/* The one <main> landmark on every page, and the skip link's target.
          Pages must not add their own <main>. tabindex lets the skip link move
-         focus here, not just scroll. */
-    }
+         focus here, not just scroll. */}
     <main id="main" tabindex="-1" class={wrapMain ? "wrap" : undefined}>
       <slot />
     </main>

@@ -1,35 +1,20 @@
 // ---------------------------------------------------------------------------
-// PINNED VERSIONS - please read before upgrading.
+// PINNED VERSION - please read before upgrading.
 //
-// `npm outdated` will advertise all three of these as available upgrades. They
-// are not. Each is blocked by an upstream peer-dependency conflict:
+// `npm outdated` will advertise TypeScript 7 as an available upgrade. It is
+// not, because of upstream peer-dependency ranges:
 //
-//   eslint                ^9    (10.x available)
-//   eslint-plugin-astro   ~1.7  (3.x available)
-//   typescript            ^6    (7.x available)
+//   typescript-eslint@8    peer: typescript >=4.8.4 <6.1.0
+//   @astrojs/check@0.9.10  peer: typescript ^5.0.0 || ^6.0.0
 //
-// 1. ESLint 9 + eslint-plugin-astro 1.7
-//    eslint-plugin-astro@2+ requires eslint >=10 AND declares
-//    eslint-plugin-jsx-a11y as a peer. But jsx-a11y (latest 6.10.2) supports
-//    eslint ^3..^9 only. No version pair satisfies both, so upgrading either
-//    one means losing accessibility linting entirely.
+// TypeScript 7 (the native Go compiler rewrite) breaks both `npm run lint`
+// and `npm run typecheck`.
 //
-//    Check whether this is resolved:
-//        npm info eslint-plugin-jsx-a11y peerDependencies
-//    Once `^10` appears in its eslint range, eslint 10 and
-//    eslint-plugin-astro 3 can be upgraded together.
-//
-// 2. TypeScript 6
-//    typescript-eslint@8    peer: typescript >=4.8.4 <6.1.0
-//    @astrojs/check@0.9.10  peer: typescript ^5.0.0 || ^6.0.0
-//    TypeScript 7 (the native Go compiler rewrite) breaks both `npm run lint`
-//    and `npm run typecheck`.
-//
-// eslint-plugin-astro@1.7.0 `require`s eslint-plugin-jsx-a11y at runtime but
-// declares it in neither dependencies nor peerDependencies (an upstream
-// packaging bug, fixed in v2), so it is installed explicitly in
-// devDependencies. Do not remove it - the flat/jsx-a11y-recommended config
-// below throws on load without it.
+// The accessibility rules below come from eslint-plugin-jsx-a11y-x, the
+// ESLint 10 compatible fork of eslint-plugin-jsx-a11y. eslint-plugin-astro
+// loads it for the flat/jsx-a11y-recommended config, and declares it only as
+// an optional peer, so it is installed explicitly in devDependencies. Do not
+// remove it - that config throws on load without it.
 //
 // `jiti` is what lets ESLint load this config as TypeScript. Nothing imports
 // it, but removing it makes `npm run lint` fail to start.

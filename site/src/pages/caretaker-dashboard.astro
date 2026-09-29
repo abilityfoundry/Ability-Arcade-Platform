@@ -8,10 +8,8 @@ import PageHeader from "../components/PageHeader.astro";
   description="An overview of the players you support on Ability Arcade."
   footer="Caretaker sign-in is separate from Player sign-in, even when both use the same email."
 >
-  {
-    /* The script replaces the heading with a welcome once it knows who is
-       signed in; "Your dashboard" is what shows before that, or without it. */
-  }
+  {/* The script replaces the heading with a welcome once it knows who is
+       signed in; "Your dashboard" is what shows before that, or without it. */}
   <PageHeader title="Your dashboard" headingId="welcome-heading" />
 
   <p id="page-status" class="note auth-banner" role="status">
@@ -20,15 +18,19 @@ import PageHeader from "../components/PageHeader.astro";
 
   <section id="signed-in" aria-label="Overview" hidden>
     <ul class="totals">
-      <li><b id="stat-players">—</b><span>Players you support</span></li>
       <li>
-        <b id="stat-pending">—</b><span>Requests waiting for a reply</span>
+        <b id="stat-players">—</b>
+        <span>Players you support</span>
+      </li>
+      <li>
+        <b id="stat-pending">—</b>
+        <span>Requests waiting for a reply</span>
       </li>
     </ul>
     <p class="next">
-      <a class="btn btn-primary" href="/caretaker-players"
-        >Manage your players</a
-      >
+      <a class="btn btn-primary" href="/caretaker-players">
+        Manage your players
+      </a>
     </p>
   </section>
 </BaseLayout>

@@ -93,6 +93,11 @@ and served by the site.
   end of the row. When it wraps on a narrow screen, each group starts its own
   row. The current page is filled and bold; Caretaker links use the Caretaker
   tint.
+- **Game screenshots** (`public/img/games/`, the same ones Ability Foundry's
+  site uses) sit left of each game's text on the Games page, with a rule
+  border and 16px corners; on narrow screens the name comes first, then the
+  picture. Each one's alt text says what the scene shows, and lives with the
+  game in `src/data/games.ts`.
 - **Heavy top rules** (4px, ink color) mark the start of a group: the ways to
   play, the progress figures, the games list. The Caretaker dashboard uses the
   Caretaker ink for its rules.
