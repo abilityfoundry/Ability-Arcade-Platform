@@ -30,7 +30,7 @@ export async function handleSync(
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-	const auth = await authenticateRequest(request, env, getKey);
+	const auth = await authenticateRequest(request, env, getKey, { allowDevice: true });
 	const raw = await request.text();
 	if (new TextEncoder().encode(raw).length > SYNC_MAX_BYTES) {
 		throw new ValidationError(`Sync payload exceeds ${SYNC_MAX_BYTES} bytes.`);
@@ -44,9 +44,8 @@ export async function handleSync(
 	}
 	if (!isRecord(body)) throw new ValidationError('Sync body must be an object.');
 
-	if (body.playerId !== undefined) {
-		assertSamePlayer(auth, body.playerId);
-	}
+	// Absent is fine for a Firebase token or cookie; a headset must name its Player.
+	assertSamePlayer(auth, body.playerId);
 
 	const nowIso = new Date().toISOString();
 	await touchPlayer(env, auth.playerId, nowIso);

@@ -1,10 +1,37 @@
 import * as jose from 'jose';
 import { CARETAKER_COOKIE_NAME, COOKIE_MAX_AGE_SEC, COOKIE_NAME, type Env } from './constants';
 import { lookupAccountById, requireRole, resolveAccount, type Role } from './accounts';
+import { ACCESS_TOKEN_PREFIX, authenticateAccessToken, DeviceError } from './devices';
+import { ValidationError } from './validate';
 
 export interface AuthContext {
 	playerId: string;
-	source: 'bearer' | 'cookie';
+	/** How the Player was authenticated: Firebase token, session cookie, or a headset's access token. */
+	source: 'bearer' | 'cookie' | 'device';
+}
+
+export interface AuthOptions {
+	/**
+	 * Accept a headset's access token. Only gameplay routes (saves, sync, the
+	 * Player's own history) pass this: a headset is never a full Player, so it
+	 * can't approve links, manage headsets or change the account.
+	 */
+	allowDevice?: boolean;
+}
+
+/** The bearer token on a request, or "". */
+export function bearerFrom(request: Request): string {
+	const header = request.headers.get('Authorization') || '';
+	return header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : '';
+}
+
+/** Headset credentials and access tokens carry an "aad_" prefix; Firebase JWTs never do. */
+export function isDeviceToken(token: string): boolean {
+	return token.startsWith('aad_');
+}
+
+function refuseDeviceToken(): never {
+	throw new DeviceError('device_not_allowed', 'A headset can’t do this. Use the website or the app.');
 }
 
 export interface CaretakerAuthContext {
@@ -213,9 +240,16 @@ export async function authenticateRequest(
 	request: Request,
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
+	options: AuthOptions = {},
 ): Promise<AuthContext> {
-	const header = request.headers.get('Authorization') || '';
-	const bearer = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : '';
+	const bearer = bearerFrom(request);
+	if (bearer && isDeviceToken(bearer)) {
+		// The prefix only picks the parser; a malformed headset token is refused,
+		// never retried as a Firebase token.
+		if (!options.allowDevice || !bearer.startsWith(ACCESS_TOKEN_PREFIX)) refuseDeviceToken();
+		const { playerId } = await authenticateAccessToken(env, bearer);
+		return { playerId, source: 'device' };
+	}
 	if (bearer) {
 		const { sub, email } = await verifyFirebaseIdToken(bearer, env.FIREBASE_PROJECT_ID, getKey);
 		const account = await resolveAccount(env, sub, email);
@@ -244,8 +278,8 @@ export async function authenticateCaretakerRequest(
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
 ): Promise<CaretakerAuthContext> {
-	const header = request.headers.get('Authorization') || '';
-	const bearer = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : '';
+	const bearer = bearerFrom(request);
+	if (bearer && isDeviceToken(bearer)) refuseDeviceToken();
 	if (bearer) {
 		const { sub, email } = await verifyFirebaseIdToken(bearer, env.FIREBASE_PROJECT_ID, getKey);
 		const account = await resolveAccount(env, sub, email);
@@ -267,6 +301,11 @@ export async function authenticateCaretakerRequest(
  */
 export function assertSamePlayer(auth: AuthContext, clientPlayerId: unknown): void {
 	if (clientPlayerId === undefined || clientPlayerId === null || clientPlayerId === '') {
+		// A headset must name the Player on every upload, so data queued for one
+		// Player can never be accepted under another's token.
+		if (auth.source === 'device') {
+			throw new ValidationError('Headset uploads must include the playerId.');
+		}
 		return;
 	}
 	if (clientPlayerId === auth.playerId) {

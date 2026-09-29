@@ -21,6 +21,20 @@ import {
 	handleListMyCaretakerRequests,
 	handleRejectCaretakerRequest,
 } from './caretakerBindings';
+import {
+	handleCaretakerDeviceAuthorization,
+	handleCaretakerDevices,
+	handleCreateDeviceAuthorization,
+	handleDevicePlayers,
+	handleDeviceSession,
+	handleDeviceToken,
+	handlePlayerDeviceAuthorization,
+	handlePlayerDevices,
+	handleRemoveCaretakerDevice,
+	handleRemovePlayerDevice,
+	handleRevokeOwnDevice,
+	handleRotateDeviceCredential,
+} from './deviceHandlers';
 import { handleGetSave, handlePutSave } from './save';
 import { handleSync } from './sync';
 import type { GoogleAuthDeps } from './firebaseAdmin';
@@ -109,6 +123,50 @@ async function route(
 	}
 	if (path === '/v1/caretaker/players' && method === 'GET') {
 		return handleListCaretakerPlayers(request, env, getKey);
+	}
+
+	// Headsets (devices.ts, deviceHandlers.ts).
+	if (path === '/v1/device/authorizations' && method === 'POST') {
+		return handleCreateDeviceAuthorization(request, env);
+	}
+	if (path === '/v1/device/token' && method === 'POST') {
+		return handleDeviceToken(request, env);
+	}
+	if (path === '/v1/device/players' && method === 'GET') {
+		return handleDevicePlayers(request, env);
+	}
+	if (path === '/v1/device/session' && method === 'POST') {
+		return handleDeviceSession(request, env);
+	}
+	if (path === '/v1/device/credential/rotate' && method === 'POST') {
+		return handleRotateDeviceCredential(request, env);
+	}
+	if (path === '/v1/device/revoke' && method === 'POST') {
+		return handleRevokeOwnDevice(request, env);
+	}
+	const codeMatch = path.match(
+		/^\/v1\/(me|caretaker)\/device-authorizations\/([^/]+?)(?:\/(approve|deny))?$/,
+	);
+	if (codeMatch) {
+		const [, who, code, verb] = codeMatch;
+		const action = verb === 'approve' ? 'approve' : verb === 'deny' ? 'deny' : 'preview';
+		if ((action === 'preview' && method === 'GET') || (action !== 'preview' && method === 'POST')) {
+			const handler = who === 'me' ? handlePlayerDeviceAuthorization : handleCaretakerDeviceAuthorization;
+			return handler(request, env, decodeURIComponent(code), action, getKey);
+		}
+	}
+	if (path === '/v1/me/devices' && method === 'GET') {
+		return handlePlayerDevices(request, env, getKey);
+	}
+	if (path === '/v1/caretaker/devices' && method === 'GET') {
+		return handleCaretakerDevices(request, env, getKey);
+	}
+	const removeDeviceMatch = path.match(/^\/v1\/(me|caretaker)\/devices\/([^/]+)$/);
+	if (removeDeviceMatch && method === 'DELETE') {
+		const [, who, id] = removeDeviceMatch;
+		return who === 'me'
+			? handleRemovePlayerDevice(request, env, decodeURIComponent(id), getKey)
+			: handleRemoveCaretakerDevice(request, env, decodeURIComponent(id), getKey);
 	}
 
 	const approveMatch = path.match(/^\/v1\/me\/caretaker-requests\/([^/]+)\/approve$/);

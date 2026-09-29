@@ -11,7 +11,7 @@ export async function handleGetSave(
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-	const auth = await authenticateRequest(request, env, getKey);
+	const auth = await authenticateRequest(request, env, getKey, { allowDevice: true });
 	const stored = await getSave(env, auth.playerId);
 	if (!stored) return json({ playerId: auth.playerId, save: null }, 200);
 	return json({
@@ -27,7 +27,7 @@ export async function handlePutSave(
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-	const auth = await authenticateRequest(request, env, getKey);
+	const auth = await authenticateRequest(request, env, getKey, { allowDevice: true });
 	const raw = await request.text();
 	enforceSaveSize(raw);
 	let body: unknown;

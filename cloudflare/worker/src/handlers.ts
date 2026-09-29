@@ -3,6 +3,8 @@ import type { Env } from './constants';
 import {
 	authenticateRequest,
 	AuthError,
+	bearerFrom,
+	isDeviceToken,
 	issueSessionCookieValue,
 	sessionClearCookie,
 	sessionSetCookie,
@@ -20,6 +22,7 @@ import {
 import { listEvents, listSessions, playerSummary } from './d1';
 import { errorResponse, json } from './http';
 import { ValidationError } from './validate';
+import { DeviceError } from './devices';
 import type * as jose from 'jose';
 
 async function readJsonBody(request: Request): Promise<unknown> {
@@ -32,10 +35,13 @@ async function readJsonBody(request: Request): Promise<unknown> {
 }
 
 function bearerToken(request: Request): string {
-	const header = request.headers.get('Authorization') || '';
-	const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : '';
+	const token = bearerFrom(request);
 	if (!token) {
 		throw new AuthError('unauthorized', 'Missing Authorization bearer token.');
+	}
+	// Accounts are for people: a headset can't create or read one.
+	if (isDeviceToken(token)) {
+		throw new DeviceError('device_not_allowed', 'A headset can’t do this. Use the website or the app.');
 	}
 	return token;
 }
@@ -157,7 +163,7 @@ export async function handleMeSessions(
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-	const auth = await authenticateRequest(request, env, getKey);
+	const auth = await authenticateRequest(request, env, getKey, { allowDevice: true });
 	const rows = await listSessions(env, auth.playerId);
 	return json({ sessions: rows.results ?? [] });
 }
@@ -167,7 +173,7 @@ export async function handleMeEvents(
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-	const auth = await authenticateRequest(request, env, getKey);
+	const auth = await authenticateRequest(request, env, getKey, { allowDevice: true });
 	const rows = await listEvents(env, auth.playerId);
 	return json({ events: rows.results ?? [] });
 }
@@ -177,7 +183,7 @@ export async function handleMeSummary(
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-	const auth = await authenticateRequest(request, env, getKey);
+	const auth = await authenticateRequest(request, env, getKey, { allowDevice: true });
 	const summary = await playerSummary(env, auth.playerId);
 	return json({ playerId: auth.playerId, ...summary });
 }
@@ -191,6 +197,11 @@ export function mapHandlerError(err: unknown): Response {
 	}
 	if (err instanceof ValidationError) {
 		return errorResponse(400, 'invalid_request', err.message);
+	}
+	if (err instanceof DeviceError) {
+		const response = errorResponse(err.status, err.code, err.message, err.extra);
+		if (err.retryAfterSec !== undefined) response.headers.set('Retry-After', String(err.retryAfterSec));
+		return response;
 	}
 	const message = err instanceof Error ? err.message : 'Internal error.';
 	return errorResponse(500, 'internal_error', message);

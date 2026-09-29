@@ -30,3 +30,36 @@ binding = "DB"
 database_name = "ability-foundry"
 database_id = "f24cecdc-b5c2-46e4-ac4d-a85881d94b05"
 migrations_dir = "migrations"
+
+# Coarse per-minute limits for headset sign-in (src/devices.ts). Workers Rate
+# Limiting counts per Cloudflare location and is approximate; the exact limit
+# on wrong codes is kept in D1 (code_entry_attempts). namespace_id only needs
+# to be unique on this account. Sized for a clinic with several headsets on
+# one IP.
+[[ratelimits]]
+name = "DEVICE_CREATE_LIMITER"
+namespace_id = "2001"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "DEVICE_POLL_LIMITER"
+namespace_id = "2002"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[ratelimits]]
+name = "CODE_LOOKUP_LIMITER"
+namespace_id = "2003"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "CODE_APPROVE_LIMITER"
+namespace_id = "2004"
+  [ratelimits.simple]
+  limit = 10
+  period = 60

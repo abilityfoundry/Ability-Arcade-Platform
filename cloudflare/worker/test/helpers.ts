@@ -1,17 +1,17 @@
-import type { Env } from "../src/constants";
-import * as jose from "jose";
-import { handleRequest } from "../src/index";
-import type { GoogleAuthDeps } from "../src/firebaseAdmin";
-import { SqliteD1 } from "./sqlite-d1";
+import type { Env } from '../src/constants';
+import * as jose from 'jose';
+import { handleRequest } from '../src/index';
+import type { GoogleAuthDeps } from '../src/firebaseAdmin';
+import { SqliteD1 } from './sqlite-d1';
 
-export const PROJECT_ID = "ability-foundry";
-export const SESSION_SECRET = "unit-test-session-secret-32bytes!";
+export const PROJECT_ID = 'ability-foundry';
+export const SESSION_SECRET = 'unit-test-session-secret-32bytes!';
 
 // Throwaway 2048-bit RSA keypair, test fixture only — never used outside
 // this test suite, not a real service account. Lets tests exercise the real
 // JWT-bearer signing code path in firebaseAdmin.ts without any live network
 // or real Google credentials.
-export const TEST_SERVICE_ACCOUNT_EMAIL = "test-service-account@ability-foundry.iam.gserviceaccount.com";
+export const TEST_SERVICE_ACCOUNT_EMAIL = 'test-service-account@ability-foundry.iam.gserviceaccount.com';
 export const TEST_SERVICE_ACCOUNT_PRIVATE_KEY_PEM = `-----BEGIN PRIVATE KEY-----
 MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC1WXF6Xk5VYO7+
 ie1TzC2AaDi70wxRkcRS31hN7q+JJ8csUfWiyA8MtztFbnsbjAuy7ZWAq9EJDVri
@@ -42,112 +42,112 @@ Nz12fCegU6PELUCFuiETxmc=
 -----END PRIVATE KEY-----`;
 
 interface R2Entry {
-  body: string;
-  etag: string;
+	body: string;
+	etag: string;
 }
 
 export class MemoryR2 {
-  private store = new Map<string, R2Entry>();
-  private n = 0;
+	private store = new Map<string, R2Entry>();
+	private n = 0;
 
-  async get(key: string): Promise<R2ObjectBody | null> {
-    const entry = this.store.get(key);
-    if (!entry) return null;
-    const text = entry.body;
-    return {
-      etag: entry.etag,
-      text: async () => text,
-    } as R2ObjectBody;
-  }
+	async get(key: string): Promise<R2ObjectBody | null> {
+		const entry = this.store.get(key);
+		if (!entry) return null;
+		const text = entry.body;
+		return {
+			etag: entry.etag,
+			text: async () => text,
+		} as R2ObjectBody;
+	}
 
-  async put(key: string, value: Parameters<R2Bucket["put"]>[1]): Promise<R2Object> {
-    const body = typeof value === "string" ? value : await new Response(value as BodyInit).text();
-    const etag = `"${++this.n}"`;
-    this.store.set(key, { body, etag });
-    return { etag } as R2Object;
-  }
+	async put(key: string, value: Parameters<R2Bucket['put']>[1]): Promise<R2Object> {
+		const body = typeof value === 'string' ? value : await new Response(value as BodyInit).text();
+		const etag = `"${++this.n}"`;
+		this.store.set(key, { body, etag });
+		return { etag } as R2Object;
+	}
 
-  has(key: string): boolean {
-    return this.store.has(key);
-  }
+	has(key: string): boolean {
+		return this.store.has(key);
+	}
 
-  raw(key: string): string | undefined {
-    return this.store.get(key)?.body;
-  }
+	raw(key: string): string | undefined {
+		return this.store.get(key)?.body;
+	}
 }
 
 export function sampleSave(playerId: string, updatedAt: string, extra?: Record<string, unknown>) {
-  return {
-    schemaVersion: 1,
-    playerId,
-    createdAt: updatedAt,
-    updatedAt,
-    lastPlayedAt: updatedAt,
-    lastPlatform: "vr",
-    lastGame: "monster_mash",
-    xogold: 3,
-    unlockedItemIds: [] as string[],
-    games: {
-      monsterMash: { currentLevel: 1 },
-      musicCafe: { currentLevel: 0, levelVariant: 0 },
-      cloudyGarden: { currentLevel: 0 },
-    },
-    settings: { locale: "en", ttsOn: true, arMode: false, desaturated: false, contrastEnhanced: false },
-    inputCalibration: { mode: "", holdTime: 0, tapDuration: 0, canHold: true, primaryPath: "" },
-    ...extra,
-  };
+	return {
+		schemaVersion: 1,
+		playerId,
+		createdAt: updatedAt,
+		updatedAt,
+		lastPlayedAt: updatedAt,
+		lastPlatform: 'vr',
+		lastGame: 'monster_mash',
+		xogold: 3,
+		unlockedItemIds: [] as string[],
+		games: {
+			monsterMash: { currentLevel: 1 },
+			musicCafe: { currentLevel: 0, levelVariant: 0 },
+			cloudyGarden: { currentLevel: 0 },
+		},
+		settings: { locale: 'en', ttsOn: true, arMode: false, desaturated: false, contrastEnhanced: false },
+		inputCalibration: { mode: '', holdTime: 0, tapDuration: 0, canHold: true, primaryPath: '' },
+		...extra,
+	};
 }
 
 export function sampleSession(playerId: string, sessionId: string, ended = false) {
-  return {
-    sessionId,
-    playerId,
-    game: "monster_mash",
-    platform: "vr",
-    startedAt: "2026-09-16T10:00:00.000Z",
-    endedAt: ended ? "2026-09-16T10:05:00.000Z" : "",
-    durationSec: ended ? 300 : 0,
-    hasDuration: ended,
-    startLevel: 1,
-    hasStartLevel: true,
-    endLevel: ended ? 1 : 0,
-    hasEndLevel: ended,
-    result: ended ? "ended" : "",
-    schemaVersion: 1,
-    appVersion: "0.1.0",
-  };
+	return {
+		sessionId,
+		playerId,
+		game: 'monster_mash',
+		platform: 'vr',
+		startedAt: '2026-09-16T10:00:00.000Z',
+		endedAt: ended ? '2026-09-16T10:05:00.000Z' : '',
+		durationSec: ended ? 300 : 0,
+		hasDuration: ended,
+		startLevel: 1,
+		hasStartLevel: true,
+		endLevel: ended ? 1 : 0,
+		hasEndLevel: ended,
+		result: ended ? 'ended' : '',
+		schemaVersion: 1,
+		appVersion: '0.1.0',
+	};
 }
 
-export function sampleEvent(playerId: string, sessionId: string, eventId: string, type = "session_started") {
-  return {
-    eventId,
-    playerId,
-    sessionId,
-    timestamp: "2026-09-16T10:00:00.000Z",
-    game: "monster_mash",
-    platform: "vr",
-    eventType: type,
-    level: 1,
-    hasLevel: true,
-    payloadJson: JSON.stringify({ startLevel: 1, hasStartLevel: true }),
-    schemaVersion: 1,
-  };
+export function sampleEvent(playerId: string, sessionId: string, eventId: string, type = 'session_started') {
+	return {
+		eventId,
+		playerId,
+		sessionId,
+		timestamp: '2026-09-16T10:00:00.000Z',
+		game: 'monster_mash',
+		platform: 'vr',
+		eventType: type,
+		level: 1,
+		hasLevel: true,
+		payloadJson: JSON.stringify({ startLevel: 1, hasStartLevel: true }),
+		schemaVersion: 1,
+	};
 }
 
 let keys: { privateKey: CryptoKey; getKey: jose.JWTVerifyGetKey } | null = null;
 
 export async function testKeys() {
-  if (keys) return keys;
-  const pair = await jose.generateKeyPair("RS256");
-  const jwk = await jose.exportJWK(pair.publicKey);
-  jwk.kid = "test-kid";
-  jwk.use = "sig";
-  jwk.alg = "RS256";
-  keys = {
-    privateKey: pair.privateKey,
-    getKey: jose.createLocalJWKSet({ keys: [jwk] }),
-  };
-  return keys;
+	if (keys) return keys;
+	const pair = await jose.generateKeyPair('RS256');
+	const jwk = await jose.exportJWK(pair.publicKey);
+	jwk.kid = 'test-kid';
+	jwk.use = 'sig';
+	jwk.alg = 'RS256';
+	keys = {
+		privateKey: pair.privateKey,
+		getKey: jose.createLocalJWKSet({ keys: [jwk] }),
+	};
+	return keys;
 }
 
 /**
@@ -155,9 +155,9 @@ export async function testKeys() {
  * check a Firebase UID never appears in a response aren't tripped by it.
  */
 export function defaultEmail(uid: string): string {
-  let hash = 2166136261;
-  for (const ch of uid) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0;
-  return `user-${hash.toString(16)}@example.com`;
+	let hash = 2166136261;
+	for (const ch of uid) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0;
+	return `user-${hash.toString(16)}@example.com`;
 }
 
 /**
@@ -165,55 +165,56 @@ export function defaultEmail(uid: string): string {
  * (defaultEmail(sub)) unless `email` or `emailVerified` say otherwise.
  */
 export async function firebaseToken(
-  sub: string,
-  options: {
-    iss?: string;
-    aud?: string;
-    expPast?: boolean;
-    email?: string | null;
-    emailVerified?: boolean;
-    extra?: Record<string, unknown>;
-  } = {}
+	sub: string,
+	options: {
+		iss?: string;
+		aud?: string;
+		expPast?: boolean;
+		email?: string | null;
+		emailVerified?: boolean;
+		extra?: Record<string, unknown>;
+	} = {},
 ): Promise<string> {
-  const { privateKey } = await testKeys();
-  const now = Math.floor(Date.now() / 1000);
-  const email = options.email === undefined ? defaultEmail(sub) : options.email;
-  const claims: Record<string, unknown> = email
-    ? { email, email_verified: options.emailVerified ?? true }
-    : {};
-  const jwt = new jose.SignJWT({ ...claims, ...options.extra })
-    .setProtectedHeader({ alg: "RS256", kid: "test-kid" })
-    .setSubject(sub)
-    .setIssuer(options.iss ?? `https://securetoken.google.com/${PROJECT_ID}`)
-    .setAudience(options.aud ?? PROJECT_ID)
-    .setIssuedAt(now)
-    .setExpirationTime(options.expPast ? now - 120 : now + 3600);
-  return jwt.sign(privateKey);
+	const { privateKey } = await testKeys();
+	const now = Math.floor(Date.now() / 1000);
+	const email = options.email === undefined ? defaultEmail(sub) : options.email;
+	const claims: Record<string, unknown> = email
+		? { email, email_verified: options.emailVerified ?? true }
+		: {};
+	const jwt = new jose.SignJWT({ ...claims, ...options.extra })
+		.setProtectedHeader({ alg: 'RS256', kid: 'test-kid' })
+		.setSubject(sub)
+		.setIssuer(options.iss ?? `https://securetoken.google.com/${PROJECT_ID}`)
+		.setAudience(options.aud ?? PROJECT_ID)
+		.setIssuedAt(now)
+		.setExpirationTime(options.expPast ? now - 120 : now + 3600);
+	return jwt.sign(privateKey);
 }
 
 export async function tokenWithOtherKey(sub: string): Promise<string> {
-  const other = await jose.generateKeyPair("RS256");
-  return new jose.SignJWT({})
-    .setProtectedHeader({ alg: "RS256", kid: "test-kid" })
-    .setSubject(sub)
-    .setIssuer(`https://securetoken.google.com/${PROJECT_ID}`)
-    .setAudience(PROJECT_ID)
-    .setIssuedAt()
-    .setExpirationTime("1h")
-    .sign(other.privateKey);
+	const other = await jose.generateKeyPair('RS256');
+	return new jose.SignJWT({})
+		.setProtectedHeader({ alg: 'RS256', kid: 'test-kid' })
+		.setSubject(sub)
+		.setIssuer(`https://securetoken.google.com/${PROJECT_ID}`)
+		.setAudience(PROJECT_ID)
+		.setIssuedAt()
+		.setExpirationTime('1h')
+		.sign(other.privateKey);
 }
 
 /** An Env whose DB is real SQLite with every migration applied. */
 export function createEnv(): Env & { SAVES: MemoryR2; DB: D1Database & SqliteD1 } {
-  return {
-    SAVES: new MemoryR2() as unknown as R2Bucket & MemoryR2,
-    DB: new SqliteD1() as unknown as D1Database & SqliteD1,
-    FIREBASE_PROJECT_ID: PROJECT_ID,
-    SESSION_SECRET,
-    ALLOWED_ORIGINS: "http://localhost:4321",
-    FIREBASE_SERVICE_ACCOUNT_EMAIL: TEST_SERVICE_ACCOUNT_EMAIL,
-    FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY: TEST_SERVICE_ACCOUNT_PRIVATE_KEY_PEM,
-  } as Env & { SAVES: MemoryR2; DB: D1Database & SqliteD1 };
+	return {
+		SAVES: new MemoryR2() as unknown as R2Bucket & MemoryR2,
+		DB: new SqliteD1() as unknown as D1Database & SqliteD1,
+		FIREBASE_PROJECT_ID: PROJECT_ID,
+		SESSION_SECRET,
+		DEVICE_TOKEN_SECRET: 'unit-test-device-token-secret-32b!',
+		ALLOWED_ORIGINS: 'http://localhost:4321',
+		FIREBASE_SERVICE_ACCOUNT_EMAIL: TEST_SERVICE_ACCOUNT_EMAIL,
+		FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY: TEST_SERVICE_ACCOUNT_PRIVATE_KEY_PEM,
+	} as Env & { SAVES: MemoryR2; DB: D1Database & SqliteD1 };
 }
 
 /**
@@ -227,63 +228,63 @@ export function createEnv(): Env & { SAVES: MemoryR2; DB: D1Database & SqliteD1 
  * `{ uid, emailVerified }`.
  */
 export function mockGoogleAuthDeps(
-  emailToUser: Record<string, string | { uid: string; emailVerified: boolean }>
+	emailToUser: Record<string, string | { uid: string; emailVerified: boolean }>,
 ): GoogleAuthDeps {
-  return {
-    fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = typeof input === "string" ? input : input.toString();
-      if (url.startsWith("https://oauth2.googleapis.com/token")) {
-        return new Response(JSON.stringify({ access_token: "test-access-token" }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      if (url.includes("identitytoolkit.googleapis.com") && url.includes("accounts:lookup")) {
-        const body = JSON.parse(String(init?.body ?? "{}")) as { email?: string[] };
-        const email = body.email?.[0] ?? "";
-        const entry = emailToUser[email];
-        const user = typeof entry === "string" ? { uid: entry, emailVerified: true } : entry;
-        const users = user ? [{ localId: user.uid, emailVerified: user.emailVerified }] : [];
-        return new Response(JSON.stringify({ users }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      throw new Error(`mockGoogleAuthDeps: unexpected fetch to ${url}`);
-    }) as typeof fetch,
-  };
+	return {
+		fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
+			const url = typeof input === 'string' ? input : input.toString();
+			if (url.startsWith('https://oauth2.googleapis.com/token')) {
+				return new Response(JSON.stringify({ access_token: 'test-access-token' }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' },
+				});
+			}
+			if (url.includes('identitytoolkit.googleapis.com') && url.includes('accounts:lookup')) {
+				const body = JSON.parse(String(init?.body ?? '{}')) as { email?: string[] };
+				const email = body.email?.[0] ?? '';
+				const entry = emailToUser[email];
+				const user = typeof entry === 'string' ? { uid: entry, emailVerified: true } : entry;
+				const users = user ? [{ localId: user.uid, emailVerified: user.emailVerified }] : [];
+				return new Response(JSON.stringify({ users }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' },
+				});
+			}
+			throw new Error(`mockGoogleAuthDeps: unexpected fetch to ${url}`);
+		}) as typeof fetch,
+	};
 }
 
 export async function api(
-  env: Env,
-  method: string,
-  path: string,
-  options: {
-    token?: string;
-    cookie?: string;
-    body?: BodyInit;
-    json?: unknown;
-    googleAuthDeps?: GoogleAuthDeps;
-  } = {}
+	env: Env,
+	method: string,
+	path: string,
+	options: {
+		token?: string;
+		cookie?: string;
+		body?: BodyInit;
+		json?: unknown;
+		googleAuthDeps?: GoogleAuthDeps;
+	} = {},
 ): Promise<{ status: number; json: any; headers: Headers }> {
-  const { getKey } = await testKeys();
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (options.token) headers.Authorization = `Bearer ${options.token}`;
-  if (options.cookie) headers.Cookie = options.cookie;
-  const request = new Request(`https://example.com${path}`, {
-    method,
-    headers,
-    body: options.json !== undefined ? JSON.stringify(options.json) : options.body,
-  });
-  const response = await handleRequest(request, env, getKey, options.googleAuthDeps);
-  const text = await response.text();
-  let parsed: any = null;
-  try {
-    parsed = text ? JSON.parse(text) : null;
-  } catch {
-    parsed = text;
-  }
-  return { status: response.status, json: parsed, headers: response.headers };
+	const { getKey } = await testKeys();
+	const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+	if (options.token) headers.Authorization = `Bearer ${options.token}`;
+	if (options.cookie) headers.Cookie = options.cookie;
+	const request = new Request(`https://example.com${path}`, {
+		method,
+		headers,
+		body: options.json !== undefined ? JSON.stringify(options.json) : options.body,
+	});
+	const response = await handleRequest(request, env, getKey, options.googleAuthDeps);
+	const text = await response.text();
+	let parsed: any = null;
+	try {
+		parsed = text ? JSON.parse(text) : null;
+	} catch {
+		parsed = text;
+	}
+	return { status: response.status, json: parsed, headers: response.headers };
 }
 
 /**
@@ -291,31 +292,31 @@ export async function api(
  * and returns the new account ID.
  */
 export async function signUp(
-  env: Env,
-  uid: string,
-  role: "player" | "caretaker",
-  options: { email?: string } = {}
+	env: Env,
+	uid: string,
+	role: 'player' | 'caretaker',
+	options: { email?: string } = {},
 ): Promise<string> {
-  const token = await firebaseToken(uid, options.email ? { email: options.email } : {});
-  const res = await api(env, "POST", "/v1/accounts", { token, json: { role } });
-  if (res.status !== 201) {
-    throw new Error(`signUp(${uid}, ${role}) failed: ${res.status} ${JSON.stringify(res.json)}`);
-  }
-  return res.json.accountId;
+	const token = await firebaseToken(uid, options.email ? { email: options.email } : {});
+	const res = await api(env, 'POST', '/v1/accounts', { token, json: { role } });
+	if (res.status !== 201) {
+		throw new Error(`signUp(${uid}, ${role}) failed: ${res.status} ${JSON.stringify(res.json)}`);
+	}
+	return res.json.accountId;
 }
 
 /** A session cookie header for an existing account, through the session exchange. */
 export async function sessionCookie(
-  env: Env,
-  uid: string,
-  role: "player" | "caretaker",
-  options: { email?: string } = {}
+	env: Env,
+	uid: string,
+	role: 'player' | 'caretaker',
+	options: { email?: string } = {},
 ): Promise<string> {
-  const path = role === "player" ? "/v1/auth/session" : "/v1/caretaker/auth/session";
-  const idToken = await firebaseToken(uid, options.email ? { email: options.email } : {});
-  const res = await api(env, "POST", path, { json: { idToken } });
-  if (res.status !== 200) {
-    throw new Error(`sessionCookie(${uid}, ${role}) failed: ${res.status} ${JSON.stringify(res.json)}`);
-  }
-  return (res.headers.get("Set-Cookie") || "").split(";")[0];
+	const path = role === 'player' ? '/v1/auth/session' : '/v1/caretaker/auth/session';
+	const idToken = await firebaseToken(uid, options.email ? { email: options.email } : {});
+	const res = await api(env, 'POST', path, { json: { idToken } });
+	if (res.status !== 200) {
+		throw new Error(`sessionCookie(${uid}, ${role}) failed: ${res.status} ${JSON.stringify(res.json)}`);
+	}
+	return (res.headers.get('Set-Cookie') || '').split(';')[0];
 }

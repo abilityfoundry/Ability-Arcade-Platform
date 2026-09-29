@@ -52,7 +52,8 @@ These steps require your Cloudflare login. They are not run by the agent.
 8. Firebase console → Project settings → Service accounts → **Generate new private key**, then
    put its `client_email` into `FIREBASE_SERVICE_ACCOUNT_EMAIL` and its `private_key` into
    `FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY` with `npx wrangler secret put`. Delete the key file after.
-9. `npx wrangler deploy`
+9. `openssl rand -base64 48 | npx wrangler secret put DEVICE_TOKEN_SECRET` (signs headset access tokens; never the same value as `SESSION_SECRET`).
+10. `npx wrangler deploy`
 
 The Firebase project is `ability-foundry` (`FIREBASE_PROJECT_ID`); see
 [`../../firebase/README.md`](../../firebase/README.md).
@@ -96,16 +97,43 @@ for the flows the website uses.
 | `GET /v1/caretaker/players`                      | Linked Players                                                             |
 | `DELETE /v1/caretaker/players/{playerId}`        | Remove a link                                                              |
 
+**Headsets** (sign-in by device code; design and rules in `src/devices.ts`)
+
+| Route                                                                              | Auth                    | Does                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /v1/device/authorizations`                                                   | none                    | `{ deviceName }` → `201 { deviceCode, userCode, verificationUri, verificationUriComplete, expiresIn: 600, interval: 5 }`. Show `userCode` (`XXXX-XXXX`), the URL and a QR code of `verificationUriComplete`; keep `deviceCode` secret |
+| `POST /v1/device/token`                                                            | device code in the body | Poll every `interval` seconds. `400 authorization_pending`, `slow_down` (with a longer `interval`), `access_denied`, `expired_token` or `invalid_grant`; once approved, `200 { deviceId, deviceCredential, owner }`, exactly once     |
+| `GET\|POST /v1/me/device-authorizations/{userCode}` (`…/approve`, `…/deny`)        | Player                  | Preview, then approve or deny a waiting headset                                                                                                                                                                                       |
+| `GET\|POST /v1/caretaker/device-authorizations/{userCode}` (`…/approve`, `…/deny`) | Caretaker               | The same, for a Caretaker's headset                                                                                                                                                                                                   |
+| `GET /v1/device/players`                                                           | device credential       | Who the headset may play as                                                                                                                                                                                                           |
+| `POST /v1/device/session`                                                          | device credential       | `{ playerId }` → a one-hour access token (`aad_at_…`) for that Player                                                                                                                                                                 |
+| `POST /v1/device/credential/rotate`                                                | device credential       | `{ rotationId }` → a new credential; the old one works until the new one is first used                                                                                                                                                |
+| `POST /v1/device/revoke`                                                           | device credential       | The headset signs itself out                                                                                                                                                                                                          |
+| `GET /v1/me/devices`, `DELETE /v1/me/devices/{id}`                                 | Player                  | Their headsets; remove one                                                                                                                                                                                                            |
+| `GET /v1/caretaker/devices`, `DELETE /v1/caretaker/devices/{id}`                   | Caretaker               | The same                                                                                                                                                                                                                              |
+
+A headset's access token works only on the gameplay routes (`/v1/save`,
+`/v1/me/save`, `/v1/sync`, `/v1/me/summary`, `/v1/me/sessions`,
+`/v1/me/events`), and every save, session and event it sends must carry its
+Player's `playerId`. A Player's headset plays only as that Player; a
+Caretaker's headset plays as any Player the Caretaker is linked to at the
+moment of each request, so removing a link ends that access at once.
+
 **Errors** are JSON `{ "error": code, "message": … }`:
 
-| Status | Code                            | Means                                                                     |
-| ------ | ------------------------------- | ------------------------------------------------------------------------- |
-| 400    | `invalid_request`               | Malformed or unexpected input                                             |
-| 401    | `unauthorized`, `invalid_token` | No valid token or session                                                 |
-| 403    | `forbidden_origin`              | A request that changes data came from a web page not in `ALLOWED_ORIGINS` |
-| 403    | `account_required`              | Signed in, but sign-up isn't finished                                     |
-| 403    | `email_unverified`              | Sign-up needs a verified email                                            |
-| 409    | `role_conflict`                 | The account has the other role                                            |
+| Status | Code                             | Means                                                                                                                              |
+| ------ | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | `invalid_request`                | Malformed or unexpected input                                                                                                      |
+| 401    | `unauthorized`, `invalid_token`  | No valid token or session                                                                                                          |
+| 403    | `forbidden_origin`               | A request that changes data came from a web page not in `ALLOWED_ORIGINS`                                                          |
+| 403    | `account_required`               | Signed in, but sign-up isn't finished                                                                                              |
+| 403    | `email_unverified`               | Sign-up needs a verified email                                                                                                     |
+| 409    | `role_conflict`                  | The account has the other role                                                                                                     |
+| 401    | `token_expired`, `invalid_token` | A headset's access token: get a new one with the device credential                                                                 |
+| 401    | `device_revoked`                 | The headset was removed, signed out, or unused for 90 days: link it again                                                          |
+| 403    | `device_not_allowed`             | A headset tried something only a person can do, or a Player it can't play as (`reason: "player_unlinked"` when a link was removed) |
+| 409    | `no_longer_pending`              | The headset code was already answered or has expired                                                                               |
+| 429    | `rate_limited`                   | Too many requests; wait `Retry-After` seconds                                                                                      |
 
 **Cross-site request forgery.** Session cookies are `HttpOnly`, `Secure` and
 `SameSite=Lax`, so browsers don't send them on another site's POST. And a
@@ -129,6 +157,9 @@ D1 `ability-foundry`, schema in [`migrations/`](migrations/):
 | `players`, `caretakers`                                  | Role-specific details, keyed by the account ID and pinned to their role by a composite foreign key                       |
 | `sessions`, `gameplay_events`                            | A Player's play history                                                                                                  |
 | `caretaker_player_requests`, `caretaker_player_bindings` | Link requests and the approved links                                                                                     |
+| `device_authorizations`                                  | A headset's request to be linked: hashed device code, user code, status, expiry. Consumed at most once                   |
+| `devices`                                                | Linked headsets: owner account, hashed credential (and a pending rotated one), last used, revoked                        |
+| `code_entry_attempts`                                    | Wrong headset codes per account, for the limit on guessing                                                               |
 
 ## Tests
 
