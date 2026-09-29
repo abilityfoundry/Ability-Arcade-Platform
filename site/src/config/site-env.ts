@@ -10,6 +10,7 @@
   Pure functions only, so test/site-env.test.ts can check every environment
   without a build.
 */
+import { SECURITY_HEADERS } from "./security";
 
 export const SITE_ENVS = ["production", "staging", "development"] as const;
 
@@ -39,22 +40,23 @@ export function robotsTxt(env: SiteEnv, siteUrl: string): string {
 }
 
 /**
- * Headers every response carries in a build. Off production that's
+ * Headers that depend on the environment. Off production that's
  * `X-Robots-Tag: noindex`, which covers what a meta tag can't (images, PDFs,
- * JSON). Used for files by extraHeaders, and for the Worker's own responses
- * by src/middleware.ts.
+ * JSON).
  */
 export function searchHeaders(env: SiteEnv): Record<string, string> {
   return isIndexable(env) ? {} : { "X-Robots-Tag": "noindex, nofollow" };
 }
 
 /**
- * Extra Cloudflare `_headers` rules for a build: searchHeaders on every
- * file the site serves.
+ * Every header every response carries in a build: the security headers plus
+ * searchHeaders. Applied to files through one `/*` rule in _headers
+ * (src/integrations/security-files.ts) and to the Worker's own responses by
+ * src/middleware.ts.
+ *
+ * One rule, not one per concern: Cloudflare doesn't merge two `/*` rules, and
+ * the later one silently replaces the earlier.
  */
-export function extraHeaders(env: SiteEnv): string {
-  const lines = Object.entries(searchHeaders(env)).map(
-    ([name, value]) => `  ${name}: ${value}`,
-  );
-  return lines.length ? `/*\n${lines.join("\n")}\n` : "";
+export function siteHeaders(env: SiteEnv): Record<string, string> {
+  return { ...SECURITY_HEADERS, ...searchHeaders(env) };
 }

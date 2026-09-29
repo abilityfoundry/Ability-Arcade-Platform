@@ -5,7 +5,8 @@
 */
 import { describe, expect, it } from "vitest";
 import {
-  extraHeaders,
+  searchHeaders,
+  siteHeaders,
   isIndexable,
   parseSiteEnv,
   robotsTxt,
@@ -39,7 +40,8 @@ describe("production", () => {
   });
 
   it("adds no noindex header", () => {
-    expect(extraHeaders("production")).toBe("");
+    expect(searchHeaders("production")).toEqual({});
+    expect(siteHeaders("production")).not.toHaveProperty("X-Robots-Tag");
   });
 });
 
@@ -52,7 +54,10 @@ describe.each(["staging", "development"] as const)("%s", (env) => {
     expect(robotsTxt(env, SITE)).toBe("User-agent: *\nDisallow: /\n");
   });
 
-  it("sends noindex on every response", () => {
-    expect(extraHeaders(env)).toBe("/*\n  X-Robots-Tag: noindex, nofollow\n");
+  it("sends noindex on every response, alongside the security headers", () => {
+    expect(siteHeaders(env)).toMatchObject({
+      "X-Robots-Tag": "noindex, nofollow",
+      "X-Content-Type-Options": "nosniff",
+    });
   });
 });

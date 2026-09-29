@@ -4,6 +4,7 @@
   exactly the matching check reports it.
 */
 import { describe, expect, it } from "vitest";
+import { SECURITY_HEADERS } from "../src/config/security";
 import {
   runSmokeChecks,
   smokeTest,
@@ -31,7 +32,10 @@ function site(
     "/": {
       type: "text/html",
       body: `<html><head><meta name="site-env" content="${env}">${noindex ? '<meta name="robots" content="noindex, nofollow">' : ""}</head><h1 id="intro-heading" data-astro-cid-x>Games you can play with one button.</h1></html>`,
-      headers: noindex ? { "x-robots-tag": "noindex, nofollow" } : {},
+      headers: {
+        ...SECURITY_HEADERS,
+        ...(noindex ? { "x-robots-tag": "noindex, nofollow" } : {}),
+      },
     },
     "/account": { type: "text/html", body: '<input id="email">' },
     "/v1/me/summary": {
@@ -43,6 +47,10 @@ function site(
       status: 404,
       type: "application/json",
       body: JSON.stringify({ error: "not_found", message: "x" }),
+      headers: { ...SECURITY_HEADERS },
+    },
+    "/.well-known/security.txt": {
+      body: `Contact: mailto:info@abilityfoundry.org\nExpires: ${new Date(Date.now() + 86_400_000).toISOString()}\n`,
     },
     "/game/index.html": {
       type: "text/html",
@@ -167,6 +175,34 @@ describe("smoke test", () => {
         }),
       ),
     ).toEqual(["game page sends cross-origin isolation headers"]);
+  });
+
+  it("fails when the Worker's own responses lose the security headers", async () => {
+    expect(
+      await failures(
+        live,
+        site("production", "abc", {
+          "/v1/smoke-test-unknown-route": {
+            status: 404,
+            type: "application/json",
+            body: JSON.stringify({ error: "not_found", message: "x" }),
+          },
+        }),
+      ),
+    ).toEqual(["Worker response sends the security headers"]);
+  });
+
+  it("fails when security.txt has expired", async () => {
+    expect(
+      await failures(
+        live,
+        site("production", "abc", {
+          "/.well-known/security.txt": {
+            body: "Contact: mailto:info@abilityfoundry.org\nExpires: 2020-01-01T00:00:00Z\n",
+          },
+        }),
+      ),
+    ).toEqual(["security.txt names a contact and hasn't expired"]);
   });
 
   it("fails when analytics appears before it's turned on", async () => {

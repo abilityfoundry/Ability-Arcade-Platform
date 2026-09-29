@@ -16,6 +16,7 @@
   can prove each one fails when it should, without a network.
 */
 import { parseArgs } from "node:util";
+import { SECURITY_HEADERS } from "../src/config/security.ts";
 
 export interface SmokeTarget {
   /** Origin to test, e.g. https://staging.abilityarcade.com */
@@ -130,11 +131,9 @@ export async function runSmokeChecks(
       `status ${response.status}, body ${body.slice(0, 200)}`,
     );
   }
+  const unknownApi = await text(fetchImpl, url("/v1/smoke-test-unknown-route"));
   {
-    const { response, body } = await text(
-      fetchImpl,
-      url("/v1/smoke-test-unknown-route"),
-    );
+    const { response, body } = unknownApi;
     check(
       "unknown API route gets the API's JSON 404",
       response.status === 404 &&
@@ -177,7 +176,40 @@ export async function runSmokeChecks(
     );
   }
 
-  // 6. No analytics until it is deliberately turned on.
+  // 6. Security headers on a file served as it is (the home page) and on a
+  //    response the Worker makes (the /v1 404). They come from different
+  //    places, _headers and middleware, so each is checked.
+  for (const [label, response] of [
+    ["home page", home.response],
+    ["Worker response", unknownApi.response],
+  ] as const) {
+    const missing = Object.entries(SECURITY_HEADERS)
+      .filter(([name, value]) => response.headers.get(name) !== value)
+      .map(([name]) => name);
+    check(
+      `${label} sends the security headers`,
+      missing.length === 0,
+      `missing or different: ${missing.join(", ") || "none"}`,
+    );
+  }
+
+  // 7. security.txt is there and hasn't expired.
+  {
+    const { response, body } = await text(
+      fetchImpl,
+      url("/.well-known/security.txt"),
+    );
+    const expires = Date.parse(/^Expires: (.+)$/m.exec(body)?.[1] ?? "");
+    check(
+      "security.txt names a contact and hasn't expired",
+      response.status === 200 &&
+        /^Contact: \S+/m.test(body) &&
+        expires > Date.now(),
+      `status ${response.status}, body ${body.slice(0, 120)}`,
+    );
+  }
+
+  // 8. No analytics until it is deliberately turned on.
   if (!target.analytics) {
     check(
       "no analytics code is served",

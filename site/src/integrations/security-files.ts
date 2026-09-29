@@ -1,6 +1,7 @@
 /*
-  Adds the security headers to _headers, and writes
-  /.well-known/security.txt, into the finished build. Both come from
+  Adds the site-wide headers to _headers as a single `/*` rule, and writes
+  /.well-known/security.txt, into the finished build. The headers come from
+  siteHeaders in src/config/site-env.ts, and security.txt from
   src/config/security.ts.
 
   Done after the build rather than from files in public/: security.txt carries
@@ -8,8 +9,8 @@
 */
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import type { AstroIntegration } from "astro";
-import { headersRule, SECURITY_HEADERS, securityTxt } from "../config/security";
-import { isIndexable, type SiteEnv } from "../config/site-env";
+import { headersRule, securityTxt } from "../config/security";
+import { isIndexable, siteHeaders, type SiteEnv } from "../config/site-env";
 
 export function securityFiles(env: SiteEnv): AstroIntegration {
   let site = "";
@@ -26,7 +27,7 @@ export function securityFiles(env: SiteEnv): AstroIntegration {
         await appendFile(
           file,
           (existing.endsWith("\n") ? "\n" : "\n\n") +
-            headersRule("/*", SECURITY_HEADERS),
+            headersRule("/*", siteHeaders(env)),
         );
 
         const wellKnown = new URL(".well-known/", dir);
@@ -41,7 +42,7 @@ export function securityFiles(env: SiteEnv): AstroIntegration {
           securityTxt(new Date(), { canonical }),
         );
 
-        logger.info("security headers and security.txt written");
+        logger.info("site-wide headers and security.txt written");
       },
     },
   };

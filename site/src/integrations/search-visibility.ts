@@ -1,13 +1,14 @@
 /*
-  Writes robots.txt, and appends the environment's rules to _headers, into the
-  finished build. The rules themselves live in src/config/site-env.ts.
+  Writes robots.txt into the finished build. The rules live in
+  src/config/site-env.ts; the matching noindex header is added with the other
+  site-wide headers by src/integrations/security-files.ts.
 
   Done after the build rather than from files in public/, because public/ is
   the same for every environment and these files are not.
 */
-import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import type { AstroIntegration } from "astro";
-import { extraHeaders, robotsTxt, type SiteEnv } from "../config/site-env";
+import { robotsTxt, type SiteEnv } from "../config/site-env";
 
 export function searchVisibility(env: SiteEnv): AstroIntegration {
   let site = "";
@@ -20,16 +21,6 @@ export function searchVisibility(env: SiteEnv): AstroIntegration {
       },
       "astro:build:done": async ({ dir, logger }) => {
         await writeFile(new URL("robots.txt", dir), robotsTxt(env, site));
-
-        const headers = extraHeaders(env);
-        if (headers) {
-          const file = new URL("_headers", dir);
-          const existing = await readFile(file, "utf8").catch(() => "");
-          await appendFile(
-            file,
-            (existing.endsWith("\n") ? "\n" : "\n\n") + headers,
-          );
-        }
 
         logger.info(
           env === "production"
