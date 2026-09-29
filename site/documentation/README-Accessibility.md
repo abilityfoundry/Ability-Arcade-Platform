@@ -101,6 +101,28 @@ it doesn't run when reduced motion is on. Never use motion to carry meaning.
   user can scroll it sideways. It is the only non-interactive element allowed
   to take focus.
 
+### Header and navigation
+
+The header is the same on every page (WCAG 3.2.3 Consistent Navigation).
+Someone scanning with a switch learns where things are once, and a header
+that changes shape from page to page makes them learn it again.
+
+- **Primary links** (Games, Play) never change: same links, same order, on
+  every page, whoever is signed in. The logo links home.
+- **Account links** depend on who is signed in, never on which page is open:
+  "Sign in" when nobody is, otherwise that role's pages and Account.
+- **Signing out** happens on each role's Account page, where the result is
+  confirmed and announced, not from the header.
+- The account links are chosen **before the first paint**, the same way as the
+  theme, so a signed-in visitor never sees "Sign in" flash and swap. See
+  `src/config/signed-in-role.ts`. Never move, bundle, or defer that script.
+- Never add a link to one page's header only. Add it to
+  `src/config/navigation.ts`, which every page shares.
+
+`test/a11y/header.spec.ts` checks that the built header has the same primary
+links on every page, and that the account links follow sign-in, sign-out, an
+ended session, and other tabs.
+
 ### Forms and sign-in
 
 - Every field has a visible `<label>`. No placeholder-only fields.

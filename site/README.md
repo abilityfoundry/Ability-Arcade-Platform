@@ -27,6 +27,11 @@ requirement for every change.
   a service binding.
 - **Routes** are listed in `src/config/routes.ts`, which drives the sitemap and
   the accessibility audits.
+- **Header links** are in `src/config/navigation.ts`, shared by every page.
+  Pages don't choose a header. Which account links show depends on who is
+  signed in: fixed on signed-in pages, and elsewhere read before first paint
+  from a hint saved at sign-in (`src/config/signed-in-role.ts`), then checked
+  against the API by `src/scripts/site-header.ts`.
 - **Game catalog**: `src/data/games.ts` feeds the home page, the Games page and
   the dashboard labels.
 - **Unity WebGL**: copy the build into `public/game/` (`Build/` etc. are

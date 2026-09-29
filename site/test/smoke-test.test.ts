@@ -183,6 +183,34 @@ describe("smoke test", () => {
     ).toEqual(["no analytics code is served"]);
   });
 
+  it("reports a network failure as failed checks instead of crashing", async () => {
+    const offline = async () => {
+      throw new TypeError("fetch failed");
+    };
+    const results = await runSmokeChecks(staging, offline);
+    expect(results.length).toBeGreaterThan(0);
+    expect(
+      results
+        .filter((r) => r.name !== "no analytics code is served")
+        .every((r) => !r.ok),
+    ).toBe(true);
+  });
+
+  it("retries through DNS that isn't resolving yet", async () => {
+    let calls = 0;
+    const lateDns = async (url: string) => {
+      if (new URL(url).pathname === "/version.json") calls++;
+      if (calls < 2) throw new TypeError("fetch failed");
+      return site("staging", "abc")(url);
+    };
+    const results = await smokeTest(staging, {
+      attempts: 4,
+      delayMs: 0,
+      fetchImpl: lateDns,
+    });
+    expect(results.every((r) => r.ok)).toBe(true);
+  });
+
   it("retries until a propagating deploy is ready", async () => {
     let calls = 0;
     const flaky = async (url: string) => {

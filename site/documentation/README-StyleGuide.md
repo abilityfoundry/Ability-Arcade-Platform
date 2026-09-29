@@ -87,19 +87,26 @@ and served by the site.
 ## 4. Layout and components
 
 - **Width:** content sits in `.wrap` (1080px max, 16px gutters on narrow
-  screens). The home page's role panels run full width.
+  screens). The home page's role panels run full width; on `/sign-in` they
+  sit inside `.wrap` with rounded corners.
+- **Header:** logo, then the primary links, then the account links at the far
+  end of the row. When it wraps on a narrow screen, each group starts its own
+  row. The current page is filled and bold; Caretaker links use the Caretaker
+  tint.
 - **Heavy top rules** (4px, ink color) mark the start of a group: the ways to
   play, the progress figures, the games list. The Caretaker dashboard uses the
   Caretaker ink for its rules.
 
-| Component          | Use                                                                  |
-| ------------------ | -------------------------------------------------------------------- |
-| `PageHeader`       | Every page's `<h1>` and one or two sentences on what the page is for |
-| `SignInForm`       | The email and password form on both account pages                    |
-| `TechnicalDetails` | Diagnostics, behind a disclosure                                     |
-| `SwitchArt`        | The home page hero illustration only                                 |
-| `ThemedImage`      | An image with a light and a dark version (the logo)                  |
-| `ThemeToggle`      | In the footer only                                                   |
+| Component          | Use                                                                       |
+| ------------------ | ------------------------------------------------------------------------- |
+| `SiteHeader`       | Every page, from `BaseLayout`. Links come from `src/config/navigation.ts` |
+| `PageHeader`       | Every page's `<h1>` and one or two sentences on what the page is for      |
+| `RoleChoice`       | The Caretaker / Player choice, on the home page and `/sign-in`            |
+| `SignInForm`       | The email and password form on both account pages                         |
+| `TechnicalDetails` | Diagnostics, behind a disclosure                                          |
+| `SwitchArt`        | The home page hero illustration only                                      |
+| `ThemedImage`      | An image with a light and a dark version (the logo)                       |
+| `ThemeToggle`      | In the footer only                                                        |
 
 Global component classes (`.btn`, `.card`, `.tag-*`, `.entity-*`,
 `.empty-state`, ...) live in `global.css` inside `@layer components`, so a

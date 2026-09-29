@@ -42,9 +42,26 @@ type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 */
 const HOME_HEADING = '<h1 id="intro-heading"';
 
+/**
+ * Fetches a URL. A network failure (DNS not yet resolving for a new domain,
+ * a connection reset mid-deploy) becomes a status-0 response, so it fails
+ * that check and the run is retried, instead of crashing the smoke test.
+ */
 async function text(fetchImpl: Fetch, url: string) {
-  const response = await fetchImpl(url, { redirect: "manual" });
-  return { response, body: await response.text() };
+  try {
+    const response = await fetchImpl(url, { redirect: "manual" });
+    return { response, body: await response.text() };
+  } catch (error) {
+    const reason =
+      error instanceof Error ? (error.cause ?? error.message) : error;
+    return {
+      response: new Response(null, {
+        status: 599,
+        statusText: "network error",
+      }),
+      body: `network error: ${String(reason)}`,
+    };
+  }
 }
 
 function json(body: string): Record<string, unknown> | undefined {

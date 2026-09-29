@@ -38,6 +38,7 @@ Both drive the Chrome already installed on the machine
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `contrast.test.ts`                                   | Every color pair the site renders, in both themes, parsed from `theme.css`. Also that the two dark blocks match, that tints sit on the visible side of cards, and that panels stay dark. |
 | `theme.test.ts`                                      | The before-paint colors in `src/config/theme.ts` match the canvas tokens.                                                                                                                |
+| `navigation.test.ts`                                 | Header links point at real pages, each role's links are its own pages, and the before-paint script applies only a valid stored role.                                                     |
 | `routes.test.ts`                                     | Every page in `src/pages/` is listed for an audit in `src/config/routes.ts`, and every listed page exists.                                                                               |
 | `seo.test.ts`                                        | Page titles and canonical URLs; every page title fits a search result.                                                                                                                   |
 | `api-validation.test.ts`, `session-exchange.test.ts` | API responses are validated before use; errors and odd bodies are never treated as success.                                                                                              |
@@ -50,12 +51,13 @@ Both drive the Chrome already installed on the machine
 
 `test/a11y/*.spec.ts`, run by `npm run test:app`.
 
-| File             | Covers                                                                                                                        |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `public.spec.ts` | Public pages and `/404`, both themes, all WCAG A/AA axe rules including 2.2; 320px reflow                                     |
-| `app.spec.ts`    | Every state in `routes.ts`, both themes, same rules; reflow; that signed-out visits redirect                                  |
-| `auth.spec.ts`   | `autocomplete`, paste allowed, wrong password announced and focused, signed-in account view                                   |
-| `theme.spec.ts`  | Default follows the system; a choice persists; Auto follows live changes; theme is set before first paint; keyboard operation |
+| File             | Covers                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `public.spec.ts` | Public pages and `/404`, both themes, all WCAG A/AA axe rules including 2.2; 320px reflow                                             |
+| `app.spec.ts`    | Every state in `routes.ts`, both themes, same rules; reflow; that signed-out visits redirect                                          |
+| `auth.spec.ts`   | `autocomplete`, paste allowed, wrong password announced and focused, signed-in account view                                           |
+| `header.spec.ts` | Same primary links on every built page; account links follow sign-in, an ended session and server errors; no API call when signed out |
+| `theme.spec.ts`  | Default follows the system; a choice persists; Auto follows live changes; theme is set before first paint; keyboard operation         |
 
 ### Offline by design
 

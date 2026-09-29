@@ -10,13 +10,12 @@
 interface Props {
   /** The panel titles' heading level, one below the heading they sit under. */
   titleLevel: "h2" | "h3";
-  class?: string;
 }
 
-const { titleLevel: Title, class: className } = Astro.props;
+const { titleLevel: Title } = Astro.props;
 ---
 
-<div class:list={["role-choice", className]}>
+<div class="role-choice">
   <a class="role role--caretaker" href="/caretaker-account">
     <p class="label role__who">For caretakers</p>
     <Title class="role__title">I support a player</Title>
