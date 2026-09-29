@@ -140,6 +140,62 @@ test("Sign in is marked current on a sign-in page", async ({ page }) => {
   ).toHaveAttribute("aria-current", "true");
 });
 
+test("header links keep their size when they become the current page", async ({
+  page,
+}) => {
+  // The current link is bold. If bold text resized it, the header would
+  // shift on every page change.
+  await offline(page);
+  const widths = new Map<string, Set<number>>();
+  for (const path of ["/", "/games", "/sign-in"]) {
+    await page.goto(path);
+    const measured = await page
+      .locator("header nav a:visible")
+      .evaluateAll((links) =>
+        links.map((a) => [
+          a.textContent?.trim() ?? "",
+          a.getBoundingClientRect().width,
+        ]),
+      );
+    for (const [label, width] of measured as [string, number][]) {
+      if (!widths.has(label)) widths.set(label, new Set());
+      widths.get(label)?.add(Math.round(width * 10) / 10);
+    }
+  }
+  for (const [label, sizes] of widths) {
+    expect([...sizes], `${label} changes width`).toHaveLength(1);
+  }
+});
+
+test("the current page is marked by more than color, without changing weight", async ({
+  page,
+}) => {
+  await offline(page);
+  await page.goto("/games");
+  const style = (name: string) =>
+    page
+      .locator('nav[aria-label="Primary"]')
+      .getByRole("link", { name })
+      .evaluate((a) => {
+        const s = getComputedStyle(a);
+        return {
+          weight: s.fontWeight,
+          bar: s.boxShadow,
+          underline: s.textDecorationLine,
+        };
+      });
+  const current = await style("Games");
+  const other = await style("Play");
+  expect(current.weight).toBe(other.weight);
+  expect(current.bar).toMatch(/inset/);
+  expect(other.bar).toBe("none");
+
+  // Windows High Contrast drops fills and shadows: an underline stands in.
+  await page.emulateMedia({ forcedColors: "active" });
+  expect((await style("Games")).underline).toBe("underline");
+  expect((await style("Play")).underline).toBe("none");
+});
+
 test.describe("on a signed-in page", () => {
   test("a signed-out visitor sees Sign in, then goes to sign in", async ({
     page,

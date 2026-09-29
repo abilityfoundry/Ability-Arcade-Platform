@@ -140,7 +140,8 @@ ended session, and other tabs.
 - **Link text must make sense out of context.** Screen reader users list the
   links on a page. "Sign in as a Caretaker" works; "Click here" doesn't.
 - **Color is never the only signal.** Links in text are always underlined. The
-  current nav item is filled _and_ bold.
+  current nav item has a fill _and_ a bar along its bottom edge,
+  never a bolder weight, because bold text is wider and would shift the header.
 - A button repeated in a list carries whose row it acts on in its accessible
   name ("Remove Sam"), and that name starts with its visible text (WCAG 2.5.3).
 - Targets are at least **44×44px**, and buttons are 48px tall.

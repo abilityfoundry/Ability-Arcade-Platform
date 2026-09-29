@@ -60,7 +60,8 @@ each have an ink and a tint, used together.
 - **Interactive edges use `--color-control`**, which clears 3:1. `--color-rule`
   is for decorative lines only.
 - **Role color is never the only role cue.** Caretaker pages are orange _and_
-  say "Caretaker"; the current nav item is filled _and_ bold.
+  say "Caretaker"; the current nav item has a fill _and_ a bar along its bottom edge,
+  never a bolder weight, because bold text is wider and would shift the header.
 - **Add a value to the palette before using it.** The runtime layer may only
   point at the palette; a test enforces this.
 
@@ -91,7 +92,7 @@ and served by the site.
   sit inside `.wrap` with rounded corners.
 - **Header:** logo, then the primary links, then the account links at the far
   end of the row. When it wraps on a narrow screen, each group starts its own
-  row. The current page is filled and bold; Caretaker links use the Caretaker
+  row. The current page has a fill and a bottom bar, never bold (it would change the link's width); Caretaker links use the Caretaker
   tint.
 - **Game screenshots** (`public/img/games/`, the same ones Ability Foundry's
   site uses) sit left of each game's text on the Games page, with a rule
