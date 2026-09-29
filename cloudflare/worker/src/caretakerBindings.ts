@@ -47,8 +47,9 @@ export async function handleCreateCaretakerPlayerRequest(
 	request: Request,
 	env: Env,
 	deps: GoogleAuthDeps = {},
+	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-	const caretakerAuth = await authenticateCaretakerRequest(request, env);
+	const caretakerAuth = await authenticateCaretakerRequest(request, env, getKey);
 
 	const raw = await request.text();
 	let body: unknown;
@@ -271,8 +272,9 @@ export async function handleCancelCaretakerPlayerRequest(
 	request: Request,
 	env: Env,
 	requestId: string,
+	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-	const auth = await authenticateCaretakerRequest(request, env);
+	const auth = await authenticateCaretakerRequest(request, env, getKey);
 	const row = await loadOwnedRequest(env, requestId, 'caretaker_id', auth.caretakerId);
 	if (row.status !== 'pending') {
 		throw new ValidationError('Only pending requests can be cancelled.');
@@ -310,8 +312,12 @@ type CaretakerPlayerListRow = {
 	display_name: string | null;
 };
 
-export async function handleListCaretakerPlayers(request: Request, env: Env): Promise<Response> {
-	const auth = await authenticateCaretakerRequest(request, env);
+export async function handleListCaretakerPlayers(
+	request: Request,
+	env: Env,
+	getKey?: jose.JWTVerifyGetKey,
+): Promise<Response> {
+	const auth = await authenticateCaretakerRequest(request, env, getKey);
 	const rows = await env.DB.prepare(
 		`SELECT b.player_id, b.created_at AS linked_at,
             p.created_at AS player_created_at, p.last_seen_at, p.last_platform, p.last_game,
@@ -348,8 +354,9 @@ export async function handleDeleteCaretakerPlayerBinding(
 	request: Request,
 	env: Env,
 	playerId: string,
+	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-	const auth = await authenticateCaretakerRequest(request, env);
+	const auth = await authenticateCaretakerRequest(request, env, getKey);
 	const result = await env.DB.prepare(
 		`DELETE FROM caretaker_player_bindings WHERE caretaker_id = ? AND player_id = ?`,
 	)

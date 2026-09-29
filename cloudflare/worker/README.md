@@ -87,7 +87,7 @@ for the flows the website uses.
 | `GET /v1/me/caretaker-requests`                                  | Pending link requests from Caretakers             |
 | `POST /v1/me/caretaker-requests/{id}/approve`, `…/reject`        | Answer a request                                  |
 
-**Caretaker** (session cookie)
+**Caretaker** (Firebase token or the Caretaker session cookie; a token takes precedence)
 
 | Route                                            | Does                                                                       |
 | ------------------------------------------------ | -------------------------------------------------------------------------- |

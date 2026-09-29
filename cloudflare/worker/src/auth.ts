@@ -238,14 +238,30 @@ export async function authenticateRequest(
 	throw new AuthError('unauthorized', 'Missing Authorization bearer token or session cookie.');
 }
 
-/** Caretaker equivalent of authenticateRequest, from the Caretaker session cookie. */
+/**
+ * Authenticates a Caretaker: a Firebase ID token (the companion app) or the
+ * Caretaker session cookie (website). The same three steps as
+ * authenticateRequest: authenticate the identity, resolve its account (never
+ * creating one), then require the Caretaker role. A token takes precedence
+ * over a cookie sent with it.
+ */
 export async function authenticateCaretakerRequest(
 	request: Request,
 	env: Env,
+	getKey?: jose.JWTVerifyGetKey,
 ): Promise<CaretakerAuthContext> {
+	const header = request.headers.get('Authorization') || '';
+	const bearer = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : '';
+	if (bearer) {
+		const { sub, email } = await verifyFirebaseIdToken(bearer, env.FIREBASE_PROJECT_ID, getKey);
+		const account = await resolveAccount(env, sub, email);
+		requireRole(account, 'caretaker');
+		return { caretakerId: account.accountId };
+	}
+
 	const cookie = parseCookie(request.headers.get('Cookie'), CARETAKER_COOKIE_NAME);
 	if (!cookie) {
-		throw new AuthError('unauthorized', 'Missing Caretaker session cookie.');
+		throw new AuthError('unauthorized', 'Missing Authorization bearer token or Caretaker session cookie.');
 	}
 	const caretakerId = await authenticateSessionCookie(cookie, 'caretaker', env);
 	return { caretakerId };

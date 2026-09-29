@@ -86,13 +86,13 @@ async function route(
 		return handleCaretakerLogout(request);
 	}
 	if (path === '/v1/caretaker/player-requests' && method === 'POST') {
-		return handleCreateCaretakerPlayerRequest(request, env, googleAuthDeps);
+		return handleCreateCaretakerPlayerRequest(request, env, googleAuthDeps, getKey);
 	}
 	if (path === '/v1/me/caretaker-requests' && method === 'GET') {
 		return handleListMyCaretakerRequests(request, env, getKey);
 	}
 	if (path === '/v1/caretaker/players' && method === 'GET') {
-		return handleListCaretakerPlayers(request, env);
+		return handleListCaretakerPlayers(request, env, getKey);
 	}
 
 	const approveMatch = path.match(/^\/v1\/me\/caretaker-requests\/([^/]+)\/approve$/);
@@ -105,11 +105,11 @@ async function route(
 	}
 	const cancelMatch = path.match(/^\/v1\/caretaker\/player-requests\/([^/]+)\/cancel$/);
 	if (cancelMatch && method === 'POST') {
-		return handleCancelCaretakerPlayerRequest(request, env, decodeURIComponent(cancelMatch[1]));
+		return handleCancelCaretakerPlayerRequest(request, env, decodeURIComponent(cancelMatch[1]), getKey);
 	}
 	const deletePlayerMatch = path.match(/^\/v1\/caretaker\/players\/([^/]+)$/);
 	if (deletePlayerMatch && method === 'DELETE') {
-		return handleDeleteCaretakerPlayerBinding(request, env, decodeURIComponent(deletePlayerMatch[1]));
+		return handleDeleteCaretakerPlayerBinding(request, env, decodeURIComponent(deletePlayerMatch[1]), getKey);
 	}
 
 	if ((path === '/v1/save' || path === '/v1/me/save') && method === 'GET') {
