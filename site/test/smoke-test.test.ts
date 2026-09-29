@@ -16,6 +16,8 @@ type Page = {
   type?: string;
   body?: string;
   headers?: Record<string, string>;
+  /** Leaves out the security headers every other fake response carries. */
+  withoutSecurityHeaders?: boolean;
 };
 
 function site(
@@ -32,10 +34,7 @@ function site(
     "/": {
       type: "text/html",
       body: `<html><head><meta name="site-env" content="${env}">${noindex ? '<meta name="robots" content="noindex, nofollow">' : ""}</head><h1 id="intro-heading" data-astro-cid-x>Games you can play with one button.</h1></html>`,
-      headers: {
-        ...SECURITY_HEADERS,
-        ...(noindex ? { "x-robots-tag": "noindex, nofollow" } : {}),
-      },
+      headers: noindex ? { "x-robots-tag": "noindex, nofollow" } : {},
     },
     "/account": { type: "text/html", body: '<input id="email">' },
     "/v1/me/summary": {
@@ -47,7 +46,6 @@ function site(
       status: 404,
       type: "application/json",
       body: JSON.stringify({ error: "not_found", message: "x" }),
-      headers: { ...SECURITY_HEADERS },
     },
     "/.well-known/security.txt": {
       body: `Contact: mailto:info@abilityfoundry.org\nExpires: ${new Date(Date.now() + 86_400_000).toISOString()}\n`,
@@ -75,7 +73,11 @@ function site(
     };
     return new Response(page.body ?? "", {
       status: page.status ?? 200,
-      headers: { "content-type": page.type ?? "text/plain", ...page.headers },
+      headers: {
+        ...(page.withoutSecurityHeaders ? {} : SECURITY_HEADERS),
+        "content-type": page.type ?? "text/plain",
+        ...page.headers,
+      },
     });
   };
 }
@@ -186,6 +188,7 @@ describe("smoke test", () => {
             status: 404,
             type: "application/json",
             body: JSON.stringify({ error: "not_found", message: "x" }),
+            withoutSecurityHeaders: true,
           },
         }),
       ),
