@@ -72,6 +72,7 @@ test("a Player who signs in is shown their signed-in account", async ({
   const { unplanned } = await offline(page, {
     "POST /v1/auth/session": { json: fx.playerSession },
     "GET /v1/me/save": { json: fx.saveWithProgress },
+    "GET /v1/me/caretaker-requests": { json: fx.caretakerRequestsEmpty },
   });
   await fakeFirebase(page, { email: fx.PLAYER_EMAIL });
   await page.goto("/account");

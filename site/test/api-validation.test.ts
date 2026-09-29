@@ -9,7 +9,7 @@ import {
   isOkResult,
   isPlayerRequestResult,
   isPlayerSession,
-  isRequests,
+  isCaretakerRequests,
 } from "../src/scripts/api-validation";
 
 const sessionRow = {
@@ -97,10 +97,28 @@ const cases = [
     invalid: { ok: "true" },
   },
   {
-    name: "requests",
-    check: isRequests,
-    valid: { requests: [] },
-    invalid: { requests: {} },
+    name: "Caretaker requests",
+    check: isCaretakerRequests,
+    valid: {
+      requests: [
+        {
+          requestId: "r1",
+          status: "pending",
+          createdAt: "2026-09-27T12:00:00.000Z",
+          caretaker: { caretakerId: "c1", email: null, displayName: null },
+        },
+      ],
+    },
+    invalid: {
+      requests: [
+        {
+          requestId: "r1",
+          status: "pending",
+          createdAt: "2026-09-27T12:00:00.000Z",
+          caretaker: { email: null, displayName: null },
+        },
+      ],
+    },
   },
 ];
 
@@ -117,4 +135,5 @@ it("accepts empty list responses", () => {
   expect(isMeSessions({ sessions: [] })).toBe(true);
   expect(isMeEvents({ events: [] })).toBe(true);
   expect(isCaretakerPlayers({ players: [] })).toBe(true);
+  expect(isCaretakerRequests({ requests: [] })).toBe(true);
 });

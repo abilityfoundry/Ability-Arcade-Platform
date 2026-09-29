@@ -15,6 +15,7 @@ import type {
   MeSummary,
   PlayerRequestResult,
   PlayerSession,
+  CaretakerRequests,
 } from "../../src/scripts/api-types";
 
 const PLAYER_ID = "p_test_0001";
@@ -175,6 +176,44 @@ export const playersEmpty: CaretakerPlayers = { players: [] };
 export const requestCreated: PlayerRequestResult = {
   requestId: "r_test_0001",
   status: "pending",
+};
+
+/** A Player's inbox: one Caretaker with a name, one known only by email. */
+export const caretakerRequestsPopulated: CaretakerRequests = {
+  requests: [
+    {
+      requestId: "r_test_0001",
+      status: "pending",
+      createdAt: "2026-09-27T15:00:00.000Z",
+      caretaker: {
+        caretakerId: CARETAKER_ID,
+        email: CARETAKER_EMAIL,
+        displayName: "Alex",
+      },
+    },
+    {
+      requestId: "r_test_0002",
+      status: "pending",
+      createdAt: "2026-09-26T09:30:00.000Z",
+      caretaker: {
+        caretakerId: "c_test_0002",
+        email: "robin.caretaker@example.com",
+        displayName: null,
+      },
+    },
+  ],
+};
+
+export const caretakerRequestsEmpty: CaretakerRequests = { requests: [] };
+
+export const requestApproved: PlayerRequestResult = {
+  requestId: "r_test_0001",
+  status: "approved",
+};
+
+export const requestRejected: PlayerRequestResult = {
+  requestId: "r_test_0001",
+  status: "rejected",
 };
 
 /** http.ts errorResponse() shape. */

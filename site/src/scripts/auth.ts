@@ -5,7 +5,7 @@ import {
   isMeSummary,
   isPlayerRequestResult,
   isPlayerSession,
-  isRequests,
+  isCaretakerRequests,
 } from "./api-validation";
 import { initializeApp } from "firebase/app";
 import {
@@ -19,6 +19,7 @@ import {
 } from "firebase/auth";
 import type {
   ApiResult,
+  CaretakerRequests,
   MeEvents,
   MeSave,
   MeSessions,
@@ -108,9 +109,9 @@ export async function logout(): Promise<void> {
 
 /** Pending Caretaker connection requests for the signed-in Player. */
 export function fetchMyCaretakerRequests(): Promise<
-  ApiResult<{ requests: unknown[] }>
+  ApiResult<CaretakerRequests>
 > {
-  return request("/v1/me/caretaker-requests", isRequests);
+  return request("/v1/me/caretaker-requests", isCaretakerRequests);
 }
 
 export function approveCaretakerRequest(

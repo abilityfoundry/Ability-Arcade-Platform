@@ -26,8 +26,14 @@ import TechnicalDetails from "../components/TechnicalDetails.astro";
       <p id="auth-user"></p>
       <p id="save-status" class="note"></p>
       <div class="actions">
-        <a class="btn btn-primary" href="/play"> Play in your browser </a>
-        <a class="btn btn-ghost" href="/dashboard"> See your progress </a>
+        <a class="btn btn-primary" href="/play">
+          {" "}
+          Play in your browser{" "}
+        </a>
+        <a class="btn btn-ghost" href="/dashboard">
+          {" "}
+          See your progress{" "}
+        </a>
         <button class="btn btn-ghost" id="logout-button" type="button">
           Sign out
         </button>
@@ -38,6 +44,33 @@ import TechnicalDetails from "../components/TechnicalDetails.astro";
   <button id="retry-logout-button" class="btn btn-ghost" type="button" hidden>
     Retry sign out
   </button>
+
+  {
+    /*
+      The Player's side of a Caretaker's connection request. Shown only while
+      signed in, by src/scripts/caretaker-requests.ts. The status line takes
+      focus after each answer, because the answered row (and the button that
+      had focus) is removed.
+    */
+  }
+  <section
+    id="caretaker-requests"
+    class="caretaker-requests"
+    aria-labelledby="requests-heading"
+    hidden
+  >
+    <h2 id="requests-heading">Requests from Caretakers</h2>
+    <p class="note">
+      A Caretaker is someone who supports you, like a parent, carer or
+      therapist. Approving their request lets them see your name, your email
+      address, and when you last played and which game.
+    </p>
+    <p id="requests-status" class="note" role="status" tabindex="-1"></p>
+    <div id="requests-empty" class="empty-state" hidden>
+      <p>No one has asked to connect with you.</p>
+    </div>
+    <ul id="requests-list" class="entity-list" hidden></ul>
+  </section>
 
   <TechnicalDetails>
     <p id="auth-player-id"></p>
@@ -51,3 +84,19 @@ import TechnicalDetails from "../components/TechnicalDetails.astro";
 <script>
   import "../scripts/account-page";
 </script>
+
+<style>
+  .caretaker-requests {
+    max-width: 720px;
+    margin-top: 48px;
+  }
+
+  .caretaker-requests h2 {
+    margin: 0 0 8px;
+  }
+
+  .caretaker-requests .empty-state,
+  .caretaker-requests .entity-list {
+    margin-top: 16px;
+  }
+</style>

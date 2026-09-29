@@ -97,6 +97,22 @@ export interface CaretakerPlayers {
   players: CaretakerPlayer[];
 }
 
+/** caretakerBindings.ts handleListMyCaretakerRequests: one pending request. */
+export interface CaretakerRequest {
+  requestId: string;
+  status: "pending";
+  createdAt: string;
+  caretaker: {
+    caretakerId: string;
+    email: string | null;
+    displayName: string | null;
+  };
+}
+
+export interface CaretakerRequests {
+  requests: CaretakerRequest[];
+}
+
 /** caretakerBindings.ts create/cancel/approve/reject responses. */
 export interface PlayerRequestResult {
   requestId: string;

@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isCaretakerPlayers,
+  isCaretakerRequests,
   isCaretakerSession,
   isMeEvents,
   isMeSave,
@@ -32,6 +33,14 @@ describe("API fixtures match what the page scripts accept", () => {
     ["playersPopulated", fx.playersPopulated, isCaretakerPlayers],
     ["playersEmpty", fx.playersEmpty, isCaretakerPlayers],
     ["requestCreated", fx.requestCreated, isPlayerRequestResult],
+    ["requestApproved", fx.requestApproved, isPlayerRequestResult],
+    ["requestRejected", fx.requestRejected, isPlayerRequestResult],
+    [
+      "caretakerRequestsPopulated",
+      fx.caretakerRequestsPopulated,
+      isCaretakerRequests,
+    ],
+    ["caretakerRequestsEmpty", fx.caretakerRequestsEmpty, isCaretakerRequests],
   ] as const)("%s", (_name, fixture, validate) => {
     expect(validate(fixture)).toBe(true);
   });

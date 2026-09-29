@@ -129,6 +129,9 @@ ended session, and other tabs.
 - Sign-in fields carry `autocomplete` (`email`, `current-password`) so
   password managers and autofill work (WCAG 1.3.5), and **nothing blocks
   paste** (WCAG 3.3.8 Accessible Authentication).
+- When an action removes the control that had focus (approving a Caretaker
+  request removes its row), focus moves to the message saying what happened.
+  Otherwise it drops to the top of the page and a switch user starts over.
 - Errors say what went wrong and how to fix it, in plain words
   (`src/scripts/auth-errors.ts`). Never show a raw system message.
 

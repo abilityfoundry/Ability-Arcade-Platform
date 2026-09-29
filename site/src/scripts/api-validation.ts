@@ -7,6 +7,7 @@ import type {
   MeSessions,
   MeSummary,
   OkResult,
+  CaretakerRequests,
   PlayerRequestResult,
   PlayerSession,
 } from "./api-types";
@@ -139,6 +140,22 @@ export function isOkResult(value: unknown): value is OkResult {
   return isRecord(value) && value.ok === true;
 }
 
-export function isRequests(value: unknown): value is { requests: unknown[] } {
-  return isRecord(value) && Array.isArray(value.requests);
+export function isCaretakerRequests(
+  value: unknown,
+): value is CaretakerRequests {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.requests) &&
+    value.requests.every(
+      (row: unknown) =>
+        isRecord(row) &&
+        nonemptyString(row.requestId) &&
+        row.status === "pending" &&
+        isString(row.createdAt) &&
+        isRecord(row.caretaker) &&
+        nonemptyString(row.caretaker.caretakerId) &&
+        nullableString(row.caretaker.email) &&
+        nullableString(row.caretaker.displayName),
+    )
+  );
 }

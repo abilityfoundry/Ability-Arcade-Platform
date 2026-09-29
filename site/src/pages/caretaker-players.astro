@@ -10,7 +10,7 @@ import PageHeader from "../components/PageHeader.astro";
 >
   <PageHeader
     title="Your players"
-    lede="To connect with a player, send a request to the email they sign in with. Once they accept it, you'll see their progress here."
+    lede="To connect with a player, send a request to the email they sign in with. They approve it from their Player account page, and then you'll see their progress here."
   />
 
   <p id="page-status" class="note auth-banner" role="status">
@@ -43,7 +43,7 @@ import PageHeader from "../components/PageHeader.astro";
       <div id="players-empty" class="empty-state" hidden>
         <p>
           You're not connected to any players yet. Send a request above, and the
-          player will appear here once they accept it.
+          player will appear here once they approve it.
         </p>
       </div>
       <ul id="players-list" class="entity-list" hidden></ul>

@@ -38,6 +38,10 @@ function el(id: string) {
 }
 vi.mock("../src/scripts/dom", () => ({ byId: (id: string) => el(id) }));
 vi.mock("../src/scripts/config", () => ({ API_DISPLAY_URL: "/v1" }));
+vi.mock("../src/scripts/caretaker-requests", () => ({
+  showCaretakerRequests: vi.fn(),
+  hideCaretakerRequests: vi.fn(),
+}));
 vi.mock("../src/config/signed-in-role", () => ({
   forgetSignedInRole: vi.fn(),
 }));

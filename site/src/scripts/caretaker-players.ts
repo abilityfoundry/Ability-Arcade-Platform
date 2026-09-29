@@ -15,6 +15,7 @@ import {
   type TrackedPendingRequest,
 } from "./caretaker-auth";
 import { byId, type StatusKind } from "./dom";
+import { formatWhen } from "./format";
 
 const statusEl = byId("page-status");
 const signedInEl = byId("signed-in");
@@ -50,16 +51,6 @@ function friendlyError(result: ApiResult<unknown>, fallback: string): string {
 
 function messageOr(error: unknown, fallback: string): string {
   return (error instanceof Error && error.message) || fallback;
-}
-
-function formatWhen(iso: string): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
 }
 
 function renderPlayers(players: CaretakerPlayer[]): void {
@@ -268,8 +259,8 @@ addForm.addEventListener("submit", async (event) => {
       renderPending();
       setAddStatus(
         result.status === 201
-          ? "Request sent. It's waiting for the player to accept it."
-          : "You've already sent this player a request. It's waiting for them to accept it.",
+          ? "Request sent. The player can approve it from their account page."
+          : "You've already sent this player a request. It's waiting for them to approve it.",
         "ok",
       );
       emailInput.value = "";

@@ -53,13 +53,14 @@ Both drive the Chrome already installed on the machine
 
 `test/a11y/*.spec.ts`, run by `npm run test:app`.
 
-| File             | Covers                                                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `public.spec.ts` | Public pages and `/404`, both themes, all WCAG A/AA axe rules including 2.2; 320px reflow                                             |
-| `app.spec.ts`    | Every state in `routes.ts`, both themes, same rules; reflow; that signed-out visits redirect                                          |
-| `auth.spec.ts`   | `autocomplete`, paste allowed, wrong password announced and focused, signed-in account view                                           |
-| `header.spec.ts` | Same primary links on every built page; account links follow sign-in, an ended session and server errors; no API call when signed out |
-| `theme.spec.ts`  | Default follows the system; a choice persists; Auto follows live changes; theme is set before first paint; keyboard operation         |
+| File                         | Covers                                                                                                                                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public.spec.ts`             | Public pages and `/404`, both themes, all WCAG A/AA axe rules including 2.2; 320px reflow                                                                                                                                                   |
+| `app.spec.ts`                | Every state in `routes.ts`, both themes, same rules; reflow; that signed-out visits redirect                                                                                                                                                |
+| `auth.spec.ts`               | `autocomplete`, paste allowed, wrong password announced and focused, signed-in account view                                                                                                                                                 |
+| `caretaker-requests.spec.ts` | The Player's Caretaker requests: listed, empty and failed states in both themes; approving and declining remove the row, announce the result and move focus to it; an already-answered request is explained; a failed answer can be retried |
+| `header.spec.ts`             | Same primary links on every built page; account links follow sign-in, an ended session and server errors; no API call when signed out                                                                                                       |
+| `theme.spec.ts`              | Default follows the system; a choice persists; Auto follows live changes; theme is set before first paint; keyboard operation                                                                                                               |
 
 ### Offline by design
 

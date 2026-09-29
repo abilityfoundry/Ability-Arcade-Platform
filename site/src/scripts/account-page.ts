@@ -10,6 +10,10 @@ import {
 } from "./auth";
 import { signInErrorMessage } from "./auth-errors";
 import { forgetSignedInRole } from "../config/signed-in-role";
+import {
+  hideCaretakerRequests,
+  showCaretakerRequests,
+} from "./caretaker-requests";
 import { API_DISPLAY_URL } from "./config";
 import { byId, type StatusKind } from "./dom";
 
@@ -80,6 +84,7 @@ watchAuth(async (user) => {
   renderStorageCheck();
   if (!user) {
     forgetSignedInRole("player");
+    hideCaretakerRequests();
     signedOut.hidden = false;
     signedIn.hidden = true;
     userEl.textContent = "";
@@ -118,6 +123,7 @@ watchAuth(async (user) => {
       window.location.assign(next);
       return;
     }
+    await showCaretakerRequests();
   } catch (error) {
     showError(signInErrorMessage(error));
   }
