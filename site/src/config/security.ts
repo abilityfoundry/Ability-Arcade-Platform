@@ -34,7 +34,7 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
     "camera=(), microphone=(), geolocation=(), payment=(), browsing-topics=()",
 };
 
-export const SECURITY_CONTACT = "mailto:info@abilityfoundry.org";
+const SECURITY_CONTACT = "mailto:info@abilityfoundry.org";
 
 /** How long a published security.txt stays valid. RFC 9116 asks for under a year. */
 export const SECURITY_TXT_DAYS = 360;

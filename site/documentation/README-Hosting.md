@@ -26,12 +26,43 @@ Three layers, all set by `PUBLIC_SITE_ENV` at build time
 (`src/config/site-env.ts`):
 
 1. `robots.txt` disallows every path.
-2. Every response carries `X-Robots-Tag: noindex, nofollow` (added to
-   `_headers` by `src/integrations/search-visibility.ts`).
+2. Every response carries `X-Robots-Tag: noindex, nofollow`, with the
+   security headers below.
 3. Every page carries `<meta name="robots" content="noindex, nofollow">`.
 
 A build that doesn't set `PUBLIC_SITE_ENV` is a development build, which gets
 all three, so forgetting it can never make a site indexable.
+
+### Headers and security.txt
+
+Every response in both environments carries these headers
+(`SECURITY_HEADERS` in `src/config/security.ts`):
+
+| Header                                             | Does                                                                                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `Strict-Transport-Security` (1 year, subdomains)   | Browsers only ever use HTTPS                                                                             |
+| `X-Content-Type-Options: nosniff`                  | Files are only treated as the type they're served as                                                     |
+| `Referrer-Policy: strict-origin-when-cross-origin` | Other sites see the domain, never the page or its query                                                  |
+| `Content-Security-Policy: frame-ancestors 'self'`  | Only this site can embed its pages (`/play` embeds `/game/`)                                             |
+| `Permissions-Policy`                               | Camera, microphone, location and payments off. Gamepad stays allowed, since some switches present as one |
+
+They reach responses two ways, from the same list (`siteHeaders` in
+`src/config/site-env.ts`, which adds staging's noindex header):
+
+- **Files served as they are** (pages, images, scripts): one `/*` rule
+  appended to `_headers` by `src/integrations/security-files.ts`. Keep it one
+  rule: Cloudflare doesn't merge two rules for the same path, and the later
+  silently replaces the earlier.
+- **Responses the Worker makes** (the 404 page, `/v1`): `src/middleware.ts`.
+
+A full Content-Security-Policy (which scripts and connections are allowed) is
+not set yet. It has to allow the inline theme and header scripts, Firebase
+sign-in and the Unity game, so it needs a trial on staging before live.
+
+`/.well-known/security.txt` (RFC 9116) tells people where to report a
+security problem: `info@abilityfoundry.org`. It's written at build time with
+an expiry 360 days out, so every deploy renews it. **A site not deployed for
+a year serves an expired file**; the smoke test fails on one.
 
 ---
 
@@ -103,6 +134,8 @@ deploy spreads across Cloudflare.
 | `/v1/<unknown>` → 404 JSON `not_found`                                              | `/v1` is routed to the proxy, not the site's HTML 404               |
 | `/game/index.html` isolation headers                                                | The Unity build can load                                            |
 | Staging: noindex header, meta tag and robots.txt. Live: none of them, and a sitemap | Search visibility matches the environment                           |
+| Security headers on the home page and on a `/v1` response                           | Both `_headers` and the middleware are applying them                |
+| `security.txt` has a contact and a future expiry                                    | Security reports have somewhere to go                               |
 | No `googletagmanager.com`                                                           | Analytics is off until deliberately turned on                       |
 
 Run it by hand against any deployment:
