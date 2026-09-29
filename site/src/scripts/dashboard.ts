@@ -1,11 +1,15 @@
 import type { EventRow, SessionRow } from "./api-types";
 import {
-  clearAccountRedirectGuard,
+  clearReturnFromSignIn,
   fetchMeEvents,
   fetchMeSessions,
   fetchMeSummary,
-  redirectToAccountOnce,
+  redirectToSignIn,
 } from "./auth";
+import {
+  forgetSignedInRole,
+  rememberSignedInRole,
+} from "../config/signed-in-role";
 import { byId } from "./dom";
 import { gameLabel } from "../data/games";
 
@@ -256,16 +260,18 @@ async function boot(): Promise<void> {
   }
 
   if (summaryResult.status === 401) {
-    if (redirectToAccountOnce("dashboard")) {
+    forgetSignedInRole("player");
+    if (redirectToSignIn("dashboard")) {
       statusEl.textContent = "You're not signed in. Taking you to sign in…";
       return;
     }
     statusEl.textContent =
-      "You still aren't signed in. This browser may be blocking cookies for this site. " +
-      "Allow them, then sign in again from your account page.";
+      "You signed in, but this browser isn't keeping you signed in. " +
+      "Allow cookies for this site, then sign in again from your account page.";
     return;
   }
-  clearAccountRedirectGuard();
+  clearReturnFromSignIn();
+  rememberSignedInRole("player");
 
   const summary = summaryResult.body;
   if (summaryResult.status !== 200 || !summary) {

@@ -1,6 +1,7 @@
 import { signInErrorMessage } from "./auth-errors";
 import {
-  clearCaretakerAccountRedirectGuard,
+  markCaretakerReturnFromSignIn,
+  type CaretakerNextPage,
   exchangeFirebaseIdTokenForCaretaker,
   logout,
   signInWithEmail,
@@ -65,13 +66,13 @@ watchAuth(async (user) => {
   setStatus("Signing you in…", "");
   try {
     await exchangeFirebaseIdTokenForCaretaker(user);
-    clearCaretakerAccountRedirectGuard();
     displayNameEl.textContent = deriveDisplayNameFromEmail(user.email) || "—";
     emailEl.textContent = user.email || "—";
     setStatus("You're signed in as a Caretaker.", "ok");
     const next = safeNextPage();
     if (next) {
-      window.location.assign(next);
+      markCaretakerReturnFromSignIn(next);
+      window.location.assign(`/${next}`);
       return;
     }
   } catch (error) {
@@ -116,9 +117,9 @@ renderStorageCheck();
  * Where a Caretaker page sent the visitor from, to return there after
  * sign-in. Only known pages are honored, so `?next=` can't redirect off-site.
  */
-function safeNextPage(): string {
+function safeNextPage(): CaretakerNextPage | null {
   const next = new URLSearchParams(window.location.search).get("next");
   return next === "caretaker-dashboard" || next === "caretaker-players"
-    ? `/${next}`
-    : "";
+    ? next
+    : null;
 }

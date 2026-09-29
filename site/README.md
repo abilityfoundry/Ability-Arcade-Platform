@@ -9,10 +9,10 @@ requirement for every change.
 **Deploys are manual.** Nothing deploys automatically: a maintainer runs the
 deploy command when they choose to.
 
-| Environment | Deploy command                                 | Worker                        | URL                               |
-| ----------- | ---------------------------------------------- | ----------------------------- | --------------------------------- |
-| staging     | `npm run deploy:staging`                       | `ability-arcade-site-staging` | https://staging.abilityarcade.com |
-| live        | `npm run deploy:production` (from `main` only) | `ability-arcade-site`         | https://abilityarcade.com         |
+| Environment | Deploy command              | Worker                        | URL                               |
+| ----------- | --------------------------- | ----------------------------- | --------------------------------- |
+| staging     | `npm run deploy:staging`    | `ability-arcade-site-staging` | https://staging.abilityarcade.com |
+| live        | `npm run deploy:production` | `ability-arcade-site`         | https://abilityarcade.com         |
 
 Each deploy command builds (lint, tests and typecheck first), deploys, then
 smoke-tests the real address. `.github/workflows/site.yml` builds, tests and
@@ -33,9 +33,10 @@ audits every pull request and push to `main`, but **never deploys**. See
   the accessibility audits.
 - **Header links** are in `src/config/navigation.ts`, shared by every page.
   Pages don't choose a header. Which account links show depends on who is
-  signed in: fixed on signed-in pages, and elsewhere read before first paint
-  from a hint saved at sign-in (`src/config/signed-in-role.ts`), then checked
-  against the API by `src/scripts/site-header.ts`.
+  signed in, which no page knows at build time: every page reads a hint saved
+  at sign-in before first paint (`src/config/signed-in-role.ts`), and whatever
+  the page then learns from the API corrects it. Signed-in pages forget the
+  hint on a 401; other public pages check it in `src/scripts/site-header.ts`.
 - **Game catalog**: `src/data/games.ts` feeds the home page, the Games page and
   the dashboard labels.
 - **Unity WebGL**: copy the build into `public/game/` (`Build/` etc. are
@@ -55,7 +56,7 @@ npm run test:a11y        # build, then pa11y
 
 # Deploy (manual only; see documentation/README-Hosting.md):
 npm run deploy:staging
-npm run deploy:production       # from main, after site-ci has passed
+npm run deploy:production       # after the checks pass (see README-Hosting.md)
 npm run smoke:staging           # re-check a deployed site (read-only)
 
 npx wrangler dev -c dist/server/wrangler.json   # serve the last build in workerd

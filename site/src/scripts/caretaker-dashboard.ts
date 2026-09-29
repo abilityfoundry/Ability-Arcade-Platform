@@ -1,12 +1,13 @@
 import {
-  clearCaretakerAccountRedirectGuard,
+  clearCaretakerReturnFromSignIn,
   exchangeFirebaseIdTokenForCaretaker,
   getTrackedPendingRequests,
   listCaretakerPlayers,
   redirectIfPlayerSignedIn,
-  redirectToCaretakerAccountOnce,
+  redirectToCaretakerSignIn,
   watchAuth,
 } from "./caretaker-auth";
+import { forgetSignedInRole } from "../config/signed-in-role";
 import { byId, type StatusKind } from "./dom";
 import { deriveDisplayNameFromEmail } from "./session-exchange";
 
@@ -24,9 +25,10 @@ function setStatus(text: string, kind: StatusKind = ""): void {
 
 watchAuth(async (user) => {
   if (!user) {
-    if (redirectToCaretakerAccountOnce("caretaker-dashboard")) return;
+    forgetSignedInRole("caretaker");
+    if (redirectToCaretakerSignIn("caretaker-dashboard")) return;
     setStatus(
-      "You're not signed in as a Caretaker. Sign in from your Caretaker account page.",
+      "You signed in, but this browser isn't keeping you signed in. Allow cookies and site data for this site, then sign in again from your Caretaker account page.",
       "error",
     );
     return;
@@ -35,7 +37,7 @@ watchAuth(async (user) => {
   setStatus("Checking that you're signed in…");
   try {
     const session = await exchangeFirebaseIdTokenForCaretaker(user);
-    clearCaretakerAccountRedirectGuard();
+    clearCaretakerReturnFromSignIn();
     const displayName =
       deriveDisplayNameFromEmail(user.email) || user.email || "";
     headingEl.textContent = displayName

@@ -1,12 +1,13 @@
 import type { ApiResult, MeSave } from "./api-types";
 import {
-  clearAccountRedirectGuard,
   exchangeFirebaseIdToken,
   fetchMeSave,
   localStorageHasSensitiveKeys,
   logout,
+  markReturnFromSignIn,
   signInWithEmail,
   watchAuth,
+  type PlayerNextPage,
 } from "./auth";
 import { signInErrorMessage } from "./auth-errors";
 import { forgetSignedInRole } from "../config/signed-in-role";
@@ -117,10 +118,10 @@ watchAuth(async (user) => {
       return;
     }
     if (saveCheck.status !== 200 || !saveCheck.body) return;
-    clearAccountRedirectGuard();
     const next = safeNextPage();
     if (next) {
-      window.location.assign(next);
+      markReturnFromSignIn(next);
+      window.location.assign(`/${next}`);
       return;
     }
     await showCaretakerRequests();
@@ -175,15 +176,11 @@ logoutButton.addEventListener("click", attemptLogout);
 retryLogoutButton.addEventListener("click", attemptLogout);
 
 /** Only known pages are honored, so `?next=` can't redirect off-site. */
-function safeNextPage(): string {
+function safeNextPage(): PlayerNextPage | null {
   const next = new URLSearchParams(window.location.search).get("next");
-  if (next === "play" || next === "play.html") {
-    return "/play";
-  }
-  if (next === "dashboard" || next === "dashboard.html") {
-    return "/dashboard";
-  }
-  return "";
+  if (next === "play" || next === "play.html") return "play";
+  if (next === "dashboard" || next === "dashboard.html") return "dashboard";
+  return null;
 }
 
 byId("worker-url").textContent = API_DISPLAY_URL;

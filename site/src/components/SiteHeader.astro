@@ -10,33 +10,34 @@
     or that role's pages. Signing out happens on each role's Account page,
     where the result can be confirmed and announced.
 
-  Who is signed in is known when the site is built only on signed-in pages
-  (they redirect everyone else). Everywhere else all three sets of account
-  links are in the HTML, and CSS shows the one matching the data-signed-in-as
-  attribute that the inline script in BaseLayout sets before first paint. See
+  The site is built ahead of time and the session is an HttpOnly cookie, so
+  no page knows at build time who is signed in, not even a signed-in page: a
+  signed-out visitor can be looking at one. Every page therefore has all three
+  sets of account links in its HTML, and CSS shows the one matching the
+  data-signed-in-as attribute that the inline script in BaseLayout sets before
+  first paint. Whatever a page learns from the API corrects it: signed-in
+  pages forget the role on a 401 and confirm it on success, and other public
+  pages check it (src/scripts/site-header.ts). See
   src/config/signed-in-role.ts.
 */
 import ThemedImage from "./ThemedImage.astro";
-import { toRoute } from "../config/routes";
+import { APP_ROUTES, toRoute } from "../config/routes";
 import {
   ACCOUNT_LINKS,
   accountLinkCurrent,
   PRIMARY_LINKS,
   SIGN_IN_ROUTES,
-  signedInRoleForRoute,
   type AccountState,
 } from "../config/navigation";
 
 const route = toRoute(Astro.url.pathname);
-const knownRole = signedInRoleForRoute(route);
-const accountStates: AccountState[] = knownRole
-  ? [knownRole]
-  : ["signed-out", "player", "caretaker"];
+const accountStates: AccountState[] = ["signed-out", "player", "caretaker"];
 
-// The sign-in pages sign the visitor in and out themselves and update the
-// header as they do, so only the other public pages ask the API.
+// Signed-in pages and the sign-in pages already ask the API as they load, and
+// update the header from the answer, so only the other public pages check.
 const checkSession =
-  !knownRole && !Object.values(SIGN_IN_ROUTES).includes(route);
+  !(APP_ROUTES as readonly string[]).includes(route) &&
+  !Object.values(SIGN_IN_ROUTES).includes(route);
 ---
 
 {
@@ -76,11 +77,7 @@ const checkSession =
       </ul>
     </nav>
     <nav
-      class:list={[
-        "site-nav",
-        "site-nav--account",
-        { "is-dynamic": !knownRole },
-      ]}
+      class="site-nav site-nav--account"
       aria-label="Account"
       data-account-check={checkSession ? "" : undefined}
     >
@@ -151,24 +148,17 @@ const checkSession =
   }
 
   /*
-    Only one set of account links shows. On signed-in pages only that role's
-    set is in the HTML; elsewhere the attribute from the before-paint script
-    picks one, and with no attribute (signed out, or storage blocked) it's
+    Only one set of account links shows: the one the before-paint script's
+    attribute picks. With no attribute (signed out, or storage blocked) it's
     "Sign in".
   */
-  .is-dynamic [data-account] {
+  [data-account] {
     display: none;
   }
 
-  :global(:root:not([data-signed-in-as]))
-    .is-dynamic
-    [data-account="signed-out"],
-  :global(:root[data-signed-in-as="player"])
-    .is-dynamic
-    [data-account="player"],
-  :global(:root[data-signed-in-as="caretaker"])
-    .is-dynamic
-    [data-account="caretaker"] {
+  :global(:root:not([data-signed-in-as])) [data-account="signed-out"],
+  :global(:root[data-signed-in-as="player"]) [data-account="player"],
+  :global(:root[data-signed-in-as="caretaker"]) [data-account="caretaker"] {
     display: flex;
   }
 

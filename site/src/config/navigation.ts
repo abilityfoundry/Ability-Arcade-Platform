@@ -65,17 +65,6 @@ export function roleForRoute(route: string): Role | undefined {
 }
 
 /**
- * The role that is certainly signed in on a page, known when the site is
- * built. Signed-in pages redirect anyone else to sign-in, so on them the
- * answer is fixed. On every other page it's only known in the browser.
- */
-export function signedInRoleForRoute(route: string): Role | undefined {
-  return (APP_ROUTES as readonly string[]).includes(route)
-    ? APP_ROUTE_ROLES[route as AppRoute]
-    : undefined;
-}
-
-/**
  * How an account link marks the page being shown: "page" for the page itself,
  * "true" for "Sign in" on either role's sign-in page, which is part of the
  * sign-in section without being the /sign-in page.

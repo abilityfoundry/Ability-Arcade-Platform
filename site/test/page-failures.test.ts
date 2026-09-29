@@ -44,6 +44,7 @@ vi.mock("../src/scripts/caretaker-requests", () => ({
 }));
 vi.mock("../src/config/signed-in-role", () => ({
   forgetSignedInRole: vi.fn(),
+  rememberSignedInRole: vi.fn(),
 }));
 vi.mock("../src/scripts/auth", () => ({
   fetchMeSave: mocks.save,
@@ -53,8 +54,8 @@ vi.mock("../src/scripts/auth", () => ({
   logout: mocks.logout,
   watchAuth: mocks.watch,
   exchangeFirebaseIdToken: mocks.exchange,
-  clearAccountRedirectGuard: vi.fn(),
-  redirectToAccountOnce: mocks.redirect,
+  clearReturnFromSignIn: vi.fn(),
+  redirectToSignIn: mocks.redirect,
   localStorageHasSensitiveKeys: () => [],
   signInWithEmail: vi.fn(),
 }));

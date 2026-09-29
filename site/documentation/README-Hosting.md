@@ -11,14 +11,14 @@ goes wrong.
 deploy command when they choose to. GitHub checks
 every change but never deploys, and holds no Cloudflare credentials.
 
-|                | Staging                           | Live                                         |
-| -------------- | --------------------------------- | -------------------------------------------- |
-| Deploy command | `npm run deploy:staging`          | `npm run deploy:production`                  |
-| Deploy from    | Any branch you want to try out    | `main` only, at a commit that passed site-ci |
-| Worker         | `ability-arcade-site-staging`     | `ability-arcade-site`                        |
-| Address        | https://staging.abilityarcade.com | https://abilityarcade.com                    |
-| Search engines | Hidden (see below)                | Public pages indexed; signed-in pages never  |
-| Analytics      | Never                             | Only once `PUBLIC_GA_MEASUREMENT_ID` is set  |
+|                | Staging                           | Live                                            |
+| -------------- | --------------------------------- | ----------------------------------------------- |
+| Deploy command | `npm run deploy:staging`          | `npm run deploy:production`                     |
+| Deploy from    | Any branch                        | Any branch, once it has passed the checks below |
+| Worker         | `ability-arcade-site-staging`     | `ability-arcade-site`                           |
+| Address        | https://staging.abilityarcade.com | https://abilityarcade.com                       |
+| Search engines | Hidden (see below)                | Public pages indexed; signed-in pages never     |
+| Analytics      | Never                             | Only once `PUBLIC_GA_MEASUREMENT_ID` is set     |
 
 Both environments currently use the **same API, database and Firebase
 project**. Staging is not a sandbox: anything done there happens to real
@@ -73,15 +73,13 @@ a year serves an expired file**; the smoke test fails on one.
 ## 2. How a change reaches the site
 
 ```
-feature branch ──PR──▶ main          GitHub: build ▶ check ▶ audit ▶ site-ci ✔
-      │                  │
-      │ npm run deploy:staging        (optional: try it on staging first)
-      ▼                  │
-  staging.abilityarcade.com           test with test accounts
-                         │
-                         │ npm run deploy:production   (from main, after site-ci ✔)
-                         ▼
-                   abilityarcade.com
+working branch ──▶ npm run deploy:staging     ──▶ staging.abilityarcade.com
+       │                                          (test with test accounts)
+       │
+       └─────────▶ npm run deploy:production  ──▶ abilityarcade.com
+
+GitHub: build ▶ check ▶ audit ▶ site-ci, on every pull request and push to main.
+It never deploys.
 ```
 
 ### What GitHub does: checks only
@@ -106,7 +104,7 @@ Deploying needs Wrangler signed in to the Cloudflare account that owns
 
 ```sh
 npm run deploy:staging       # any branch, to try something out
-npm run deploy:production    # main only, see the checklist below
+npm run deploy:production    # see the checklist below
 ```
 
 Each command:
@@ -126,9 +124,10 @@ commit in GitHub, or run both suites yourself before deploying.
 
 ### Before deploying to live
 
-1. You're on `main`, up to date with GitHub (`git pull`), with no uncommitted
-   changes.
-2. site-ci passed on that commit in GitHub.
+1. No uncommitted changes, and the commit is pushed to GitHub, so what's live
+   can always be found.
+2. The checks passed on that commit: site-ci on its pull request, or
+   `npm run test:app` and `npm run test:a11y` run locally.
 3. On staging (`npm run deploy:staging` from the same commit), with test
    accounts:
 
@@ -231,8 +230,8 @@ Done once; kept here so it can be checked and redone.
 
 **GitHub**
 
-1. Branch protection on `main`: require a pull request, require the
-   **site-ci** status check, no direct pushes.
+1. Optional: branch protection on `main` requiring the **site-ci** status
+   check. Deploys don't depend on `main`; this only keeps `main` passing.
 
 No Cloudflare token, secrets, or GitHub environments are needed, because
 GitHub never deploys.

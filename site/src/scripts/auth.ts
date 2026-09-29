@@ -140,24 +140,33 @@ export function watchAuth(callback: (user: User | null) => void): () => void {
 
 export { localStorageHasSensitiveKeys };
 
-const ACCOUNT_REDIRECT_GUARD_KEY = "xogo-account-redirect-attempted";
+/** Set by /account just before it sends a newly signed-in Player back. */
+const RETURN_FROM_SIGN_IN_KEY = "xogo-returning-from-sign-in";
 
 /**
- * Redirects to /account?next=<nextPage> the first time this tab hits a 401
- * for that page. If we're back here and still unauthenticated (e.g. the Worker
- * session cookie isn't sticking — see account-page.ts), returns false instead
- * of redirecting again, so the caller can show an error rather than bounce
- * back and forth forever.
+ * Sends a signed-out visitor on a Player page to /account?next=<nextPage>,
+ * which returns them here after they sign in. Returns true when it redirected.
+ *
+ * Returns false, without redirecting, only when this page was reached by that
+ * return trip and still isn't signed in: sign-in worked, but the session
+ * cookie didn't stick, so the browser is refusing cookies for this site and
+ * another redirect would loop. The caller then says so. A visitor who simply
+ * hasn't signed in is always redirected, however many times they arrive.
  */
-export function redirectToAccountOnce(nextPage: PlayerNextPage): boolean {
-  if (sessionStorage.getItem(ACCOUNT_REDIRECT_GUARD_KEY) === nextPage) {
-    return false;
-  }
-  sessionStorage.setItem(ACCOUNT_REDIRECT_GUARD_KEY, nextPage);
+export function redirectToSignIn(nextPage: PlayerNextPage): boolean {
+  const returning = sessionStorage.getItem(RETURN_FROM_SIGN_IN_KEY);
+  sessionStorage.removeItem(RETURN_FROM_SIGN_IN_KEY);
+  if (returning === nextPage) return false;
   window.location.replace(`/account?next=${nextPage}`);
   return true;
 }
 
-export function clearAccountRedirectGuard(): void {
-  sessionStorage.removeItem(ACCOUNT_REDIRECT_GUARD_KEY);
+/** Called by /account right before it sends the Player back to `nextPage`. */
+export function markReturnFromSignIn(nextPage: PlayerNextPage): void {
+  sessionStorage.setItem(RETURN_FROM_SIGN_IN_KEY, nextPage);
+}
+
+/** Called by a Player page once it has loaded signed in. */
+export function clearReturnFromSignIn(): void {
+  sessionStorage.removeItem(RETURN_FROM_SIGN_IN_KEY);
 }

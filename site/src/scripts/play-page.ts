@@ -1,8 +1,8 @@
 import {
-  clearAccountRedirectGuard,
-  fetchMeSave,
-  redirectToAccountOnce,
-} from "./auth";
+  forgetSignedInRole,
+  rememberSignedInRole,
+} from "../config/signed-in-role";
+import { clearReturnFromSignIn, fetchMeSave, redirectToSignIn } from "./auth";
 import { API_DISPLAY_URL } from "./config";
 import { byId, maybeById, type StatusKind } from "./dom";
 
@@ -72,18 +72,20 @@ async function boot(): Promise<void> {
   }
 
   if (result.status === 401) {
-    if (redirectToAccountOnce("play")) {
+    forgetSignedInRole("player");
+    if (redirectToSignIn("play")) {
       setStatus("You're not signed in. Taking you to sign in…");
       return;
     }
     setStatus(
-      "You still aren't signed in. This browser may be blocking cookies for this site. " +
-        "Allow them, then sign in again from your account page.",
+      "You signed in, but this browser isn't keeping you signed in. " +
+        "Allow cookies for this site, then sign in again from your account page.",
       "error",
     );
     return;
   }
-  clearAccountRedirectGuard();
+  clearReturnFromSignIn();
+  rememberSignedInRole("player");
 
   if (result.status !== 200) {
     setStatus(

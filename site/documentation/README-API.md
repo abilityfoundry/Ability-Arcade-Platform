@@ -104,20 +104,22 @@ Things to know:
 
 ### When a signed-in page gets a 401
 
-Each role has a "redirect once" guard in `sessionStorage`:
-
-- **The first 401** on a signed-in page sends the visitor to that role's
-  sign-in page with `?next=<page>` (`redirectToAccountOnce` /
-  `redirectToCaretakerAccountOnce`). After signing in, the sign-in page sends
-  them back. Only known page names are accepted for `next`, so it can't be
-  used to send someone to another site.
-- **A second 401 for the same page** shows an error instead of redirecting
-  again. It usually means the browser is refusing the cookie, and redirecting
-  would loop forever.
-- **A successful load clears the guard** (`clearAccountRedirectGuard` /
-  `clearCaretakerAccountRedirectGuard`). Every signed-in page and both sign-in
-  pages must clear it, or the next expiry in that tab shows an error instead
-  of going to sign-in.
+- **A 401 always sends the visitor to sign in**, with `?next=<page>`
+  (`redirectToSignIn` / `redirectToCaretakerSignIn`), however many times it
+  happens. After signing in, the sign-in page sends them back. Only known
+  page names are accepted for `next`, so it can't be used to send someone to
+  another site.
+- **The one exception is a sign-in that didn't stick.** Just before sending
+  someone back, the sign-in page marks the return trip in `sessionStorage`
+  (`markReturnFromSignIn` / `markCaretakerReturnFromSignIn`). If the page they
+  return to still gets a 401, sign-in worked but the browser isn't keeping
+  the cookie, so the page says that instead of redirecting into a loop.
+  Never show that message to someone who simply isn't signed in.
+- **A successful load clears the mark** (`clearReturnFromSignIn` /
+  `clearCaretakerReturnFromSignIn`).
+- **The header follows the page.** A signed-in page that gets a 401 calls
+  `forgetSignedInRole`, and one that loads calls `rememberSignedInRole`, so
+  the header never shows a role's links to someone who isn't signed in as it.
 - **Cross-role:** if a Caretaker page's exchange fails, it checks whether the
   visitor is a signed-in Player (`redirectIfPlayerSignedIn`, via
   `probeSession`) and sends them to the Player dashboard instead.

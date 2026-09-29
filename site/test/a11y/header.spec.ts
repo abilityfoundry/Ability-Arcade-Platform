@@ -58,23 +58,17 @@ test.describe("in the built HTML", () => {
     });
   }
 
-  test("signed-in pages show their role's account links", async ({ page }) => {
-    await offline(page);
-    await page.goto("/dashboard");
-    expect(labels(await linksIn(page, "Account"))).toEqual(
-      labels(ACCOUNT_LINKS.player),
-    );
-    await page.goto("/caretaker-players");
-    expect(labels(await linksIn(page, "Account"))).toEqual(
-      labels(ACCOUNT_LINKS.caretaker),
-    );
-  });
-
-  test("public pages show Sign in without scripts", async ({ page }) => {
-    await offline(page);
-    await page.goto("/games");
-    expect(labels(await linksIn(page, "Account"))).toEqual(["Sign in"]);
-  });
+  // No page knows at build time who is signed in, signed-in pages included:
+  // a signed-out visitor can be looking at one.
+  for (const path of ["/games", "/play", "/dashboard", "/caretaker-players"]) {
+    test(`${path} shows only Sign in until someone is known to be signed in`, async ({
+      page,
+    }) => {
+      await offline(page);
+      await page.goto(path);
+      expect(labels(await linksIn(page, "Account"))).toEqual(["Sign in"]);
+    });
+  }
 });
 
 test("a signed-out visitor sees Sign in and the API isn't asked", async ({
@@ -144,4 +138,56 @@ test("Sign in is marked current on a sign-in page", async ({ page }) => {
   await expect(
     page.locator('nav[aria-label="Account"] a:visible'),
   ).toHaveAttribute("aria-current", "true");
+});
+
+test.describe("on a signed-in page", () => {
+  test("a signed-out visitor sees Sign in, then goes to sign in", async ({
+    page,
+  }) => {
+    await offline(page, { "GET /v1/me/save": unauthorized });
+    await page.goto("/play");
+    await expect(page).toHaveURL(/\/account\?next=play$/);
+    await expect(
+      page.locator('nav[aria-label="Account"] a:visible'),
+    ).toHaveText(["Sign in"]);
+  });
+
+  test("a stale signed-in role is forgotten on a 401", async ({ page }) => {
+    await rememberRole(page, "player");
+    await offline(page, { "GET /v1/me/summary": unauthorized });
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/account\?next=dashboard$/);
+    expect(
+      await page.evaluate(
+        (key) => localStorage.getItem(key),
+        SIGNED_IN_ROLE_KEY,
+      ),
+    ).toBeNull();
+  });
+
+  test("a signed-out visitor is sent to sign in every time, not told cookies are blocked", async ({
+    page,
+  }) => {
+    await offline(page, { "GET /v1/me/save": unauthorized });
+    for (let visit = 0; visit < 3; visit++) {
+      await page.goto("/play");
+      await expect(page).toHaveURL(/\/account\?next=play$/);
+    }
+  });
+
+  test("a sign-in that doesn't stick explains itself instead of looping", async ({
+    page,
+  }) => {
+    await offline(page, { "GET /v1/me/save": unauthorized });
+    // What /account does after a successful sign-in, just before returning.
+    await page.goto("/account");
+    await page.evaluate(() =>
+      sessionStorage.setItem("xogo-returning-from-sign-in", "play"),
+    );
+    await page.goto("/play");
+    await expect(page).toHaveURL(/\/play$/);
+    await expect(page.locator("#play-status")).toContainText(
+      "this browser isn't keeping you signed in",
+    );
+  });
 });

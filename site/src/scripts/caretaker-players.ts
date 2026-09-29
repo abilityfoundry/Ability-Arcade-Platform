@@ -1,19 +1,20 @@
 import type { ApiResult, CaretakerPlayer } from "./api-types";
 import {
   cancelPlayerRequest,
-  clearCaretakerAccountRedirectGuard,
+  clearCaretakerReturnFromSignIn,
   createPlayerRequest,
   exchangeFirebaseIdTokenForCaretaker,
   getTrackedPendingRequests,
   listCaretakerPlayers,
   redirectIfPlayerSignedIn,
-  redirectToCaretakerAccountOnce,
+  redirectToCaretakerSignIn,
   removeCaretakerPlayer,
   trackPendingRequest,
   untrackPendingRequest,
   watchAuth,
   type TrackedPendingRequest,
 } from "./caretaker-auth";
+import { forgetSignedInRole } from "../config/signed-in-role";
 import { byId, type StatusKind } from "./dom";
 import { formatWhen } from "./format";
 
@@ -288,9 +289,10 @@ addForm.addEventListener("submit", async (event) => {
 
 watchAuth(async (user) => {
   if (!user) {
-    if (redirectToCaretakerAccountOnce("caretaker-players")) return;
+    forgetSignedInRole("caretaker");
+    if (redirectToCaretakerSignIn("caretaker-players")) return;
     setStatus(
-      "You're not signed in as a Caretaker. Sign in from your Caretaker account page.",
+      "You signed in, but this browser isn't keeping you signed in. Allow cookies and site data for this site, then sign in again from your Caretaker account page.",
       "error",
     );
     return;
@@ -299,7 +301,7 @@ watchAuth(async (user) => {
   setStatus("Checking that you're signed in…");
   try {
     const session = await exchangeFirebaseIdTokenForCaretaker(user);
-    clearCaretakerAccountRedirectGuard();
+    clearCaretakerReturnFromSignIn();
     caretakerId = session.caretakerId;
     signedInEl.hidden = false;
     setStatus("");

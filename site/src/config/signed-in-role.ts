@@ -10,8 +10,10 @@
  *   1. Sign-in stores the role here; sign-out removes it.
  *   2. SIGNED_IN_ROLE_INIT_SCRIPT copies it onto <html> before first paint,
  *      and CSS in SiteHeader shows the matching links. No flash.
- *   3. src/scripts/site-header.ts then asks the API, and forgets the role if
- *      the session has ended.
+ *   3. The page's own API call corrects it: signed-in pages forget the role on
+ *      a 401 and remember it when they load, the sign-in pages do the same as
+ *      people sign in and out, and every other public page asks the API in
+ *      src/scripts/site-header.ts.
  *
  * It's a hint for the header only, never a credential: it holds "player" or
  * "caretaker" and nothing else, and no page trusts it for access. The API

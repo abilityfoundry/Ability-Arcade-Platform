@@ -154,31 +154,37 @@ export async function redirectIfPlayerSignedIn(): Promise<boolean> {
   return false;
 }
 
-const CARETAKER_ACCOUNT_REDIRECT_GUARD_KEY =
-  "xogo-caretaker-account-redirect-attempted";
+/** Set by /caretaker-account just before it sends a Caretaker back. */
+const CARETAKER_RETURN_FROM_SIGN_IN_KEY =
+  "xogo-caretaker-returning-from-sign-in";
 
 /**
- * Caretaker equivalent of auth.ts's redirectToAccountOnce: redirects to
- * /caretaker-account the first time this tab hits a 401 on a Caretaker
- * page, but only once per tab per target page, so a still-unauthenticated
- * visitor sees an error instead of bouncing forever. Uses its own guard key
- * so it can never collide with the Player redirect guard.
+ * Caretaker equivalent of auth.ts's redirectToSignIn: sends a signed-out
+ * visitor to /caretaker-account?next=<nextPage>, and returns false only when
+ * they were just sent back here after signing in and still aren't signed in
+ * (the browser isn't keeping the sign-in). Its own key, so it never collides
+ * with the Player one.
  */
-export function redirectToCaretakerAccountOnce(
+export function redirectToCaretakerSignIn(
   nextPage: CaretakerNextPage,
 ): boolean {
-  if (
-    sessionStorage.getItem(CARETAKER_ACCOUNT_REDIRECT_GUARD_KEY) === nextPage
-  ) {
-    return false;
-  }
-  sessionStorage.setItem(CARETAKER_ACCOUNT_REDIRECT_GUARD_KEY, nextPage);
+  const returning = sessionStorage.getItem(CARETAKER_RETURN_FROM_SIGN_IN_KEY);
+  sessionStorage.removeItem(CARETAKER_RETURN_FROM_SIGN_IN_KEY);
+  if (returning === nextPage) return false;
   window.location.replace(`/caretaker-account?next=${nextPage}`);
   return true;
 }
 
-export function clearCaretakerAccountRedirectGuard(): void {
-  sessionStorage.removeItem(CARETAKER_ACCOUNT_REDIRECT_GUARD_KEY);
+/** Called by /caretaker-account right before it sends the Caretaker back. */
+export function markCaretakerReturnFromSignIn(
+  nextPage: CaretakerNextPage,
+): void {
+  sessionStorage.setItem(CARETAKER_RETURN_FROM_SIGN_IN_KEY, nextPage);
+}
+
+/** Called by a Caretaker page once it has loaded signed in. */
+export function clearCaretakerReturnFromSignIn(): void {
+  sessionStorage.removeItem(CARETAKER_RETURN_FROM_SIGN_IN_KEY);
 }
 
 /**

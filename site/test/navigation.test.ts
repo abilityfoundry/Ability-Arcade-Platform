@@ -10,7 +10,6 @@ import {
   APP_ROUTE_ROLES,
   PRIMARY_LINKS,
   roleForRoute,
-  signedInRoleForRoute,
   type Role,
 } from "../src/config/navigation";
 import {
@@ -49,15 +48,6 @@ describe("header links", () => {
 
   it("assign every signed-in page to a role", () => {
     expect(Object.keys(APP_ROUTE_ROLES).sort()).toEqual([...APP_ROUTES].sort());
-  });
-});
-
-describe("signedInRoleForRoute", () => {
-  it("is known only on signed-in pages", () => {
-    expect(signedInRoleForRoute("/dashboard")).toBe("player");
-    expect(signedInRoleForRoute("/caretaker-players")).toBe("caretaker");
-    expect(signedInRoleForRoute("/account")).toBeUndefined();
-    expect(signedInRoleForRoute("/games")).toBeUndefined();
   });
 });
 
