@@ -59,7 +59,9 @@
       }
 
       var buildUrl = "Build";
-      var remoteAssetsUrl = "https://pub-12f764ff662742b998cfc04e3b11fb97.r2.dev/Build";
+      // The large files come from the ability-foundry-webgl-assets R2 bucket;
+      // Workers static assets cap files at 25 MiB.
+      var remoteAssetsUrl = "https://assets.abilityarcade.com/Build";
       var loaderUrl = buildUrl + "/game.loader.js";
       var config = {
         dataUrl: remoteAssetsUrl + "/game.data.unityweb",
