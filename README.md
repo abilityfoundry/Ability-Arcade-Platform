@@ -126,9 +126,11 @@ asked. Every "not found" case returns the same message, so the endpoint can't
 reveal which emails have accounts. The Player approves or rejects on their
 dashboard; approval creates the link, and either side can remove it.
 
-Website pages: `site/src/pages/account.astro` and `caretaker-account.astro`
-(sign-in), `dashboard.astro`, `caretaker-dashboard.astro`,
-`caretaker-players.astro`. Player and Caretaker sign-in stay in separate
+Website pages: `sign-up.astro`, `player-sign-up.astro` and
+`caretaker-sign-up.astro` (sign-up, with email verification);
+`account.astro` and `caretaker-account.astro` (sign-in); `dashboard.astro`,
+`caretaker-dashboard.astro`, `caretaker-players.astro`, all in
+`site/src/pages/`. Player and Caretaker sign-in stay in separate
 modules (`site/src/scripts/auth.ts`, `caretaker-auth.ts`) so they never share
 one browser session.
 

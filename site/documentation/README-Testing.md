@@ -53,14 +53,15 @@ Both drive the Chrome already installed on the machine
 
 `test/a11y/*.spec.ts`, run by `npm run test:app`.
 
-| File                         | Covers                                                                                                                                                                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `public.spec.ts`             | Public pages and `/404`, both themes, all WCAG A/AA axe rules including 2.2; 320px reflow                                                                                                                                                   |
-| `app.spec.ts`                | Every state in `routes.ts`, both themes, same rules; reflow; that signed-out visits redirect                                                                                                                                                |
-| `auth.spec.ts`               | `autocomplete`, paste allowed, wrong password announced and focused, signed-in account view                                                                                                                                                 |
-| `caretaker-requests.spec.ts` | The Player's Caretaker requests: listed, empty and failed states in both themes; approving and declining remove the row, announce the result and move focus to it; an already-answered request is explained; a failed answer can be retried |
-| `header.spec.ts`             | Same primary links on every built page; account links follow sign-in, an ended session and server errors; no API call when signed out                                                                                                       |
-| `theme.spec.ts`              | Default follows the system; a choice persists; Auto follows live changes; theme is set before first paint; keyboard operation                                                                                                               |
+| File                         | Covers                                                                                                                                                                                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `public.spec.ts`             | Public pages and `/404`, both themes, all WCAG A/AA axe rules including 2.2; 320px reflow                                                                                                                                                                          |
+| `app.spec.ts`                | Every state in `routes.ts`, both themes, same rules; reflow; that signed-out visits redirect                                                                                                                                                                       |
+| `auth.spec.ts`               | `autocomplete`, paste allowed, wrong password announced and focused, signed-in account view; an unfinished sign-up and the other account type each explained, with the link that fixes it                                                                          |
+| `sign-up.spec.ts`            | Both sign-up pages: details, check-your-email and verified steps; resuming a signed-in sign-up; email already taken; short password caught before any request; the other account type; a failed setup offers Try again; every step audited, both themes and 320 px |
+| `caretaker-requests.spec.ts` | The Player's Caretaker requests: listed, empty and failed states in both themes; approving and declining remove the row, announce the result and move focus to it; an already-answered request is explained; a failed answer can be retried                        |
+| `header.spec.ts`             | Same primary links on every built page; account links follow sign-in, an ended session and server errors; no API call when signed out                                                                                                                              |
+| `theme.spec.ts`              | Default follows the system; a choice persists; Auto follows live changes; theme is set before first paint; keyboard operation                                                                                                                                      |
 
 ### Offline by design
 
@@ -70,9 +71,13 @@ reaches the real API, a real Firebase account, or real player data.
 - **The API** is answered from `test/fixtures/api.ts`, per test. A `/v1` call
   with no fixture gets a 501 and is recorded; tests assert there were none, so
   a page can't quietly depend on a response the test didn't plan for.
-- **Firebase** sign-in is answered by `fakeFirebase()`, which returns an
-  unsigned test token. `signIn()` then signs in through the real form, so the
-  page stores the user exactly as it would for a visitor.
+- **Firebase** sign-in and sign-up are answered by `fakeFirebase()`, which
+  returns unsigned test tokens. Its options set whether the email already has
+  a sign-in (`existing`), whether the password is accepted (`accept`) and
+  whether the email starts verified (`verified`); the object it returns can
+  `verify()` the email mid-test and count verification emails. `signIn()`
+  signs in through the real form, so the page stores the user exactly as it
+  would for a visitor.
 - **The game frame** is replaced with a minimal page, so audits of `/play`
   cover the page around the game and never need a Unity build.
 

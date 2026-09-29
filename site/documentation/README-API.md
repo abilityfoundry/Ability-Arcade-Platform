@@ -107,6 +107,47 @@ Things to know:
   (`logout()` in each module). The Player account page then confirms it with
   a follow-up request that must return 401, and offers a retry if it doesn't.
 
+### Signing up
+
+An account is created only by sign-up, and only once its email is verified.
+`/sign-up` asks Player or Caretaker; each choice has its own page
+(`/player-sign-up`, `/caretaker-sign-up`) that imports only its own role's
+module, like the sign-in pages.
+
+```
+1. createUserWithEmailAndPassword             (Firebase; an email that already has a
+                                               sign-in signs in with the same password instead)
+2. sendEmailVerification                      (Firebase sends the link, back to this page)
+3. user.reload() until emailVerified          ("I've opened the link", or on return from the link)
+4. POST /v1/accounts  { role }                (Authorization: Bearer <fresh ID token>)
+5. ◀── 201 { accountId, role }                (200 if it already exists with this role)
+6. POST /v1/auth/session  (or caretaker)      (session cookie, then on to the dashboard)
+```
+
+| Where                                | Module                                                                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Firebase steps, shared by both roles | `src/scripts/sign-up.ts` (`signUpFor`, called by `auth.ts` and `caretaker-auth.ts` with their own Firebase instance) |
+| The page's steps                     | `src/scripts/sign-up-page.ts`, markup `src/components/SignUpFlow.astro`                                              |
+| The request                          | `createAccount` in `src/scripts/session-exchange.ts`                                                                 |
+
+The page works out its step from whoever is signed in to Firebase: nobody
+(email and password), unverified (check your email), verified (create the
+account). So it also finishes a sign-up that was interrupted, and it's where
+the sign-in pages send someone whose sign-up isn't finished.
+
+**When the account can't be used.** Sign-in pages and sign-up turn the API's
+account errors into a message and the one link that fixes it
+(`src/scripts/account-problems.ts`):
+
+| API answer                                   | Message                                      | Link                     |
+| -------------------------------------------- | -------------------------------------------- | ------------------------ |
+| `403 account_required` or `email_unverified` | Setting up your account isn't finished       | This role's sign-up page |
+| `409 role_conflict`                          | This email belongs to the other account type | The other role's sign-in |
+
+The Firebase sign-in is kept, so the linked page carries on without asking
+for the password again. The session exchange raises `ApiRequestError`, which
+keeps the status and code; `apiErrorCode(error)` reads it.
+
 ### Before a signed-in page draws
 
 A signed-in page (`/play`, `/dashboard`, the Caretaker pages) runs a check in

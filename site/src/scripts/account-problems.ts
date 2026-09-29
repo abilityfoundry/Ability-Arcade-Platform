@@ -18,12 +18,12 @@ export interface AccountProblem {
   link: { href: string; label: string };
 }
 
-export const SIGN_IN_PAGE: Record<Role, string> = {
+const SIGN_IN_PAGE: Record<Role, string> = {
   player: "/account",
   caretaker: "/caretaker-account",
 };
 
-export const SIGN_UP_PAGE: Record<Role, string> = {
+const SIGN_UP_PAGE: Record<Role, string> = {
   player: "/player-sign-up",
   caretaker: "/caretaker-sign-up",
 };
