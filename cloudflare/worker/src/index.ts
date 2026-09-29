@@ -1,118 +1,135 @@
-import type { Env } from "./constants";
-import { applyCors, corsHeaders, errorResponse, parseAllowedOrigins } from "./http";
-import { handleAuthSession, handleCaretakerAuthSession, handleCaretakerLogout, handleLogout, handleMeEvents, handleMeSessions, handleMeSummary, mapHandlerError } from "./handlers";
+import type { Env } from './constants';
+import { applyCors, corsHeaders, errorResponse, parseAllowedOrigins } from './http';
 import {
-  handleApproveCaretakerRequest,
-  handleCancelCaretakerPlayerRequest,
-  handleCreateCaretakerPlayerRequest,
-  handleDeleteCaretakerPlayerBinding,
-  handleListCaretakerPlayers,
-  handleListMyCaretakerRequests,
-  handleRejectCaretakerRequest,
-} from "./caretakerBindings";
-import { handleGetSave, handlePutSave } from "./save";
-import { handleSync } from "./sync";
-import type { GoogleAuthDeps } from "./firebaseAdmin";
-import type * as jose from "jose";
+	handleAuthSession,
+	handleCaretakerAuthSession,
+	handleCaretakerLogout,
+	handleCreateAccount,
+	handleGetAccount,
+	handleLogout,
+	handleMeEvents,
+	handleMeSessions,
+	handleMeSummary,
+	mapHandlerError,
+} from './handlers';
+import {
+	handleApproveCaretakerRequest,
+	handleCancelCaretakerPlayerRequest,
+	handleCreateCaretakerPlayerRequest,
+	handleDeleteCaretakerPlayerBinding,
+	handleListCaretakerPlayers,
+	handleListMyCaretakerRequests,
+	handleRejectCaretakerRequest,
+} from './caretakerBindings';
+import { handleGetSave, handlePutSave } from './save';
+import { handleSync } from './sync';
+import type { GoogleAuthDeps } from './firebaseAdmin';
+import type * as jose from 'jose';
 
-export { verifyFirebaseIdToken } from "./auth";
+export { verifyFirebaseIdToken } from './auth';
 export type { Env };
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    return handleRequest(request, env);
-  },
+	async fetch(request: Request, env: Env): Promise<Response> {
+		return handleRequest(request, env);
+	},
 };
 
 export async function handleRequest(
-  request: Request,
-  env: Env,
-  getKey?: jose.JWTVerifyGetKey,
-  googleAuthDeps?: GoogleAuthDeps
+	request: Request,
+	env: Env,
+	getKey?: jose.JWTVerifyGetKey,
+	googleAuthDeps?: GoogleAuthDeps,
 ): Promise<Response> {
-  const origin = request.headers.get("Origin");
-  const allowed = parseAllowedOrigins(env.ALLOWED_ORIGINS);
-  const url = new URL(request.url);
+	const origin = request.headers.get('Origin');
+	const allowed = parseAllowedOrigins(env.ALLOWED_ORIGINS);
+	const url = new URL(request.url);
 
-  if (request.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: corsHeaders(origin, allowed) });
-  }
+	if (request.method === 'OPTIONS') {
+		return new Response(null, { status: 204, headers: corsHeaders(origin, allowed) });
+	}
 
-  try {
-    const response = await route(url, request, env, getKey, googleAuthDeps);
-    return applyCors(response, origin, allowed);
-  } catch (err) {
-    return applyCors(mapHandlerError(err), origin, allowed);
-  }
+	try {
+		const response = await route(url, request, env, getKey, googleAuthDeps);
+		return applyCors(response, origin, allowed);
+	} catch (err) {
+		return applyCors(mapHandlerError(err), origin, allowed);
+	}
 }
 
 async function route(
-  url: URL,
-  request: Request,
-  env: Env,
-  getKey?: jose.JWTVerifyGetKey,
-  googleAuthDeps?: GoogleAuthDeps
+	url: URL,
+	request: Request,
+	env: Env,
+	getKey?: jose.JWTVerifyGetKey,
+	googleAuthDeps?: GoogleAuthDeps,
 ): Promise<Response> {
-  const path = url.pathname.replace(/\/+$/, "") || "/";
-  const method = request.method.toUpperCase();
+	const path = url.pathname.replace(/\/+$/, '') || '/';
+	const method = request.method.toUpperCase();
 
-  if (path === "/v1/auth/session" && method === "POST") {
-    return handleAuthSession(request, env, getKey);
-  }
-  if (path === "/v1/auth/logout" && method === "POST") {
-    return handleLogout(request);
-  }
-  if (path === "/v1/caretaker/auth/session" && method === "POST") {
-    return handleCaretakerAuthSession(request, env, getKey);
-  }
-  if (path === "/v1/caretaker/auth/logout" && method === "POST") {
-    return handleCaretakerLogout(request);
-  }
-  if (path === "/v1/caretaker/player-requests" && method === "POST") {
-    return handleCreateCaretakerPlayerRequest(request, env, googleAuthDeps);
-  }
-  if (path === "/v1/me/caretaker-requests" && method === "GET") {
-    return handleListMyCaretakerRequests(request, env, getKey);
-  }
-  if (path === "/v1/caretaker/players" && method === "GET") {
-    return handleListCaretakerPlayers(request, env);
-  }
+	if (path === '/v1/accounts' && method === 'POST') {
+		return handleCreateAccount(request, env, getKey);
+	}
+	if (path === '/v1/account' && method === 'GET') {
+		return handleGetAccount(request, env, getKey);
+	}
+	if (path === '/v1/auth/session' && method === 'POST') {
+		return handleAuthSession(request, env, getKey);
+	}
+	if (path === '/v1/auth/logout' && method === 'POST') {
+		return handleLogout(request);
+	}
+	if (path === '/v1/caretaker/auth/session' && method === 'POST') {
+		return handleCaretakerAuthSession(request, env, getKey);
+	}
+	if (path === '/v1/caretaker/auth/logout' && method === 'POST') {
+		return handleCaretakerLogout(request);
+	}
+	if (path === '/v1/caretaker/player-requests' && method === 'POST') {
+		return handleCreateCaretakerPlayerRequest(request, env, googleAuthDeps);
+	}
+	if (path === '/v1/me/caretaker-requests' && method === 'GET') {
+		return handleListMyCaretakerRequests(request, env, getKey);
+	}
+	if (path === '/v1/caretaker/players' && method === 'GET') {
+		return handleListCaretakerPlayers(request, env);
+	}
 
-  const approveMatch = path.match(/^\/v1\/me\/caretaker-requests\/([^/]+)\/approve$/);
-  if (approveMatch && method === "POST") {
-    return handleApproveCaretakerRequest(request, env, decodeURIComponent(approveMatch[1]), getKey);
-  }
-  const rejectMatch = path.match(/^\/v1\/me\/caretaker-requests\/([^/]+)\/reject$/);
-  if (rejectMatch && method === "POST") {
-    return handleRejectCaretakerRequest(request, env, decodeURIComponent(rejectMatch[1]), getKey);
-  }
-  const cancelMatch = path.match(/^\/v1\/caretaker\/player-requests\/([^/]+)\/cancel$/);
-  if (cancelMatch && method === "POST") {
-    return handleCancelCaretakerPlayerRequest(request, env, decodeURIComponent(cancelMatch[1]));
-  }
-  const deletePlayerMatch = path.match(/^\/v1\/caretaker\/players\/([^/]+)$/);
-  if (deletePlayerMatch && method === "DELETE") {
-    return handleDeleteCaretakerPlayerBinding(request, env, decodeURIComponent(deletePlayerMatch[1]));
-  }
+	const approveMatch = path.match(/^\/v1\/me\/caretaker-requests\/([^/]+)\/approve$/);
+	if (approveMatch && method === 'POST') {
+		return handleApproveCaretakerRequest(request, env, decodeURIComponent(approveMatch[1]), getKey);
+	}
+	const rejectMatch = path.match(/^\/v1\/me\/caretaker-requests\/([^/]+)\/reject$/);
+	if (rejectMatch && method === 'POST') {
+		return handleRejectCaretakerRequest(request, env, decodeURIComponent(rejectMatch[1]), getKey);
+	}
+	const cancelMatch = path.match(/^\/v1\/caretaker\/player-requests\/([^/]+)\/cancel$/);
+	if (cancelMatch && method === 'POST') {
+		return handleCancelCaretakerPlayerRequest(request, env, decodeURIComponent(cancelMatch[1]));
+	}
+	const deletePlayerMatch = path.match(/^\/v1\/caretaker\/players\/([^/]+)$/);
+	if (deletePlayerMatch && method === 'DELETE') {
+		return handleDeleteCaretakerPlayerBinding(request, env, decodeURIComponent(deletePlayerMatch[1]));
+	}
 
-  if ((path === "/v1/save" || path === "/v1/me/save") && method === "GET") {
-    return handleGetSave(request, env, getKey);
-  }
-  if (path === "/v1/save" && method === "PUT") {
-    return handlePutSave(request, env, getKey);
-  }
-  if (path === "/v1/sync" && method === "POST") {
-    return handleSync(request, env, getKey);
-  }
-  if (path === "/v1/me/sessions" && method === "GET") {
-    return handleMeSessions(request, env, getKey);
-  }
-  if (path === "/v1/me/events" && method === "GET") {
-    return handleMeEvents(request, env, getKey);
-  }
-  if (path === "/v1/me/summary" && method === "GET") {
-    return handleMeSummary(request, env, getKey);
-  }
+	if ((path === '/v1/save' || path === '/v1/me/save') && method === 'GET') {
+		return handleGetSave(request, env, getKey);
+	}
+	if (path === '/v1/save' && method === 'PUT') {
+		return handlePutSave(request, env, getKey);
+	}
+	if (path === '/v1/sync' && method === 'POST') {
+		return handleSync(request, env, getKey);
+	}
+	if (path === '/v1/me/sessions' && method === 'GET') {
+		return handleMeSessions(request, env, getKey);
+	}
+	if (path === '/v1/me/events' && method === 'GET') {
+		return handleMeEvents(request, env, getKey);
+	}
+	if (path === '/v1/me/summary' && method === 'GET') {
+		return handleMeSummary(request, env, getKey);
+	}
 
-  return errorResponse(404, "not_found", "Unknown route.");
+	return errorResponse(404, 'not_found', 'Unknown route.');
 }

@@ -2,7 +2,7 @@ import * as jose from "jose";
 import type { Env } from "./constants";
 
 /**
- * Minimal Firebase Admin capability: resolve an email to a Firebase UID.
+ * Minimal Firebase Admin capability: look up a Firebase user by email.
  * Cloudflare Workers can't run the Node `firebase-admin` SDK, so this talks
  * to the same REST API that SDK wraps directly — a JWT-bearer OAuth2
  * exchange against a service account, then one Identity Toolkit call.
@@ -65,12 +65,17 @@ async function getGoogleAccessToken(env: Env, deps: GoogleAuthDeps): Promise<str
   return data.access_token;
 }
 
-/** Returns the Firebase UID for `email`, or null if no such user exists. */
-export async function getFirebaseUidByEmail(
+export interface FirebaseUserByEmail {
+  uid: string;
+  emailVerified: boolean;
+}
+
+/** The Firebase user with `email` (UID and whether the email is verified), or null. */
+export async function getFirebaseUserByEmail(
   env: Env,
   email: string,
   deps: GoogleAuthDeps = {}
-): Promise<string | null> {
+): Promise<FirebaseUserByEmail | null> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const accessToken = await getGoogleAccessToken(env, deps);
 
@@ -88,6 +93,9 @@ export async function getFirebaseUidByEmail(
   if (!response.ok) {
     throw new Error(`Firebase user lookup failed (${response.status}).`);
   }
-  const data = (await response.json()) as { users?: Array<{ localId: string }> };
-  return data.users?.[0]?.localId ?? null;
+  const data = (await response.json()) as {
+    users?: Array<{ localId: string; emailVerified?: boolean }>;
+  };
+  const user = data.users?.[0];
+  return user ? { uid: user.localId, emailVerified: user.emailVerified === true } : null;
 }

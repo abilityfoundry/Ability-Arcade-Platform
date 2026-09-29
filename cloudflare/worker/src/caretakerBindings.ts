@@ -1,18 +1,18 @@
-import type { Env } from "./constants";
-import { authenticateCaretakerRequest, authenticateRequest, AuthError } from "./auth";
-import { getFirebaseUidByEmail, type GoogleAuthDeps } from "./firebaseAdmin";
-import { lookupPlayerIdByFirebaseUid } from "./identity";
-import { json } from "./http";
-import { ValidationError } from "./validate";
-import type * as jose from "jose";
+import type { Env } from './constants';
+import { authenticateCaretakerRequest, authenticateRequest, AuthError } from './auth';
+import { lookupAccountByIdentity } from './accounts';
+import { getFirebaseUserByEmail, type GoogleAuthDeps } from './firebaseAdmin';
+import { json } from './http';
+import { ValidationError } from './validate';
+import type * as jose from 'jose';
 
 type RequestRow = {
-  request_id: string;
-  caretaker_id: string;
-  player_id: string;
-  status: "pending" | "approved" | "rejected" | "cancelled";
-  created_at: string;
-  responded_at: string | null;
+	request_id: string;
+	caretaker_id: string;
+	player_id: string;
+	status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+	created_at: string;
+	responded_at: string | null;
 };
 
 /**
@@ -20,11 +20,11 @@ type RequestRow = {
  * belongs to someone else — never confirms another party's request exists.
  */
 function notYoursError(): AuthError {
-  return new AuthError("unauthorized", "Request not found or does not belong to you.");
+	return new AuthError('unauthorized', 'Request not found or does not belong to you.');
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -34,102 +34,101 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * - Authorization is the Caretaker's own session cookie, not a client-
  *   supplied caretakerId.
  * - The email is resolved server-side (Firebase Admin lookup, then the
- *   existing Firebase UID -> player_id mapping) and never stored as-is;
- *   only the resolved internal player_id is written.
- * - A Player must already have signed in to Ability Arcade at least once
- *   (i.e. already have a player_id) to be requestable — this deliberately
- *   does NOT mint a new player_id for someone who has never used the
- *   product, mirroring the old app's "email not found in client accounts"
- *   rejection rather than silently creating a phantom account.
- * - Both "no Firebase user with that email" and "Firebase user exists but
- *   has never signed into Ability Arcade" return the same error, so this
- *   endpoint can't be used to enumerate which emails have accounts.
+ *   Firebase identity -> account mapping) and never stored as-is; only the
+ *   resolved internal player_id is written.
+ * - The target must be a Player account whose email is verified. Otherwise
+ *   someone could sign up with another person's email, appear to be that
+ *   Player and approve the request themselves.
+ * - "No Firebase user", "email not verified", "no account" and "not a
+ *   Player" all return the same error, so this endpoint can't be used to
+ *   learn which emails have accounts.
  */
 export async function handleCreateCaretakerPlayerRequest(
-  request: Request,
-  env: Env,
-  deps: GoogleAuthDeps = {}
+	request: Request,
+	env: Env,
+	deps: GoogleAuthDeps = {},
 ): Promise<Response> {
-  const caretakerAuth = await authenticateCaretakerRequest(request, env);
+	const caretakerAuth = await authenticateCaretakerRequest(request, env);
 
-  const raw = await request.text();
-  let body: unknown;
-  try {
-    body = JSON.parse(raw || "{}");
-  } catch {
-    throw new ValidationError("Request body must be JSON.");
-  }
-  const email = isRecord(body) && typeof body.email === "string" ? body.email.trim() : "";
-  if (!email) {
-    throw new ValidationError("email is required.");
-  }
+	const raw = await request.text();
+	let body: unknown;
+	try {
+		body = JSON.parse(raw || '{}');
+	} catch {
+		throw new ValidationError('Request body must be JSON.');
+	}
+	const email = isRecord(body) && typeof body.email === 'string' ? body.email.trim() : '';
+	if (!email) {
+		throw new ValidationError('email is required.');
+	}
 
-  const notFoundError = new ValidationError("No Player account found for that email.");
+	const notFoundError = new ValidationError('No Player account found for that email.');
 
-  const firebaseUid = await getFirebaseUidByEmail(env, email, deps);
-  if (!firebaseUid) {
-    throw notFoundError;
-  }
-  const playerId = await lookupPlayerIdByFirebaseUid(env, firebaseUid);
-  if (!playerId) {
-    throw notFoundError;
-  }
+	const firebaseUser = await getFirebaseUserByEmail(env, email, deps);
+	if (!firebaseUser || !firebaseUser.emailVerified) {
+		throw notFoundError;
+	}
+	const target = await lookupAccountByIdentity(env, firebaseUser.uid);
+	if (!target || target.role !== 'player') {
+		throw notFoundError;
+	}
+	const playerId = target.accountId;
 
-  const existingBinding = await env.DB.prepare(
-    `SELECT 1 FROM caretaker_player_bindings WHERE caretaker_id = ? AND player_id = ?`
-  )
-    .bind(caretakerAuth.caretakerId, playerId)
-    .first();
-  if (existingBinding) {
-    throw new ValidationError("Already linked to this Player.");
-  }
+	const existingBinding = await env.DB.prepare(
+		`SELECT 1 FROM caretaker_player_bindings WHERE caretaker_id = ? AND player_id = ?`,
+	)
+		.bind(caretakerAuth.caretakerId, playerId)
+		.first();
+	if (existingBinding) {
+		throw new ValidationError('Already linked to this Player.');
+	}
 
-  const existingPending = await env.DB.prepare(
-    `SELECT request_id FROM caretaker_player_requests
-     WHERE caretaker_id = ? AND player_id = ? AND status = 'pending'`
-  )
-    .bind(caretakerAuth.caretakerId, playerId)
-    .first<{ request_id: string }>();
-  if (existingPending) {
-    return json({ requestId: existingPending.request_id, status: "pending" }, 200);
-  }
+	const existingPending = await env.DB.prepare(
+		`SELECT request_id FROM caretaker_player_requests
+     WHERE caretaker_id = ? AND player_id = ? AND status = 'pending'`,
+	)
+		.bind(caretakerAuth.caretakerId, playerId)
+		.first<{ request_id: string }>();
+	if (existingPending) {
+		return json({ requestId: existingPending.request_id, status: 'pending' }, 200);
+	}
 
-  const requestId = crypto.randomUUID();
-  const nowIso = new Date().toISOString();
+	const requestId = crypto.randomUUID();
+	const nowIso = new Date().toISOString();
 
-  try {
-    await env.DB.prepare(
-      `INSERT INTO caretaker_player_requests (request_id, caretaker_id, player_id, status, created_at)
-       VALUES (?, ?, ?, 'pending', ?)`
-    )
-      .bind(requestId, caretakerAuth.caretakerId, playerId, nowIso)
-      .run();
-  } catch (err) {
-    // Concurrent request from the same Caretaker for the same Player raced
-    // us here — the partial unique index on (caretaker_id, player_id) WHERE
-    // status='pending' rejected the second insert. Converge on the winner.
-    const winner = await env.DB.prepare(
-      `SELECT request_id FROM caretaker_player_requests
-       WHERE caretaker_id = ? AND player_id = ? AND status = 'pending'`
-    )
-      .bind(caretakerAuth.caretakerId, playerId)
-      .first<{ request_id: string }>();
-    if (winner) {
-      return json({ requestId: winner.request_id, status: "pending" }, 200);
-    }
-    throw err;
-  }
+	try {
+		await env.DB.prepare(
+			`INSERT INTO caretaker_player_requests (request_id, caretaker_id, player_id, status, created_at)
+       VALUES (?, ?, ?, 'pending', ?)`,
+		)
+			.bind(requestId, caretakerAuth.caretakerId, playerId, nowIso)
+			.run();
+	} catch (err) {
+		// Concurrent request from the same Caretaker for the same Player raced
+		// us here — the partial unique index on (caretaker_id, player_id) WHERE
+		// status='pending' rejected the second insert. Converge on the winner.
+		const winner = await env.DB.prepare(
+			`SELECT request_id FROM caretaker_player_requests
+       WHERE caretaker_id = ? AND player_id = ? AND status = 'pending'`,
+		)
+			.bind(caretakerAuth.caretakerId, playerId)
+			.first<{ request_id: string }>();
+		if (winner) {
+			return json({ requestId: winner.request_id, status: 'pending' }, 200);
+		}
+		throw err;
+	}
 
-  return json({ requestId, status: "pending" }, 201);
+	return json({ requestId, status: 'pending' }, 201);
 }
 
 type RequestWithCaretakerRow = {
-  request_id: string;
-  status: RequestRow["status"];
-  created_at: string;
-  caretaker_id: string;
-  caretaker_email: string | null;
-  caretaker_display_name: string | null;
+	request_id: string;
+	status: RequestRow['status'];
+	created_at: string;
+	caretaker_id: string;
+	caretaker_email: string | null;
+	caretaker_display_name: string | null;
 };
 
 /**
@@ -137,52 +136,52 @@ type RequestWithCaretakerRow = {
  * — never any other Player's requests, never a Firebase UID.
  */
 export async function handleListMyCaretakerRequests(
-  request: Request,
-  env: Env,
-  getKey?: jose.JWTVerifyGetKey
+	request: Request,
+	env: Env,
+	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-  const auth = await authenticateRequest(request, env, getKey);
-  const rows = await env.DB.prepare(
-    `SELECT r.request_id, r.status, r.created_at,
+	const auth = await authenticateRequest(request, env, getKey);
+	const rows = await env.DB.prepare(
+		`SELECT r.request_id, r.status, r.created_at,
             c.caretaker_id, c.email AS caretaker_email, c.display_name AS caretaker_display_name
      FROM caretaker_player_requests r
      JOIN caretakers c ON c.caretaker_id = r.caretaker_id
      WHERE r.player_id = ? AND r.status = 'pending'
-     ORDER BY r.created_at DESC`
-  )
-    .bind(auth.playerId)
-    .all<RequestWithCaretakerRow>();
+     ORDER BY r.created_at DESC`,
+	)
+		.bind(auth.playerId)
+		.all<RequestWithCaretakerRow>();
 
-  const requests = (rows.results ?? []).map((r) => ({
-    requestId: r.request_id,
-    status: r.status,
-    createdAt: r.created_at,
-    caretaker: {
-      caretakerId: r.caretaker_id,
-      email: r.caretaker_email,
-      displayName: r.caretaker_display_name,
-    },
-  }));
+	const requests = (rows.results ?? []).map((r) => ({
+		requestId: r.request_id,
+		status: r.status,
+		createdAt: r.created_at,
+		caretaker: {
+			caretakerId: r.caretaker_id,
+			email: r.caretaker_email,
+			displayName: r.caretaker_display_name,
+		},
+	}));
 
-  return json({ requests });
+	return json({ requests });
 }
 
 async function loadOwnedRequest(
-  env: Env,
-  requestId: string,
-  ownerColumn: "caretaker_id" | "player_id",
-  ownerId: string
+	env: Env,
+	requestId: string,
+	ownerColumn: 'caretaker_id' | 'player_id',
+	ownerId: string,
 ): Promise<RequestRow> {
-  const row = await env.DB.prepare(
-    `SELECT request_id, caretaker_id, player_id, status, created_at, responded_at
-     FROM caretaker_player_requests WHERE request_id = ?`
-  )
-    .bind(requestId)
-    .first<RequestRow>();
-  if (!row || row[ownerColumn] !== ownerId) {
-    throw notYoursError();
-  }
-  return row;
+	const row = await env.DB.prepare(
+		`SELECT request_id, caretaker_id, player_id, status, created_at, responded_at
+     FROM caretaker_player_requests WHERE request_id = ?`,
+	)
+		.bind(requestId)
+		.first<RequestRow>();
+	if (!row || row[ownerColumn] !== ownerId) {
+		throw notYoursError();
+	}
+	return row;
 }
 
 /**
@@ -205,93 +204,93 @@ async function loadOwnedRequest(
  * is enforced by the schema's uniqueness constraint, not a JS check.
  */
 export async function handleApproveCaretakerRequest(
-  request: Request,
-  env: Env,
-  requestId: string,
-  getKey?: jose.JWTVerifyGetKey
+	request: Request,
+	env: Env,
+	requestId: string,
+	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-  const auth = await authenticateRequest(request, env, getKey);
-  const row = await loadOwnedRequest(env, requestId, "player_id", auth.playerId);
-  if (row.status !== "pending") {
-    throw new ValidationError("Only pending requests can be approved.");
-  }
+	const auth = await authenticateRequest(request, env, getKey);
+	const row = await loadOwnedRequest(env, requestId, 'player_id', auth.playerId);
+	if (row.status !== 'pending') {
+		throw new ValidationError('Only pending requests can be approved.');
+	}
 
-  const nowIso = new Date().toISOString();
-  const results = await env.DB.batch([
-    env.DB.prepare(
-      `UPDATE caretaker_player_requests SET status = 'approved', responded_at = ?
-       WHERE request_id = ? AND player_id = ? AND status = 'pending'`
-    ).bind(nowIso, requestId, auth.playerId),
-    env.DB.prepare(
-      `INSERT INTO caretaker_player_bindings (caretaker_id, player_id, created_at)
+	const nowIso = new Date().toISOString();
+	const results = await env.DB.batch([
+		env.DB.prepare(
+			`UPDATE caretaker_player_requests SET status = 'approved', responded_at = ?
+       WHERE request_id = ? AND player_id = ? AND status = 'pending'`,
+		).bind(nowIso, requestId, auth.playerId),
+		env.DB.prepare(
+			`INSERT INTO caretaker_player_bindings (caretaker_id, player_id, created_at)
        VALUES (?, ?, ?)
-       ON CONFLICT (caretaker_id, player_id) DO NOTHING`
-    ).bind(row.caretaker_id, row.player_id, nowIso),
-  ]);
+       ON CONFLICT (caretaker_id, player_id) DO NOTHING`,
+		).bind(row.caretaker_id, row.player_id, nowIso),
+	]);
 
-  const updateChanges = results[0]?.meta?.changes ?? 0;
-  if (updateChanges === 0) {
-    // Lost a race to another concurrent responder (approve/reject on this
-    // same request) between the read above and this write.
-    throw new ValidationError("Request is no longer pending.");
-  }
+	const updateChanges = results[0]?.meta?.changes ?? 0;
+	if (updateChanges === 0) {
+		// Lost a race to another concurrent responder (approve/reject on this
+		// same request) between the read above and this write.
+		throw new ValidationError('Request is no longer pending.');
+	}
 
-  return json({ requestId, status: "approved" }, 200);
+	return json({ requestId, status: 'approved' }, 200);
 }
 
 /** Player rejects a pending request. Never creates a binding. */
 export async function handleRejectCaretakerRequest(
-  request: Request,
-  env: Env,
-  requestId: string,
-  getKey?: jose.JWTVerifyGetKey
+	request: Request,
+	env: Env,
+	requestId: string,
+	getKey?: jose.JWTVerifyGetKey,
 ): Promise<Response> {
-  const auth = await authenticateRequest(request, env, getKey);
-  const row = await loadOwnedRequest(env, requestId, "player_id", auth.playerId);
-  if (row.status !== "pending") {
-    throw new ValidationError("Only pending requests can be rejected.");
-  }
+	const auth = await authenticateRequest(request, env, getKey);
+	const row = await loadOwnedRequest(env, requestId, 'player_id', auth.playerId);
+	if (row.status !== 'pending') {
+		throw new ValidationError('Only pending requests can be rejected.');
+	}
 
-  const nowIso = new Date().toISOString();
-  const result = await env.DB.prepare(
-    `UPDATE caretaker_player_requests SET status = 'rejected', responded_at = ?
-     WHERE request_id = ? AND player_id = ? AND status = 'pending'`
-  )
-    .bind(nowIso, requestId, auth.playerId)
-    .run();
+	const nowIso = new Date().toISOString();
+	const result = await env.DB.prepare(
+		`UPDATE caretaker_player_requests SET status = 'rejected', responded_at = ?
+     WHERE request_id = ? AND player_id = ? AND status = 'pending'`,
+	)
+		.bind(nowIso, requestId, auth.playerId)
+		.run();
 
-  if ((result.meta?.changes ?? 0) === 0) {
-    throw new ValidationError("Request is no longer pending.");
-  }
+	if ((result.meta?.changes ?? 0) === 0) {
+		throw new ValidationError('Request is no longer pending.');
+	}
 
-  return json({ requestId, status: "rejected" }, 200);
+	return json({ requestId, status: 'rejected' }, 200);
 }
 
 /** Caretaker cancels their own pending request. Never touches a binding. */
 export async function handleCancelCaretakerPlayerRequest(
-  request: Request,
-  env: Env,
-  requestId: string
+	request: Request,
+	env: Env,
+	requestId: string,
 ): Promise<Response> {
-  const auth = await authenticateCaretakerRequest(request, env);
-  const row = await loadOwnedRequest(env, requestId, "caretaker_id", auth.caretakerId);
-  if (row.status !== "pending") {
-    throw new ValidationError("Only pending requests can be cancelled.");
-  }
+	const auth = await authenticateCaretakerRequest(request, env);
+	const row = await loadOwnedRequest(env, requestId, 'caretaker_id', auth.caretakerId);
+	if (row.status !== 'pending') {
+		throw new ValidationError('Only pending requests can be cancelled.');
+	}
 
-  const nowIso = new Date().toISOString();
-  const result = await env.DB.prepare(
-    `UPDATE caretaker_player_requests SET status = 'cancelled', responded_at = ?
-     WHERE request_id = ? AND caretaker_id = ? AND status = 'pending'`
-  )
-    .bind(nowIso, requestId, auth.caretakerId)
-    .run();
+	const nowIso = new Date().toISOString();
+	const result = await env.DB.prepare(
+		`UPDATE caretaker_player_requests SET status = 'cancelled', responded_at = ?
+     WHERE request_id = ? AND caretaker_id = ? AND status = 'pending'`,
+	)
+		.bind(nowIso, requestId, auth.caretakerId)
+		.run();
 
-  if ((result.meta?.changes ?? 0) === 0) {
-    throw new ValidationError("Request is no longer pending.");
-  }
+	if ((result.meta?.changes ?? 0) === 0) {
+		throw new ValidationError('Request is no longer pending.');
+	}
 
-  return json({ requestId, status: "cancelled" }, 200);
+	return json({ requestId, status: 'cancelled' }, 200);
 }
 
 /**
@@ -301,42 +300,42 @@ export async function handleCancelCaretakerPlayerRequest(
  * name/email in D1 today; see the final report for that gap).
  */
 type CaretakerPlayerListRow = {
-  player_id: string;
-  linked_at: string;
-  player_created_at: string | null;
-  last_seen_at: string | null;
-  last_platform: string | null;
-  last_game: string | null;
-  email: string | null;
-  display_name: string | null;
+	player_id: string;
+	linked_at: string;
+	player_created_at: string | null;
+	last_seen_at: string | null;
+	last_platform: string | null;
+	last_game: string | null;
+	email: string | null;
+	display_name: string | null;
 };
 
 export async function handleListCaretakerPlayers(request: Request, env: Env): Promise<Response> {
-  const auth = await authenticateCaretakerRequest(request, env);
-  const rows = await env.DB.prepare(
-    `SELECT b.player_id, b.created_at AS linked_at,
+	const auth = await authenticateCaretakerRequest(request, env);
+	const rows = await env.DB.prepare(
+		`SELECT b.player_id, b.created_at AS linked_at,
             p.created_at AS player_created_at, p.last_seen_at, p.last_platform, p.last_game,
             p.email, p.display_name
      FROM caretaker_player_bindings b
      JOIN players p ON p.player_id = b.player_id
      WHERE b.caretaker_id = ?
-     ORDER BY b.created_at DESC`
-  )
-    .bind(auth.caretakerId)
-    .all<CaretakerPlayerListRow>();
+     ORDER BY b.created_at DESC`,
+	)
+		.bind(auth.caretakerId)
+		.all<CaretakerPlayerListRow>();
 
-  const players = (rows.results ?? []).map((p) => ({
-    playerId: p.player_id,
-    email: p.email,
-    displayName: p.display_name,
-    linkedAt: p.linked_at,
-    playerCreatedAt: p.player_created_at,
-    lastSeenAt: p.last_seen_at,
-    lastPlatform: p.last_platform,
-    lastGame: p.last_game,
-  }));
+	const players = (rows.results ?? []).map((p) => ({
+		playerId: p.player_id,
+		email: p.email,
+		displayName: p.display_name,
+		linkedAt: p.linked_at,
+		playerCreatedAt: p.player_created_at,
+		lastSeenAt: p.last_seen_at,
+		lastPlatform: p.last_platform,
+		lastGame: p.last_game,
+	}));
 
-  return json({ players });
+	return json({ players });
 }
 
 /**
@@ -346,20 +345,20 @@ export async function handleListCaretakerPlayers(request: Request, env: Env): Pr
  * caretakerId belonging to someone else simply matches zero rows.
  */
 export async function handleDeleteCaretakerPlayerBinding(
-  request: Request,
-  env: Env,
-  playerId: string
+	request: Request,
+	env: Env,
+	playerId: string,
 ): Promise<Response> {
-  const auth = await authenticateCaretakerRequest(request, env);
-  const result = await env.DB.prepare(
-    `DELETE FROM caretaker_player_bindings WHERE caretaker_id = ? AND player_id = ?`
-  )
-    .bind(auth.caretakerId, playerId)
-    .run();
+	const auth = await authenticateCaretakerRequest(request, env);
+	const result = await env.DB.prepare(
+		`DELETE FROM caretaker_player_bindings WHERE caretaker_id = ? AND player_id = ?`,
+	)
+		.bind(auth.caretakerId, playerId)
+		.run();
 
-  if ((result.meta?.changes ?? 0) === 0) {
-    throw new ValidationError("No such linked Player.");
-  }
+	if ((result.meta?.changes ?? 0) === 0) {
+		throw new ValidationError('No such linked Player.');
+	}
 
-  return json({ ok: true }, 200);
+	return json({ ok: true }, 200);
 }

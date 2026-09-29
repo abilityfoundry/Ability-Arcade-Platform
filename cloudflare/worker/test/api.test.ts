@@ -7,6 +7,8 @@ import {
 	sampleEvent,
 	sampleSave,
 	sampleSession,
+	sessionCookie,
+	signUp,
 	testKeys,
 	tokenWithOtherKey,
 } from './helpers';
@@ -16,9 +18,22 @@ import { handleRequest } from '../src/index';
 const PLAYER = 'firebase-uid-a';
 const OTHER = 'firebase-uid-b';
 
+/** A fresh database where PLAYER and OTHER have signed up as Players, with their account IDs. */
+async function envWithPlayers() {
+	const env = createEnv();
+	const playerId = await signUp(env, PLAYER, 'player');
+	const otherId = await signUp(env, OTHER, 'player');
+	return { env, playerId, otherId };
+}
+
+/** A row from a table, by its key column. */
+function row(env: ReturnType<typeof createEnv>, table: string, keyColumn: string, key: string): any {
+	return env.DB.db.prepare(`SELECT * FROM ${table} WHERE ${keyColumn} = ?`).get(key);
+}
+
 describe('authentication', () => {
 	it('accepts a valid Firebase token and resolves an internal playerId', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'GET', '/v1/save', { token });
 		expect(res.status).toBe(200);
@@ -26,41 +41,41 @@ describe('authentication', () => {
 	});
 
 	it('rejects an expired token', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER, { expPast: true });
 		const res = await api(env, 'GET', '/v1/save', { token });
 		expect(res.status).toBe(401);
 	});
 
 	it('rejects an invalid issuer', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER, { iss: 'https://securetoken.google.com/other' });
 		const res = await api(env, 'GET', '/v1/save', { token });
 		expect(res.status).toBe(401);
 	});
 
 	it('rejects an invalid audience', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER, { aud: 'wrong-project' });
 		const res = await api(env, 'GET', '/v1/save', { token });
 		expect(res.status).toBe(401);
 	});
 
 	it('rejects an invalid signature', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const token = await tokenWithOtherKey(PLAYER);
 		const res = await api(env, 'GET', '/v1/save', { token });
 		expect(res.status).toBe(401);
 	});
 
 	it('rejects missing auth', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const res = await api(env, 'GET', '/v1/save');
 		expect(res.status).toBe(401);
 	});
 
 	it('issues an HttpOnly session cookie for the future website flow', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
 		expect(res.status).toBe(200);
@@ -100,7 +115,7 @@ describe('authentication', () => {
 	});
 
 	it('uses SameSite=Lax for non-HTTPS local cookies', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const { getKey } = await testKeys();
 		const request = new Request('http://127.0.0.1:8787/v1/auth/session', {
@@ -115,7 +130,7 @@ describe('authentication', () => {
 	});
 
 	it('allows credentialed CORS from an allowed website origin', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const { getKey } = await testKeys();
 		const request = new Request('https://example.com/v1/auth/session', {
 			method: 'OPTIONS',
@@ -141,7 +156,7 @@ describe('authentication', () => {
 	});
 
 	it('logout clears the cookie', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const res = await api(env, 'POST', '/v1/auth/logout');
 		expect(res.status).toBe(200);
 		expect(res.headers.get('Set-Cookie') || '').toContain('Max-Age=0');
@@ -150,9 +165,9 @@ describe('authentication', () => {
 
 describe('R2 PlayerSave', () => {
 	it('creates, reads, and updates a save', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
-		const first = sampleSave(PLAYER, '2026-09-16T10:00:00.000Z');
+		const first = sampleSave(playerId, '2026-09-16T10:00:00.000Z');
 		const put = await api(env, 'PUT', '/v1/save', { token, json: first });
 		expect(put.status).toBe(200);
 		expect(put.json.status).toBe('created');
@@ -161,7 +176,7 @@ describe('R2 PlayerSave', () => {
 		expect(got.json.save.xogold).toBe(3);
 		expect(got.json.save.games.monsterMash.currentLevel).toBe(1);
 
-		const newer = sampleSave(PLAYER, '2026-09-16T11:00:00.000Z', { xogold: 8 });
+		const newer = sampleSave(playerId, '2026-09-16T11:00:00.000Z', { xogold: 8 });
 		const update = await api(env, 'PUT', '/v1/save', { token, json: newer });
 		expect(update.status).toBe(200);
 		expect(update.json.status).toBe('updated');
@@ -169,15 +184,15 @@ describe('R2 PlayerSave', () => {
 	});
 
 	it('returns 409 and does not overwrite a newer server save', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		await api(env, 'PUT', '/v1/save', {
 			token,
-			json: sampleSave(PLAYER, '2026-09-16T12:00:00.000Z', { xogold: 10 }),
+			json: sampleSave(playerId, '2026-09-16T12:00:00.000Z', { xogold: 10 }),
 		});
 		const conflict = await api(env, 'PUT', '/v1/save', {
 			token,
-			json: sampleSave(PLAYER, '2026-09-16T11:00:00.000Z', { xogold: 1 }),
+			json: sampleSave(playerId, '2026-09-16T11:00:00.000Z', { xogold: 1 }),
 		});
 		expect(conflict.status).toBe(409);
 		expect(conflict.json.error).toBe('save_conflict');
@@ -189,28 +204,28 @@ describe('R2 PlayerSave', () => {
 	});
 
 	it('rejects a client playerId that does not match the token sub', async () => {
-		const env = createEnv();
+		const { env, playerId, otherId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'PUT', '/v1/save', {
 			token,
-			json: sampleSave(OTHER, '2026-09-16T10:00:00.000Z'),
+			json: sampleSave(otherId, '2026-09-16T10:00:00.000Z'),
 		});
 		expect(res.status).toBe(401);
 	});
 
 	it('rejects a malformed save', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'PUT', '/v1/save', { token, json: { schemaVersion: 1 } });
 		expect(res.status).toBe(400);
 	});
 
 	it('accepts schemaVersion 2 saves', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'PUT', '/v1/save', {
 			token,
-			json: sampleSave(PLAYER, '2026-09-16T10:00:00.000Z', { schemaVersion: 2, xogold: 4 }),
+			json: sampleSave(playerId, '2026-09-16T10:00:00.000Z', { schemaVersion: 2, xogold: 4 }),
 		});
 		expect(res.status).toBe(200);
 		expect(res.json.status).toBe('created');
@@ -220,12 +235,12 @@ describe('R2 PlayerSave', () => {
 	});
 
 	it('does not allow player B to read player A save', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const tokenA = await firebaseToken(PLAYER);
 		const tokenB = await firebaseToken(OTHER);
 		await api(env, 'PUT', '/v1/save', {
 			token: tokenA,
-			json: sampleSave(PLAYER, '2026-09-16T10:00:00.000Z', { xogold: 99 }),
+			json: sampleSave(playerId, '2026-09-16T10:00:00.000Z', { xogold: 99 }),
 		});
 		const got = await api(env, 'GET', '/v1/me/save', { token: tokenB });
 		expect(got.status).toBe(200);
@@ -235,90 +250,89 @@ describe('R2 PlayerSave', () => {
 
 describe('D1 sessions and events', () => {
 	it('inserts an open session and later closes the same session_id', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
-		const open = sampleSession(PLAYER, 'sess-1', false);
+		const open = sampleSession(playerId, 'sess-1', false);
 		const first = await api(env, 'POST', '/v1/sync', {
 			token,
-			json: { sessions: [open], events: [sampleEvent(PLAYER, 'sess-1', 'evt-1')] },
+			json: { sessions: [open], events: [sampleEvent(playerId, 'sess-1', 'evt-1')] },
 		});
 		expect(first.status).toBe(200);
 		expect(first.json.sessions[0].status).toBe('inserted');
 		expect(first.json.events[0].status).toBe('inserted');
 
-		const d1 = env.DB as any;
-		expect(d1.sessions.get('sess-1').ended_at).toBeNull();
+		expect(row(env, 'sessions', 'session_id', 'sess-1').ended_at).toBeNull();
 
-		const closed = sampleSession(PLAYER, 'sess-1', true);
+		const closed = sampleSession(playerId, 'sess-1', true);
 		const second = await api(env, 'POST', '/v1/sync', {
 			token,
-			json: { sessions: [closed], events: [sampleEvent(PLAYER, 'sess-1', 'evt-2', 'session_ended')] },
+			json: { sessions: [closed], events: [sampleEvent(playerId, 'sess-1', 'evt-2', 'session_ended')] },
 		});
 		expect(second.json.sessions[0].status).toBe('updated');
-		expect(d1.sessions.size).toBe(1);
-		expect(d1.sessions.get('sess-1').ended_at).toBe('2026-09-16T10:05:00.000Z');
-		expect(d1.sessions.get('sess-1').result).toBe('ended');
+		expect(env.DB.rows('sessions')).toHaveLength(1);
+		expect(row(env, 'sessions', 'session_id', 'sess-1').ended_at).toBe('2026-09-16T10:05:00.000Z');
+		expect(row(env, 'sessions', 'session_id', 'sess-1').result).toBe('ended');
 	});
 
 	it('is idempotent for duplicate event_id', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const body = {
-			sessions: [sampleSession(PLAYER, 'sess-dup')],
-			events: [sampleEvent(PLAYER, 'sess-dup', 'evt-dup')],
+			sessions: [sampleSession(playerId, 'sess-dup')],
+			events: [sampleEvent(playerId, 'sess-dup', 'evt-dup')],
 		};
 		await api(env, 'POST', '/v1/sync', { token, json: body });
 		const again = await api(env, 'POST', '/v1/sync', { token, json: body });
 		expect(again.json.events[0].status).toBe('duplicate');
-		expect((env.DB as any).events.size).toBe(1);
+		expect(env.DB.rows('gameplay_events').length).toBe(1);
 	});
 
 	it("rejects an event with another player's playerId", async () => {
-		const env = createEnv();
+		const { env, playerId, otherId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'POST', '/v1/sync', {
 			token,
 			json: {
-				sessions: [sampleSession(PLAYER, 'sess-x')],
-				events: [sampleEvent(OTHER, 'sess-x', 'evt-x')],
+				sessions: [sampleSession(playerId, 'sess-x')],
+				events: [sampleEvent(otherId, 'sess-x', 'evt-x')],
 			},
 		});
 		expect(res.json.events[0].status).toBe('rejected');
-		expect((env.DB as any).events.size).toBe(0);
+		expect(env.DB.rows('gameplay_events').length).toBe(0);
 	});
 
 	it('rejects an invalid game', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
-		const session = { ...sampleSession(PLAYER, 'sess-g'), game: 'world_tour' };
+		const session = { ...sampleSession(playerId, 'sess-g'), game: 'world_tour' };
 		const res = await api(env, 'POST', '/v1/sync', { token, json: { sessions: [session] } });
 		expect(res.json.sessions[0].status).toBe('rejected');
 		expect(res.json.sessions[0].error).toMatch(/game/i);
 	});
 
 	it('rejects an invalid platform', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
-		const session = { ...sampleSession(PLAYER, 'sess-p'), platform: 'mobile' };
+		const session = { ...sampleSession(playerId, 'sess-p'), platform: 'mobile' };
 		const res = await api(env, 'POST', '/v1/sync', { token, json: { sessions: [session] } });
 		expect(res.json.sessions[0].status).toBe('rejected');
 	});
 
 	it('rejects an invalid event type', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'POST', '/v1/sync', {
 			token,
 			json: {
-				sessions: [sampleSession(PLAYER, 'sess-t')],
-				events: [{ ...sampleEvent(PLAYER, 'sess-t', 'evt-t'), eventType: 'button_pressed' }],
+				sessions: [sampleSession(playerId, 'sess-t')],
+				events: [{ ...sampleEvent(playerId, 'sess-t', 'evt-t'), eventType: 'button_pressed' }],
 			},
 		});
 		expect(res.json.events[0].status).toBe('rejected');
 	});
 
 	it('accepts the raw-telemetry event types (mash_attempt, cafe_note_hit) and stores their payload as-is', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const mashPayload = {
 			attemptIndex: 1,
@@ -345,14 +359,14 @@ describe('D1 sessions and events', () => {
 		const res = await api(env, 'POST', '/v1/sync', {
 			token,
 			json: {
-				sessions: [sampleSession(PLAYER, 'sess-raw')],
+				sessions: [sampleSession(playerId, 'sess-raw')],
 				events: [
 					{
-						...sampleEvent(PLAYER, 'sess-raw', 'evt-mash', 'mash_attempt'),
+						...sampleEvent(playerId, 'sess-raw', 'evt-mash', 'mash_attempt'),
 						payloadJson: JSON.stringify(mashPayload),
 					},
 					{
-						...sampleEvent(PLAYER, 'sess-raw', 'evt-note', 'cafe_note_hit'),
+						...sampleEvent(playerId, 'sess-raw', 'evt-note', 'cafe_note_hit'),
 						payloadJson: JSON.stringify(notePayload),
 					},
 				],
@@ -369,29 +383,29 @@ describe('D1 sessions and events', () => {
 	});
 
 	it('rejects a missing sessionId', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'POST', '/v1/sync', {
 			token,
 			json: {
-				sessions: [sampleSession(PLAYER, 'sess-m')],
-				events: [{ ...sampleEvent(PLAYER, 'sess-m', 'evt-m'), sessionId: '' }],
+				sessions: [sampleSession(playerId, 'sess-m')],
+				events: [{ ...sampleEvent(playerId, 'sess-m', 'evt-m'), sessionId: '' }],
 			},
 		});
 		expect(res.json.events[0].status).toBe('rejected');
 	});
 
 	it('rejects an event whose session belongs to another player', async () => {
-		const env = createEnv();
+		const { env, playerId, otherId } = await envWithPlayers();
 		const tokenA = await firebaseToken(PLAYER);
 		const tokenB = await firebaseToken(OTHER);
 		await api(env, 'POST', '/v1/sync', {
 			token: tokenA,
-			json: { sessions: [sampleSession(PLAYER, 'sess-owned')] },
+			json: { sessions: [sampleSession(playerId, 'sess-owned')] },
 		});
 		const res = await api(env, 'POST', '/v1/sync', {
 			token: tokenB,
-			json: { events: [sampleEvent(OTHER, 'sess-owned', 'evt-stolen')] },
+			json: { events: [sampleEvent(otherId, 'sess-owned', 'evt-stolen')] },
 		});
 		expect(res.json.events[0].status).toBe('rejected');
 	});
@@ -399,14 +413,14 @@ describe('D1 sessions and events', () => {
 
 describe('POST /v1/sync', () => {
 	it('syncs save, sessions, and events together', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'POST', '/v1/sync', {
 			token,
 			json: {
-				save: sampleSave(PLAYER, '2026-09-16T10:00:00.000Z'),
-				sessions: [sampleSession(PLAYER, 'sess-full')],
-				events: [sampleEvent(PLAYER, 'sess-full', 'evt-full')],
+				save: sampleSave(playerId, '2026-09-16T10:00:00.000Z'),
+				sessions: [sampleSession(playerId, 'sess-full')],
+				events: [sampleEvent(playerId, 'sess-full', 'evt-full')],
 			},
 		});
 		expect(res.status).toBe(200);
@@ -420,18 +434,18 @@ describe('POST /v1/sync', () => {
 	});
 
 	it('ingests analytics when save conflicts (J1)', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		await api(env, 'PUT', '/v1/save', {
 			token,
-			json: sampleSave(PLAYER, '2026-09-16T12:00:00.000Z', { xogold: 50 }),
+			json: sampleSave(playerId, '2026-09-16T12:00:00.000Z', { xogold: 50 }),
 		});
 		const res = await api(env, 'POST', '/v1/sync', {
 			token,
 			json: {
-				save: sampleSave(PLAYER, '2026-09-16T09:00:00.000Z', { xogold: 1 }),
-				sessions: [sampleSession(PLAYER, 'sess-j1')],
-				events: [sampleEvent(PLAYER, 'sess-j1', 'evt-j1')],
+				save: sampleSave(playerId, '2026-09-16T09:00:00.000Z', { xogold: 1 }),
+				sessions: [sampleSession(playerId, 'sess-j1')],
+				events: [sampleEvent(playerId, 'sess-j1', 'evt-j1')],
 			},
 		});
 		expect(res.status).toBe(409);
@@ -446,31 +460,34 @@ describe('POST /v1/sync', () => {
 	});
 
 	it('duplicate full sync does not duplicate events', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const body = {
-			save: sampleSave(PLAYER, '2026-09-16T10:00:00.000Z'),
-			sessions: [sampleSession(PLAYER, 'sess-idemp')],
-			events: [sampleEvent(PLAYER, 'sess-idemp', 'evt-idemp')],
+			save: sampleSave(playerId, '2026-09-16T10:00:00.000Z'),
+			sessions: [sampleSession(playerId, 'sess-idemp')],
+			events: [sampleEvent(playerId, 'sess-idemp', 'evt-idemp')],
 		};
 		await api(env, 'POST', '/v1/sync', { token, json: body });
 		const again = await api(env, 'POST', '/v1/sync', { token, json: body });
 		expect(again.json.events[0].status).toBe('duplicate');
 		expect(again.json.sessions[0].status).toBe('unchanged');
-		expect((env.DB as any).events.size).toBe(1);
-		expect((env.DB as any).sessions.size).toBe(1);
+		expect(env.DB.rows('gameplay_events').length).toBe(1);
+		expect(env.DB.rows('sessions').length).toBe(1);
 	});
 
 	it('reports partial success for mixed valid and invalid items', async () => {
-		const env = createEnv();
+		const { env, playerId } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'POST', '/v1/sync', {
 			token,
 			json: {
-				sessions: [sampleSession(PLAYER, 'sess-ok'), { ...sampleSession(PLAYER, 'sess-bad'), game: 'nope' }],
+				sessions: [
+					sampleSession(playerId, 'sess-ok'),
+					{ ...sampleSession(playerId, 'sess-bad'), game: 'nope' },
+				],
 				events: [
-					sampleEvent(PLAYER, 'sess-ok', 'evt-ok'),
-					{ ...sampleEvent(PLAYER, 'sess-ok', 'evt-bad'), eventType: 'nope' },
+					sampleEvent(playerId, 'sess-ok', 'evt-ok'),
+					{ ...sampleEvent(playerId, 'sess-ok', 'evt-bad'), eventType: 'nope' },
 				],
 			},
 		});
@@ -483,130 +500,16 @@ describe('POST /v1/sync', () => {
 	});
 
 	it('rejects malformed JSON', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const token = await firebaseToken(PLAYER);
 		const res = await api(env, 'POST', '/v1/sync', { token, body: '{not json' });
 		expect(res.status).toBe(400);
 	});
 
 	it('rejects unauthorized sync', async () => {
-		const env = createEnv();
+		const { env } = await envWithPlayers();
 		const res = await api(env, 'POST', '/v1/sync', { json: { sessions: [] } });
 		expect(res.status).toBe(401);
-	});
-});
-
-describe('firebase uid to internal player id', () => {
-	it('maps the same Firebase UID to a stable internal playerId', async () => {
-		const env = createEnv();
-		const token = await firebaseToken(PLAYER);
-		const first = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
-		expect(first.status).toBe(200);
-		const playerId = first.json.playerId as string;
-		expect(playerId).not.toBe(PLAYER);
-
-		const second = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
-		expect(second.status).toBe(200);
-		expect(second.json.playerId).toBe(playerId);
-	});
-
-	it('migrates legacy Firebase-UID keyed player rows on first resolve', async () => {
-		const env = createEnv();
-		// Seed legacy D1/R2 keyed by Firebase UID
-		const now = '2026-09-17T04:00:00.000Z';
-		await env.DB.prepare(
-			`INSERT INTO players (player_id, created_at, last_seen_at, last_platform, last_game)
-       VALUES (?, ?, ?, ?, ?)`,
-		)
-			.bind(PLAYER, now, now, 'vr', 'monster_mash')
-			.run();
-		await env.SAVES.put(
-			`players/${PLAYER}/save.json`,
-			JSON.stringify(sampleSave(PLAYER, now, { xogold: 7 })),
-		);
-
-		const token = await firebaseToken(PLAYER);
-		const res = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
-		expect(res.status).toBe(200);
-		const playerId = res.json.playerId as string;
-		expect(playerId).not.toBe(PLAYER);
-
-		const me = await api(env, 'GET', '/v1/me/save', {
-			cookie: (res.headers.get('Set-Cookie') || '').split(';')[0],
-		});
-		expect(me.status).toBe(200);
-		expect(me.json.playerId).toBe(playerId);
-		expect(me.json.save.xogold).toBe(7);
-		expect(me.json.save.playerId).toBe(playerId);
-		// Legacy R2 object retained
-		expect(env.SAVES.has(`players/${PLAYER}/save.json`)).toBe(true);
-		expect(env.SAVES.has(`players/${playerId}/save.json`)).toBe(true);
-	});
-
-	it('converges on one playerId when two requests race to resolve the same new Firebase UID', async () => {
-		const env = createEnv();
-		const token = await firebaseToken(PLAYER);
-		const [a, b] = await Promise.all([
-			api(env, 'POST', '/v1/auth/session', { json: { idToken: token } }),
-			api(env, 'POST', '/v1/auth/session', { json: { idToken: token } }),
-		]);
-		expect(a.status).toBe(200);
-		expect(b.status).toBe(200);
-		expect(a.json.playerId).toBe(b.json.playerId);
-		expect((env.DB as any).authIdentities.size).toBe(1);
-		expect((env.DB as any).players.size).toBe(1);
-	});
-});
-
-describe('firebase uid to internal caretaker id', () => {
-	const CARETAKER = 'firebase-caretaker-uid-1';
-
-	it('maps the same Firebase UID to a stable internal caretakerId, distinct from any playerId', async () => {
-		const env = createEnv();
-		const token = await firebaseToken(CARETAKER);
-		const first = await api(env, 'POST', '/v1/caretaker/auth/session', { json: { idToken: token } });
-		expect(first.status).toBe(200);
-		const caretakerId = first.json.caretakerId as string;
-		expect(caretakerId).not.toBe(CARETAKER);
-
-		const second = await api(env, 'POST', '/v1/caretaker/auth/session', { json: { idToken: token } });
-		expect(second.status).toBe(200);
-		expect(second.json.caretakerId).toBe(caretakerId);
-
-		// Caretaker session cookie must not be the same cookie as a player session.
-		const setCookie = first.headers.get('Set-Cookie') || '';
-		expect(setCookie).toContain('xogo_caretaker_session=');
-		expect(setCookie).not.toContain('xogo_session=');
-	});
-
-	it('resolves a Player and a Caretaker signed in with the same Firebase UID to different internal ids', async () => {
-		const env = createEnv();
-		const uid = 'firebase-shared-uid-1';
-		const playerToken = await firebaseToken(uid);
-		const caretakerToken = await firebaseToken(uid);
-
-		const playerRes = await api(env, 'POST', '/v1/auth/session', { json: { idToken: playerToken } });
-		const caretakerRes = await api(env, 'POST', '/v1/caretaker/auth/session', {
-			json: { idToken: caretakerToken },
-		});
-
-		expect(playerRes.status).toBe(200);
-		expect(caretakerRes.status).toBe(200);
-		expect(playerRes.json.playerId).not.toBe(caretakerRes.json.caretakerId);
-	});
-
-	it('converges on one caretakerId when two requests race to resolve the same new Firebase UID', async () => {
-		const env = createEnv();
-		const token = await firebaseToken(CARETAKER);
-		const [a, b] = await Promise.all([
-			api(env, 'POST', '/v1/caretaker/auth/session', { json: { idToken: token } }),
-			api(env, 'POST', '/v1/caretaker/auth/session', { json: { idToken: token } }),
-		]);
-		expect(a.status).toBe(200);
-		expect(b.status).toBe(200);
-		expect(a.json.caretakerId).toBe(b.json.caretakerId);
-		expect((env.DB as any).caretakerAuthIdentities.size).toBe(1);
-		expect((env.DB as any).caretakers.size).toBe(1);
 	});
 });
 
@@ -614,21 +517,13 @@ describe('POST /v1/caretaker/player-requests', () => {
 	const PLAYER_EMAIL = 'player@example.com';
 
 	async function signInCaretaker(env: any, uid: string) {
-		const token = await firebaseToken(uid);
-		const res = await api(env, 'POST', '/v1/caretaker/auth/session', { json: { idToken: token } });
-		return {
-			caretakerId: res.json.caretakerId as string,
-			cookie: (res.headers.get('Set-Cookie') || '').split(';')[0],
-		};
+		const caretakerId = await signUp(env, uid, 'caretaker');
+		return { caretakerId, cookie: await sessionCookie(env, uid, 'caretaker') };
 	}
 
 	async function signInPlayer(env: any, uid: string) {
-		const token = await firebaseToken(uid);
-		const res = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
-		return {
-			playerId: res.json.playerId as string,
-			cookie: (res.headers.get('Set-Cookie') || '').split(';')[0],
-		};
+		const playerId = await signUp(env, uid, 'player');
+		return { playerId, cookie: await sessionCookie(env, uid, 'player') };
 	}
 
 	it('creates a pending request when the Caretaker is authenticated and the Player already has an account', async () => {
@@ -647,7 +542,7 @@ describe('POST /v1/caretaker/player-requests', () => {
 		expect(res.json.status).toBe('pending');
 		expect(typeof res.json.requestId).toBe('string');
 
-		const row = [...(env.DB as any).caretakerPlayerRequests.values()][0];
+		const row = env.DB.rows<any>('caretaker_player_requests')[0];
 		expect(row.player_id).toBe(playerId);
 		expect(row.status).toBe('pending');
 		// Never the raw Firebase UID or email in the stored relationship.
@@ -729,7 +624,7 @@ describe('POST /v1/caretaker/player-requests', () => {
 			googleAuthDeps: mockGoogleAuthDeps({ [PLAYER_EMAIL]: 'firebase-player-x' }),
 		});
 		expect(res.status).toBe(400);
-		expect((env.DB as any).caretakerPlayerRequests.size).toBe(0);
+		expect(env.DB.rows('caretaker_player_requests').length).toBe(0);
 	});
 
 	it('returns the existing pending request instead of creating a duplicate', async () => {
@@ -752,7 +647,7 @@ describe('POST /v1/caretaker/player-requests', () => {
 		expect(first.status).toBe(201);
 		expect(second.status).toBe(200);
 		expect(second.json.requestId).toBe(first.json.requestId);
-		expect((env.DB as any).caretakerPlayerRequests.size).toBe(1);
+		expect(env.DB.rows('caretaker_player_requests').length).toBe(1);
 	});
 
 	it('converges on one request when two requests race to create the same pending pair', async () => {
@@ -775,27 +670,19 @@ describe('POST /v1/caretaker/player-requests', () => {
 		]);
 
 		expect(a.json.requestId).toBe(b.json.requestId);
-		expect((env.DB as any).caretakerPlayerRequests.size).toBe(1);
+		expect(env.DB.rows('caretaker_player_requests').length).toBe(1);
 	});
 });
 
 describe('caretaker/player relationship API', () => {
 	async function signInCaretaker(env: any, uid: string) {
-		const token = await firebaseToken(uid);
-		const res = await api(env, 'POST', '/v1/caretaker/auth/session', { json: { idToken: token } });
-		return {
-			caretakerId: res.json.caretakerId as string,
-			cookie: (res.headers.get('Set-Cookie') || '').split(';')[0],
-		};
+		const caretakerId = await signUp(env, uid, 'caretaker');
+		return { caretakerId, cookie: await sessionCookie(env, uid, 'caretaker') };
 	}
 
 	async function signInPlayer(env: any, uid: string) {
-		const token = await firebaseToken(uid);
-		const res = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
-		return {
-			playerId: res.json.playerId as string,
-			cookie: (res.headers.get('Set-Cookie') || '').split(';')[0],
-		};
+		const playerId = await signUp(env, uid, 'player');
+		return { playerId, cookie: await sessionCookie(env, uid, 'player') };
 	}
 
 	/** Creates a pending request from `caretakerCookie` to the player behind `playerUid`/`email`. */
@@ -856,7 +743,7 @@ describe('caretaker/player relationship API', () => {
 		});
 		expect(reject.status).toBe(200);
 		expect(reject.json.status).toBe('rejected');
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(0);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(0);
 
 		const players = await api(env, 'GET', '/v1/caretaker/players', { cookie: caretakerA.cookie });
 		expect(players.json.players).toHaveLength(0);
@@ -872,7 +759,7 @@ describe('caretaker/player relationship API', () => {
 		});
 		expect(cancel.status).toBe(200);
 		expect(cancel.json.status).toBe('cancelled');
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(0);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(0);
 	});
 
 	it('happy path: caretaker removes binding -> binding disappears; Player account/save untouched', async () => {
@@ -880,16 +767,16 @@ describe('caretaker/player relationship API', () => {
 		const { caretakerA, playerA } = await setup(env);
 		const requestId = await createRequest(env, caretakerA.cookie, 'a@example.com', 'firebase-player-a');
 		await api(env, 'POST', `/v1/me/caretaker-requests/${requestId}/approve`, { cookie: playerA.cookie });
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(1);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(1);
 
 		const del = await api(env, 'DELETE', `/v1/caretaker/players/${playerA.playerId}`, {
 			cookie: caretakerA.cookie,
 		});
 		expect(del.status).toBe(200);
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(0);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(0);
 
 		// Player itself (account row) is untouched — case 12.
-		expect((env.DB as any).players.has(playerA.playerId)).toBe(true);
+		expect(Boolean(row(env, 'players', 'player_id', playerA.playerId))).toBe(true);
 	});
 
 	// ---- ownership / cross-account authorization -------------------------
@@ -915,7 +802,7 @@ describe('caretaker/player relationship API', () => {
 			cookie: playerB.cookie,
 		});
 		expect(res.status).toBe(401);
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(0);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(0);
 	});
 
 	it("[case 3] Player A cannot reject Player B's request", async () => {
@@ -929,7 +816,7 @@ describe('caretaker/player relationship API', () => {
 		expect(res.status).toBe(401);
 
 		// Request is untouched — still pending, approvable by its real owner.
-		const check = (env.DB as any).caretakerPlayerRequests.get(requestId);
+		const check = row(env, 'caretaker_player_requests', 'request_id', requestId);
 		expect(check.status).toBe('pending');
 	});
 
@@ -942,7 +829,7 @@ describe('caretaker/player relationship API', () => {
 			cookie: caretakerB.cookie,
 		});
 		expect(res.status).toBe(401);
-		const check = (env.DB as any).caretakerPlayerRequests.get(requestId);
+		const check = row(env, 'caretaker_player_requests', 'request_id', requestId);
 		expect(check.status).toBe('pending');
 	});
 
@@ -957,7 +844,7 @@ describe('caretaker/player relationship API', () => {
 		});
 		expect(res.status).toBe(400);
 		// Caretaker A's real binding survives.
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(1);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(1);
 	});
 
 	// ---- state-transition rules -------------------------------------------
@@ -975,7 +862,7 @@ describe('caretaker/player relationship API', () => {
 			cookie: playerA.cookie,
 		});
 		expect(second.status).toBe(400);
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(1);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(1);
 	});
 
 	it('[case 7] an already-rejected request cannot be approved or rejected again', async () => {
@@ -992,7 +879,7 @@ describe('caretaker/player relationship API', () => {
 			cookie: playerA.cookie,
 		});
 		expect(rejectAgain.status).toBe(400);
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(0);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(0);
 	});
 
 	it('[case 8] an already-cancelled request cannot be approved or rejected', async () => {
@@ -1011,7 +898,7 @@ describe('caretaker/player relationship API', () => {
 			cookie: playerA.cookie,
 		});
 		expect(rejectAfter.status).toBe(400);
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(0);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(0);
 	});
 
 	// ---- duplicate / concurrency safety at the DB level --------------------
@@ -1031,7 +918,7 @@ describe('caretaker/player relationship API', () => {
 			googleAuthDeps: mockGoogleAuthDeps({ 'a@example.com': 'firebase-player-a' }),
 		});
 		expect(secondCreate.status).toBe(400);
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(1);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(1);
 	});
 
 	it('[case 10 / Case A & B from the concurrency review] concurrent/double approval cannot create duplicate bindings', async () => {
@@ -1048,7 +935,7 @@ describe('caretaker/player relationship API', () => {
 		const failuresA = [a1, a2].filter((r) => r.status !== 200);
 		expect(successesA).toHaveLength(1);
 		expect(failuresA).toHaveLength(1);
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(1);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(1);
 
 		// Case B: two different pending requests for the same (caretaker, player)
 		// pair — force this by inserting a second pending row directly (the
@@ -1069,7 +956,7 @@ describe('caretaker/player relationship API', () => {
 		expect(b1.status).toBe(200);
 		// ...but the database still has exactly one binding row for this pair —
 		// enforced by ON CONFLICT DO NOTHING against the PRIMARY KEY, not a JS check.
-		expect((env.DB as any).caretakerPlayerBindings.size).toBe(1);
+		expect(env.DB.rows('caretaker_player_bindings').length).toBe(1);
 	});
 
 	// ---- identifier hygiene -------------------------------------------------
@@ -1080,7 +967,7 @@ describe('caretaker/player relationship API', () => {
 		const requestId = await createRequest(env, caretakerA.cookie, 'a@example.com', 'firebase-player-a');
 		await api(env, 'POST', `/v1/me/caretaker-requests/${requestId}/approve`, { cookie: playerA.cookie });
 
-		const binding = [...(env.DB as any).caretakerPlayerBindings.values()][0];
+		const binding = env.DB.rows<any>('caretaker_player_bindings')[0];
 		expect(binding.caretaker_id).not.toBe('firebase-caretaker-a');
 		expect(binding.player_id).not.toBe('firebase-player-a');
 		expect(binding.caretaker_id).toBe(caretakerA.caretakerId);
@@ -1094,120 +981,64 @@ describe('caretaker/player relationship API', () => {
 });
 
 describe('email / display_name', () => {
-	it('[1] an existing Player (no email/display_name yet) gets them derived on next login', async () => {
+	it('copies the verified email to the account at sign-up, with display_name from its local part', async () => {
 		const env = createEnv();
-		const uid = 'firebase-existing-player';
-		const now = '2026-09-24T00:00:00.000Z';
-
-		// Simulate a pre-migration row: resolved once before email/display_name
-		// existed, so both columns are still NULL.
-		await env.DB.prepare(
-			`INSERT INTO players (player_id, created_at, last_seen_at, last_platform, last_game) VALUES (?, ?, ?, ?, ?)`,
-		)
-			.bind('existing-player-id', now, now, null, null)
-			.run();
-		await env.DB.prepare(
-			`INSERT INTO auth_identities (provider, provider_uid, player_id, created_at) VALUES (?, ?, ?, ?)`,
-		)
-			.bind('firebase', uid, 'existing-player-id', now)
-			.run();
-		expect((env.DB as any).players.get('existing-player-id').email).toBeNull();
-
-		const token = await firebaseToken(uid, { extra: { email: 'john.smith@example.com' } });
-		const res = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
-
-		expect(res.status).toBe(200);
-		expect(res.json.playerId).toBe('existing-player-id');
-		const row = (env.DB as any).players.get('existing-player-id');
-		expect(row.email).toBe('john.smith@example.com');
-		expect(row.display_name).toBe('john.smith');
-	});
-
-	it('[2] an existing Caretaker (no email/display_name yet) gets them derived on next login', async () => {
-		const env = createEnv();
-		const uid = 'firebase-existing-caretaker';
-		const now = '2026-09-24T00:00:00.000Z';
-
-		await env.DB.prepare(`INSERT INTO caretakers (caretaker_id, created_at, last_seen_at) VALUES (?, ?, ?)`)
-			.bind('existing-caretaker-id', now, now)
-			.run();
-		await env.DB.prepare(
-			`INSERT INTO caretaker_auth_identities (provider, provider_uid, caretaker_id, created_at) VALUES (?, ?, ?, ?)`,
-		)
-			.bind('firebase', uid, 'existing-caretaker-id', now)
-			.run();
-		expect((env.DB as any).caretakers.get('existing-caretaker-id').email).toBeNull();
-
-		const token = await firebaseToken(uid, { extra: { email: 'alice@example.com' } });
-		const res = await api(env, 'POST', '/v1/caretaker/auth/session', { json: { idToken: token } });
-
-		expect(res.status).toBe(200);
-		expect(res.json.caretakerId).toBe('existing-caretaker-id');
-		const row = (env.DB as any).caretakers.get('existing-caretaker-id');
-		expect(row.email).toBe('alice@example.com');
-		expect(row.display_name).toBe('alice');
-	});
-
-	it('[3] a brand-new Player gets display_name from their email on first login', async () => {
-		const env = createEnv();
-		const token = await firebaseToken('firebase-new-player', { extra: { email: 'new.player@example.com' } });
-		const res = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
-
-		expect(res.status).toBe(200);
-		const row = (env.DB as any).players.get(res.json.playerId);
-		expect(row.email).toBe('new.player@example.com');
-		expect(row.display_name).toBe('new.player');
-	});
-
-	it('[4] a brand-new Caretaker gets display_name from their email on first login', async () => {
-		const env = createEnv();
-		const token = await firebaseToken('firebase-new-caretaker', {
-			extra: { email: 'new.caretaker@example.com' },
+		const playerId = await signUp(env, 'firebase-new-player', 'player', { email: 'new.player@example.com' });
+		const caretakerId = await signUp(env, 'firebase-new-caretaker', 'caretaker', {
+			email: 'new.caretaker@example.com',
 		});
-		const res = await api(env, 'POST', '/v1/caretaker/auth/session', { json: { idToken: token } });
-
-		expect(res.status).toBe(200);
-		const row = (env.DB as any).caretakers.get(res.json.caretakerId);
-		expect(row.email).toBe('new.caretaker@example.com');
-		expect(row.display_name).toBe('new.caretaker');
+		expect(row(env, 'players', 'player_id', playerId)).toMatchObject({
+			email: 'new.player@example.com',
+			display_name: 'new.player',
+		});
+		expect(row(env, 'caretakers', 'caretaker_id', caretakerId)).toMatchObject({
+			email: 'new.caretaker@example.com',
+			display_name: 'new.caretaker',
+		});
 	});
 
-	it('does not overwrite a display_name the account already has (only email/local-part-default is COALESCEd)', async () => {
+	it('fills a missing email and display_name on the next sign-in', async () => {
+		const env = createEnv();
+		const playerId = await signUp(env, 'firebase-player-e', 'player');
+		env.DB.db
+			.prepare(`UPDATE players SET email = NULL, display_name = NULL WHERE player_id = ?`)
+			.run(playerId);
+
+		const token = await firebaseToken('firebase-player-e', { email: 'john.smith@example.com' });
+		const res = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
+
+		expect(res.status).toBe(200);
+		expect(row(env, 'players', 'player_id', playerId)).toMatchObject({
+			email: 'john.smith@example.com',
+			display_name: 'john.smith',
+		});
+	});
+
+	it('does not overwrite a display_name the account already has; the email still follows sign-in', async () => {
 		const env = createEnv();
 		const uid = 'firebase-renamed-player';
-		const token1 = await firebaseToken(uid, { extra: { email: 'first.email@example.com' } });
-		const first = await api(env, 'POST', '/v1/auth/session', { json: { idToken: token1 } });
-		const playerId = first.json.playerId as string;
+		const playerId = await signUp(env, uid, 'player', { email: 'first.email@example.com' });
+		env.DB.db.prepare(`UPDATE players SET display_name = 'Custom Name' WHERE player_id = ?`).run(playerId);
 
-		// Simulate the user having edited their display_name after the initial default.
-		(env.DB as any).players.get(playerId).display_name = 'Custom Name';
+		const token = await firebaseToken(uid, { email: 'changed.email@example.com' });
+		await api(env, 'POST', '/v1/auth/session', { json: { idToken: token } });
 
-		const token2 = await firebaseToken(uid, { extra: { email: 'changed.email@example.com' } });
-		await api(env, 'POST', '/v1/auth/session', { json: { idToken: token2 } });
-
-		const row = (env.DB as any).players.get(playerId);
-		// Email still syncs from Firebase...
-		expect(row.email).toBe('changed.email@example.com');
-		// ...but the user's own display_name edit is preserved.
-		expect(row.display_name).toBe('Custom Name');
+		expect(row(env, 'players', 'player_id', playerId)).toMatchObject({
+			email: 'changed.email@example.com',
+			display_name: 'Custom Name',
+		});
 	});
 
-	it('[5] relationship API responses include email and displayName', async () => {
+	it('relationship API responses include email and displayName', async () => {
 		const env = createEnv();
-		const caretakerToken = await firebaseToken('firebase-caretaker-y', {
-			extra: { email: 'carer@example.com' },
+		await signUp(env, 'firebase-caretaker-y', 'caretaker', { email: 'carer@example.com' });
+		const playerId = await signUp(env, 'firebase-player-y', 'player', { email: 'player.y@example.com' });
+		const caretakerCookie = await sessionCookie(env, 'firebase-caretaker-y', 'caretaker', {
+			email: 'carer@example.com',
 		});
-		const caretakerRes = await api(env, 'POST', '/v1/caretaker/auth/session', {
-			json: { idToken: caretakerToken },
+		const playerCookie = await sessionCookie(env, 'firebase-player-y', 'player', {
+			email: 'player.y@example.com',
 		});
-		const caretakerCookie = (caretakerRes.headers.get('Set-Cookie') || '').split(';')[0];
-
-		const playerToken = await firebaseToken('firebase-player-y', {
-			extra: { email: 'player.y@example.com' },
-		});
-		const playerRes = await api(env, 'POST', '/v1/auth/session', { json: { idToken: playerToken } });
-		const playerCookie = (playerRes.headers.get('Set-Cookie') || '').split(';')[0];
-		const playerId = playerRes.json.playerId as string;
 
 		const create = await api(env, 'POST', '/v1/caretaker/player-requests', {
 			cookie: caretakerCookie,
@@ -1227,19 +1058,16 @@ describe('email / display_name', () => {
 		expect(players.json.players[0].displayName).toBe('player.y');
 	});
 
-	it('[6] Firebase UID never appears in relationship API responses', async () => {
+	it('Firebase UID never appears in relationship API responses', async () => {
 		const env = createEnv();
 		const caretakerUid = 'firebase-uid-should-not-leak-caretaker';
 		const playerUid = 'firebase-uid-should-not-leak-player';
-		const caretakerToken = await firebaseToken(caretakerUid, { extra: { email: 'carer2@example.com' } });
-		const caretakerRes = await api(env, 'POST', '/v1/caretaker/auth/session', {
-			json: { idToken: caretakerToken },
+		await signUp(env, caretakerUid, 'caretaker', { email: 'carer2@example.com' });
+		await signUp(env, playerUid, 'player', { email: 'player.z@example.com' });
+		const caretakerCookie = await sessionCookie(env, caretakerUid, 'caretaker', {
+			email: 'carer2@example.com',
 		});
-		const caretakerCookie = (caretakerRes.headers.get('Set-Cookie') || '').split(';')[0];
-
-		const playerToken = await firebaseToken(playerUid, { extra: { email: 'player.z@example.com' } });
-		const playerRes = await api(env, 'POST', '/v1/auth/session', { json: { idToken: playerToken } });
-		const playerCookie = (playerRes.headers.get('Set-Cookie') || '').split(';')[0];
+		const playerCookie = await sessionCookie(env, playerUid, 'player', { email: 'player.z@example.com' });
 
 		const create = await api(env, 'POST', '/v1/caretaker/player-requests', {
 			cookie: caretakerCookie,
