@@ -22,16 +22,30 @@ Unity `CloudSyncSettings` defaults to the deployed Worker:
 To point the Editor at local `wrangler dev`, put that URL in
 `cloudsync.url.txt` under `Application.persistentDataPath`.
 
+## Cloudflare resources
+
+The API's storage lives on the Cloudflare account that owns
+`abilityarcade.com` (account ID `6e6f7e1d87158cd2ab1a887a7c1b5473`).
+
+| Resource          | Name                           | ID / binding                                   | Dashboard                                                                                                                      |
+| ----------------- | ------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| D1 database       | `ability-foundry`              | `f24cecdc-b5c2-46e4-ac4d-a85881d94b05`, `DB`   | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/workers/d1/databases/f24cecdc-b5c2-46e4-ac4d-a85881d94b05) |
+| R2 bucket (saves) | `ability-foundry-player-saves` | `SAVES`. Private: no public or `r2.dev` access | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-player-saves)           |
+| R2 bucket (game)  | `ability-foundry-webgl-assets` | Not bound to the API. Holds the WebGL build's large files (`Build/*.unityweb`) | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-webgl-assets)           |
+
+Player saves hold personal progress. Never give the saves bucket a public
+domain or turn on its `r2.dev` address.
+
 ## First-time Cloudflare account setup (manual)
 
 These steps require your Cloudflare login. They are not run by the agent.
 
 1. Create a free Cloudflare account if you do not have one.
 2. From `cloudflare/worker`: `npx wrangler login`
-3. `npx wrangler d1 create xogo-analytics`
+3. `npx wrangler d1 create ability-foundry`
 4. Put the printed `database_id` into `wrangler.toml` (`[[d1_databases]].database_id`).
-5. `npx wrangler d1 migrations apply xogo-analytics --remote`
-6. `npx wrangler r2 bucket create xogo-player-saves`
+5. `npx wrangler d1 migrations apply ability-foundry --remote`
+6. `npx wrangler r2 bucket create ability-foundry-player-saves`
 7. `npx wrangler secret put SESSION_SECRET` (use a long random string; cookie HMAC).
 8. `npx wrangler deploy`
 
