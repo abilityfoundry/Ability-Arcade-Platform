@@ -46,10 +46,14 @@ These steps require your Cloudflare login. They are not run by the agent.
 4. Put the printed `database_id` into `wrangler.toml` (`[[d1_databases]].database_id`).
 5. `npx wrangler d1 migrations apply ability-foundry --remote`
 6. `npx wrangler r2 bucket create ability-foundry-player-saves` (stays private)
-7. `npx wrangler secret put SESSION_SECRET` (use a long random string; cookie HMAC).
-8. `npx wrangler deploy`
+7. `openssl rand -base64 48 | npx wrangler secret put SESSION_SECRET` (signs session cookies).
+8. Firebase console → Project settings → Service accounts → **Generate new private key**, then
+   put its `client_email` into `FIREBASE_SERVICE_ACCOUNT_EMAIL` and its `private_key` into
+   `FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY` with `npx wrangler secret put`. Delete the key file after.
+9. `npx wrangler deploy`
 
-Firebase project id is already `xogo-test` (`FIREBASE_PROJECT_ID`).
+The Firebase project is `ability-foundry` (`FIREBASE_PROJECT_ID`); see
+[`../../firebase/README.md`](../../firebase/README.md).
 
 VR Unity authenticates with `Authorization: Bearer <Firebase ID token>`.
 `POST /v1/auth/session` is only for a future Website HttpOnly cookie.

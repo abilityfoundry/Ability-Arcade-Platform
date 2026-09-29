@@ -3,14 +3,14 @@ import * as jose from "jose";
 import { handleRequest } from "../src/index";
 import type { GoogleAuthDeps } from "../src/firebaseAdmin";
 
-export const PROJECT_ID = "xogo-test";
+export const PROJECT_ID = "ability-foundry";
 export const SESSION_SECRET = "unit-test-session-secret-32bytes!";
 
 // Throwaway 2048-bit RSA keypair, test fixture only — never used outside
 // this test suite, not a real service account. Lets tests exercise the real
 // JWT-bearer signing code path in firebaseAdmin.ts without any live network
 // or real Google credentials.
-export const TEST_SERVICE_ACCOUNT_EMAIL = "test-service-account@xogo-test.iam.gserviceaccount.com";
+export const TEST_SERVICE_ACCOUNT_EMAIL = "test-service-account@ability-foundry.iam.gserviceaccount.com";
 export const TEST_SERVICE_ACCOUNT_PRIVATE_KEY_PEM = `-----BEGIN PRIVATE KEY-----
 MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC1WXF6Xk5VYO7+
 ie1TzC2AaDi70wxRkcRS31hN7q+JJ8csUfWiyA8MtztFbnsbjAuy7ZWAq9EJDVri
@@ -827,7 +827,7 @@ export function createEnv(): Env & { SAVES: MemoryR2; DB: MemoryD1 } {
     DB: new MemoryD1() as unknown as D1Database & MemoryD1,
     FIREBASE_PROJECT_ID: PROJECT_ID,
     SESSION_SECRET,
-    ALLOWED_ORIGINS: "http://localhost:8888",
+    ALLOWED_ORIGINS: "http://localhost:4321",
     FIREBASE_SERVICE_ACCOUNT_EMAIL: TEST_SERVICE_ACCOUNT_EMAIL,
     FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY: TEST_SERVICE_ACCOUNT_PRIVATE_KEY_PEM,
   } as Env & { SAVES: MemoryR2; DB: MemoryD1 };

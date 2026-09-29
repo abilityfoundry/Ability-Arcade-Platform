@@ -1,4 +1,4 @@
 # Copy to .dev.vars (gitignored). Used only by `wrangler dev`.
 SESSION_SECRET = "dev-only-change-me-not-for-production"
-FIREBASE_PROJECT_ID = "xogo-test"
-ALLOWED_ORIGINS = "http://localhost:8888,http://127.0.0.1:8888"
+FIREBASE_PROJECT_ID = "ability-foundry"
+ALLOWED_ORIGINS = "http://localhost:4321,http://127.0.0.1:4321"

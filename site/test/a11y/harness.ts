@@ -85,8 +85,8 @@ const base64url = (value: Json) =>
 function fakeIdToken(email: string, uid: string): string {
   const now = Math.floor(Date.now() / 1000);
   const payload = {
-    iss: "https://securetoken.google.com/xogo-test",
-    aud: "xogo-test",
+    iss: "https://securetoken.google.com/ability-foundry",
+    aud: "ability-foundry",
     auth_time: now,
     user_id: uid,
     sub: uid,

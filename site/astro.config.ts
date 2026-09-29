@@ -94,17 +94,17 @@ export default defineConfig({
       PUBLIC_FIREBASE_API_KEY: envField.string({
         context: "client",
         access: "public",
-        default: "AIzaSyCOWh-yf93qa3LcsfmUGbRVeaWQ2ThyTqg",
+        default: "AIzaSyDcFxFnfux3ZBuiqDUDX7cEP-fRBxzY6B0",
       }),
       PUBLIC_FIREBASE_PROJECT_ID: envField.string({
         context: "client",
         access: "public",
-        default: "xogo-test",
+        default: "ability-foundry",
       }),
       PUBLIC_FIREBASE_MESSAGING_SENDER_ID: envField.string({
         context: "client",
         access: "public",
-        default: "1035672669052",
+        default: "855452981646",
       }),
     },
   },
