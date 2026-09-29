@@ -92,9 +92,9 @@ export default [
     },
   },
 
-  // Tests run in Node (Vitest) or drive a browser from Node (Playwright)
+  // Tests and CI scripts run in Node (Vitest, Playwright, the smoke test)
   {
-    files: ["test/**/*.ts"],
+    files: ["test/**/*.ts", "scripts/**/*.ts", "src/integrations/**/*.ts"],
     languageOptions: {
       globals: globals.node,
     },

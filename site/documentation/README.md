@@ -8,13 +8,14 @@ People who use this site have limited mobility, and many use a switch,
 keyboard, screen reader, or magnification. **Accessibility is the first
 requirement for every change, not a later pass.**
 
-| Document                                             | Read it when                                                                                                              |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| [README-Accessibility.md](./README-Accessibility.md) | Before adding or changing any page, component, or color. The rules, how they are checked, and what has gone wrong before. |
-| [README-StyleGuide.md](./README-StyleGuide.md)       | Before designing anything. Color tokens, type, layout, components, and how the site writes.                               |
-| [README-Testing.md](./README-Testing.md)             | Before adding a page, a script, or a test. Every check, what it catches, and what none of them catch.                     |
+| Document                                             | Read it when                                                                                                                                  |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| [README-Accessibility.md](./README-Accessibility.md) | Before adding or changing any page, component, or color. The rules, how they are checked, and what has gone wrong before.                     |
+| [README-StyleGuide.md](./README-StyleGuide.md)       | Before designing anything. Color tokens, type, layout, components, and how the site writes.                                                   |
+| [README-Testing.md](./README-Testing.md)             | Before adding a page, a script, or a test. Every check, what it catches, and what none of them catch.                                         |
+| [README-Hosting.md](./README-Hosting.md)             | Before changing how the site is built or deployed, or when a deploy goes wrong. Staging and live, the pipeline, the smoke test, and rollback. |
 
-How the site is built and deployed is in [`../README.md`](../README.md).
+How the code fits together is in [`../README.md`](../README.md).
 
 ## The short version
 

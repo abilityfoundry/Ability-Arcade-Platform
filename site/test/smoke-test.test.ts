@@ -30,7 +30,7 @@ function site(
     },
     "/": {
       type: "text/html",
-      body: `<html><head><meta name="site-env" content="${env}">${noindex ? '<meta name="robots" content="noindex, nofollow">' : ""}</head><h1>Games you play with one button.</h1></html>`,
+      body: `<html><head><meta name="site-env" content="${env}">${noindex ? '<meta name="robots" content="noindex, nofollow">' : ""}</head><h1 id="intro-heading" data-astro-cid-x>Games you can play with one button.</h1></html>`,
       headers: noindex ? { "x-robots-tag": "noindex, nofollow" } : {},
     },
     "/account": { type: "text/html", body: '<input id="email">' },
@@ -125,7 +125,7 @@ describe("smoke test", () => {
           },
           "/": {
             type: "text/html",
-            body: '<meta name="site-env" content="staging"><h1>Games you play with one button.</h1>',
+            body: '<meta name="site-env" content="staging"><h1 id="intro-heading" data-astro-cid-x>Games you can play with one button.</h1>',
           },
         }),
       ),
@@ -176,7 +176,7 @@ describe("smoke test", () => {
         site("production", "abc", {
           "/": {
             type: "text/html",
-            body: '<meta name="site-env" content="production"><h1>Games you play with one button.</h1><script src="https://www.googletagmanager.com/gtag/js"></script>',
+            body: '<meta name="site-env" content="production"><h1 id="intro-heading" data-astro-cid-x>Games you can play with one button.</h1><script src="https://www.googletagmanager.com/gtag/js"></script>',
           },
         }),
       ),

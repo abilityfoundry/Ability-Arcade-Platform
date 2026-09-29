@@ -35,7 +35,12 @@ export interface CheckResult {
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
-const HOME_HEADING = "Games you play with one button.";
+/*
+  The home page's heading, found by its id rather than its wording, so a copy
+  edit doesn't fail a deploy. Its presence proves the real home page rendered,
+  not an error page that happens to return 200.
+*/
+const HOME_HEADING = '<h1 id="intro-heading"';
 
 async function text(fetchImpl: Fetch, url: string) {
   const response = await fetchImpl(url, { redirect: "manual" });
