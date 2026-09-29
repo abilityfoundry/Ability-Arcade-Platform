@@ -153,24 +153,24 @@ lookup works live. Do not treat remote apply as part of this code merge.
 The older Flutter reference app (`Xogo-VR-Companion`) is left unmodified;
 Ability Arcade's path is Website → Worker → D1 only.
 
-## Known security issue: the legacy `xogo-test` Firebase project
+## The legacy `xogo-test` Firebase project
 
-Headsets and companion apps already installed still use the legacy Firebase
-project `xogo-test`. In that project:
+Headset and companion app builds made before the switch to the
+`ability-foundry` Firebase project still use `xogo-test`. It stays up, locked
+down, until those builds are retired:
 
-- The Cloud Function `generateCustomToken` has its authentication check
-  commented out, so it mints a sign-in token for **any** `userId` an
-  unauthenticated caller supplies. Its caller is
-  `Assets/_VR/Scripts/Login/AccountManager.cs`'s account switch.
-  `AccountManager.cs` already requests the token before signing out of the
-  current account, so restoring the check doesn't break switching.
-- The Firestore and Storage rules allow anyone to read and write everything.
+- **Cloud Function `generateCustomToken` is turned off.** Its authentication
+  check was commented out, so it minted a sign-in token for any `userId`
+  anyone supplied. Nobody may call it now (the public invoker permission is
+  removed), so player switching on those builds no longer works.
+- **Firestore and Storage deny every client request.** They used to allow
+  anyone to read and write everything. They now run the deny-all rules in
+  [`firebase/`](firebase/README.md), which are tested there.
+- **The legacy email keys (Mailgun, SendGrid) are revoked**, so the legacy
+  functions no longer send email.
 
-The replacement removes both: the new Firebase project has no Cloud
-Functions, Firestore or Storage (see [`firebase/README.md`](firebase/README.md)),
-and player switching becomes an API call the API authorizes. Until every
-installed client has moved, `xogo-test` stays up and must be locked down:
-restore the auth check, and scope the rules to what the old clients need.
+The current project has no Cloud Functions, Firestore or Storage; player
+switching becomes an API call the API authorizes.
 
 `savedAccounts.json` on the headset is client-side state and is never a
 security boundary.
@@ -189,7 +189,7 @@ security boundary.
 | [`docs/README-Hosting.md`](docs/README-Hosting.md)             | The WebGL build for the website, compression               |
 | [`site/documentation/`](site/documentation/README.md)          | The website: accessibility, style, testing, hosting        |
 | [`cloudflare/worker/README.md`](cloudflare/worker/README.md)   | The API: Cloudflare resources, setup, endpoints            |
-| [`firebase/README.md`](firebase/README.md)                     | What Firebase is used for, security rules                  |
+| [`firebase/README.md`](firebase/README.md)                     | What Firebase is used for, security rules and their tests  |
 
 `Tools/a11y_contrast.py` audits fill/ink pairs. Run it rather than quoting a
 ratio from memory.

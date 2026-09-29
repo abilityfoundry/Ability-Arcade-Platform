@@ -12,26 +12,58 @@ Everything else (players, caretakers, links, saves, sessions, tasks, notes,
 profiles, avatars) lives in the API in [`cloudflare/worker/`](../cloudflare/worker/),
 in D1 and R2. There are no Cloud Functions.
 
+## Projects
+
+| Project           | What it is                                                                                           | Firestore and Storage                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `ability-foundry` | The current project: sign-in and push for the website, API, headset and companion app                | Not turned on                                         |
+| `xogo-test`       | The legacy project, still used by headset and companion app builds made before the switch. Retiring. | Turned on, with these deny-all rules deployed to both |
+
 ## Security rules
 
 [`firestore.rules`](firestore.rules) and [`storage.rules`](storage.rules) deny
-every client read and write. Firestore and Storage aren't turned on in the
-project. If either is ever turned on, deploy its rules file straight away:
+every client read and write, anonymous or signed in. If Firestore or Storage
+is ever turned on in `ability-foundry`, deploy its rules file straight away:
 the console's "test mode" leaves it open to everyone.
 
-These files are the record of the project's rules. Any change goes through a
-pull request here first, then is deployed:
+In `xogo-test`, these rules mean the legacy apps can no longer read or write
+their old Firestore data (linked players, tasks, profiles) or Storage files.
+That is intended: the data is test data, and those features are being rebuilt
+in the API. The legacy Cloud Functions use Google's admin access, which
+ignores rules.
+
+These files are the record of both projects' rules. Any change goes through a
+pull request here first, with its tests, then is deployed by a maintainer:
 
 ```sh
 cd firebase
-npx firebase-tools deploy --only firestore:rules --project <project-id>
-npx firebase-tools deploy --only storage --project <project-id>
+npx firebase-tools deploy --only firestore:rules,storage --project <project-id>
 ```
 
-Each command fails if that product isn't turned on, which is expected.
+The deploy fails for a product that isn't turned on in that project; deploy
+only the other one (`--only firestore:rules` or `--only storage`).
 
-Check what is live with the Firebase console (**Firestore → Rules**,
+Check what is live in the Firebase console (**Firestore → Rules**,
 **Storage → Rules**); it should match these files exactly.
+
+## Tests
+
+`test/rules.test.ts` runs the real rules files in the Firestore and Storage
+emulators and checks that every request is refused: anonymous, signed in, and
+signed in as the owner of the document. It covers every collection and
+Storage path the legacy apps used, with data already in place, so it proves
+existing data can't be read, not only that nothing is there.
+
+```sh
+cd firebase
+npm ci
+npm test          # starts the emulators, runs the tests, stops them
+npm run typecheck
+```
+
+The emulators need Java 21 or later. `.github/workflows/firebase.yml` runs
+the same tests on every pull request that touches `firebase/`. If a rule ever
+allows access on purpose, add a test that proves exactly who gets it.
 
 ## Public config is not a secret
 
