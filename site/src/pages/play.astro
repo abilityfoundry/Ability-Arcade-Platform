@@ -18,18 +18,19 @@ import TechnicalDetails from "../components/TechnicalDetails.astro";
     Checking that you're signed in…
   </p>
 
-  {/*
+  {
+    /*
       ACCESSIBILITY: the game runs in a frame with a descriptive title, so a
       screen reader announces what it is. Keyboard focus can leave the frame
       with Tab or Shift+Tab; the link below the frame is a way back to the
       rest of the page for anyone whose focus stays in the game.
-    */}
+    */
+  }
   <div id="play-frame" class="play-frame" hidden>
     <iframe
       id="play-iframe"
       title="Ability Arcade game"
-      allow="gamepad; fullscreen"
-    ></iframe>
+      allow="gamepad; fullscreen"></iframe>
   </div>
   <p id="play-missing" class="note" hidden>
     Want to play now? The full set of games is on the VR headset.{" "}

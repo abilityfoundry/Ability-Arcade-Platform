@@ -13,16 +13,16 @@ import PageHeader from "../components/PageHeader.astro";
     lede="Every session you've played, in the headset or the browser, with the most recent first."
   />
 
-  <p id="data-status" class="note" role="status">
-    Loading your progress…
-  </p>
+  <p id="data-status" class="note" role="status">Loading your progress…</p>
 
-  {/* The figures come first as a list, so each number is announced with its
+  {
+    /* The figures come first as a list, so each number is announced with its
        label rather than as a bare value.
 
        Each table's scroll box is the named region (so it can be found and
        focused to scroll sideways); the <section> around it stays unnamed, or
-       a screen reader would list two landmarks with the same name. */}
+       a screen reader would list two landmarks with the same name. */
+  }
   <ul class="totals" aria-label="Totals">
     <li>
       <b id="stat-sessions">—</b>

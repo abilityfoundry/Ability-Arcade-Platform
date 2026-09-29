@@ -41,32 +41,36 @@ const OPTIONS: Record<
 
 <fieldset class:list={["theme-toggle", className]} data-theme-toggle>
   <legend class="sr-only">Color theme</legend>
-  {/* The options are wrapped rather than being direct children of the
+  {
+    /* The options are wrapped rather than being direct children of the
        fieldset. A <legend> in a flex formatting context becomes a flex item,
-       which would drop the group label inside the pill. */}
+       which would drop the group label inside the pill. */
+  }
   <div class="theme-toggle__group">
-    {THEME_CHOICES.map((choice) => {
-      const { text, label, Icon } = OPTIONS[choice];
-      return (
-        <label class="theme-toggle__option">
-          <input
-            type="radio"
-            name="theme-choice"
-            value={choice}
-            class="theme-toggle__input"
-          />
-          <Icon class="theme-toggle__icon" aria-hidden="true" />
-          {/* The visible text is hidden from assistive tech and the full
+    {
+      THEME_CHOICES.map((choice) => {
+        const { text, label, Icon } = OPTIONS[choice];
+        return (
+          <label class="theme-toggle__option">
+            <input
+              type="radio"
+              name="theme-choice"
+              value={choice}
+              class="theme-toggle__input"
+            />
+            <Icon class="theme-toggle__icon" aria-hidden="true" />
+            {/* The visible text is hidden from assistive tech and the full
                 name supplied beside it, so the two can differ without the
                 control being announced twice. Not a `title` attribute: those
                 are unreliable in screen readers and unreachable by touch. */}
-          <span class="theme-toggle__text" aria-hidden="true">
-            {text}
-          </span>
-          <span class="sr-only">{label}</span>
-        </label>
-      );
-    })}
+            <span class="theme-toggle__text" aria-hidden="true">
+              {text}
+            </span>
+            <span class="sr-only">{label}</span>
+          </label>
+        );
+      })
+    }
   </div>
 </fieldset>
 

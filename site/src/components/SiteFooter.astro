@@ -9,11 +9,13 @@ interface Props {
 const { note } = Astro.props;
 ---
 
-{/*
+{
+  /*
     The theme toggle lives here, on every page. The public-page audit reaches
     dark mode by clicking it (.pa11yci.cjs), so a page without this footer
     fails that audit rather than silently testing light mode twice.
-  */}
+  */
+}
 <footer class="site-footer">
   <div class="wrap site-footer__inner">
     <p>{note}</p>

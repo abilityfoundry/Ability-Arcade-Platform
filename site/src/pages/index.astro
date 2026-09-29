@@ -26,9 +26,7 @@ const webGames = GAMES.filter((game) => game.platforms.includes("web"));
   </section>
 
   <section class="roles" aria-labelledby="roles-heading">
-    <h2 id="roles-heading" class="sr-only">
-      Sign in
-    </h2>
+    <h2 id="roles-heading" class="sr-only">Sign in</h2>
     <RoleChoice titleLevel="h3" />
   </section>
 
@@ -42,9 +40,7 @@ const webGames = GAMES.filter((game) => game.platforms.includes("web"));
           supported.
         </p>
         <ul class="way__games">
-          {vrGames.map((game) => (
-            <li>{game.name}</li>
-          ))}
+          {vrGames.map((game) => <li>{game.name}</li>)}
         </ul>
       </div>
       <div class="way">
@@ -53,9 +49,7 @@ const webGames = GAMES.filter((game) => game.platforms.includes("web"));
           The same calibration and input modes as the headset, on any computer.
         </p>
         <ul class="way__games">
-          {webGames.map((game) => (
-            <li>{game.name}</li>
-          ))}
+          {webGames.map((game) => <li>{game.name}</li>)}
         </ul>
         <p>
           <a href="/play">Play in your browser</a>
