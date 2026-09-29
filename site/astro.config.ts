@@ -9,6 +9,7 @@ import {
   SITE_ENVS,
 } from "./src/config/site-env";
 import { searchVisibility } from "./src/integrations/search-visibility";
+import { securityFiles } from "./src/integrations/security-files";
 
 /*
   Read from the process environment (CI sets it per branch), not from .env
@@ -28,6 +29,7 @@ export default defineConfig({
   integrations: [
     sitemap({ filter: (url) => isPublicRoute(new URL(url).pathname) }),
     searchVisibility(siteEnv),
+    securityFiles(siteEnv),
   ],
   // The site renders no astro:assets images, so passthrough avoids
   // provisioning a Cloudflare Images binding. Switch to "compile" (build-time

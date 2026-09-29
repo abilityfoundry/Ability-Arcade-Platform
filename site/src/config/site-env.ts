@@ -39,12 +39,22 @@ export function robotsTxt(env: SiteEnv, siteUrl: string): string {
 }
 
 /**
- * Extra Cloudflare `_headers` rules for a build. Off production, every
- * response - pages, files, and anything else the site serves - carries
+ * Headers every response carries in a build. Off production that's
  * `X-Robots-Tag: noindex`, which covers what a meta tag can't (images, PDFs,
- * JSON).
+ * JSON). Used for files by extraHeaders, and for the Worker's own responses
+ * by src/middleware.ts.
+ */
+export function searchHeaders(env: SiteEnv): Record<string, string> {
+  return isIndexable(env) ? {} : { "X-Robots-Tag": "noindex, nofollow" };
+}
+
+/**
+ * Extra Cloudflare `_headers` rules for a build: searchHeaders on every
+ * file the site serves.
  */
 export function extraHeaders(env: SiteEnv): string {
-  if (isIndexable(env)) return "";
-  return "/*\n  X-Robots-Tag: noindex, nofollow\n";
+  const lines = Object.entries(searchHeaders(env)).map(
+    ([name, value]) => `  ${name}: ${value}`,
+  );
+  return lines.length ? `/*\n${lines.join("\n")}\n` : "";
 }
