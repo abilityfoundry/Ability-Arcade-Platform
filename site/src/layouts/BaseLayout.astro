@@ -3,7 +3,7 @@ import { Font } from "astro:assets";
 import { PUBLIC_GA_MEASUREMENT_ID, PUBLIC_SITE_ENV } from "astro:env/client";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { HEAD_ICON_LINKS } from "../config/icons";
+import { HEAD_ICON_LINKS, OG_IMAGE } from "../config/icons";
 import { isPublicRoute } from "../config/routes";
 import { SIGNED_IN_ROLE_INIT_SCRIPT } from "../config/signed-in-role";
 import {
@@ -39,6 +39,8 @@ const {
 
 const fullTitle = pageTitle(title);
 const canonical = canonicalUrl(Astro.url.pathname);
+/* Share previews need an absolute URL; the image is the same on every page. */
+const ogImageUrl = new URL(`/${OG_IMAGE.file}`, SITE_URL).toString();
 
 /*
   Only public pages on the production site are indexed. Signed-in pages and
@@ -102,9 +104,15 @@ const websiteSchema = {
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta property="og:image:alt" content={OG_IMAGE.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
 
     <script
       type="application/ld+json"

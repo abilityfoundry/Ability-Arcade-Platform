@@ -27,7 +27,7 @@
       <feFlood flood-color="#ffffff"/>
       <feComposite in2="grown" operator="in"/>
     </filter>
-    <g id="mark"><g id="Controller">
+    <g id="art"><g id="Controller">
     <g id="AA_Controller" data-name="AA Controller">
       <g>
         <path id="Base" class="cls-3" d="M20.09,574.46v17.78c0,73.85,57.64,115.27,146.33,115.27h310.35c88.7,0,146.33-41.42,146.33-115.27v-17.78H20.09Z"/>
@@ -49,6 +49,6 @@
     </g>
   </g></g>
   </defs>
-  <use href="#mark" filter="url(#outline)"/>
-  <use href="#mark"/>
+  <use href="#art" filter="url(#outline)"/>
+  <use href="#art"/>
 </svg>

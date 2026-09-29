@@ -4,6 +4,7 @@
   `npm run icons` needs running and its output committing.
 */
 import { existsSync, readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
@@ -11,6 +12,7 @@ import {
   FAVICON_SIZES,
   HEAD_ICON_LINKS,
   ICON_BACKGROUND,
+  OG_IMAGE,
   PNG_ICONS,
   webManifest,
 } from "../src/config/icons";
@@ -23,6 +25,84 @@ const publicFile = (file: string) => readFileSync(path(`public/${file}`));
 function pngSize(png: Buffer) {
   expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+}
+
+/**
+ * The pixels of an 8-bit, non-interlaced RGB or RGBA PNG (what Chrome's
+ * screenshots are), as rows of [r, g, b] triples.
+ */
+function pngPixels(png: Buffer): number[][][] {
+  const { width, height } = pngSize(png);
+  const colorType = png.readUInt8(25);
+  expect(png.readUInt8(24), "bit depth").toBe(8);
+  expect([2, 6], "color type").toContain(colorType);
+  const channels = colorType === 6 ? 4 : 3;
+
+  const chunks: Buffer[] = [];
+  for (let at = 8; at < png.length;) {
+    const length = png.readUInt32BE(at);
+    if (png.toString("ascii", at + 4, at + 8) === "IDAT") {
+      chunks.push(png.subarray(at + 8, at + 8 + length));
+    }
+    at += 12 + length;
+  }
+  const data = inflateSync(Buffer.concat(chunks));
+
+  const stride = width * channels;
+  const rows: number[][][] = [];
+  let previous = new Uint8Array(stride);
+  for (let y = 0; y < height; y++) {
+    const filter = data[y * (stride + 1)];
+    const raw = data.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    const row = new Uint8Array(stride);
+    for (let i = 0; i < stride; i++) {
+      const left = i >= channels ? row[i - channels] : 0;
+      const up = previous[i];
+      const upLeft = i >= channels ? previous[i - channels] : 0;
+      const predictor = [
+        0,
+        left,
+        up,
+        (left + up) >> 1,
+        (() => {
+          const p = left + up - upLeft;
+          const [pa, pb, pc] = [p - left, p - up, p - upLeft].map(Math.abs);
+          return pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft;
+        })(),
+      ][filter];
+      row[i] = (raw[i] + predictor) & 0xff;
+    }
+    rows.push(
+      Array.from({ length: width }, (_, x) =>
+        Array.from(row.subarray(x * channels, x * channels + 3)),
+      ),
+    );
+    previous = row;
+  }
+  return rows;
+}
+
+const hex = ([r, g, b]: number[]) =>
+  "#" + [r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("");
+
+/**
+ * The outer band of a tiled image is plain background. A render captured
+ * before Chrome finished drawing leaves a torn edge (a sliver of a second
+ * copy of the art), which this catches.
+ */
+function expectPlainBorder(file: string, band = 4) {
+  const rows = pngPixels(publicFile(file));
+  const edge = rows.flatMap((row, y) =>
+    row.filter(
+      (_, x) =>
+        y < band ||
+        y >= rows.length - band ||
+        x < band ||
+        x >= row.length - band,
+    ),
+  );
+  const stray = new Set(edge.map(hex).filter((c) => c !== ICON_BACKGROUND));
+  expect([...stray], `${file} has art in its border`).toEqual([]);
 }
 
 describe("generated icons", () => {
@@ -38,7 +118,24 @@ describe("generated icons", () => {
         height: icon.size,
       });
     });
+
+    if (icon.tile) {
+      it(`${icon.file} is drawn whole, with a plain navy border`, () => {
+        expectPlainBorder(icon.file);
+      });
+    }
   }
+
+  it(`${OG_IMAGE.file} is ${OG_IMAGE.width}×${OG_IMAGE.height}`, () => {
+    expect(pngSize(publicFile(OG_IMAGE.file))).toEqual({
+      width: OG_IMAGE.width,
+      height: OG_IMAGE.height,
+    });
+  });
+
+  it(`${OG_IMAGE.file} is drawn whole, with a plain navy border`, () => {
+    expectPlainBorder(OG_IMAGE.file);
+  });
 
   it("favicon.ico holds each tab size as a PNG", () => {
     const ico = publicFile("favicon.ico");
