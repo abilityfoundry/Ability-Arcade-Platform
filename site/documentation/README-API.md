@@ -8,15 +8,15 @@ API differently: a bearer token instead of a cookie, and the save and sync
 endpoints. They'll get their own document.
 
 The API itself is a separate Cloudflare Worker in `cloudflare/worker/`
-(`xogo-api`), with its own package, tests and deploys. When this document and
-the Worker's code disagree, the code is right; fix this document.
+(`ability-foundry-api`), with its own package, tests and deploys. When this
+document and the Worker's code disagree, the code is right; fix this document.
 
 ---
 
 ## 1. How a request gets there
 
 ```
-browser ──/v1/*──▶ site Worker (abilityarcade.com) ──HTTPS──▶ API Worker (xogo-api)
+browser ──/v1/*──▶ site Worker (abilityarcade.com) ──HTTPS──▶ API Worker (ability-foundry-api)
                    src/pages/v1/[...path].ts                 cloudflare/worker/
                                                                  ├─ D1 (sessions, events, Caretakers)
                                                                  └─ R2 (saves)

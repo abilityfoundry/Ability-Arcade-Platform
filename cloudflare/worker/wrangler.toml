@@ -1,4 +1,7 @@
-name = "xogo-api"
+name = "ability-foundry-api"
+# The Cloudflare account that owns abilityarcade.com. Pinned so wrangler never
+# asks, or picks another account a login can also see.
+account_id = "6e6f7e1d87158cd2ab1a887a7c1b5473"
 main = "src/index.ts"
 compatibility_date = "2024-12-18"
 

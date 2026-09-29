@@ -8,14 +8,15 @@ buttons** — no reaching, no precise pointing, no simultaneous inputs.
 
 **"Xogo" is the legacy internal codename.** The product is Ability Arcade —
 the site, the WebGL build, and all in-game copy say so. "Xogo" survives only
-as codebase/infrastructure identifiers that aren't worth renaming wholesale:
-`XogoGameId`, `XogoCopy`, `XogoShell`, `XogoPlatform`, the `Xogo`
-Localization string table asset, the `Assets/_Flat/WebGLTemplates/Xogo/`
-template folder, and some Cloudflare resource names (`xogo-api` Worker,
-`xogo-webgl-assets` R2 bucket). The API's D1 database and saves bucket are
-named `ability-foundry` and `ability-foundry-player-saves`; all of them are
-listed in [`cloudflare/worker/README.md`](cloudflare/worker/README.md). Treat that as an intentional, known split — don't
-rename these as a side effect of unrelated work.
+as codebase identifiers that aren't worth renaming wholesale: `XogoGameId`,
+`XogoCopy`, `XogoShell`, `XogoPlatform`, the `Xogo` Localization string table
+asset and the `Assets/_Flat/WebGLTemplates/Xogo/` template folder. Treat that
+as an intentional, known split — don't rename these as a side effect of
+unrelated work.
+
+The Cloudflare resources are named `ability-foundry` (the
+`ability-foundry-api` Worker, its D1 database and R2 buckets). They are listed
+in [`cloudflare/worker/README.md`](cloudflare/worker/README.md).
 
 This repository is **one Unity project, two shells**:
 

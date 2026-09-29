@@ -59,7 +59,7 @@ export class MemoryR2 {
     } as R2ObjectBody;
   }
 
-  async put(key: string, value: R2PutValue): Promise<R2Object> {
+  async put(key: string, value: Parameters<R2Bucket["put"]>[1]): Promise<R2Object> {
     const body = typeof value === "string" ? value : await new Response(value as BodyInit).text();
     const etag = `"${++this.n}"`;
     this.store.set(key, { body, etag });
@@ -870,7 +870,7 @@ export async function api(
   options: {
     token?: string;
     cookie?: string;
-    body?: unknown;
+    body?: BodyInit;
     json?: unknown;
     googleAuthDeps?: GoogleAuthDeps;
   } = {}

@@ -1,4 +1,4 @@
-# Xogo Phase 2 Worker (`xogo-api`)
+# Ability Arcade API Worker (`ability-foundry-api`)
 
 Cloudflare Worker API for PlayerSave (R2) and Sessions / GameplayEvents (D1).
 Unity and the Website never talk to R2 or D1 directly.
@@ -27,11 +27,11 @@ To point the Editor at local `wrangler dev`, put that URL in
 The API's storage lives on the Cloudflare account that owns
 `abilityarcade.com` (account ID `6e6f7e1d87158cd2ab1a887a7c1b5473`).
 
-| Resource          | Name                           | ID / binding                                   | Dashboard                                                                                                                      |
-| ----------------- | ------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| D1 database       | `ability-foundry`              | `f24cecdc-b5c2-46e4-ac4d-a85881d94b05`, `DB`   | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/workers/d1/databases/f24cecdc-b5c2-46e4-ac4d-a85881d94b05) |
-| R2 bucket (saves) | `ability-foundry-player-saves` | `SAVES`. Private: no public or `r2.dev` access | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-player-saves)           |
-| R2 bucket (game)  | `ability-foundry-webgl-assets` | Not bound to the API. Holds the WebGL build's large files (`Build/*.unityweb`) | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-webgl-assets)           |
+| Resource          | Name                           | ID / binding                                                                                                                                                                                                           | Dashboard                                                                                                                      |
+| ----------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| D1 database       | `ability-foundry`              | `f24cecdc-b5c2-46e4-ac4d-a85881d94b05`, `DB`                                                                                                                                                                           | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/workers/d1/databases/f24cecdc-b5c2-46e4-ac4d-a85881d94b05) |
+| R2 bucket (saves) | `ability-foundry-player-saves` | `SAVES`. Private: no public or `r2.dev` access                                                                                                                                                                         | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-player-saves)           |
+| R2 bucket (game)  | `ability-foundry-webgl-assets` | Not bound to the API. Holds the WebGL build's large files (`Build/*.unityweb`). Public, read-only, at `https://assets.abilityarcade.com`; CORS rules in [`../r2/webgl-assets-cors.json`](../r2/webgl-assets-cors.json) | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-webgl-assets)           |
 
 Player saves hold personal progress. Never give the saves bucket a public
 domain or turn on its `r2.dev` address.
@@ -45,7 +45,7 @@ These steps require your Cloudflare login. They are not run by the agent.
 3. `npx wrangler d1 create ability-foundry`
 4. Put the printed `database_id` into `wrangler.toml` (`[[d1_databases]].database_id`).
 5. `npx wrangler d1 migrations apply ability-foundry --remote`
-6. `npx wrangler r2 bucket create ability-foundry-player-saves`
+6. `npx wrangler r2 bucket create ability-foundry-player-saves` (stays private)
 7. `npx wrangler secret put SESSION_SECRET` (use a long random string; cookie HMAC).
 8. `npx wrangler deploy`
 
