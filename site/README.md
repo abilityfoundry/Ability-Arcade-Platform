@@ -1,6 +1,6 @@
 # Ability Arcade site
 
-Astro site deployed as a Cloudflare Worker. Replaces `web/`.
+Astro site deployed as a Cloudflare Worker.
 
 **Start with [`documentation/`](./documentation/README.md)**: accessibility
 rules, the style guide, testing, and hosting. Accessibility is the first

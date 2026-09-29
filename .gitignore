@@ -113,11 +113,6 @@ crashlytics-build.properties
 /cloudflare/worker/.dev.vars
 
 
-# Dropped-in Unity WebGL output (see web/game/README.md)
-/web/game/Build/
-/web/game/TemplateData/
-/web/game/StreamingAssets/
-
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*

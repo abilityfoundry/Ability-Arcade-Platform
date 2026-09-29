@@ -4,7 +4,7 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 /// <summary>
-/// Builds only Flat scenes into web/game/ for the website /play iframe.
+/// Builds only Flat scenes into site/public/game/ for the website /play iframe.
 /// Does not change the VR Editor Build Settings scene list.
 /// Drop an empty file at Temp/xogo-build-webgl to run from the open Editor.
 /// </summary>
@@ -19,7 +19,7 @@ public static class XogoWebGLBuilder
         "Assets/_Flat/Scenes/Music Cafe Flat.unity",
     };
 
-    public const string OutputPath = "web/game";
+    public const string OutputPath = "site/public/game";
     public const string RequestPath = "Temp/xogo-build-webgl";
     public const string ResultPath = "Temp/xogo-webgl-build-result.txt";
 
@@ -70,7 +70,7 @@ public static class XogoWebGLBuilder
         }
     }
 
-    [MenuItem("Xogo/Build/WebGL to web/game")]
+    [MenuItem("Xogo/Build/WebGL to site/public/game")]
     public static void BuildToWebGame()
     {
         PlayerSettings.WebGL.template = "PROJECT:Xogo";

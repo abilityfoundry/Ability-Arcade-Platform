@@ -19,7 +19,9 @@ Tick **only** the Flat scenes (see [`README-Platform.md`](./README-Platform.md))
 Player Settings `productName` is `Xogo`. Use template `PROJECT:Xogo`
 (`Assets/_Flat/WebGLTemplates/Xogo`). Do not switch it back to Default.
 
-Copy the **entire** output folder into `site/public/game/`:
+**Xogo → Build → WebGL to site/public/game** does all of this and writes the
+build straight into `site/public/game/`. By hand, copy the **entire** output
+folder there:
 
 ```
 site/public/game/index.html
