@@ -19,7 +19,7 @@ Local D1/R2 are created automatically. Local URL: `http://127.0.0.1:8787`.
 This Worker has no public `workers.dev` address. Its only public entrance is
 `https://abilityarcade.com/v1/*`, which the site forwards through a service
 binding. Unity's `CloudSyncSettings.DefaultBaseUrl` should be
-`https://abilityarcade.com` (see [`../../unity-migration.md`](../../unity-migration.md)).
+`https://abilityarcade.com`.
 
 To point the Editor at local `wrangler dev`, put that URL in
 `cloudsync.url.txt` under `Application.persistentDataPath`.

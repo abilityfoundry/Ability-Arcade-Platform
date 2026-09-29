@@ -171,9 +171,6 @@ Functions, Firestore or Storage (see [`firebase/README.md`](firebase/README.md))
 and player switching becomes an API call the API authorizes. Until every
 installed client has moved, `xogo-test` stays up and must be locked down:
 restore the auth check, and scope the rules to what the old clients need.
-[`unity-migration.md`](unity-migration.md) and
-[`companion-app-migration.md`](companion-app-migration.md) cover the client
-side.
 
 `savedAccounts.json` on the headset is client-side state and is never a
 security boundary.
@@ -193,8 +190,6 @@ security boundary.
 | [`site/documentation/`](site/documentation/README.md)          | The website: accessibility, style, testing, hosting        |
 | [`cloudflare/worker/README.md`](cloudflare/worker/README.md)   | The API: Cloudflare resources, setup, endpoints            |
 | [`firebase/README.md`](firebase/README.md)                     | What Firebase is used for, security rules                  |
-| [`unity-migration.md`](unity-migration.md)                     | Unity changes for the new hosting and Firebase project     |
-| [`companion-app-migration.md`](companion-app-migration.md)     | Companion app changes for the new Firebase project and API |
 
 `Tools/a11y_contrast.py` audits fill/ink pairs. Run it rather than quoting a
 ratio from memory.
