@@ -55,4 +55,5 @@ PUBLIC_SITE_ENV=production npm run build
 
 npx wrangler dev -c dist/server/wrangler.json   # serve the last build in workerd
 npm run generate-types                          # after changing wrangler.jsonc
+npm run icons                                   # after changing the logo mark
 ```

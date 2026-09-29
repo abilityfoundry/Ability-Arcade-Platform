@@ -3,6 +3,7 @@ import { Font } from "astro:assets";
 import { PUBLIC_GA_MEASUREMENT_ID, PUBLIC_SITE_ENV } from "astro:env/client";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import { HEAD_ICON_LINKS } from "../config/icons";
 import { isPublicRoute } from "../config/routes";
 import { SIGNED_IN_ROLE_INIT_SCRIPT } from "../config/signed-in-role";
 import {
@@ -94,7 +95,7 @@ const websiteSchema = {
     <link rel="canonical" href={canonical} />
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <meta name="site-env" content={PUBLIC_SITE_ENV} />
-    <link rel="icon" href="/img/ability-arcade-mark.svg" type="image/svg+xml" />
+    {HEAD_ICON_LINKS.map((link) => <link {...link} />)}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />

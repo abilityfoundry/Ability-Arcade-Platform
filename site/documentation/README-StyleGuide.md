@@ -115,6 +115,27 @@ scripts, so renaming one means updating `src/scripts/` too.
 
 Page-specific styles go in the page's own `<style>` block.
 
+### Icons
+
+The browser tab, iOS and Android icons are all the joystick mark
+(`public/img/ability-arcade-mark.svg`) with a white outline around its
+silhouette. The mark is mostly navy, and without the outline it disappears on
+a dark browser tab and on the navy home-screen tile. On a light tab the
+outline is invisible.
+
+| File                    | Used by                                                 |
+| ----------------------- | ------------------------------------------------------- |
+| `icon.svg`              | Current browsers' tabs                                  |
+| `favicon.ico`           | Older browsers, crawlers and bookmarks (16, 32, 48px)   |
+| `apple-touch-icon.png`  | iOS "Add to Home Screen": navy tile, 180px              |
+| `icon-192.png`, `-512`  | Android home screen, from `manifest.webmanifest`        |
+| `icon-maskable-512.png` | Android shaped icons: the mark stays in the central 80% |
+
+They are generated, never edited by hand. Change the mark, then run
+`npm run icons` and commit what it writes. Sizes and tile color are in
+`src/config/icons.ts`; `test/icons.test.ts` fails if a file is missing, the
+wrong size, or older than the mark.
+
 ---
 
 ## 5. Voice

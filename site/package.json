@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "generate-types": "wrangler types --include-runtime=false",
+    "icons": "node scripts/generate-icons.ts",
     "build:only": "astro build",
     "typecheck": "astro check",
     "test": "vitest run",
