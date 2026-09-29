@@ -12,6 +12,7 @@ import {
   expectNoAxeViolations,
   expectNoHorizontalScroll,
   fakeFirebase,
+  markSignedIn,
   offline,
   REFLOW_VIEWPORT,
   signIn,
@@ -31,6 +32,8 @@ async function open(page: import("@playwright/test").Page, state: AppState) {
   if (state.caretaker) {
     await fakeFirebase(page, { email: fx.CARETAKER_EMAIL });
     await signIn(page, "/caretaker-account", fx.CARETAKER_EMAIL);
+  } else {
+    await markSignedIn(page, "player");
   }
   await page.goto(state.route);
   await state.ready(page);

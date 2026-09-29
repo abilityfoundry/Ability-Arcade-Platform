@@ -10,9 +10,8 @@ import type { Role } from "../config/navigation";
 import {
   applySignedInRole,
   forgetSignedInRole,
-  isRole,
+  isSignedInStorageKey,
   readSignedInRole,
-  SIGNED_IN_ROLE_KEY,
 } from "../config/signed-in-role";
 import { workerUrl } from "./config";
 
@@ -42,6 +41,5 @@ if (document.querySelector("[data-account-check]")) {
 
 // Signing in or out in another tab updates this one's header too.
 window.addEventListener("storage", (event) => {
-  if (event.key !== SIGNED_IN_ROLE_KEY) return;
-  applySignedInRole(isRole(event.newValue) ? event.newValue : null);
+  if (isSignedInStorageKey(event.key)) applySignedInRole(readSignedInRole());
 });

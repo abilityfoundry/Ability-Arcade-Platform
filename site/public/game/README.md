@@ -9,4 +9,4 @@ Replace this folder with a Unity WebGL build (the whole output, including
 served from this site. Keep this placeholder `index.html` until a real build is
 copied over.
 
-See `docs/README-Hosting.md`.
+How to make the build: `docs/README-Hosting.md` at the repository root.

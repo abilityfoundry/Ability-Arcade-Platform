@@ -77,3 +77,19 @@ export function accountLinkCurrent(
   const isSignInPage = Object.values(SIGN_IN_ROUTES).includes(route);
   return link.href === "/sign-in" && isSignInPage ? "true" : undefined;
 }
+
+/**
+ * For a signed-in page: the role it needs, and where to send a visitor who
+ * isn't signed in as that role (its sign-in page, with `next` to come back).
+ * Undefined for every other page.
+ */
+export function signInGateFor(
+  route: string,
+): { role: Role; signInHref: string } | undefined {
+  if (!(APP_ROUTES as readonly string[]).includes(route)) return undefined;
+  const role = APP_ROUTE_ROLES[route as AppRoute];
+  return {
+    role,
+    signInHref: `${SIGN_IN_ROUTES[role]}?next=${route.slice(1)}`,
+  };
+}

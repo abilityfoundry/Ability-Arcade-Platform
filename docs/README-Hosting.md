@@ -1,29 +1,15 @@
-# Hosting — WebGL and Netlify
+# Hosting — the WebGL build
 
-The public site is the `web/` folder. Netlify publishes that folder, not the
-Unity project. A Unity WebGL *build* is a separate upload that lands inside
-`web/game/`.
+The public website at abilityarcade.com is the Astro site in [`site/`](../site/).
+How it is built, tested and deployed is in
+[`site/documentation/README-Hosting.md`](../site/documentation/README-Hosting.md).
 
----
-
-## 1. The site
-
-[`netlify.toml`](../netlify.toml) at the repo root:
-
-```toml
-[build]
-  publish = "web"
-```
-
-No build command. Connect the GitHub repo (`abilityfoundry/Xogo-Game-Platform`)
-to Netlify, production branch `main`. The site is then `/`, `/games`, `/play`,
-`/dashboard`.
-
-What each page is for: [`README-Web.md`](./README-Web.md).
+This document covers the Unity side: making the 2D WebGL build that the
+website's `/play` page runs.
 
 ---
 
-## 2. Putting a Unity 2D build on `/play`
+## 1. Building for `/play`
 
 ```
 File → Build Settings → WebGL
@@ -33,46 +19,42 @@ Tick **only** the Flat scenes (see [`README-Platform.md`](./README-Platform.md))
 Player Settings `productName` is `Xogo`. Use template `PROJECT:Xogo`
 (`Assets/_Flat/WebGLTemplates/Xogo`). Do not switch it back to Default.
 
-Upload the **entire** output folder over `web/game/`:
+Copy the **entire** output folder into `site/public/game/`:
 
 ```
-web/game/index.html
-web/game/Build/          wasm, data, framework, loader
-web/game/TemplateData/   logo, progress bar, CSS
-web/game/StreamingAssets/   Addressables, if present
+site/public/game/index.html
+site/public/game/Build/             wasm, data, framework, loader
+site/public/game/TemplateData/      logo, progress bar, CSS
+site/public/game/StreamingAssets/   Addressables, if present
 ```
 
-`web/game/Build/`, `TemplateData/`, and `StreamingAssets/` are gitignored —
-they are large binaries. Drop them onto the Netlify deploy, or use the Netlify
-large-media / drag-and-drop deploy for that folder. The placeholder
-`web/game/index.html` stays in git so `/play` is never a blank 404.
+`Build/`, `TemplateData/` and `StreamingAssets/` are gitignored: they are
+large binaries. The largest files (`.data`, `.framework.js`, `.wasm`) are
+loaded from R2 through `remoteAssetsUrl` in the template's `index.html`, so the
+website only serves the loader and template files. Those have to be present in
+`site/public/game/` when the site is deployed; without them, `/play` tells the
+player the browser version isn't available.
+
+The placeholder `site/public/game/index.html` stays in git so `/play` never
+shows a blank page.
 
 Do not open `index.html` via `file://`.
 
 ---
 
-## 3. Compression
+## 2. Compression
 
-Unity gzip-compresses `*.framework.js.gz` and expects `Content-Encoding: gzip`.
-Netlify often serves the `.gz` file as a raw download. This project has
-**Decompression Fallback** on (`webGLDecompressionFallback: 1`). Keep that on.
-The loader inflates in the page when the header is missing.
-
-`netlify.toml` sets WASM / data MIME types. Do not remove them.
+Unity gzip-compresses `*.framework.js.gz` and expects the host to send
+`Content-Encoding: gzip`. Not every host does, and without it the loader tries
+to parse gzip bytes as JavaScript and stops at 0%. This project has
+**Decompression Fallback** on (`webGLDecompressionFallback: 1`). Keep it on:
+the loader inflates the file in the page when the header is missing.
 
 ---
 
-## 4. TextMeshPro on WebGL
+## 3. TextMeshPro on WebGL
 
 Stock TMP Distance Field shaders use XR stereo macros and fail on WebGL
 ("shader is not supported on this GPU") — every label draws nothing. Font
 assets must use `TMP_SDF-Mobile`. Do not reassign them to
 `TextMeshPro/Distance Field` without checking a WebGL build.
-
----
-
-## 5. What is not this slice
-
-Firebase Auth, Cloudflare Workers, D1, and R2 are **not connected**. The
-dashboard reads `web/data/sessions.json`. When those services exist, change
-the fetch URL in `web/js/dashboard.js` and stop committing sample data.

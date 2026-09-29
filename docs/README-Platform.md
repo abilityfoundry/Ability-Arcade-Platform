@@ -2,11 +2,11 @@
 
 One Unity project. Two shells. Shared rules.
 
-| Folder | Owner | What belongs here |
-| ------ | ----- | ----------------- |
-| `Assets/_VR/` | VR / Quest | Headset scenes, world-space UI, XR scripts |
-| `Assets/_Flat/` | 2D Web / desktop | Overlay canvas, menu, WebGL template |
-| `Assets/_Shared/` | both | Copy catalog, `BindingCalibrator`, `InputProfile`, Monster Mash art |
+| Folder            | Owner            | What belongs here                                                   |
+| ----------------- | ---------------- | ------------------------------------------------------------------- |
+| `Assets/_VR/`     | VR / Quest       | Headset scenes, world-space UI, XR scripts                          |
+| `Assets/_Flat/`   | 2D Web / desktop | Overlay canvas, menu, WebGL template                                |
+| `Assets/_Shared/` | both             | Copy catalog, `BindingCalibrator`, `InputProfile`, Monster Mash art |
 
 Do not copy a shared string or a shared hold constant into a shell. Edit
 `_Shared` once. Shell-specific UI stays in its own folder — VR `MainMenuButton`
@@ -50,7 +50,7 @@ Tick **only the scenes for the package you are shipping**.
 - `Assets/_Flat/Scenes/Music Cafe Flat.unity`
 
 A WebGL build that still has VR scenes ticked will drag XR content into the
-download. Untick them. How to upload the output: [`README-Hosting.md`](./README-Hosting.md).
+download. Untick them. Where the output goes: [`README-Hosting.md`](./README-Hosting.md).
 
 ---
 
@@ -79,12 +79,12 @@ assembly can avoid a `GameManager` dependency. See
 
 ## Packages
 
-| | VR | 2D Web |
-| - | -- | ------ |
-| Input System | yes | yes |
-| XR / OpenXR / ARCore | yes | not used at runtime |
-| `com.unity.localization` | catalog is C#; package optional | used on desktop; WebGL copy is the C# catalog |
-| Firebase Unity SDK | auth + save for logged-in VR users | not used by the Flat shell yet |
+|                          | VR                                 | 2D Web                                        |
+| ------------------------ | ---------------------------------- | --------------------------------------------- |
+| Input System             | yes                                | yes                                           |
+| XR / OpenXR / ARCore     | yes                                | not used at runtime                           |
+| `com.unity.localization` | catalog is C#; package optional    | used on desktop; WebGL copy is the C# catalog |
+| Firebase Unity SDK       | auth + save for logged-in VR users | not used by the Flat shell yet                |
 
-The public website's backend (Workers / D1 / R2 / Firebase Auth) is a later
-slice. The site currently reads a JSON file. See [`README-Web.md`](./README-Web.md).
+The public website is in [`site/`](../site/README.md). It signs players in
+with Firebase Auth and reads their data from the API Worker (D1 and R2).

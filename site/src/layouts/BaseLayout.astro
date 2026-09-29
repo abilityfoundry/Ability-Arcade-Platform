@@ -4,8 +4,12 @@ import { PUBLIC_GA_MEASUREMENT_ID, PUBLIC_SITE_ENV } from "astro:env/client";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { HEAD_ICON_LINKS, OG_IMAGE } from "../config/icons";
-import { isPublicRoute } from "../config/routes";
-import { SIGNED_IN_ROLE_INIT_SCRIPT } from "../config/signed-in-role";
+import { signInGateFor } from "../config/navigation";
+import { isPublicRoute, toRoute } from "../config/routes";
+import {
+  SIGNED_IN_ROLE_INIT_SCRIPT,
+  signInGateScript,
+} from "../config/signed-in-role";
 import {
   CRITICAL_THEME_CSS,
   THEME_COLOR,
@@ -39,6 +43,7 @@ const {
 
 const fullTitle = pageTitle(title);
 const canonical = canonicalUrl(Astro.url.pathname);
+const signInGate = signInGateFor(toRoute(Astro.url.pathname));
 /* Share previews need an absolute URL; the image is the same on every page. */
 const ogImageUrl = new URL(`/${OG_IMAGE.file}`, SITE_URL).toString();
 
@@ -87,6 +92,16 @@ const websiteSchema = {
     {/* Picks the header's account links before first paint, for the same
          reason: see src/config/signed-in-role.ts. */}
     <script is:inline set:html={SIGNED_IN_ROLE_INIT_SCRIPT} />
+    {
+      /* Signed-in pages only: someone not signed in as the page's role is sent
+         to sign in before anything is drawn. See signInGateScript. */
+      signInGate && (
+        <script
+          is:inline
+          set:html={signInGateScript(signInGate.role, signInGate.signInHref)}
+        />
+      )
+    }
     <Font cssVariable="--font-atkinson" preload={true} />
 
     <title>{fullTitle}</title>

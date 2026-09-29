@@ -21,7 +21,7 @@ This repository is **one Unity project, two shells**:
 | Shell | Folder | Ships as |
 | ----- | ------ | -------- |
 | **VR / Quest** | `Assets/_VR/` | Headset build |
-| **2D Web / desktop** | `Assets/_Flat/` | WebGL (Netlify) and standalone |
+| **2D Web / desktop** | `Assets/_Flat/` | WebGL (the website's `/play` page) and standalone |
 | **Shared** | `Assets/_Shared/` | Both — copy, calibration, Monster Mash art |
 
 This README is the map. Per-system notes live under [`docs/`](docs/).
@@ -76,12 +76,13 @@ gh repo clone abilityfoundry/Xogo-Game-Platform
 
 ## Website
 
-`web/` is a static site for Netlify: games list, 2D WebGL player, Player
-account/dashboard, and Caretaker pages. Auth goes through Firebase → Worker
-session cookies (`xogo_session` / `xogo_caretaker_session`); saves and
-analytics live on D1/R2 via the Worker.
+`site/` is the public website at abilityarcade.com: an Astro site on
+Cloudflare Workers with the games list, the 2D WebGL player, and Player and
+Caretaker pages. Auth goes through Firebase → Worker session cookies
+(`xogo_session` / `xogo_caretaker_session`); saves and analytics live on
+D1/R2 via the API Worker.
 
-[`docs/README-Web.md`](docs/README-Web.md) · [`docs/README-Hosting.md`](docs/README-Hosting.md)
+[`site/README.md`](site/README.md) · [`site/documentation/`](site/documentation/README.md) · [`docs/README-Hosting.md`](docs/README-Hosting.md) (the WebGL build)
 
 ---
 
@@ -215,8 +216,8 @@ is, the vulnerable, auth-check-free version is still live.
 | [`docs/README-Platform.md`](docs/README-Platform.md) | `_VR` / `_Flat` / `_Shared`, Build Settings, how to run |
 | [`docs/README-Localization.md`](docs/README-Localization.md) | Five-language catalog, language cycling, CJK |
 | [`docs/README-Games.md`](docs/README-Games.md) | What each title does, input mode, port status |
-| [`docs/README-Hosting.md`](docs/README-Hosting.md) | WebGL build, Netlify, compression |
-| [`docs/README-Web.md`](docs/README-Web.md) | The public site and dashboard MVP |
+| [`docs/README-Hosting.md`](docs/README-Hosting.md) | The WebGL build for the website, compression |
+| [`site/documentation/`](site/documentation/README.md) | The website: accessibility, style, testing, hosting |
 
 `Tools/a11y_contrast.py` audits fill/ink pairs. Run it rather than quoting a
 ratio from memory.

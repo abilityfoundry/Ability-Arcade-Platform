@@ -7,6 +7,10 @@
 */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Route } from "@playwright/test";
+import {
+  SIGNED_IN_ROLE_KEY,
+  signedInFlagKey,
+} from "../../src/config/signed-in-role";
 
 const ORIGIN = "http://localhost:8099";
 
@@ -170,6 +174,25 @@ export async function signIn(page: Page, accountPath: string, email: string) {
   await page.getByLabel("Password").fill("not-a-real-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator("#signed-in")).toBeVisible();
+}
+
+/**
+ * Marks `role` as signed in on this browser before any page script runs, as
+ * a real sign-in would. Signed-in pages check this before first paint and
+ * send anyone else to sign in, so a test that opens one directly needs it.
+ */
+export async function markSignedIn(page: Page, role: "player" | "caretaker") {
+  // Init scripts run on every page load. Marking only on the first keeps a
+  // later "forget" (a 401, a sign-out) from being undone by the next page.
+  await page.addInitScript(
+    ([flagKey, roleKey, value]) => {
+      if (sessionStorage.getItem("test-marked-signed-in")) return;
+      sessionStorage.setItem("test-marked-signed-in", "1");
+      localStorage.setItem(flagKey, "1");
+      localStorage.setItem(roleKey, value);
+    },
+    [signedInFlagKey(role), SIGNED_IN_ROLE_KEY, role],
+  );
 }
 
 /* --- Theme, audit, reflow ----------------------------------------------- */

@@ -10,9 +10,12 @@ import {
   PUBLIC_ROUTES,
   SEPARATELY_AUDITED_ROUTES,
 } from "../../src/config/routes";
-import { SIGNED_IN_ROLE_KEY } from "../../src/config/signed-in-role";
+import {
+  SIGNED_IN_ROLE_KEY,
+  signedInFlagKey,
+} from "../../src/config/signed-in-role";
 import * as fx from "../fixtures/api";
-import { fakeFirebase, offline, signIn } from "./harness";
+import { fakeFirebase, markSignedIn, offline, signIn } from "./harness";
 
 const unauthorized = { status: 401, json: fx.apiError("unauthorized", "x") };
 
@@ -29,12 +32,9 @@ const linksIn = (page: Page, label: string) =>
 const labels = (links: readonly { label: string }[]) =>
   links.map((link) => link.label);
 
-/** Stores a signed-in role before any page script runs, as a return visit would. */
-const rememberRole = (page: Page, role: string) =>
-  page.addInitScript(
-    ([key, value]) => localStorage.setItem(key, value),
-    [SIGNED_IN_ROLE_KEY, role],
-  );
+/** Marks a role signed in before any page script runs, as a return visit would. */
+const rememberRole = (page: Page, role: "player" | "caretaker") =>
+  markSignedIn(page, role);
 
 test.describe("in the built HTML", () => {
   // Scripts off: this is the header exactly as built, before any redirect.
@@ -152,17 +152,43 @@ test.describe("on a signed-in page", () => {
     ).toHaveText(["Sign in"]);
   });
 
+  test("a signed-out visitor is sent to sign in before the page draws or calls the API", async ({
+    page,
+  }) => {
+    const apiCalls: string[] = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.startsWith("/v1/")) {
+        apiCalls.push(request.url());
+      }
+    });
+    const { unplanned } = await offline(page);
+    await page.goto("/play");
+    await expect(page).toHaveURL(/\/account\?next=play$/);
+    expect(apiCalls).toEqual([]);
+    expect(unplanned).toEqual([]);
+  });
+
+  test("a Caretaker who isn't also a Player is sent to Player sign-in", async ({
+    page,
+  }) => {
+    await markSignedIn(page, "caretaker");
+    await offline(page);
+    await page.goto("/play");
+    await expect(page).toHaveURL(/\/account\?next=play$/);
+  });
+
   test("a stale signed-in role is forgotten on a 401", async ({ page }) => {
     await rememberRole(page, "player");
     await offline(page, { "GET /v1/me/summary": unauthorized });
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/account\?next=dashboard$/);
-    expect(
-      await page.evaluate(
-        (key) => localStorage.getItem(key),
-        SIGNED_IN_ROLE_KEY,
-      ),
-    ).toBeNull();
+    for (const key of [SIGNED_IN_ROLE_KEY, signedInFlagKey("player")]) {
+      await expect
+        .poll(() => page.evaluate((k) => localStorage.getItem(k), key), {
+          message: key,
+        })
+        .toBeNull();
+    }
   });
 
   test("a signed-out visitor is sent to sign in every time, not told cookies are blocked", async ({
@@ -178,9 +204,12 @@ test.describe("on a signed-in page", () => {
   test("a sign-in that doesn't stick explains itself instead of looping", async ({
     page,
   }) => {
+    await markSignedIn(page, "player");
     await offline(page, { "GET /v1/me/save": unauthorized });
     // What /account does after a successful sign-in, just before returning.
-    await page.goto("/account");
+    // Set from a page with no sign-in script, which would otherwise react to
+    // there being no Firebase user here.
+    await page.goto("/games");
     await page.evaluate(() =>
       sessionStorage.setItem("xogo-returning-from-sign-in", "play"),
     );

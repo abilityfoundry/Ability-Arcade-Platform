@@ -102,6 +102,19 @@ Things to know:
   (`logout()` in each module). The Player account page then confirms it with
   a follow-up request that must return 401, and offers a retry if it doesn't.
 
+### Before a signed-in page draws
+
+A signed-in page (`/play`, `/dashboard`, the Caretaker pages) runs a check in
+`<head>` before anything is painted (`signInGateScript` in
+`src/config/signed-in-role.ts`). If this browser isn't signed in as the page's
+role, it hides the page and goes straight to that role's sign-in page, with
+`?next=` to come back. There's no API call and no flash of the page.
+
+It reads a per-role flag in `localStorage` that sign-in sets and sign-out or
+any 401 clears. It only decides what to show: the API still checks every
+request. If the flag is wrong (for example, set but the session has expired),
+the page's own API call catches it, as below.
+
 ### When a signed-in page gets a 401
 
 - **A 401 always sends the visitor to sign in**, with `?next=<page>`

@@ -37,6 +37,8 @@ audits every pull request and push to `main`, but **never deploys**. See
   at sign-in before first paint (`src/config/signed-in-role.ts`), and whatever
   the page then learns from the API corrects it. Signed-in pages forget the
   hint on a 401; other public pages check it in `src/scripts/site-header.ts`.
+  Signed-in pages also check it before first paint, and send anyone not
+  signed in as their role straight to sign-in without drawing the page.
 - **Game catalog**: `src/data/games.ts` feeds the home page, the Games page and
   the dashboard labels.
 - **Unity WebGL**: copy the build into `public/game/` (`Build/` etc. are
