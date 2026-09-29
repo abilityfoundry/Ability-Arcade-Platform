@@ -67,9 +67,9 @@ export async function exchangeIdTokenForSession<T>(
  * Read-only check for whether a session cookie is currently valid, by GETing
  * an existing, already-authorized endpoint and looking at the status —
  * never a new Worker route, never a side-effecting call. Used for the
- * frontend's cross-role redirect: e.g. a Player page hits a 401 on its own
- * session and wants to know whether the visitor is actually a signed-in
- * Caretaker (and should be sent there instead of shown a Player login form).
+ * frontend's cross-role redirect: a Caretaker page whose sign-in fails asks
+ * whether the visitor is actually a signed-in Player, and sends them to the
+ * Player dashboard instead of showing a Caretaker error.
  */
 export async function probeSession(path: string): Promise<boolean> {
   try {

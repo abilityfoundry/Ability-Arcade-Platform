@@ -39,7 +39,7 @@ import {
 // same Firebase session. The two Worker session cookies (xogo_session vs
 // xogo_caretaker_session) are independent either way.
 const app = initializeApp(FIREBASE_CONFIG);
-export const auth = getAuth(app);
+const auth = getAuth(app);
 const persistenceReady = setPersistence(auth, indexedDBLocalPersistence);
 
 /** Pages a Caretaker can be sent back to after signing in, by `?next=` value. */

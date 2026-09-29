@@ -34,12 +34,11 @@ import { FIREBASE_CONFIG, workerUrl } from "./config";
 import {
   exchangeIdTokenForSession,
   localStorageHasSensitiveKeys,
-  probeSession,
   readApiResult,
 } from "./session-exchange";
 
 const app = initializeApp(FIREBASE_CONFIG);
-export const auth = getAuth(app);
+const auth = getAuth(app);
 const persistenceReady = setPersistence(auth, indexedDBLocalPersistence);
 
 /** Pages a Player can be sent back to after signing in, by `?next=` value. */
@@ -132,20 +131,6 @@ export function rejectCaretakerRequest(
     isPlayerRequestResult,
     "POST",
   );
-}
-
-/**
- * If there's no valid Player session but there IS a valid Caretaker one,
- * sends the visitor into the Caretaker experience instead of leaving them
- * looking at a Player sign-in prompt. Returns true if it redirected.
- */
-export async function redirectIfCaretakerSignedIn(): Promise<boolean> {
-  const isCaretaker = await probeSession("/v1/caretaker/players");
-  if (isCaretaker) {
-    window.location.replace("/caretaker-dashboard");
-    return true;
-  }
-  return false;
 }
 
 export function watchAuth(callback: (user: User | null) => void): () => void {

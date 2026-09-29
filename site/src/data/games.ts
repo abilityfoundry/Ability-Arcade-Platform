@@ -1,7 +1,7 @@
 /** Single source for the game catalog: the home page, the Games page and dashboard labels all read this. */
 export type Platform = "vr" | "web";
 
-export interface Screenshot {
+interface Screenshot {
   src: string;
   width: number;
   height: number;

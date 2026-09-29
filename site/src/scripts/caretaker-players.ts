@@ -1,6 +1,7 @@
 import type { ApiResult, CaretakerPlayer } from "./api-types";
 import {
   cancelPlayerRequest,
+  clearCaretakerAccountRedirectGuard,
   createPlayerRequest,
   exchangeFirebaseIdTokenForCaretaker,
   getTrackedPendingRequests,
@@ -307,6 +308,7 @@ watchAuth(async (user) => {
   setStatus("Checking that you're signed in…");
   try {
     const session = await exchangeFirebaseIdTokenForCaretaker(user);
+    clearCaretakerAccountRedirectGuard();
     caretakerId = session.caretakerId;
     signedInEl.hidden = false;
     setStatus("");

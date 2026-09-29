@@ -1,4 +1,5 @@
 import {
+  clearCaretakerAccountRedirectGuard,
   exchangeFirebaseIdTokenForCaretaker,
   getTrackedPendingRequests,
   listCaretakerPlayers,
@@ -34,6 +35,7 @@ watchAuth(async (user) => {
   setStatus("Checking that you're signed in…");
   try {
     const session = await exchangeFirebaseIdTokenForCaretaker(user);
+    clearCaretakerAccountRedirectGuard();
     const displayName =
       deriveDisplayNameFromEmail(user.email) || user.email || "";
     headingEl.textContent = displayName
