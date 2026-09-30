@@ -5,6 +5,7 @@ import SignInForm from "../components/SignInForm.astro";
 import TechnicalDetails from "../components/TechnicalDetails.astro";
 import HeadsetsSection from "../components/HeadsetsSection.astro";
 import AvatarPicker from "../components/AvatarPicker.astro";
+import DeleteAccountSection from "../components/DeleteAccountSection.astro";
 ---
 
 <BaseLayout
@@ -50,6 +51,8 @@ import AvatarPicker from "../components/AvatarPicker.astro";
   <AvatarPicker accountType="caretaker" />
 
   <HeadsetsSection linkHref="/caretaker-link" />
+
+  <DeleteAccountSection accountType="caretaker" />
 
   <TechnicalDetails>
     <p id="storage-status"></p>

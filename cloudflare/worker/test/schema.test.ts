@@ -281,3 +281,48 @@ describe('0011: avatars', () => {
 		set(d1, 'p2', null, ID_B);
 	});
 });
+
+describe('0012: account deletion', () => {
+	it('fills in whose each existing job is, and keeps a deletion row consistent', () => {
+		const d1 = new SqliteD1('0011_avatars.sql');
+		insertAccount(d1, 'p1', 'player');
+		d1.db.prepare(`INSERT INTO players (player_id, created_at, last_seen_at) VALUES ('p1', ?, ?)`).run(NOW, NOW);
+		d1.db
+			.prepare(
+				`INSERT INTO tasks (task_id, player_id, created_by_account_id, created_by_role, source, category, text, created_at, updated_at)
+         VALUES ('11111111-1111-4111-8111-111111111111', 'p1', 'p1', 'player', 'headset', 'other', 'Help', ?, ?)`,
+			)
+			.run(NOW, NOW);
+		const job = (id: string, kind: string, subject: string) =>
+			d1.db
+				.prepare(
+					`INSERT INTO outbox (job_id, kind, subject_id, next_attempt_at, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+				)
+				.run(id, kind, subject, NOW, NOW, NOW);
+		job('j1', 'welcome_email', 'p1');
+		job('j2', 'task_created', '11111111-1111-4111-8111-111111111111');
+		job('j3', 'task_created', '22222222-2222-4222-8222-222222222222');
+		d1.applyMigration('0012_account_deletion.sql');
+
+		const owners = Object.fromEntries(
+			(d1.db.prepare(`SELECT job_id, account_id FROM outbox`).all() as { job_id: string; account_id: string | null }[]).map(
+				(r) => [r.job_id, r.account_id],
+			),
+		);
+		expect(owners).toEqual({ j1: 'p1', j2: 'p1', j3: null });
+
+		const deletion = (fields: string) =>
+			d1.db.exec(
+				`INSERT INTO account_deletions (account_id, role, requested_at, next_attempt_at${fields ? ', ' + fields.split('=')[0] : ''})
+         VALUES ('p1', 'player', '${NOW}', '${NOW}'${fields ? ", '" + fields.split('=')[1] + "'" : ''})`,
+			);
+		expect(() => deletion('completed_at=2026-01-02')).toThrow(/CHECK/);
+		expect(() => deletion('claim_token=x')).toThrow(/CHECK/);
+		deletion('');
+		expect(() =>
+			d1.db
+				.prepare(`INSERT INTO deleted_identities (provider, provider_uid, account_id, expires_at) VALUES ('firebase', 'u', 'p1', ?)`)
+				.run(NOW),
+		).toThrow(/CHECK/);
+	});
+});

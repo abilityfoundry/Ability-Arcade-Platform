@@ -9,7 +9,8 @@ import {
 	parseCookie,
 	verifyFirebaseIdToken,
 } from './auth';
-import { resolveAccount, type Role } from './accounts';
+import { AccountError, isAccountActive, resolveAccount, type Role } from './accounts';
+import { deleteKeys, listObjects } from './r2';
 import { CARETAKER_COOKIE_NAME, COOKIE_NAME } from './constants';
 import {
 	ACCESS_TOKEN_PREFIX,
@@ -49,8 +50,17 @@ export function avatarPhotoPath(photoId: string): string {
 	return `/v1/avatars/${photoId}`;
 }
 
-export function avatarObjectKey(photoId: string): string {
-	return `avatars/${photoId}`;
+/**
+ * Photos are stored under their account, so everything an account ever
+ * uploaded (including a photo a failed replacement left behind) can be
+ * found by listing its prefix.
+ */
+export function avatarPrefix(accountId: string): string {
+	return `avatars/${accountId}/`;
+}
+
+export function avatarObjectKey(accountId: string, photoId: string): string {
+	return `${avatarPrefix(accountId)}${photoId}`;
 }
 
 export async function getAvatar(env: Env, accountId: string): Promise<Avatar> {
@@ -65,17 +75,21 @@ type AvatarChoice = { preset: number | null; photoId: string | null };
 /**
  * Sets the account's avatar and returns the photo it replaced, if any.
  * Compare-and-swap on the current photo, so two changes at once can't both
- * think they replaced the same photo and leave another one orphaned.
+ * think they replaced the same photo. Nothing changes on an account being
+ * deleted.
  */
 async function swapAvatar(env: Env, accountId: string, next: AvatarChoice): Promise<string | null> {
 	for (let attempt = 0; attempt < 5; attempt++) {
-		const current = await env.DB.prepare(`SELECT avatar_photo_id FROM accounts WHERE account_id = ?`)
+		const current = await env.DB.prepare(
+			`SELECT avatar_photo_id, deleted_at FROM accounts WHERE account_id = ?`,
+		)
 			.bind(accountId)
-			.first<{ avatar_photo_id: string | null }>();
+			.first<{ avatar_photo_id: string | null; deleted_at: string | null }>();
 		if (!current) throw new AuthError('unauthorized', 'This account no longer exists.');
+		if (current.deleted_at) throw new AccountError('account_deleted', 'This account has been deleted.');
 		const result = await env.DB.prepare(
 			`UPDATE accounts SET avatar_preset = ?, avatar_photo_id = ?
-       WHERE account_id = ? AND avatar_photo_id IS ?`,
+       WHERE account_id = ? AND avatar_photo_id IS ? AND deleted_at IS NULL`,
 		)
 			.bind(next.preset, next.photoId, accountId, current.avatar_photo_id)
 			.run();
@@ -84,25 +98,43 @@ async function swapAvatar(env: Env, accountId: string, next: AvatarChoice): Prom
 	throw new Error('The avatar kept changing while it was being saved.');
 }
 
-/** Removes a replaced photo. A failure only leaves an unreachable object behind. */
-async function deletePhoto(env: Env, photoId: string | null): Promise<void> {
-	if (!photoId) return;
+/** How old a stray photo must be before a normal change sweeps it. */
+const SWEEP_MIN_AGE_MS = 5 * 60 * 1000;
+
+/**
+ * Tidies the account's photos after a change: deletes the one just
+ * replaced, and any other photo but the current one that is more than a
+ * few minutes old (left by a replacement that failed earlier). Younger ones
+ * are spared, as they may belong to an upload still in progress; the next
+ * change, or deleting the account, removes them. A failure here only
+ * leaves an unreachable object for the next sweep.
+ */
+async function tidyPhotos(env: Env, accountId: string, keep: string | null, replaced: string | null) {
 	try {
-		await env.AVATARS.delete(avatarObjectKey(photoId));
+		if (replaced && replaced !== keep) await env.AVATARS.delete(avatarObjectKey(accountId, replaced));
+		const keepKey = keep ? avatarObjectKey(accountId, keep) : '';
+		const cutoff = Date.now() - SWEEP_MIN_AGE_MS;
+		const stale = (await listObjects(env.AVATARS, avatarPrefix(accountId)))
+			.filter((o) => o.key !== keepKey && o.uploaded.getTime() < cutoff)
+			.map((o) => o.key);
+		await deleteKeys(env.AVATARS, stale);
 	} catch {
-		// Nothing points at it any more; it can't be served.
+		// Swept again next time.
 	}
 }
 
 export async function setAvatarPreset(env: Env, accountId: string, preset: number | null): Promise<Avatar> {
 	const old = await swapAvatar(env, accountId, { preset, photoId: null });
-	await deletePhoto(env, old);
+	await tidyPhotos(env, accountId, null, old);
 	return avatarOf({ avatar_preset: preset, avatar_photo_id: null });
 }
 
 /**
- * Stores a checked photo, then points the account at it, then removes the
- * old one. If saving the pointer fails, the new object is removed again.
+ * Stores a checked photo, then points the account at it, then tidies the
+ * old ones. If the account is being deleted by the time the photo is
+ * stored, or pointing at it fails, the new photo is removed again, so an
+ * upload still in progress when an account is deleted can't leave a photo
+ * behind (and the deletion sweeps the prefix once more later).
  */
 export async function setAvatarPhoto(
 	env: Env,
@@ -112,18 +144,22 @@ export async function setAvatarPhoto(
 ): Promise<Avatar> {
 	const image = checkAvatarImage(bytes, contentType);
 	const photoId = crypto.randomUUID();
-	await env.AVATARS.put(avatarObjectKey(photoId), image.bytes, {
+	const key = avatarObjectKey(accountId, photoId);
+	await env.AVATARS.put(key, image.bytes, {
 		httpMetadata: { contentType: image.contentType },
 		customMetadata: { accountId },
 	});
 	let old: string | null;
 	try {
+		if (!(await isAccountActive(env, accountId))) {
+			throw new AccountError('account_deleted', 'This account has been deleted.');
+		}
 		old = await swapAvatar(env, accountId, { preset: null, photoId });
 	} catch (err) {
-		await deletePhoto(env, photoId);
+		await env.AVATARS.delete(key).catch(() => undefined);
 		throw err;
 	}
-	await deletePhoto(env, old);
+	await tidyPhotos(env, accountId, photoId, old);
 	return avatarOf({ avatar_preset: null, avatar_photo_id: photoId });
 }
 
@@ -224,7 +260,9 @@ export async function handleGetAvatarPhoto(
 		json({ error: 'not_found', message: 'No such picture.' }, 404, { 'Cache-Control': 'no-store' });
 	if (!PHOTO_ID.test(photoId)) return notFound();
 
-	const owner = await env.DB.prepare(`SELECT account_id, role FROM accounts WHERE avatar_photo_id = ?`)
+	const owner = await env.DB.prepare(
+		`SELECT account_id, role FROM accounts WHERE avatar_photo_id = ? AND deleted_at IS NULL`,
+	)
 		.bind(photoId)
 		.first<{ account_id: string; role: Role }>();
 	if (!owner) return notFound();
@@ -237,13 +275,13 @@ export async function handleGetAvatarPhoto(
 	}
 	if (!allowed) return notFound();
 
-	const object = await env.AVATARS.get(avatarObjectKey(photoId));
+	const object = await env.AVATARS.get(avatarObjectKey(owner.account_id, photoId));
 	if (!object) return notFound();
 	return new Response(object.body, {
 		status: 200,
 		headers: {
 			'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
-			'Cache-Control': 'private, max-age=31536000, immutable',
+			'Cache-Control': 'private, max-age=86400',
 			'X-Content-Type-Options': 'nosniff',
 			'Content-Security-Policy': "default-src 'none'; sandbox",
 			'Content-Disposition': 'inline',

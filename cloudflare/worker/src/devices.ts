@@ -1,5 +1,5 @@
 import type { Env } from './constants';
-import type { Account } from './accounts';
+import { isAccountActive, type Account } from './accounts';
 import { avatarOf, type Avatar, type AvatarColumns } from './avatars';
 
 /**
@@ -331,7 +331,9 @@ export async function pollToken(env: Env, deviceCode: string, nowMs = Date.now()
 	const results = await env.DB.batch([
 		env.DB.prepare(
 			`UPDATE device_authorizations SET status = 'consumed', device_id = ?
-       WHERE authorization_id = ? AND status = 'approved' AND expires_at > ?`,
+       WHERE authorization_id = ? AND status = 'approved' AND expires_at > ?
+         AND EXISTS (SELECT 1 FROM accounts a
+                     WHERE a.account_id = device_authorizations.approved_account_id AND a.deleted_at IS NULL)`,
 		).bind(deviceId, row.authorization_id, now),
 		env.DB.prepare(
 			`INSERT INTO devices (device_id, owner_account_id, name, credential_hash, credential_issued_at, created_at, last_seen_at)
@@ -341,6 +343,9 @@ export async function pollToken(env: Env, deviceCode: string, nowMs = Date.now()
 		).bind(await sha256Hex(deviceCredential), now, now, now, row.authorization_id, deviceId),
 	]);
 	if ((results[0]?.meta?.changes ?? 0) !== 1) {
+		if (row.approved_account_id && !(await isAccountActive(env, row.approved_account_id))) {
+			throw new DeviceError('access_denied', 'The account that approved this headset was deleted.');
+		}
 		throw new DeviceError('invalid_grant', 'This code has already been used. Get a new code on the headset.');
 	}
 
@@ -434,9 +439,10 @@ export async function answerAuthorization(
 		answer === 'approve'
 			? await env.DB.prepare(
 					`UPDATE device_authorizations SET status = 'approved', approved_account_id = ?, approved_at = ?
-           WHERE authorization_id = ? AND status = 'pending' AND expires_at > ?`,
+           WHERE authorization_id = ? AND status = 'pending' AND expires_at > ?
+             AND EXISTS (SELECT 1 FROM accounts WHERE account_id = ? AND deleted_at IS NULL)`,
 				)
-					.bind(account.accountId, now, row.authorization_id, now)
+					.bind(account.accountId, now, row.authorization_id, now, account.accountId)
 					.run()
 			: await env.DB.prepare(
 					`UPDATE device_authorizations SET status = 'denied'
@@ -500,7 +506,7 @@ export async function authenticateDeviceCredential(
 	const row = await env.DB.prepare(
 		`SELECT d.device_id, d.owner_account_id, a.role, d.name, d.credential_hash, d.pending_credential_hash,
             d.last_seen_at, d.revoked_at
-     FROM devices d JOIN accounts a ON a.account_id = d.owner_account_id
+     FROM devices d JOIN accounts a ON a.account_id = d.owner_account_id AND a.deleted_at IS NULL
      WHERE d.credential_hash = ? OR d.pending_credential_hash = ?`,
 	)
 		.bind(hash, hash)
@@ -591,7 +597,7 @@ export async function devicePlayers(env: Env, device: DeviceContext): Promise<De
 					`SELECT p.player_id, p.display_name, a.avatar_preset, a.avatar_photo_id
            FROM caretaker_player_bindings b
            JOIN players p ON p.player_id = b.player_id
-           JOIN accounts a ON a.account_id = p.player_id
+           JOIN accounts a ON a.account_id = p.player_id AND a.deleted_at IS NULL
            WHERE b.caretaker_id = ?
            ORDER BY p.display_name`,
 				)
@@ -610,8 +616,12 @@ async function mayActAs(
 	playerId: string,
 ) {
 	if (device.ownerRole === 'player') return device.ownerAccountId === playerId;
+	// A Player being deleted is gone for every headset at once, even before
+	// their links are removed.
 	const link = await env.DB.prepare(
-		`SELECT 1 FROM caretaker_player_bindings WHERE caretaker_id = ? AND player_id = ?`,
+		`SELECT 1 FROM caretaker_player_bindings b
+     JOIN accounts a ON a.account_id = b.player_id AND a.deleted_at IS NULL
+     WHERE b.caretaker_id = ? AND b.player_id = ?`,
 	)
 		.bind(device.ownerAccountId, playerId)
 		.first();
@@ -718,7 +728,7 @@ export async function authenticateAccessToken(
 
 	const row = await env.DB.prepare(
 		`SELECT d.device_id, d.owner_account_id, a.role, d.last_seen_at, d.revoked_at
-     FROM devices d JOIN accounts a ON a.account_id = d.owner_account_id
+     FROM devices d JOIN accounts a ON a.account_id = d.owner_account_id AND a.deleted_at IS NULL
      WHERE d.device_id = ?`,
 	)
 		.bind(claims.dev)

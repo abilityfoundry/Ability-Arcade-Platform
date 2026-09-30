@@ -145,3 +145,30 @@ export async function getFirebaseUserByEmail(
 	const user = data.users?.[0];
 	return user ? { uid: user.localId, emailVerified: user.emailVerified === true } : null;
 }
+
+/**
+ * Deletes the Firebase user with this UID (Identity Toolkit accounts:delete,
+ * by UID only, never by email). A user that doesn't exist counts as deleted,
+ * so a retry after a lost response succeeds. Any other failure throws an
+ * error whose message is a code safe to store: FIREBASE_DELETE_<status>.
+ */
+export async function deleteFirebaseUser(env: Env, uid: string, deps: GoogleAuthDeps = {}): Promise<void> {
+	const fetchImpl = deps.fetchImpl ?? fetch;
+	const accessToken = await getGoogleAccessToken(env, deps);
+	const response = await fetchImpl(
+		`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:delete`,
+		{
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${accessToken}`,
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({ localId: uid, targetProjectId: env.FIREBASE_PROJECT_ID }),
+			signal: AbortSignal.timeout(10_000),
+		},
+	);
+	if (response.ok) return;
+	const text = await response.text().catch(() => '');
+	if (response.status === 400 && text.includes('USER_NOT_FOUND')) return;
+	throw new Error(`FIREBASE_DELETE_${response.status}`);
+}

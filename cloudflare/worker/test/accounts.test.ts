@@ -425,22 +425,23 @@ describe('linking by email requires a verified Player', () => {
 });
 
 describe('a role never changes', () => {
-	it('has no API code that updates a role or deletes an account or role row; only the avatar changes', () => {
+	it('no code changes a role; only the avatar and deletion change an accounts row; only deletion removes one', () => {
 		const srcDir = join(import.meta.dirname, '..', 'src');
-		const source = readdirSync(srcDir)
-			.filter((name) => name.endsWith('.ts'))
-			.map((name) => readFileSync(join(srcDir, name), 'utf8'))
-			.join('\n');
-		// The only change to an accounts row is its avatar (avatars.ts).
-		const updates = [...source.matchAll(/UPDATE\s+accounts\s+SET\s+([^\n]*?)\s*(?:WHERE|$)/gim)];
+		const files = readdirSync(srcDir).filter((name) => name.endsWith('.ts'));
+		const read = (name: string) => readFileSync(join(srcDir, name), 'utf8');
+		const all = files.map(read).join('\n');
+		expect(all).not.toMatch(/SET\s+role\b/i);
+
+		const updates = [...all.matchAll(/UPDATE\s+accounts\s+SET\s+([^\n]*?)\s*(?:WHERE|$)/gim)];
 		expect(updates.length).toBeGreaterThan(0);
 		for (const [, assignments] of updates) {
 			const columns = assignments.split(',').map((part) => part.split('=')[0].trim());
-			expect(columns).toEqual(['avatar_preset', 'avatar_photo_id']);
+			expect([['avatar_preset', 'avatar_photo_id'], ['deleted_at']]).toContainEqual(columns);
 		}
-		expect(source.match(/UPDATE\s+accounts\b/gi)?.length).toBe(updates.length);
-		expect(source).not.toMatch(/SET\s+role\b/i);
-		expect(source).not.toMatch(/DELETE\s+FROM\s+(accounts|players|caretakers|account_identities)\b/i);
+		expect(all.match(/UPDATE\s+accounts\b/gi)?.length).toBe(updates.length);
+
+		const removesAccounts = /DELETE\s+FROM\s+(accounts|players|caretakers|account_identities)\b/i;
+		expect(files.filter((name) => removesAccounts.test(read(name)))).toEqual(['deletion.ts']);
 	});
 });
 

@@ -199,7 +199,8 @@ export function mapHandlerError(err: unknown): Response {
 		return errorResponse(401, err.code, err.message);
 	}
 	if (err instanceof AccountError) {
-		return errorResponse(err.code === 'role_conflict' ? 409 : 403, err.code, err.message);
+		const status = err.code === 'role_conflict' ? 409 : err.code === 'account_deleted' ? 410 : 403;
+		return errorResponse(status, err.code, err.message);
 	}
 	if (err instanceof ValidationError) {
 		return errorResponse(400, 'invalid_request', err.message);

@@ -52,7 +52,7 @@ export async function verifyFirebaseIdToken(
 	token: string,
 	projectId: string,
 	getKey?: jose.JWTVerifyGetKey,
-): Promise<{ sub: string; email?: string; emailVerified: boolean }> {
+): Promise<{ sub: string; email?: string; emailVerified: boolean; authTime?: number }> {
 	if (!token || token.split('.').length !== 3) {
 		throw new AuthError('invalid_token', 'Malformed Firebase ID token.');
 	}
@@ -85,7 +85,8 @@ export async function verifyFirebaseIdToken(
 	const email = typeof payload.email === 'string' ? payload.email.trim() : undefined;
 	const emailVerified = payload.email_verified === true;
 
-	return { sub, email: email || undefined, emailVerified };
+	const authTime = typeof payload.auth_time === 'number' ? payload.auth_time : undefined;
+	return { sub, email: email || undefined, emailVerified, authTime };
 }
 
 export class AuthError extends Error {

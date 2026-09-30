@@ -231,8 +231,13 @@ export async function handleApproveCaretakerRequest(
 	const results = await env.DB.batch([
 		env.DB.prepare(
 			`UPDATE caretaker_player_requests SET status = 'approved', responded_at = ?
-       WHERE request_id = ? AND player_id = ? AND status = 'pending'`,
+       WHERE request_id = ? AND player_id = ? AND status = 'pending'
+         AND NOT EXISTS (
+           SELECT 1 FROM accounts
+           WHERE account_id IN (caretaker_player_requests.caretaker_id, caretaker_player_requests.player_id)
+             AND deleted_at IS NOT NULL)`,
 		).bind(nowIso, requestId, auth.playerId),
+		// The UPDATE approves nothing while either account is being deleted.
 		// The link comes from the request row itself, and only if the UPDATE
 		// above is what approved it: if a reject or cancel landed first, the
 		// row isn't 'approved' with this approval's time, and nothing is

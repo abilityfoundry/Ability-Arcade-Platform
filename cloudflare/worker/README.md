@@ -35,7 +35,7 @@ The API's storage lives on the Cloudflare account that owns
 | R2 bucket (saves) | `ability-foundry-player-saves` | `SAVES`. Private: no public or `r2.dev` access                                                                                                                                                                         | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-player-saves)           |
 | R2 bucket (game)  | `ability-foundry-webgl-assets` | Not bound to the API. Holds the WebGL build's large files (`Build/*.unityweb`). Public, read-only, at `https://assets.abilityarcade.com`; CORS rules in [`../r2/webgl-assets-cors.json`](../r2/webgl-assets-cors.json) | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-webgl-assets)           |
 
-| R2 bucket (avatars) | `ability-foundry-avatars` | `AVATARS`. Private: no public or `r2.dev` access. Uploaded avatar photos at `avatars/{photoId}` | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-avatars) |
+| R2 bucket (avatars) | `ability-foundry-avatars` | `AVATARS`. Private: no public or `r2.dev` access. Uploaded avatar photos at `avatars/{accountId}/{photoId}` | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-avatars) |
 
 Player saves hold personal progress, and avatar photos are often pictures of
 people. Never give either bucket a public domain or turn on its `r2.dev`
@@ -200,8 +200,67 @@ each other's; and a Player sees the photo of a Caretaker who is asking to
 link with them. A Caretaker never sees a Player's photo before the Player
 approves, or after the link is removed. A headset sees what the account that
 linked it sees; an access token sees what its Player sees. Photos are served
-`Cache-Control: private, max-age=31536000, immutable` (a new photo always
-gets a new URL), `nosniff`, and a CSP that allows nothing to run.
+`Cache-Control: private, max-age=86400` (a new photo always gets a new URL;
+a day, so a deleted photo doesn't linger in other people's caches for
+long), `nosniff`, and a CSP that allows nothing to run. Photos are stored
+under their account (`avatars/{accountId}/`); a change deletes the photo it
+replaced and sweeps any older stray one.
+
+**Account deletion** (rules in `src/deletion.ts`)
+
+| Route                                 | Who                                                 | Does                                                                                         |
+| ------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `DELETE /v1/account`                  | Firebase token from a sign-in at most 5 minutes old | Body `{ "confirm": "delete my account" }`. `202 { status: "deleting", receipt }`             |
+| `GET /v1/account-deletions/{receipt}` | none                                                | `{ status: "deleting" \| "deleted" }`, so a signed-out page can show progress; `404` unknown |
+
+- **Fresh sign-in:** the token's `auth_time` must be present, at most 5
+  minutes old and not in the future; otherwise `401
+recent_sign_in_required`. Clients re-authenticate (password again), then
+  get a new ID token. A cookie or a headset can't delete (`401`, `403`).
+  The `confirm` value is sent by the Delete button, never typed.
+- **Access ends at once**, in one batch: the account is marked deleted,
+  its headsets revoked, its links, link requests, push registrations and
+  pending jobs removed, and a Caretaker's tasks deleted (Players' own
+  requests stay). Every cookie, Firebase token, headset credential and
+  access token of the account is refused from then on (`410
+account_deleted` for a Firebase token). A Caretaker's headset loses a
+  deleted Player and keeps its others.
+- **Then cleanup**, by the every-minute cron, retried with backoff (up to an
+  hour apart) until it finishes, never given up: the Firebase user (by UID;
+  already gone counts as done), everything under the account's R2 prefixes
+  (`players/{id}/`, `avatars/{id}/`, swept again at least 15 minutes after
+  the request to catch uploads in progress), then every database row. The
+  three steps are independent, so a Firebase problem doesn't hold back the
+  rest.
+- **Signing up again:** the deleted Firebase sign-in is refused (`410`)
+  until its user is deleted and for 2 hours after (its ID tokens last an
+  hour). The same email under a new sign-in is a new account.
+- A sign-in whose sign-up never finished has only a Firebase user: it is
+  deleted at once, `200 { status: "deleted" }`.
+- Kept afterwards: `account_deletions` (account ID, step times, error
+  codes; no personal data) and receipt hashes, for 30 days. D1 Time Travel
+  keeps point-in-time copies (7 days on Workers Free, 30 on Paid); after a
+  restore, run every deletion in `account_deletions` again before opening
+  access.
+
+**Stuck deletions.** A deletion unfinished after a day is logged every
+cron run as `account_deletion_stuck` and emailed to info@abilityfoundry.org
+(once a day, account ID and error code only). To see them:
+
+```sh
+npx wrangler d1 execute ability-foundry --remote --command \
+  "SELECT account_id, requested_at, firebase_done_at, storage_done_at, data_done_at, attempts, last_error FROM account_deletions WHERE completed_at IS NULL"
+```
+
+| `last_error`                             | Means                                                                                           | Fix                                                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `FIREBASE_DELETE_401`, `_403`            | The service account can't delete users                                                          | Give it the Firebase Authentication Admin role (or check the key in `FIREBASE_SERVICE_ACCOUNT_*`) |
+| `FIREBASE_DELETE_5xx`, `FIREBASE_FAILED` | Google was unavailable                                                                          | Nothing: it retries                                                                               |
+| `STORAGE_FAILED`                         | R2 was unavailable                                                                              | Nothing: it retries                                                                               |
+| `DATA_FAILED`                            | The database batch failed, e.g. a new table refers to the account and isn't in `dataStatements` | Add the table to `dataStatements` in `src/deletion.ts` and deploy                                 |
+
+Nothing needs to be run by hand: once the cause is fixed, the next retry
+finishes it.
 
 **Push notifications and email** (rules in `src/delivery.ts`)
 
@@ -239,6 +298,8 @@ gets a new URL), `nosniff`, and a CSP that allows nothing to run.
 | 403    | `account_required`               | Signed in, but sign-up isn't finished                                                                                              |
 | 403    | `email_unverified`               | Sign-up needs a verified email                                                                                                     |
 | 409    | `role_conflict`                  | The account has the other role                                                                                                     |
+| 410    | `account_deleted`                | The account is deleted or being deleted; clear anything kept for it                                                                |
+| 401    | `recent_sign_in_required`        | Deleting an account needs a sign-in from the last 5 minutes                                                                        |
 | 401    | `token_expired`, `invalid_token` | A headset's access token: get a new one with the device credential                                                                 |
 | 401    | `device_revoked`                 | The headset was removed, signed out, or unused for 90 days: link it again                                                          |
 | 403    | `device_not_allowed`             | A headset tried something only a person can do, or a Player it can't play as (`reason: "player_unlinked"` when a link was removed) |
@@ -262,16 +323,18 @@ account up and never creates one.
 
 D1 `ability-foundry`, schema in [`migrations/`](migrations/):
 
-| Table                                                    | Holds                                                                                                                    |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `accounts`                                               | One row per account: random ID and role (`player` or `caretaker`), never changed; its avatar (a preset or a photo ID)    |
-| `account_identities`                                     | Sign-in identity (provider + UID, e.g. a Firebase UID) → account. One identity, one account; an account may have several |
-| `players`, `caretakers`                                  | Role-specific details, keyed by the account ID and pinned to their role by a composite foreign key                       |
-| `sessions`, `gameplay_events`                            | A Player's play history                                                                                                  |
-| `caretaker_player_requests`, `caretaker_player_bindings` | Link requests and the approved links                                                                                     |
-| `device_authorizations`                                  | A headset's request to be linked: hashed device code, user code, status, expiry. Consumed at most once                   |
-| `devices`                                                | Linked headsets: owner account, hashed credential (and a pending rotated one), last used, revoked                        |
-| `code_entry_attempts`                                    | Wrong headset codes per account, for the limit on guessing                                                               |
+| Table                                                    | Holds                                                                                                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `accounts`                                               | One row per account: random ID and role (`player` or `caretaker`), never changed; its avatar; `deleted_at` once deletion is asked for |
+| `account_deletions`, `account_deletion_receipts`         | Deletions in progress (and for 30 days after): which steps are done, retries, receipt hashes. No personal data                        |
+| `deleted_identities`                                     | Sign-ins of deleted accounts, refused at sign-up until their tokens can no longer be valid                                            |
+| `account_identities`                                     | Sign-in identity (provider + UID, e.g. a Firebase UID) → account. One identity, one account; an account may have several              |
+| `players`, `caretakers`                                  | Role-specific details, keyed by the account ID and pinned to their role by a composite foreign key                                    |
+| `sessions`, `gameplay_events`                            | A Player's play history                                                                                                               |
+| `caretaker_player_requests`, `caretaker_player_bindings` | Link requests and the approved links                                                                                                  |
+| `device_authorizations`                                  | A headset's request to be linked: hashed device code, user code, status, expiry. Consumed at most once                                |
+| `devices`                                                | Linked headsets: owner account, hashed credential (and a pending rotated one), last used, revoked                                     |
+| `code_entry_attempts`                                    | Wrong headset codes per account, for the limit on guessing                                                                            |
 
 ## Tests
 

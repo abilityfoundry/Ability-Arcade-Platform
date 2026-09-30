@@ -1,0 +1,108 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+
+/*
+  The public place to delete an account (the web address given to the app
+  stores). Works signed out: it says what is deleted, and sends the person
+  to sign in, as either account type, and back to "Delete your account".
+  After a deletion it shows progress until it's finished, by the receipt
+  the account page left (src/scripts/delete-account-page.ts).
+*/
+---
+
+<BaseLayout
+  title="Delete your account"
+  description="How to delete your Ability Arcade account, and what is deleted."
+  footer="Questions about deleting your account or your data? Email info@abilityfoundry.org."
+>
+  <PageHeader
+    title="Delete your account"
+    lede="You can delete your Ability Arcade account at any time. It can't be undone."
+  />
+
+  <section id="deletion-progress" class="deletion-progress" hidden>
+    <p id="deletion-progress-text" role="status" tabindex="-1"></p>
+  </section>
+
+  <section class="deletion-info" aria-labelledby="what-heading">
+    <h2 id="what-heading">What is deleted</h2>
+    <ul>
+      <li>
+        For a Player: your game progress, play history, picture, requests,
+        linked headsets, and your links with Caretakers.
+      </li>
+      <li>
+        For a Caretaker: your picture, linked headsets, the tasks you set for
+        Players, and your links with Players. Your Players keep their own
+        accounts.
+      </li>
+      <li>Your sign-in, so the email address can be used again.</li>
+    </ul>
+    <p>
+      Deleting usually finishes within a few minutes. A record that holds no
+      personal details is kept for 30 days to show that the deletion finished.
+      Our database backups keep a copy for up to 30 days before it is gone from
+      them too.
+    </p>
+
+    <h2>How to delete it</h2>
+    <p>
+      Sign in with your account, then choose "Delete my account" at the bottom
+      of the page. You'll be asked to confirm.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/account?next=delete-account">
+        Delete a Player account
+      </a>
+      <a class="btn btn-ghost" href="/caretaker-account?next=delete-account">
+        Delete a Caretaker account
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import "../scripts/delete-account-page";
+</script>
+
+<style>
+  .deletion-progress {
+    max-width: 720px;
+    margin-bottom: 32px;
+    padding: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: 16px;
+    font-size: 1.1rem;
+  }
+
+  .deletion-progress p {
+    margin: 0;
+  }
+
+  .deletion-info {
+    max-width: 720px;
+    margin-bottom: 64px;
+  }
+
+  .deletion-info h2 {
+    margin: 40px 0 12px;
+  }
+
+  .deletion-info h2:first-child {
+    margin-top: 0;
+  }
+
+  .deletion-info ul {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding-left: 1.5rem;
+    list-style: disc;
+  }
+
+  .deletion-info p {
+    margin: 0 0 12px;
+  }
+</style>

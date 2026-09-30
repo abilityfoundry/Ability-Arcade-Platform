@@ -22,6 +22,7 @@ import {
 	handleRejectCaretakerRequest,
 } from './caretakerBindings';
 import { runDue } from './delivery';
+import { handleDeleteAccount, handleDeletionStatus, runDeletions } from './deletion';
 import { handleDeletePushRegistration, handlePutPushRegistration } from './pushHandlers';
 import {
 	handleCreateMyTask,
@@ -72,9 +73,13 @@ export default {
 		return handleRequest(request, env, undefined, undefined, ctx);
 	},
 
-	/** Every minute (wrangler.toml [triggers]): delivers push and email jobs that are due. */
+	/**
+	 * Every minute (wrangler.toml [triggers]): delivers push and email jobs
+	 * that are due, and works on account deletions.
+	 */
 	async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
 		ctx.waitUntil(runDue(env).then(() => undefined));
+		ctx.waitUntil(runDeletions(env).then(() => undefined));
 	},
 };
 
@@ -132,6 +137,12 @@ async function route(
 	if (path === '/v1/account' && method === 'GET') {
 		return handleGetAccount(request, env, getKey);
 	}
+	if (path === '/v1/account' && method === 'DELETE') {
+		return handleDeleteAccount(request, env, getKey, ctx, googleAuthDeps);
+	}
+	const deletionStatus = path.match(/^\/v1\/account-deletions\/([^/]+)$/);
+	if (deletionStatus && method === 'GET')
+		return handleDeletionStatus(env, decodeURIComponent(deletionStatus[1]));
 	if (path === '/v1/auth/session' && method === 'POST') {
 		return handleAuthSession(request, env, getKey);
 	}
@@ -156,10 +167,12 @@ async function route(
 
 	// Avatars (avatars.ts).
 	const photo = path.match(/^\/v1\/avatars\/([^/]+)$/);
-	if (photo && method === 'GET') return handleGetAvatarPhoto(request, env, decodeURIComponent(photo[1]), getKey);
+	if (photo && method === 'GET')
+		return handleGetAvatarPhoto(request, env, decodeURIComponent(photo[1]), getKey);
 	if (path === '/v1/me/avatar' && method === 'PUT') return handlePutMyAvatar(request, env, getKey);
 	if (path === '/v1/me/avatar' && method === 'DELETE') return handleDeleteMyAvatar(request, env, getKey);
-	if (path === '/v1/caretaker/avatar' && method === 'PUT') return handlePutCaretakerAvatar(request, env, getKey);
+	if (path === '/v1/caretaker/avatar' && method === 'PUT')
+		return handlePutCaretakerAvatar(request, env, getKey);
 	if (path === '/v1/caretaker/avatar' && method === 'DELETE')
 		return handleDeleteCaretakerAvatar(request, env, getKey);
 	const playerAvatar = path.match(/^\/v1\/caretaker\/players\/([^/]+)\/avatar$/);

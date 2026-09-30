@@ -13,6 +13,7 @@ import { byId, type StatusKind } from "./dom";
 import { linkReturn } from "./device-links";
 import { hideHeadsets, showHeadsets } from "./headsets";
 import { hideAvatarPicker, showAvatarPicker } from "./avatar-picker";
+import { hideDeleteAccount, showDeleteAccount } from "./delete-account-section";
 import {
   deriveDisplayNameFromEmail,
   localStorageHasSensitiveKeys,
@@ -58,6 +59,7 @@ function showError(text: string): void {
 function showAccountProblem(problem: AccountProblem): void {
   forgetSignedInRole("caretaker");
   hideAvatarPicker();
+  hideDeleteAccount();
   signedOut.hidden = false;
   signedIn.hidden = true;
   showError(problem.message);
@@ -85,6 +87,7 @@ watchAuth(async (user) => {
     forgetSignedInRole("caretaker");
     hideHeadsets();
     hideAvatarPicker();
+    hideDeleteAccount();
     signedOut.hidden = false;
     signedIn.hidden = true;
     displayNameEl.textContent = "—";
@@ -115,6 +118,8 @@ watchAuth(async (user) => {
     }
     await showAvatarPicker(user);
     await showHeadsets("caretaker");
+    // Sent here from /delete-account: go straight to it.
+    showDeleteAccount(user, logout, wantsToDelete());
   } catch (error) {
     showSignInFailure(error);
   }
@@ -152,6 +157,13 @@ logoutButton.addEventListener("click", async () => {
 });
 
 renderStorageCheck();
+
+/** `?next=delete-account` (from /delete-account): no redirect, just the section. */
+function wantsToDelete(): boolean {
+  return (
+    new URLSearchParams(window.location.search).get("next") === "delete-account"
+  );
+}
 
 /**
  * Where a Caretaker page sent the visitor from, to return there after

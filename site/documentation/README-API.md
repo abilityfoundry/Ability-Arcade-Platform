@@ -347,6 +347,30 @@ snake_case.
   example after a link was removed.
 - Ten changes a minute per account; more is **429**.
 
+### Deleting an account (both account types)
+
+| Endpoint                          | Auth                                               | Returns                                                                            | Called from                 |
+| --------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------- |
+| `DELETE /account`                 | Firebase ID token from a sign-in in the last 5 min | Body `{ confirm: "delete my account" }`; **202** `{ status: "deleting", receipt }` | `delete-account-section.ts` |
+| `GET /account-deletions/:receipt` | None                                               | `{ status: "deleting" \| "deleted" }`                                              | `/delete-account`           |
+
+- "Delete your account" is at the bottom of both account pages
+  (`DeleteAccountSection.astro`). It asks in place (Delete / Keep), and asks
+  for the password again only when the sign-in is more than 4 minutes old
+  (`needsPasswordAgain` in `account-deletion.ts`), then gets a fresh token.
+  A **401** `recent_sign_in_required` brings the password field back.
+- After **202** the page keeps the receipt in `localStorage`, clears what
+  the browser kept for the account, signs out, and goes to
+  `/delete-account?status=started`, which checks the receipt every 5
+  seconds and says "Your account was deleted." when it's done. No email
+  is sent.
+- `/delete-account` is public (the address the app stores ask for): it
+  says what is deleted and sends people to `/account?next=delete-account`
+  or `/caretaker-account?next=delete-account`, which scroll to the
+  section after sign-in.
+- Any call answering **410** `account_deleted` means the account is gone
+  or going.
+
 ### Shapes
 
 The site's copies of every shape are in `src/scripts/api-types.ts`, each

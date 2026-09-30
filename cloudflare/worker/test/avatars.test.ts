@@ -114,7 +114,7 @@ describe('photos', () => {
 		const url: string = res.json.avatar.url;
 		expect(url).toMatch(/^\/v1\/avatars\/[0-9a-f-]{36}$/);
 
-		const key = avatarObjectKey(url.split('/').pop()!);
+		const key = avatarObjectKey(playerId, url.split('/').pop()!);
 		const stored = env.AVATARS.bytes(key)!;
 		expect(Buffer.from(stored).includes(Buffer.from('Exif'))).toBe(false);
 		expect(Buffer.from(stored).includes(Buffer.from('TestPhone'))).toBe(false);
@@ -125,7 +125,7 @@ describe('photos', () => {
 		const got = await api(env, 'GET', url, { token: player });
 		expect(got.status).toBe(200);
 		expect(got.headers.get('Content-Type')).toBe('image/jpeg');
-		expect(got.headers.get('Cache-Control')).toBe('private, max-age=31536000, immutable');
+		expect(got.headers.get('Cache-Control')).toBe('private, max-age=86400');
 		expect(got.headers.get('X-Content-Type-Options')).toBe('nosniff');
 		expect(Buffer.from(got.bytes).equals(Buffer.from(stored))).toBe(true);
 		expect((await api(env, 'GET', '/v1/account', { token: player })).json.avatar).toEqual({ kind: 'photo', url });
@@ -150,11 +150,11 @@ describe('photos', () => {
 
 	it('a new photo, a built-in picture, or removing the avatar deletes the old photo', async () => {
 		const env = createEnv();
-		const { player } = await people(env);
+		const { player, playerId } = await people(env);
 		const first = (await uploadPhoto(env, player)).json.avatar.url as string;
 		const second = (await uploadPhoto(env, player)).json.avatar.url as string;
 		expect(second).not.toBe(first);
-		expect(env.AVATARS.keys()).toEqual([avatarObjectKey(second.split('/').pop()!)]);
+		expect(env.AVATARS.keys()).toEqual([avatarObjectKey(playerId, second.split('/').pop()!)]);
 		expect((await api(env, 'GET', first, { token: player })).status).toBe(404);
 
 		await api(env, 'PUT', '/v1/me/avatar', { token: player, json: { preset: 1 } });

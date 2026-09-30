@@ -64,8 +64,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  */
 export function outboxForNewTask(env: Env, taskId: string, createdAt: string): D1PreparedStatement {
 	return env.DB.prepare(
-		`INSERT INTO outbox (job_id, kind, subject_id, next_attempt_at, expires_at, created_at)
-     SELECT ?, 'task_created', task_id, ?, ?, ?
+		`INSERT INTO outbox (job_id, kind, subject_id, account_id, next_attempt_at, expires_at, created_at)
+     SELECT ?, 'task_created', task_id, player_id, ?, ?, ?
      FROM tasks WHERE task_id = ? AND created_at = ? AND created_by_role = 'player'
      ON CONFLICT (kind, subject_id) DO NOTHING`,
 	).bind(
@@ -81,11 +81,12 @@ export function outboxForNewTask(env: Env, taskId: string, createdAt: string): D
 /** The welcome email for an account created in the same batch. */
 export function outboxForNewAccount(env: Env, accountId: string, createdAt: string): D1PreparedStatement {
 	return env.DB.prepare(
-		`INSERT INTO outbox (job_id, kind, subject_id, next_attempt_at, expires_at, created_at)
-     VALUES (?, 'welcome_email', ?, ?, ?, ?)
+		`INSERT INTO outbox (job_id, kind, subject_id, account_id, next_attempt_at, expires_at, created_at)
+     VALUES (?, 'welcome_email', ?, ?, ?, ?, ?)
      ON CONFLICT (kind, subject_id) DO NOTHING`,
 	).bind(
 		crypto.randomUUID(),
+		accountId,
 		accountId,
 		createdAt,
 		iso(Date.parse(createdAt) + WELCOME_EMAIL_LIFETIME_MS),

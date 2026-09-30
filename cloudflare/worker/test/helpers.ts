@@ -46,6 +46,7 @@ Nz12fCegU6PELUCFuiETxmc=
 interface R2Entry {
 	bytes: Uint8Array;
 	etag: string;
+	uploaded: Date;
 	httpMetadata?: R2HTTPMetadata;
 	customMetadata?: Record<string, string>;
 }
@@ -75,6 +76,7 @@ export class MemoryR2 {
 		value: Parameters<R2Bucket['put']>[1],
 		options?: R2PutOptions,
 	): Promise<R2Object> {
+		this.maybeFail();
 		const bytes =
 			typeof value === 'string'
 				? new TextEncoder().encode(value)
@@ -83,14 +85,46 @@ export class MemoryR2 {
 		this.store.set(key, {
 			bytes,
 			etag,
+			uploaded: new Date(),
 			httpMetadata: options?.httpMetadata as R2HTTPMetadata | undefined,
 			customMetadata: options?.customMetadata,
 		});
 		return { etag } as R2Object;
 	}
 
-	async delete(key: string): Promise<void> {
-		this.store.delete(key);
+	/** Fails the next `failures` calls to put, list or delete (to test retries). */
+	failures = 0;
+
+	private maybeFail(): void {
+		if (this.failures > 0) {
+			this.failures--;
+			throw new Error('R2 unavailable');
+		}
+	}
+
+	async delete(keys: string | string[]): Promise<void> {
+		this.maybeFail();
+		for (const key of Array.isArray(keys) ? keys : [keys]) this.store.delete(key);
+	}
+
+	/** Lists by prefix, two keys per page, so paging is exercised. */
+	async list(options: { prefix?: string; cursor?: string } = {}) {
+		this.maybeFail();
+		const keys = [...this.store.keys()].filter((k) => k.startsWith(options.prefix ?? '')).sort();
+		const start = options.cursor ? Number(options.cursor) : 0;
+		const page = keys.slice(start, start + 2);
+		const truncated = start + 2 < keys.length;
+		return {
+			objects: page.map((key) => ({ key, uploaded: this.store.get(key)!.uploaded })),
+			truncated,
+			cursor: truncated ? String(start + 2) : undefined,
+		};
+	}
+
+	/** Test helper: makes an object look older (for sweeps that spare new uploads). */
+	age(key: string, ms: number): void {
+		const entry = this.store.get(key);
+		if (entry) entry.uploaded = new Date(entry.uploaded.getTime() - ms);
 	}
 
 	has(key: string): boolean {
