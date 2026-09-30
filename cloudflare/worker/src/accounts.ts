@@ -41,12 +41,6 @@ export function isRole(value: unknown): value is Role {
 	return value === 'player' || value === 'caretaker';
 }
 
-/** Everything before the first "@". Used only as an initial display_name default. */
-export function deriveDisplayNameFromEmail(email: string): string {
-	const at = email.indexOf('@');
-	return at > 0 ? email.slice(0, at) : email;
-}
-
 export async function lookupAccountByIdentity(
 	env: Env,
 	providerUid: string,
@@ -89,8 +83,8 @@ export function requireRole(account: Account, role: Role): void {
 
 /**
  * Resolves a signed-in identity to its account, or throws account_required.
- * Never creates. Mirrors the token's email onto the role row, filling
- * display_name only while it's unset.
+ * Never creates. Mirrors the token's email onto the role row. display_name
+ * is never guessed from the email; it stays null until the person sets one.
  */
 export async function resolveAccount(env: Env, providerUid: string, email?: string): Promise<Account> {
 	const account = await lookupAccountByIdentity(env, providerUid);
@@ -100,10 +94,8 @@ export async function resolveAccount(env: Env, providerUid: string, email?: stri
 	if (email) {
 		const table = account.role === 'player' ? 'players' : 'caretakers';
 		const idColumn = account.role === 'player' ? 'player_id' : 'caretaker_id';
-		await env.DB.prepare(
-			`UPDATE ${table} SET email = ?, display_name = COALESCE(display_name, ?) WHERE ${idColumn} = ?`,
-		)
-			.bind(email, deriveDisplayNameFromEmail(email), account.accountId)
+		await env.DB.prepare(`UPDATE ${table} SET email = ? WHERE ${idColumn} = ?`)
+			.bind(email, account.accountId)
 			.run();
 	}
 	return account;
@@ -145,15 +137,14 @@ export async function registerAccount(
 	while (accountId === input.providerUid) accountId = crypto.randomUUID();
 
 	const email = input.email ?? null;
-	const displayName = input.email ? deriveDisplayNameFromEmail(input.email) : null;
 	const roleRow =
 		input.role === 'player'
 			? env.DB.prepare(
-					`INSERT INTO players (player_id, created_at, last_seen_at, email, display_name) VALUES (?, ?, ?, ?, ?)`,
-				).bind(accountId, nowIso, nowIso, email, displayName)
+					`INSERT INTO players (player_id, created_at, last_seen_at, email) VALUES (?, ?, ?, ?)`,
+				).bind(accountId, nowIso, nowIso, email)
 			: env.DB.prepare(
-					`INSERT INTO caretakers (caretaker_id, created_at, last_seen_at, email, display_name) VALUES (?, ?, ?, ?, ?)`,
-				).bind(accountId, nowIso, nowIso, email, displayName);
+					`INSERT INTO caretakers (caretaker_id, created_at, last_seen_at, email) VALUES (?, ?, ?, ?)`,
+				).bind(accountId, nowIso, nowIso, email);
 
 	try {
 		await env.DB.batch([

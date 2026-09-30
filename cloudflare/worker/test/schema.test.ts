@@ -208,3 +208,40 @@ describe('migration 0006 keeps the recreated tables whole', () => {
 function readMigration(): string {
 	return readFileSync(join(import.meta.dirname, '..', 'migrations', '0006_accounts.sql'), 'utf8');
 }
+
+describe('0010: clears names guessed from the email', () => {
+	it('clears a name equal to the email before "@", and keeps any other name', () => {
+		const d1 = new SqliteD1('0009_delivery.sql');
+		const people: [string, string, string | null, string | null][] = [
+			['players', 'p1', 'sam.lee@example.com', 'sam.lee'],
+			['players', 'p2', 'pat@example.com', 'Pat'],
+			['players', 'p3', null, 'Jo'],
+			['caretakers', 'c1', 'alex@example.com', 'alex'],
+			['caretakers', 'c2', 'kim@example.com', 'Kim Park'],
+		];
+		for (const [table, id, email, name] of people) {
+			const role = table === 'players' ? 'player' : 'caretaker';
+			const idColumn = table === 'players' ? 'player_id' : 'caretaker_id';
+			insertAccount(d1, id, role);
+			d1.db
+				.prepare(
+					`INSERT INTO ${table} (${idColumn}, role, created_at, last_seen_at, email, display_name) VALUES (?, ?, ?, ?, ?, ?)`,
+				)
+				.run(id, role, NOW, NOW, email, name);
+		}
+		d1.db.exec(
+			readFileSync(join(import.meta.dirname, '..', 'migrations', '0010_clear_email_names.sql'), 'utf8'),
+		);
+		const names = (table: string, idColumn: string) =>
+			Object.fromEntries(
+				(
+					d1.db.prepare(`SELECT ${idColumn} AS id, display_name FROM ${table}`).all() as {
+						id: string;
+						display_name: string | null;
+					}[]
+				).map((r) => [r.id, r.display_name]),
+			);
+		expect(names('players', 'player_id')).toEqual({ p1: null, p2: 'Pat', p3: 'Jo' });
+		expect(names('caretakers', 'caretaker_id')).toEqual({ c1: null, c2: 'Kim Park' });
+	});
+});

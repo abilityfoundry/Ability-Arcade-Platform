@@ -981,7 +981,7 @@ describe('caretaker/player relationship API', () => {
 });
 
 describe('email / display_name', () => {
-	it('copies the verified email to the account at sign-up, with display_name from its local part', async () => {
+	it('copies the verified email to the account at sign-up, and never guesses a display_name from it', async () => {
 		const env = createEnv();
 		const playerId = await signUp(env, 'firebase-new-player', 'player', { email: 'new.player@example.com' });
 		const caretakerId = await signUp(env, 'firebase-new-caretaker', 'caretaker', {
@@ -989,15 +989,15 @@ describe('email / display_name', () => {
 		});
 		expect(row(env, 'players', 'player_id', playerId)).toMatchObject({
 			email: 'new.player@example.com',
-			display_name: 'new.player',
+			display_name: null,
 		});
 		expect(row(env, 'caretakers', 'caretaker_id', caretakerId)).toMatchObject({
 			email: 'new.caretaker@example.com',
-			display_name: 'new.caretaker',
+			display_name: null,
 		});
 	});
 
-	it('fills a missing email and display_name on the next sign-in', async () => {
+	it('fills a missing email on the next sign-in, leaving display_name unset', async () => {
 		const env = createEnv();
 		const playerId = await signUp(env, 'firebase-player-e', 'player');
 		env.DB.db
@@ -1010,7 +1010,7 @@ describe('email / display_name', () => {
 		expect(res.status).toBe(200);
 		expect(row(env, 'players', 'player_id', playerId)).toMatchObject({
 			email: 'john.smith@example.com',
-			display_name: 'john.smith',
+			display_name: null,
 		});
 	});
 
@@ -1049,13 +1049,13 @@ describe('email / display_name', () => {
 
 		const list = await api(env, 'GET', '/v1/me/caretaker-requests', { cookie: playerCookie });
 		expect(list.json.requests[0].caretaker.email).toBe('carer@example.com');
-		expect(list.json.requests[0].caretaker.displayName).toBe('carer');
+		expect(list.json.requests[0].caretaker.displayName).toBeNull();
 
 		await api(env, 'POST', `/v1/me/caretaker-requests/${requestId}/approve`, { cookie: playerCookie });
 		const players = await api(env, 'GET', '/v1/caretaker/players', { cookie: caretakerCookie });
 		expect(players.json.players[0].playerId).toBe(playerId);
 		expect(players.json.players[0].email).toBe('player.y@example.com');
-		expect(players.json.players[0].displayName).toBe('player.y');
+		expect(players.json.players[0].displayName).toBeNull();
 	});
 
 	it('Firebase UID never appears in relationship API responses', async () => {

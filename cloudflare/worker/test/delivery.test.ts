@@ -145,6 +145,7 @@ describe('sending a push', () => {
 	it('sends a visible notification that names the Player but not the request, with IDs-only data', async () => {
 		const env = createEnv();
 		const { playerId } = await setup(env);
+		env.DB.db.prepare(`UPDATE players SET display_name = 'Sam' WHERE player_id = ?`).run(playerId);
 		at(T0);
 		const { taskId } = await playerTask(env, newId(), 'Private personal care words');
 		const google = fakeGoogle();
@@ -154,7 +155,7 @@ describe('sending a push', () => {
 		const { message } = google.sent[0].body;
 		expect(message.token).toBe('tok-1');
 		expect(message.notification).toEqual({
-			title: 'sam sent a request',
+			title: 'Sam sent a request',
 			body: 'Open Ability Arcade to see it.',
 		});
 		expect(message.data).toEqual({ kind: 'task_created', taskId, playerId });
@@ -171,6 +172,16 @@ describe('sending a push', () => {
 		});
 		expect(JSON.stringify(google.sent)).not.toContain('Private personal care words');
 		expect(jobs(env).find((j) => j.kind === 'task_created')).toMatchObject({ status: 'done' });
+	});
+
+	it("says 'A player' when the Player hasn't set a name, never their email", async () => {
+		const env = createEnv();
+		await setup(env);
+		at(T0);
+		await playerTask(env);
+		const google = fakeGoogle();
+		await runDue(env, google.deps);
+		expect(google.sent[0].body.message.notification.title).toBe('A player sent a request');
 	});
 
 	it('sends to every phone of every linked Caretaker, and only them', async () => {
@@ -384,7 +395,9 @@ describe('retries re-check recipients', () => {
 		at(T0);
 		await playerTask(env);
 		await runDue(env, fakeGoogle(() => ({ status: 503 })).deps, T0);
-		await api(env, 'DELETE', `/v1/caretaker/players/${playerId}`, { cookie: await sessionCookie(env, 'c', 'caretaker') });
+		await api(env, 'DELETE', `/v1/caretaker/players/${playerId}`, {
+			cookie: await sessionCookie(env, 'c', 'caretaker'),
+		});
 		const google = fakeGoogle();
 		await runDue(env, google.deps, T0 + 5 * 60_000);
 		expect(google.sent).toHaveLength(0);
@@ -572,6 +585,8 @@ describe('the welcome email', () => {
 			subject: 'Your Ability Arcade Caretaker account is ready',
 		});
 		expect(email.sent[0].text).toContain('Caretaker account is ready');
+		expect(email.sent[0].text).toMatch(/^Hello,/);
+		expect(email.sent[0].text).not.toContain('alex');
 		expect(email.sent[0].html).not.toMatch(/<img/i);
 	});
 

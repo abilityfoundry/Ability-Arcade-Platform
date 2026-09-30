@@ -489,13 +489,20 @@ describe('lists', () => {
 		const { playerId, playerToken, caretakerToken } = await setup(env);
 		const p2 = await signUp(env, 'p2', 'player', { email: 'p2@example.com' });
 		await link(env, 'c', 'p2', 'p2@example.com');
+		env.DB.db.prepare(`UPDATE players SET display_name = 'Pat' WHERE player_id = ?`).run(p2);
 		await signUp(env, 's', 'player');
 		await api(env, 'POST', '/v1/me/tasks', { token: playerToken, json: task() });
 		await api(env, 'POST', '/v1/me/tasks', { token: await firebaseToken('p2'), json: task() });
 		await api(env, 'POST', '/v1/me/tasks', { token: await firebaseToken('s'), json: task() });
 		const res = await api(env, 'GET', '/v1/caretaker/tasks?status=open', { token: caretakerToken });
 		expect(res.json.tasks.map((t: { playerId: string }) => t.playerId).sort()).toEqual([playerId, p2].sort());
-		expect(res.json.tasks[0].playerDisplayName).toEqual(expect.any(String));
+		const names = Object.fromEntries(
+			res.json.tasks.map((t: { playerId: string; playerDisplayName: string | null }) => [
+				t.playerId,
+				t.playerDisplayName,
+			]),
+		);
+		expect(names).toEqual({ [playerId]: null, [p2]: 'Pat' });
 	});
 
 	it('pages newest first without gaps or repeats, even with identical timestamps', async () => {

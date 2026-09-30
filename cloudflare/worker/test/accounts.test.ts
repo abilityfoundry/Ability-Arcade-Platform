@@ -232,7 +232,7 @@ describe('GET /v1/account', () => {
 				token: await firebaseToken('uid-1', { email: 'sam.lee@example.com' }),
 			});
 			expect(res.status).toBe(200);
-			expect(res.json).toEqual({ accountId, role, email: 'sam.lee@example.com', displayName: 'sam.lee' });
+			expect(res.json).toEqual({ accountId, role, email: 'sam.lee@example.com', displayName: null });
 		},
 	);
 

@@ -343,8 +343,9 @@ interface CaretakerPlayer {
 }
 ```
 
-A person's `displayName` and `email` can both be `null`. Always have a
-fallback ("this player", "A Caretaker").
+A person's `displayName` and `email` can both be `null`. `displayName` is
+never guessed from the email: it stays `null` until the person sets a name,
+which is optional. Always have a fallback ("this player", "A Caretaker").
 
 Game ids (`monster_mash`, `music_cafe`, ...) match `src/data/games.ts`. Use
 `gameLabel()` to display one. It shows an unknown id as-is instead of hiding
