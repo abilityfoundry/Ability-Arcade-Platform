@@ -43,6 +43,10 @@ browser ──/v1/*──▶ site Worker (abilityarcade.com) ──HTTPS──�
   The site's own origins (live, staging, `localhost:4321` for `npm run dev`)
   must stay in that list, or signing in and every change from the site
   fails.
+  Astro's own origin check is off (`security.checkOrigin: false` in
+  `astro.config.ts`): it covered only the `/v1` proxy and refused the headset's
+  and the app's POSTs. The smoke test checks a native client's POST reaches the
+  API.
 - **Staging and live share one API, one database and one Firebase project.**
   Anything done on staging happens to real records. See
   [README-Hosting.md](./README-Hosting.md).

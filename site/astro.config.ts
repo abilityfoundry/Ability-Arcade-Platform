@@ -35,6 +35,15 @@ export default defineConfig({
   // provisioning a Cloudflare Images binding. Switch to "compile" (build-time
   // optimization with sharp) if <Image> or <Picture> is ever used.
   adapter: cloudflare({ imageService: "passthrough" }),
+  // Astro's own origin check applies only to on-demand routes, and here that's
+  // only the /v1 proxy. It treats a POST with no Origin and no JSON
+  // Content-Type as a cross-site form and refuses it, which locks out the
+  // headset and the companion app. The API does this check itself, on the
+  // Origin, for every request that changes data (see cloudflare/worker/
+  // README.md, "Cross-site request forgery"), so the proxy passes requests
+  // through untouched. scripts/smoke-test.ts checks a native client's POST
+  // reaches the API.
+  security: { checkOrigin: false },
   // No Astro sessions: auth is the API Worker's HttpOnly cookie. Leaving this on
   // would make the adapter provision a KV namespace we don't use.
   session: false,

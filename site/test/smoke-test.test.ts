@@ -42,6 +42,11 @@ function site(
       type: "application/json",
       body: JSON.stringify({ error: "unauthorized", message: "x" }),
     },
+    "/v1/device/revoke": {
+      status: 401,
+      type: "application/json",
+      body: JSON.stringify({ error: "unauthorized", message: "x" }),
+    },
     "/v1/smoke-test-unknown-route": {
       status: 404,
       type: "application/json",
@@ -104,6 +109,19 @@ const failures = async (
 describe("smoke test", () => {
   it("passes a healthy staging site", async () => {
     expect(await failures(staging, site("staging", "abc"))).toEqual([]);
+  });
+
+  it("fails when something in front of the API blocks a native client's POST", async () => {
+    const blocked = site("staging", "abc", {
+      "/v1/device/revoke": {
+        status: 403,
+        type: "text/plain",
+        body: "Cross-site POST form submissions are forbidden",
+      },
+    });
+    expect(await failures(staging, blocked)).toEqual([
+      "a native client's POST reaches the API",
+    ]);
   });
 
   it("passes a healthy live site", async () => {
