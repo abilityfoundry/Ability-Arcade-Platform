@@ -58,6 +58,8 @@ async function stubGame(page: Page) {
 
 const caretakerBase: ApiFixtures = {
   "POST /v1/caretaker/auth/session": { json: fx.caretakerSession },
+  // Caretakers sign in through /caretaker-account, which lists their headsets.
+  "GET /v1/caretaker/devices": { json: fx.devicesEmpty },
 };
 
 export const APP_STATES: AppState[] = [

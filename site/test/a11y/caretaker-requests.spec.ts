@@ -26,6 +26,7 @@ async function signInAsPlayer(page: Page, api: ApiFixtures) {
   const result = await offline(page, {
     "POST /v1/auth/session": { json: fx.playerSession },
     "GET /v1/me/save": { json: fx.saveWithProgress },
+    "GET /v1/me/devices": { json: fx.devicesEmpty },
     ...api,
   });
   await fakeFirebase(page, { email: fx.PLAYER_EMAIL });

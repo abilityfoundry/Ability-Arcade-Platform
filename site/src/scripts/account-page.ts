@@ -18,6 +18,8 @@ import {
 } from "./caretaker-requests";
 import { API_DISPLAY_URL } from "./config";
 import { byId, type StatusKind } from "./dom";
+import { linkReturn } from "./device-links";
+import { hideHeadsets, showHeadsets } from "./headsets";
 
 const form = byId<HTMLFormElement>("login-form");
 const emailInput = byId<HTMLInputElement>("email");
@@ -112,6 +114,7 @@ watchAuth(async (user) => {
   if (!user) {
     forgetSignedInRole("player");
     hideCaretakerRequests();
+    hideHeadsets();
     signedOut.hidden = false;
     signedIn.hidden = true;
     userEl.textContent = "";
@@ -130,6 +133,12 @@ watchAuth(async (user) => {
   setStatus("Signing you in…", "");
   try {
     const session = await exchangeFirebaseIdToken(user);
+    // Came here from linking a headset: go straight back, with the code.
+    const backToLink = linkReturn("player", window.location.search);
+    if (backToLink) {
+      window.location.assign(backToLink);
+      return;
+    }
     playerIdEl.textContent = `Player ID: ${session.playerId}`;
     setStatus("You're signed in.", "ok");
     const saveCheck = await refreshWorkerSave();
@@ -151,6 +160,7 @@ watchAuth(async (user) => {
       return;
     }
     await showCaretakerRequests();
+    await showHeadsets("player");
   } catch (error) {
     showSignInFailure(error);
   }

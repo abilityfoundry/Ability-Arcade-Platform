@@ -88,9 +88,11 @@ export function signUpFor(
       }
     },
 
+    // The link returns to this page with its query (for example a headset
+    // code to finish linking), so sign-up carries on where it was.
     sendVerification: (user) =>
       sendEmailVerification(user, {
-        url: `${window.location.origin}${window.location.pathname}`,
+        url: `${window.location.origin}${window.location.pathname}${window.location.search}`,
       }),
 
     async refreshVerified(user) {

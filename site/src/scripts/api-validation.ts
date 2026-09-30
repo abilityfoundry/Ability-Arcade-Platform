@@ -1,5 +1,8 @@
 import type {
   AccountCreated,
+  DeviceAnswer,
+  DeviceAuthorizationPreview,
+  OwnedDevices,
   ApiError,
   CaretakerPlayers,
   CaretakerSession,
@@ -165,6 +168,40 @@ export function isCaretakerRequests(
         nonemptyString(row.caretaker.caretakerId) &&
         nullableString(row.caretaker.email) &&
         nullableString(row.caretaker.displayName),
+    )
+  );
+}
+
+export function isDeviceAuthorizationPreview(
+  value: unknown,
+): value is DeviceAuthorizationPreview {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.userCode) &&
+    nonemptyString(value.deviceName) &&
+    isString(value.createdAt) &&
+    isString(value.expiresAt)
+  );
+}
+
+export function isDeviceAnswer(value: unknown): value is DeviceAnswer {
+  return (
+    isRecord(value) &&
+    (value.status === "approved" || value.status === "denied")
+  );
+}
+
+export function isOwnedDevices(value: unknown): value is OwnedDevices {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.devices) &&
+    value.devices.every(
+      (d) =>
+        isRecord(d) &&
+        nonemptyString(d.deviceId) &&
+        nonemptyString(d.name) &&
+        isString(d.createdAt) &&
+        isString(d.lastSeenAt),
     )
   );
 }

@@ -1,0 +1,44 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import RoleChoice from "../components/RoleChoice.astro";
+---
+
+<BaseLayout
+  title="Link a headset"
+  description="Link a VR headset to your Ability Arcade account with the code it shows."
+  footer="Linking a headset never asks for a password on the headset. You can remove a headset at any time from your account page."
+>
+  <PageHeader
+    title="Link a headset"
+    lede="The headset shows a short code. Choose whose headset this is, then enter the code."
+  />
+
+  <div class="link-choice">
+    <RoleChoice titleLevel="h2" mode="link" />
+  </div>
+</BaseLayout>
+
+<script>
+  import { normalizeCode } from "../scripts/device-links";
+
+  // Keep a code from the headset's QR code on whichever choice is made.
+  const code = normalizeCode(
+    new URLSearchParams(window.location.search).get("code"),
+  );
+  if (code) {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      "[data-role-link]",
+    )) {
+      link.href = `${link.pathname}?code=${code}`;
+    }
+  }
+</script>
+
+<style>
+  .link-choice {
+    margin-bottom: 64px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+</style>

@@ -42,6 +42,10 @@ vi.mock("../src/scripts/caretaker-requests", () => ({
   showCaretakerRequests: vi.fn(),
   hideCaretakerRequests: vi.fn(),
 }));
+vi.mock("../src/scripts/headsets", () => ({
+  showHeadsets: vi.fn(),
+  hideHeadsets: vi.fn(),
+}));
 vi.mock("../src/config/signed-in-role", () => ({
   forgetSignedInRole: vi.fn(),
   rememberSignedInRole: vi.fn(),
@@ -63,6 +67,9 @@ vi.mock("../src/scripts/auth", () => ({
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
+  // The account page reads the address for ?next= (returning to a page such
+  // as headset linking after sign-in).
+  vi.stubGlobal("window", { location: { search: "", assign: vi.fn() } });
   elements.clear();
   mocks.save.mockReset();
   mocks.logout.mockReset();

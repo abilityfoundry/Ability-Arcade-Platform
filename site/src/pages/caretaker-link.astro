@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import LinkFlow from "../components/LinkFlow.astro";
+---
+
+<BaseLayout
+  title="Link a shared headset"
+  description="Link a VR headset to your Ability Arcade Caretaker account, for the players you support."
+  footer="You can remove a headset at any time from your account page."
+>
+  <PageHeader
+    title="Link a shared headset"
+    lede="Enter the code the headset shows. You'll choose which player it plays as on the headset itself."
+  />
+
+  <LinkFlow
+    roleName="Caretaker"
+    grants="Linking lets this headset play as any player you're connected to, now or later: load and save their progress, and add to their history. When you remove a player, the headset can't play as them any more. It can't change any account or who you're connected to."
+    signInHref="/caretaker-account?next=caretaker-link"
+    signUpHref="/caretaker-sign-up?next=caretaker-link"
+  />
+</BaseLayout>
+
+<script>
+  import { runLinkPage } from "../scripts/link-page";
+
+  runLinkPage("caretaker");
+</script>

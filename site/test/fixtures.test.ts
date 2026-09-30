@@ -15,6 +15,9 @@ import {
   isMeSummary,
   isPlayerRequestResult,
   isPlayerSession,
+  isDeviceAnswer,
+  isDeviceAuthorizationPreview,
+  isOwnedDevices,
 } from "../src/scripts/api-validation";
 import * as fx from "./fixtures/api";
 
@@ -41,6 +44,11 @@ describe("API fixtures match what the page scripts accept", () => {
       isCaretakerRequests,
     ],
     ["caretakerRequestsEmpty", fx.caretakerRequestsEmpty, isCaretakerRequests],
+    ["devicePreview", fx.devicePreview, isDeviceAuthorizationPreview],
+    ["deviceApproved", fx.deviceApproved, isDeviceAnswer],
+    ["deviceDenied", fx.deviceDenied, isDeviceAnswer],
+    ["devicesPopulated", fx.devicesPopulated, isOwnedDevices],
+    ["devicesEmpty", fx.devicesEmpty, isOwnedDevices],
   ] as const)("%s", (_name, fixture, validate) => {
     expect(validate(fixture)).toBe(true);
   });

@@ -132,3 +132,28 @@ export interface PlayerRequestResult {
 export interface OkResult {
   ok: boolean;
 }
+
+/** devices.ts previewAuthorization: a headset waiting to be linked. Never a secret. */
+export interface DeviceAuthorizationPreview {
+  userCode: string;
+  deviceName: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+/** deviceHandlers.ts answer: the result of approving or denying a code. */
+export interface DeviceAnswer {
+  status: "approved" | "denied";
+}
+
+/** devices.ts listOwnedDevices. */
+export interface OwnedDevice {
+  deviceId: string;
+  name: string;
+  createdAt: string;
+  lastSeenAt: string;
+}
+
+export interface OwnedDevices {
+  devices: OwnedDevice[];
+}

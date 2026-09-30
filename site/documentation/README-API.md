@@ -153,7 +153,23 @@ The Firebase sign-in is kept, so the linked page carries on without asking
 for the password again. The session exchange raises `ApiRequestError`, which
 keeps the status and code; `apiErrorCode(error)` reads it.
 
-### Before a signed-in page draws
+### Linking a headset
+
+A headset signs in by showing a code that a signed-in person enters on
+`/link` (then `/player-link` or `/caretaker-link`). The whole flow, and what a
+Player's versus a Caretaker's approval grants, is in
+[`docs/README-Devices.md`](../../docs/README-Devices.md). On the website:
+
+- The link pages use only the session cookie (`src/scripts/device-links.ts`),
+  never Firebase, so they work for whoever is signed in as that page's role.
+  Signed out, they offer sign-in and sign-up with `?next=player-link` (or
+  `caretaker-link`) and the code, and those pages come straight back
+  (`linkReturn`, which honors only that exact page). The verification email
+  keeps the query too.
+- `?code=` from the headset's QR code fills the code in; the confirm step
+  shows it large so it can be checked against the headset.
+- The **Headsets** section on each account page lists linked headsets, with
+  Remove behind an in-place confirmation.
 
 A signed-in page (`/play`, `/dashboard`, the Caretaker pages) runs a check in
 `<head>` before anything is painted (`signInGateScript` in

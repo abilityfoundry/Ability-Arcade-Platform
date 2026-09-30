@@ -21,6 +21,9 @@ export const PUBLIC_ROUTES = [
   "/caretaker-account",
   "/player-sign-up",
   "/caretaker-sign-up",
+  "/link",
+  "/player-link",
+  "/caretaker-link",
 ] as const;
 
 /**

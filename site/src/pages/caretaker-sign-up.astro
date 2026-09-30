@@ -27,7 +27,12 @@ import SignUpFlow from "../components/SignUpFlow.astro";
 
 <script>
   import { signUp } from "../scripts/caretaker-auth";
+  import { linkReturn } from "../scripts/device-links";
   import { runSignUpPage } from "../scripts/sign-up-page";
 
-  runSignUpPage(signUp, "/caretaker-dashboard");
+  // Back to linking a headset if that's where the visitor came from.
+  runSignUpPage(
+    signUp,
+    linkReturn("caretaker", window.location.search) ?? "/caretaker-dashboard",
+  );
 </script>

@@ -10,6 +10,8 @@ import {
 } from "./caretaker-auth";
 import { forgetSignedInRole } from "../config/signed-in-role";
 import { byId, type StatusKind } from "./dom";
+import { linkReturn } from "./device-links";
+import { hideHeadsets, showHeadsets } from "./headsets";
 import {
   deriveDisplayNameFromEmail,
   localStorageHasSensitiveKeys,
@@ -79,6 +81,7 @@ watchAuth(async (user) => {
   renderStorageCheck();
   if (!user) {
     forgetSignedInRole("caretaker");
+    hideHeadsets();
     signedOut.hidden = false;
     signedIn.hidden = true;
     displayNameEl.textContent = "—";
@@ -92,6 +95,12 @@ watchAuth(async (user) => {
   setStatus("Signing you in…", "");
   try {
     await exchangeFirebaseIdTokenForCaretaker(user);
+    // Came here from linking a headset: go straight back, with the code.
+    const backToLink = linkReturn("caretaker", window.location.search);
+    if (backToLink) {
+      window.location.assign(backToLink);
+      return;
+    }
     displayNameEl.textContent = deriveDisplayNameFromEmail(user.email) || "—";
     emailEl.textContent = user.email || "—";
     setStatus("You're signed in as a Caretaker.", "ok");
@@ -101,6 +110,7 @@ watchAuth(async (user) => {
       window.location.assign(`/${next}`);
       return;
     }
+    await showHeadsets("caretaker");
   } catch (error) {
     showSignInFailure(error);
   }

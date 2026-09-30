@@ -128,7 +128,9 @@ dashboard; approval creates the link, and either side can remove it.
 
 Website pages: `sign-up.astro`, `player-sign-up.astro` and
 `caretaker-sign-up.astro` (sign-up, with email verification);
-`account.astro` and `caretaker-account.astro` (sign-in); `dashboard.astro`,
+`account.astro` and `caretaker-account.astro` (sign-in, and each account's
+Headsets); `link.astro`, `player-link.astro` and `caretaker-link.astro`
+(linking a headset by its code); `dashboard.astro`,
 `caretaker-dashboard.astro`, `caretaker-players.astro`, all in
 `site/src/pages/`. Player and Caretaker sign-in stay in separate
 modules (`site/src/scripts/auth.ts`, `caretaker-auth.ts`) so they never share
@@ -141,6 +143,7 @@ returning Player's local save isn't overwritten with a blank one.
 `CloudSyncHost.ClearVrIdentity()` must run on sign-out before another account
 signs in, or the next account inherits the previous one's ID.
 
+Headsets and the companion app: [`docs/README-Devices.md`](docs/README-Devices.md).
 API details: [`cloudflare/worker/README.md`](cloudflare/worker/README.md) and
 [`site/documentation/README-API.md`](site/documentation/README-API.md).
 
@@ -170,17 +173,18 @@ security boundary.
 
 ## Documentation
 
-| Doc                                                            | What it covers                                             |
-| -------------------------------------------------------------- | ---------------------------------------------------------- |
-| [`docs/README-Accessibility.md`](docs/README-Accessibility.md) | The ship bar. **Read before adding UI or touching input.** |
-| [`docs/README-Input.md`](docs/README-Input.md)                 | Calibration, four modes, glyphs, who may read devices      |
-| [`docs/README-Platform.md`](docs/README-Platform.md)           | `_VR` / `_Flat` / `_Shared`, Build Settings, how to run    |
-| [`docs/README-Localization.md`](docs/README-Localization.md)   | Five-language catalog, language cycling, CJK               |
-| [`docs/README-Games.md`](docs/README-Games.md)                 | What each title does, input mode, port status              |
-| [`docs/README-Hosting.md`](docs/README-Hosting.md)             | The WebGL build for the website, compression               |
-| [`site/documentation/`](site/documentation/README.md)          | The website: accessibility, style, testing, hosting        |
-| [`cloudflare/worker/README.md`](cloudflare/worker/README.md)   | The API: Cloudflare resources, setup, endpoints            |
-| [`firebase/README.md`](firebase/README.md)                     | What Firebase is used for, security rules and their tests  |
+| Doc                                                            | What it covers                                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [`docs/README-Accessibility.md`](docs/README-Accessibility.md) | The ship bar. **Read before adding UI or touching input.**             |
+| [`docs/README-Input.md`](docs/README-Input.md)                 | Calibration, four modes, glyphs, who may read devices                  |
+| [`docs/README-Platform.md`](docs/README-Platform.md)           | `_VR` / `_Flat` / `_Shared`, Build Settings, how to run                |
+| [`docs/README-Localization.md`](docs/README-Localization.md)   | Five-language catalog, language cycling, CJK                           |
+| [`docs/README-Games.md`](docs/README-Games.md)                 | What each title does, input mode, port status                          |
+| [`docs/README-Hosting.md`](docs/README-Hosting.md)             | The WebGL build for the website, compression                           |
+| [`docs/README-Devices.md`](docs/README-Devices.md)             | Signing in on the website, headset and companion app; pairing headsets |
+| [`site/documentation/`](site/documentation/README.md)          | The website: accessibility, style, testing, hosting                    |
+| [`cloudflare/worker/README.md`](cloudflare/worker/README.md)   | The API: Cloudflare resources, setup, endpoints                        |
+| [`firebase/README.md`](firebase/README.md)                     | What Firebase is used for, security rules and their tests              |
 
 `Tools/a11y_contrast.py` audits fill/ink pairs. Run it rather than quoting a
 ratio from memory.

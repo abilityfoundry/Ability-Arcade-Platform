@@ -16,6 +16,9 @@ import type {
   PlayerRequestResult,
   PlayerSession,
   CaretakerRequests,
+  DeviceAnswer,
+  DeviceAuthorizationPreview,
+  OwnedDevices,
 } from "../../src/scripts/api-types";
 
 const PLAYER_ID = "p_test_0001";
@@ -221,3 +224,36 @@ export const apiError = (error: string, message: string) => ({
   error,
   message,
 });
+
+/* --- Headsets ------------------------------------------------------------ */
+
+export const HEADSET_CODE = "BCDF-GHJK";
+
+export const devicePreview: DeviceAuthorizationPreview = {
+  userCode: HEADSET_CODE,
+  deviceName: "Quest 3",
+  createdAt: "2026-10-01T12:00:00.000Z",
+  expiresAt: "2026-10-01T12:10:00.000Z",
+};
+
+export const deviceApproved: DeviceAnswer = { status: "approved" };
+export const deviceDenied: DeviceAnswer = { status: "denied" };
+
+export const devicesPopulated: OwnedDevices = {
+  devices: [
+    {
+      deviceId: "device-1",
+      name: "Living room Quest",
+      createdAt: "2026-09-20T10:00:00.000Z",
+      lastSeenAt: "2026-09-30T18:30:00.000Z",
+    },
+    {
+      deviceId: "device-2",
+      name: "Clinic headset 2",
+      createdAt: "2026-09-21T09:00:00.000Z",
+      lastSeenAt: "2026-09-29T14:00:00.000Z",
+    },
+  ],
+};
+
+export const devicesEmpty: OwnedDevices = { devices: [] };

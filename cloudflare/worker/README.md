@@ -97,7 +97,7 @@ for the flows the website uses.
 | `GET /v1/caretaker/players`                      | Linked Players                                                             |
 | `DELETE /v1/caretaker/players/{playerId}`        | Remove a link                                                              |
 
-**Headsets** (sign-in by device code; design and rules in `src/devices.ts`)
+**Headsets** (sign-in by device code; how pairing works, for every client: [`../../docs/README-Devices.md`](../../docs/README-Devices.md))
 
 | Route                                                                              | Auth                    | Does                                                                                                                                                                                                                                  |
 | ---------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
