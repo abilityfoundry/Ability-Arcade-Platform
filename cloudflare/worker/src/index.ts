@@ -22,6 +22,17 @@ import {
 	handleRejectCaretakerRequest,
 } from './caretakerBindings';
 import {
+	handleCreateMyTask,
+	handleCreateTaskForPlayer,
+	handleDeleteMyTask,
+	handleDeletePlayerTask,
+	handleListCaretakerTasks,
+	handleListMyTasks,
+	handleListPlayerTasksForCaretaker,
+	handleSetMyTaskStatus,
+	handleSetPlayerTaskStatus,
+} from './taskHandlers';
+import {
 	handleCaretakerDeviceAuthorization,
 	handleCaretakerDevices,
 	handleCreateDeviceAuthorization,
@@ -123,6 +134,50 @@ async function route(
 	}
 	if (path === '/v1/caretaker/players' && method === 'GET') {
 		return handleListCaretakerPlayers(request, env, getKey);
+	}
+
+	// Tasks (tasks.ts, taskHandlers.ts).
+	if (path === '/v1/me/tasks' && method === 'GET') return handleListMyTasks(request, env, getKey);
+	if (path === '/v1/me/tasks' && method === 'POST') return handleCreateMyTask(request, env, getKey);
+	const myTask = path.match(/^\/v1\/me\/tasks\/([^/]+?)(?:\/(done|reopen))?$/);
+	if (myTask) {
+		const [, taskId, verb] = myTask;
+		if (verb && method === 'POST') {
+			return handleSetMyTaskStatus(
+				request,
+				env,
+				decodeURIComponent(taskId),
+				verb === 'done' ? 'done' : 'open',
+				getKey,
+			);
+		}
+		if (!verb && method === 'DELETE')
+			return handleDeleteMyTask(request, env, decodeURIComponent(taskId), getKey);
+	}
+	if (path === '/v1/caretaker/tasks' && method === 'GET')
+		return handleListCaretakerTasks(request, env, getKey);
+	const playerTasks = path.match(
+		/^\/v1\/caretaker\/players\/([^/]+)\/tasks(?:\/([^/]+?)(?:\/(done|reopen))?)?$/,
+	);
+	if (playerTasks) {
+		const [, rawPlayerId, rawTaskId, verb] = playerTasks;
+		const playerId = decodeURIComponent(rawPlayerId);
+		if (!rawTaskId && method === 'GET')
+			return handleListPlayerTasksForCaretaker(request, env, playerId, getKey);
+		if (!rawTaskId && method === 'POST') return handleCreateTaskForPlayer(request, env, playerId, getKey);
+		if (rawTaskId && verb && method === 'POST') {
+			return handleSetPlayerTaskStatus(
+				request,
+				env,
+				playerId,
+				decodeURIComponent(rawTaskId),
+				verb === 'done' ? 'done' : 'open',
+				getKey,
+			);
+		}
+		if (rawTaskId && !verb && method === 'DELETE') {
+			return handleDeletePlayerTask(request, env, playerId, decodeURIComponent(rawTaskId), getKey);
+		}
 	}
 
 	// Headsets (devices.ts, deviceHandlers.ts).

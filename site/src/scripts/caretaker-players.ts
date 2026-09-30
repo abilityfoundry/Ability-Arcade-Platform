@@ -1,3 +1,4 @@
+import { refreshTasks, startTasks, stopTasks } from "./caretaker-tasks";
 import type { ApiResult, CaretakerPlayer } from "./api-types";
 import {
   cancelPlayerRequest,
@@ -198,6 +199,8 @@ async function onRemovePlayer(
     const result = await removeCaretakerPlayer(player.playerId);
     if (result.status === 200) {
       await refreshPlayersAfterChange();
+      // Their requests leave this list too: the link was what gave access.
+      await refreshTasks();
     } else {
       window.alert(
         friendlyError(
@@ -290,6 +293,7 @@ addForm.addEventListener("submit", async (event) => {
 watchAuth(async (user) => {
   if (!user) {
     forgetSignedInRole("caretaker");
+    stopTasks();
     if (redirectToCaretakerSignIn("caretaker-players")) return;
     setStatus(
       "You signed in, but this browser isn't keeping you signed in. Allow cookies and site data for this site, then sign in again from your Caretaker account page.",
@@ -307,6 +311,7 @@ watchAuth(async (user) => {
     setStatus("");
     renderPending();
     await loadPlayers();
+    await startTasks();
   } catch (error) {
     // The Firebase user is signed in, but exchanging for a Caretaker Worker
     // session failed — most likely this is actually a Player. Send them to

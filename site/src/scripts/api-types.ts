@@ -157,3 +157,31 @@ export interface OwnedDevice {
 export interface OwnedDevices {
   devices: OwnedDevice[];
 }
+
+/** tasks.ts Task, as the Caretaker's list returns it (with the Player's name). */
+export interface CaretakerTask {
+  taskId: string;
+  playerId: string;
+  playerDisplayName: string | null;
+  category: string;
+  text: string;
+  details: string | null;
+  status: "open" | "done";
+  source: "headset" | "app" | "website";
+  createdBy: "player" | "caretaker";
+  createdByMe: boolean;
+  createdAt: string;
+  doneAt: string | null;
+  revision: number;
+}
+
+/** GET /v1/caretaker/tasks. */
+export interface CaretakerTasks {
+  tasks: CaretakerTask[];
+  nextCursor: string | null;
+}
+
+/** POST …/tasks/{taskId}/done. */
+export interface TaskResult {
+  task: { taskId: string; status: "open" | "done"; revision: number };
+}

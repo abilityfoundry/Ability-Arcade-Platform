@@ -23,6 +23,7 @@ import { listEvents, listSessions, playerSummary } from './d1';
 import { errorResponse, json } from './http';
 import { ValidationError } from './validate';
 import { DeviceError } from './devices';
+import { TaskError } from './tasks';
 import type * as jose from 'jose';
 
 async function readJsonBody(request: Request): Promise<unknown> {
@@ -197,6 +198,9 @@ export function mapHandlerError(err: unknown): Response {
 	}
 	if (err instanceof ValidationError) {
 		return errorResponse(400, 'invalid_request', err.message);
+	}
+	if (err instanceof TaskError) {
+		return errorResponse(err.status, err.code, err.message, err.extra);
 	}
 	if (err instanceof DeviceError) {
 		const response = errorResponse(err.status, err.code, err.message, err.extra);

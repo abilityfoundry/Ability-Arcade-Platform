@@ -81,8 +81,11 @@ itself out. A Caretaker can't see or remove a linked Player's own headsets.
 ## 3. What a headset may and may not do
 
 **May:** load and save progress (`/v1/save`, `/v1/me/save`), sync sessions
-and events (`/v1/sync`), and read the Player's own summary and history
-(`/v1/me/summary`, `/v1/me/sessions`, `/v1/me/events`).
+and events (`/v1/sync`), read the Player's own summary and history
+(`/v1/me/summary`, `/v1/me/sessions`, `/v1/me/events`), and raise, list and
+complete the Player's tasks (`/v1/me/tasks`): asking for help ("I'm
+thirsty") is what the headset's communication panel is for. It may not delete
+a task.
 
 **May not:** anything a person should decide. A headset's token is refused on
 account sign-up and details, Caretaker link requests and approvals, pairing

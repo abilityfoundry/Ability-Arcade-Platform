@@ -19,6 +19,8 @@ import type {
   DeviceAnswer,
   DeviceAuthorizationPreview,
   OwnedDevices,
+  CaretakerTasks,
+  TaskResult,
 } from "../../src/scripts/api-types";
 
 const PLAYER_ID = "p_test_0001";
@@ -257,3 +259,54 @@ export const devicesPopulated: OwnedDevices = {
 };
 
 export const devicesEmpty: OwnedDevices = { devices: [] };
+
+/* --- Tasks ---------------------------------------------------------------- */
+
+export const caretakerTasksPopulated: CaretakerTasks = {
+  tasks: [
+    {
+      taskId: "00000000-0000-4000-8000-000000000001",
+      playerId: PLAYER_ID,
+      playerDisplayName: "Sam",
+      category: "food_and_drink",
+      text: "I'm thirsty",
+      details: "Cold water, please",
+      status: "open",
+      source: "headset",
+      createdBy: "player",
+      createdByMe: false,
+      createdAt: "2026-10-01T15:02:00.000Z",
+      doneAt: null,
+      revision: 1,
+    },
+    {
+      taskId: "00000000-0000-4000-8000-000000000002",
+      playerId: PLAYER_ID,
+      playerDisplayName: "Sam",
+      category: "other",
+      text: "Stretch break at 3pm",
+      details: null,
+      status: "open",
+      source: "website",
+      createdBy: "caretaker",
+      createdByMe: true,
+      createdAt: "2026-10-01T13:00:00.000Z",
+      doneAt: null,
+      revision: 1,
+    },
+  ],
+  nextCursor: null,
+};
+
+export const caretakerTasksEmpty: CaretakerTasks = {
+  tasks: [],
+  nextCursor: null,
+};
+
+export const taskDone: TaskResult = {
+  task: {
+    taskId: "00000000-0000-4000-8000-000000000001",
+    status: "done",
+    revision: 2,
+  },
+};

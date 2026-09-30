@@ -119,6 +119,33 @@ Player's `playerId`. A Player's headset plays only as that Player; a
 Caretaker's headset plays as any Player the Caretaker is linked to at the
 moment of each request, so removing a link ends that access at once.
 
+**Tasks** (requests from a Player, mostly raised on the headset, and tasks a
+Caretaker sets for a Player; rules in `src/tasks.ts`)
+
+| Route                                                                   | Who             | Does                                                                                                                       |
+| ----------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/me/tasks?status=open\|done&limit=&cursor=`                     | Player, headset | Their tasks, newest first; `{ tasks, nextCursor }`                                                                         |
+| `POST /v1/me/tasks`                                                     | Player, headset | `{ taskId, category, text, details? }` (a headset also sends `playerId`). `201`, or `200` for a retry of the same `taskId` |
+| `POST /v1/me/tasks/{taskId}/done`, `…/reopen`                           | Player, headset | `{ revision }` (a headset also sends `playerId`)                                                                           |
+| `DELETE /v1/me/tasks/{taskId}`                                          | Player          | `{ revision }`. Any task of theirs, including one a Caretaker set. Never from a headset                                    |
+| `GET /v1/caretaker/tasks?status=open\|done`                             | Caretaker       | Tasks across every linked Player, with `playerDisplayName`                                                                 |
+| `GET\|POST /v1/caretaker/players/{playerId}/tasks`                      | Caretaker       | List, or create for a linked Player                                                                                        |
+| `POST /v1/caretaker/players/{playerId}/tasks/{taskId}/done`, `…/reopen` | Caretaker       | `{ revision }`                                                                                                             |
+| `DELETE /v1/caretaker/players/{playerId}/tasks/{taskId}`                | Caretaker       | `{ revision }`. Only tasks this Caretaker set                                                                              |
+
+- `taskId` is a UUID the client chooses, so a retry never makes a second task.
+  A `taskId` used for something else is `409 task_id_taken`; one that was
+  deleted is `410 gone` (remembered for 30 days).
+- Done, reopen and delete must send the `revision` they saw; a newer change
+  makes it `409 stale`, with the current task. Marking done something already
+  done keeps who did it first.
+- `category`: `food_and_drink`, `personal_care` or `other`. `text` 1-200
+  characters, `details` up to 500.
+- A Caretaker's access is the live link; an unlinked Player's tasks answer
+  `404`. Done tasks expire 30 days after they were done; open tasks never do.
+- Task responses are `Cache-Control: private, no-store`, and task text is never
+  logged.
+
 **Errors** are JSON `{ "error": code, "message": … }`:
 
 | Status | Code                             | Means                                                                                                                              |
@@ -132,6 +159,8 @@ moment of each request, so removing a link ends that access at once.
 | 401    | `token_expired`, `invalid_token` | A headset's access token: get a new one with the device credential                                                                 |
 | 401    | `device_revoked`                 | The headset was removed, signed out, or unused for 90 days: link it again                                                          |
 | 403    | `device_not_allowed`             | A headset tried something only a person can do, or a Player it can't play as (`reason: "player_unlinked"` when a link was removed) |
+| 409    | `stale`, `task_id_taken`         | A task changed since the client loaded it (the current task is included); a `taskId` already used for something else               |
+| 410    | `gone`                           | A task that was deleted; a retry can't bring it back                                                                               |
 | 409    | `no_longer_pending`              | The headset code was already answered or has expired                                                                               |
 | 429    | `rate_limited`                   | Too many requests; wait `Retry-After` seconds                                                                                      |
 

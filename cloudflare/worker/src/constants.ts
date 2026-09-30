@@ -29,6 +29,8 @@ export interface Env {
 	DEVICE_POLL_LIMITER?: RateLimit;
 	CODE_LOOKUP_LIMITER?: RateLimit;
 	CODE_APPROVE_LIMITER?: RateLimit;
+	/** Task creation per Player per minute, so a stuck switch can't flood Caretakers. */
+	TASK_CREATE_LIMITER?: RateLimit;
 }
 
 export const COOKIE_NAME = 'xogo_session';

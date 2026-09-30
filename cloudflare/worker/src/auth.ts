@@ -36,6 +36,8 @@ function refuseDeviceToken(): never {
 
 export interface CaretakerAuthContext {
 	caretakerId: string;
+	/** Firebase token (the companion app) or session cookie (website). */
+	source: 'bearer' | 'cookie';
 }
 
 function firebaseIssuer(projectId: string): string {
@@ -284,7 +286,7 @@ export async function authenticateCaretakerRequest(
 		const { sub, email } = await verifyFirebaseIdToken(bearer, env.FIREBASE_PROJECT_ID, getKey);
 		const account = await resolveAccount(env, sub, email);
 		requireRole(account, 'caretaker');
-		return { caretakerId: account.accountId };
+		return { caretakerId: account.accountId, source: 'bearer' };
 	}
 
 	const cookie = parseCookie(request.headers.get('Cookie'), CARETAKER_COOKIE_NAME);
@@ -292,7 +294,7 @@ export async function authenticateCaretakerRequest(
 		throw new AuthError('unauthorized', 'Missing Authorization bearer token or Caretaker session cookie.');
 	}
 	const caretakerId = await authenticateSessionCookie(cookie, 'caretaker', env);
-	return { caretakerId };
+	return { caretakerId, source: 'cookie' };
 }
 
 /**

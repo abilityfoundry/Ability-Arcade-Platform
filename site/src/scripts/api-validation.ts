@@ -1,5 +1,7 @@
 import type {
   AccountCreated,
+  CaretakerTasks,
+  TaskResult,
   DeviceAnswer,
   DeviceAuthorizationPreview,
   OwnedDevices,
@@ -203,5 +205,36 @@ export function isOwnedDevices(value: unknown): value is OwnedDevices {
         isString(d.createdAt) &&
         isString(d.lastSeenAt),
     )
+  );
+}
+
+export function isCaretakerTasks(value: unknown): value is CaretakerTasks {
+  return (
+    isRecord(value) &&
+    (value.nextCursor === null || isString(value.nextCursor)) &&
+    Array.isArray(value.tasks) &&
+    value.tasks.every(
+      (t) =>
+        isRecord(t) &&
+        nonemptyString(t.taskId) &&
+        nonemptyString(t.playerId) &&
+        nullableString(t.playerDisplayName) &&
+        isString(t.category) &&
+        nonemptyString(t.text) &&
+        nullableString(t.details) &&
+        (t.status === "open" || t.status === "done") &&
+        isString(t.createdAt) &&
+        isNumber(t.revision),
+    )
+  );
+}
+
+export function isTaskResult(value: unknown): value is TaskResult {
+  return (
+    isRecord(value) &&
+    isRecord(value.task) &&
+    nonemptyString(value.task.taskId) &&
+    (value.task.status === "open" || value.task.status === "done") &&
+    isNumber(value.task.revision)
   );
 }

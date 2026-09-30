@@ -63,3 +63,12 @@ namespace_id = "2004"
   [ratelimits.simple]
   limit = 10
   period = 60
+
+# Task creation per Player (src/tasks.ts): generous, but stops a stuck switch
+# flooding Caretakers with requests.
+[[ratelimits]]
+name = "TASK_CREATE_LIMITER"
+namespace_id = "2005"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
