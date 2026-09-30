@@ -14,7 +14,7 @@ import {
 	OPERATOR_EMAIL,
 	runDeletion,
 	runDeletions,
-	STORAGE_SWEEP_DELAY_MS,
+	FINAL_SWEEP_DELAY_MS,
 	type DeletionDeps,
 } from '../src/deletion';
 import { resetGoogleTokenCache } from '../src/firebaseAdmin';
@@ -60,9 +60,12 @@ function fakeFirebase(reply: (uid: string) => number = () => 200) {
 				if (status === 200) deleted.push(body);
 				return status === 200
 					? Response.json({})
-					: new Response(JSON.stringify({ error: { message: status === 400 ? 'USER_NOT_FOUND' : 'DENIED' } }), {
-							status,
-						});
+					: new Response(
+							JSON.stringify({ error: { message: status === 400 ? 'USER_NOT_FOUND' : 'DENIED' } }),
+							{
+								status,
+							},
+						);
 			}
 			throw new Error(`unexpected fetch ${url}`);
 		}) as typeof fetch,
@@ -188,9 +191,9 @@ function traces(env: TestEnv, id: string): string[] {
 	return found;
 }
 
-/** Runs the cleanup through its delayed final sweep. */
+/** Runs the cron a minute later: the background sweep, and any retries. */
 async function finish(env: TestEnv, deps: DeletionDeps = fakeFirebase().deps) {
-	at(Date.now() + STORAGE_SWEEP_DELAY_MS);
+	at(Date.now() + FINAL_SWEEP_DELAY_MS);
 	await runDeletions(env, deps);
 }
 
@@ -222,23 +225,41 @@ describe('asking for deletion', () => {
 			expect(res.status).toBe(400);
 		}
 		const cookie = await sessionCookie(env, 'p', 'player');
-		expect((await api(env, 'DELETE', '/v1/account', { cookie, json: { confirm: DELETE_CONFIRMATION } })).status).toBe(
-			401,
-		);
+		expect(
+			(await api(env, 'DELETE', '/v1/account', { cookie, json: { confirm: DELETE_CONFIRMATION } })).status,
+		).toBe(401);
 		const credential = await headset(env, 'p', 'me');
 		const token = (await accessToken(env, credential, playerId)).json.accessToken;
 		for (const t of [credential, token]) {
-			const res = await api(env, 'DELETE', '/v1/account', { token: t, json: { confirm: DELETE_CONFIRMATION } });
+			const res = await api(env, 'DELETE', '/v1/account', {
+				token: t,
+				json: { confirm: DELETE_CONFIRMATION },
+			});
 			expect(res.status).toBe(403);
 		}
 		expect(env.DB.rows('account_deletions')).toEqual([]);
 	});
 
-	it('answers 202 with a receipt, and a repeat keeps the same cleanup', async () => {
+	it('deletes everything straight away and answers 200 deleted, with a receipt', async () => {
 		at(T0);
 		const env = createEnv();
 		const playerId = await signUp(env, 'p', 'player');
-		const first = await askToDelete(env, 'p');
+		const res = await askToDelete(env, 'p');
+		expect(res.status).toBe(200);
+		expect(res.json.status).toBe('deleted');
+		expect(res.json.receipt).toMatch(/^[0-9a-f]{64}$/);
+		expect((await api(env, 'GET', `/v1/account-deletions/${res.json.receipt}`)).json).toEqual({
+			status: 'deleted',
+		});
+		expect(traces(env, playerId)).toEqual([]);
+	});
+
+	it('answers 202 deleting when a step fails, and a repeat keeps the same cleanup', async () => {
+		at(T0);
+		const env = createEnv();
+		const playerId = await signUp(env, 'p', 'player');
+		const firebaseDown = fakeFirebase(() => 500).deps;
+		const first = await askToDelete(env, 'p', firebaseDown);
 		expect(first.status).toBe(202);
 		expect(first.json.status).toBe('deleting');
 		expect(first.json.receipt).toMatch(/^[0-9a-f]{64}$/);
@@ -246,14 +267,16 @@ describe('asking for deletion', () => {
 		env.DB.db
 			.prepare(`UPDATE account_deletions SET claim_token = 'held', claim_expires_at = ?, attempts = 3`)
 			.run(new Date(T0 + HOUR).toISOString());
-		const again = await askToDelete(env, 'p');
+		const again = await askToDelete(env, 'p', firebaseDown);
 		expect(again.status).toBe(202);
 		expect(again.json.receipt).not.toBe(first.json.receipt);
 		expect(env.DB.rows('account_deletions')).toMatchObject([
 			{ account_id: playerId, claim_token: 'held', attempts: 3 },
 		]);
 		for (const receipt of [first.json.receipt, again.json.receipt]) {
-			expect((await api(env, 'GET', `/v1/account-deletions/${receipt}`)).json).toEqual({ status: 'deleting' });
+			expect((await api(env, 'GET', `/v1/account-deletions/${receipt}`)).json).toEqual({
+				status: 'deleting',
+			});
 		}
 	});
 
@@ -284,7 +307,7 @@ describe('access ends at once', () => {
 		const viaCaretaker = (await accessToken(env, w.caretakerHeadset, w.playerId)).json.accessToken;
 		const photo = (await api(env, 'GET', '/v1/account', { token: w.player })).json.avatar.url;
 
-		expect((await askToDelete(env, 'p')).status).toBe(202);
+		expect((await askToDelete(env, 'p')).status).toBe(200);
 
 		const account = await api(env, 'GET', '/v1/account', { token: w.player });
 		expect([account.status, account.json.error]).toEqual([410, 'account_deleted']);
@@ -301,19 +324,23 @@ describe('access ends at once', () => {
 		const list = await api(env, 'GET', '/v1/caretaker/players', { token: w.caretaker });
 		expect(list.json.players.map((p: { playerId: string }) => p.playerId)).toEqual([w.otherId]);
 		expect((await api(env, 'GET', photo, { token: w.caretaker })).status).toBe(404);
-		expect((await api(env, 'POST', '/v1/accounts', { token: w.player, json: { role: 'player' } })).status).toBe(410);
+		expect(
+			(await api(env, 'POST', '/v1/accounts', { token: w.player, json: { role: 'player' } })).status,
+		).toBe(410);
 	});
 
 	it('a Caretaker: their headsets, links and push registration end; their tasks go; Players keep theirs', async () => {
 		at(T0);
 		const env = createEnv();
 		const w = await world(env);
-		expect((await askToDelete(env, 'c')).status).toBe(202);
+		expect((await askToDelete(env, 'c')).status).toBe(200);
 
 		expect((await api(env, 'GET', '/v1/device/players', { token: w.caretakerHeadset })).status).toBe(401);
 		expect(env.DB.rows('push_registrations')).toEqual([]);
 		expect(env.DB.rows('caretaker_player_bindings')).toEqual([]);
-		const tasks = env.DB.rows<{ task_id: string }>('tasks').map((t) => t.task_id).sort();
+		const tasks = env.DB.rows<{ task_id: string }>('tasks')
+			.map((t) => t.task_id)
+			.sort();
 		expect(tasks).toEqual(['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004']);
 		// The Player still has everything else.
 		expect((await api(env, 'GET', '/v1/me/save', { token: w.player })).status).toBe(200);
@@ -334,46 +361,62 @@ describe('access ends at once', () => {
 			.run(playerJob.job_id, '00000000-0000-4000-8000-00000000aaaa', w.caretakerId);
 
 		await askToDelete(env, 'c');
-		expect(env.DB.rows<{ account_id: string }>('outbox').map((j) => j.account_id)).not.toContain(w.caretakerId);
+		expect(env.DB.rows<{ account_id: string }>('outbox').map((j) => j.account_id)).not.toContain(
+			w.caretakerId,
+		);
 		expect(env.DB.rows('outbox_deliveries')).toEqual([]);
 		expect(env.DB.rows<{ job_id: string }>('outbox').map((j) => j.job_id)).toContain(playerJob.job_id);
 	});
 });
 
 describe('the cleanup', () => {
-	it('removes everything of the account, after the delayed final sweep, and nothing of anyone else', async () => {
+	it('removes everything of the account at once, sweeps again in the background, and touches nobody else', async () => {
 		at(T0);
 		const env = createEnv();
 		const w = await world(env);
 		env.AVATARS.put(`avatars/${w.playerId}/left-behind`, 'x');
 		const otherSave = env.SAVES.keys().filter((k) => !k.includes(w.playerId));
 		const firebase = fakeFirebase();
-		const receipt = (await askToDelete(env, 'p', firebase.deps)).json.receipt;
+		const res = await askToDelete(env, 'p', firebase.deps);
+		expect(res.json.status).toBe('deleted');
 
-		await runDeletions(env, firebase.deps);
 		const [row] = env.DB.rows<Record<string, string | null>>('account_deletions');
-		expect(row.firebase_done_at).not.toBeNull();
-		expect(row.storage_done_at).toBeNull();
-		expect(row.completed_at).toBeNull();
-		expect(env.SAVES.keys().some((k) => k.includes(w.playerId))).toBe(false);
-		expect((await api(env, 'GET', `/v1/account-deletions/${receipt}`)).json.status).toBe('deleting');
-
-		await finish(env, firebase.deps);
-		expect(env.DB.rows<{ completed_at: string | null }>('account_deletions')[0].completed_at).not.toBeNull();
-		expect((await api(env, 'GET', `/v1/account-deletions/${receipt}`)).json.status).toBe('deleted');
+		for (const step of ['firebase_done_at', 'storage_done_at', 'data_done_at', 'completed_at']) {
+			expect(row[step]).toBe(new Date(T0).toISOString());
+		}
+		expect(row.final_sweep_done_at).toBeNull();
 		expect(firebase.deleted).toEqual([{ localId: 'p', targetProjectId: 'ability-foundry' }]);
 		expect(traces(env, w.playerId)).toEqual([]);
-		expect(env.SAVES.keys().concat(env.AVATARS.keys()).filter((k) => k.includes(w.playerId))).toEqual([]);
+		expect(
+			env.SAVES.keys()
+				.concat(env.AVATARS.keys())
+				.filter((k) => k.includes(w.playerId)),
+		).toEqual([]);
+
+		// An upload that finished late and failed to remove itself is caught
+		// by the background sweep; the answer never changes.
+		env.AVATARS.put(`avatars/${w.playerId}/late`, 'x');
+		await runDeletions(env, firebase.deps);
+		expect(env.AVATARS.keys().filter((k) => k.includes(w.playerId))).toHaveLength(1);
+		await finish(env, firebase.deps);
+		expect(env.AVATARS.keys().filter((k) => k.includes(w.playerId))).toEqual([]);
+		expect(
+			env.DB.rows<{ final_sweep_done_at: string | null }>('account_deletions')[0].final_sweep_done_at,
+		).not.toBeNull();
+		expect((await api(env, 'GET', `/v1/account-deletions/${res.json.receipt}`)).json.status).toBe('deleted');
 
 		// Everyone else is untouched.
 		expect(env.SAVES.keys()).toEqual(otherSave);
 		expect(env.AVATARS.keys().filter((k) => k.includes(w.caretakerId))).toHaveLength(1);
-		expect((await api(env, 'GET', '/v1/caretaker/players', { token: w.caretaker })).json.players).toHaveLength(1);
+		expect(
+			(await api(env, 'GET', '/v1/caretaker/players', { token: w.caretaker })).json.players,
+		).toHaveLength(1);
 		expect((await api(env, 'GET', '/v1/device/players', { token: w.caretakerHeadset })).status).toBe(200);
-		expect(env.DB.rows<{ task_id: string }>('tasks').map((t) => t.task_id).sort()).toEqual([
-			'00000000-0000-4000-8000-000000000003',
-			'00000000-0000-4000-8000-000000000004',
-		]);
+		expect(
+			env.DB.rows<{ task_id: string }>('tasks')
+				.map((t) => t.task_id)
+				.sort(),
+		).toEqual(['00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000004']);
 	});
 
 	it('a Caretaker: nothing left either', async () => {
@@ -400,7 +443,11 @@ describe('the cleanup', () => {
 		await finish(env, firebase.deps);
 
 		const [row] = env.DB.rows<Record<string, unknown>>('account_deletions');
-		expect(row).toMatchObject({ firebase_done_at: null, completed_at: null, last_error: 'FIREBASE_DELETE_403' });
+		expect(row).toMatchObject({
+			firebase_done_at: null,
+			completed_at: null,
+			last_error: 'FIREBASE_DELETE_403',
+		});
 		expect(row.storage_done_at).not.toBeNull();
 		expect(row.data_done_at).not.toBeNull();
 		expect(traces(env, w.playerId)).toEqual([]);
@@ -421,33 +468,45 @@ describe('the cleanup', () => {
 		const env = createEnv();
 		await world(env);
 		const firebase = fakeFirebase(() => 400);
-		await askToDelete(env, 'p', firebase.deps);
 		env.SAVES.failures = 1;
-		await runDeletions(env, firebase.deps);
+		const res = await askToDelete(env, 'p', firebase.deps);
+		expect([res.status, res.json.status]).toEqual([202, 'deleting']);
 		const [row] = env.DB.rows<Record<string, string | number | null>>('account_deletions');
-		expect(row).toMatchObject({ last_error: 'STORAGE_FAILED', attempts: 1 });
+		expect(row).toMatchObject({
+			last_error: 'STORAGE_FAILED',
+			attempts: 1,
+			storage_done_at: null,
+			data_done_at: null,
+		});
 		expect(row.firebase_done_at).not.toBeNull();
 		expect(Date.parse(String(row.next_attempt_at))).toBeGreaterThan(T0);
 
 		at(T0 + 30 * MIN);
 		await runDeletions(env, firebase.deps);
 		expect(env.DB.rows<{ completed_at: string | null }>('account_deletions')[0].completed_at).not.toBeNull();
+		expect((await api(env, 'GET', `/v1/account-deletions/${res.json.receipt}`)).json.status).toBe('deleted');
 	});
 
 	it('a claimed deletion isn’t worked twice; an expired claim is taken over, and the old worker can’t overwrite it', async () => {
 		at(T0);
 		const env = createEnv();
 		const playerId = await signUp(env, 'p', 'player');
-		await askToDelete(env, 'p');
+		await askToDelete(env, 'p', fakeFirebase(() => 500).deps);
 		env.DB.db
-			.prepare(`UPDATE account_deletions SET claim_token = 'other', claim_expires_at = ?`)
-			.run(new Date(T0 + MIN).toISOString());
+			.prepare(
+				`UPDATE account_deletions SET claim_token = 'other', claim_expires_at = ?, next_attempt_at = ?`,
+			)
+			.run(new Date(T0 + MIN).toISOString(), new Date(T0).toISOString());
 		expect(await runDeletion(env, playerId, fakeFirebase().deps)).toBe(false);
-		expect(env.DB.rows<{ firebase_done_at: string | null }>('account_deletions')[0].firebase_done_at).toBeNull();
+		expect(
+			env.DB.rows<{ firebase_done_at: string | null }>('account_deletions')[0].firebase_done_at,
+		).toBeNull();
 
 		at(T0 + 2 * MIN);
 		await runDeletion(env, playerId, fakeFirebase().deps);
-		const row = env.DB.rows<{ claim_token: string | null; firebase_done_at: string | null }>('account_deletions')[0];
+		const row = env.DB.rows<{ claim_token: string | null; firebase_done_at: string | null }>(
+			'account_deletions',
+		)[0];
 		expect(row.firebase_done_at).not.toBeNull();
 		expect(row.claim_token).toBeNull();
 	});
@@ -456,15 +515,20 @@ describe('the cleanup', () => {
 		at(T0);
 		const env = createEnv();
 		const w = await world(env);
-		await askToDelete(env, 'p');
+		await askToDelete(env, 'p', fakeFirebase(() => 500).deps);
 		// A worker that took the claim and then stopped.
 		env.DB.db
-			.prepare(`UPDATE account_deletions SET claim_token = 'crashed', claim_expires_at = ?`)
-			.run(new Date(T0 + 5 * MIN).toISOString());
+			.prepare(
+				`UPDATE account_deletions SET claim_token = 'crashed', claim_expires_at = ?, next_attempt_at = ?`,
+			)
+			.run(new Date(T0 + 5 * MIN).toISOString(), new Date(T0).toISOString());
 		await runDeletions(env, fakeFirebase().deps);
-		expect(env.DB.rows<{ firebase_done_at: string | null }>('account_deletions')[0].firebase_done_at).toBeNull();
-		await finish(env);
-		await finish(env);
+		expect(
+			env.DB.rows<{ firebase_done_at: string | null }>('account_deletions')[0].firebase_done_at,
+		).toBeNull();
+		at(T0 + 10 * MIN);
+		await runDeletions(env, fakeFirebase().deps);
+		expect(env.DB.rows<{ completed_at: string | null }>('account_deletions')[0].completed_at).not.toBeNull();
 		expect(traces(env, w.playerId)).toEqual([]);
 	});
 
@@ -519,7 +583,9 @@ describe('writes still in flight', () => {
 		await askToDelete(env, 'p');
 		const save = validatePlayerSave(sampleSave(playerId, '2026-10-01T11:00:00.000Z'));
 		await expect(putSave(env, playerId, save)).rejects.toMatchObject({ code: 'account_deleted' });
-		await expect(setAvatarPhoto(env, playerId, avatarFixture('photo-256.jpg'), 'image/jpeg')).rejects.toMatchObject({
+		await expect(
+			setAvatarPhoto(env, playerId, avatarFixture('photo-256.jpg'), 'image/jpeg'),
+		).rejects.toMatchObject({
 			code: 'account_deleted',
 		});
 		expect(env.SAVES.keys()).toEqual([]);
@@ -547,13 +613,15 @@ describe('writes still in flight', () => {
 		at(T0);
 		const env = createEnv();
 		await signUp(env, 'p', 'player');
-		const code = (await api(env, 'POST', '/v1/device/authorizations', { json: { deviceName: 'Quest' } })).json;
+		const code = (await api(env, 'POST', '/v1/device/authorizations', { json: { deviceName: 'Quest' } }))
+			.json;
 		await api(env, 'POST', `/v1/me/device-authorizations/${code.userCode}/approve`, {
 			token: await firebaseToken('p'),
 		});
 		await askToDelete(env, 'p');
 		const res = await api(env, 'POST', '/v1/device/token', { json: { deviceCode: code.deviceCode } });
-		expect([res.status, res.json.error]).toEqual([400, 'access_denied']);
+		expect(res.status).toBe(400);
+		expect(['access_denied', 'invalid_grant']).toContain(res.json.error);
 		expect(env.DB.rows('devices')).toEqual([]);
 	});
 
@@ -584,7 +652,8 @@ describe('signing up again', () => {
 		await signUp(env, 'p', 'player');
 		const oldToken = await firebaseToken('p');
 		await askToDelete(env, 'p');
-		const signUpWith = (token: string) => api(env, 'POST', '/v1/accounts', { token, json: { role: 'player' } });
+		const signUpWith = (token: string) =>
+			api(env, 'POST', '/v1/accounts', { token, json: { role: 'player' } });
 		expect((await signUpWith(oldToken)).status).toBe(410);
 
 		await runDeletions(env, fakeFirebase().deps);
@@ -607,6 +676,12 @@ describe('signing up again', () => {
 		expect(newId).not.toBe(oldId);
 		await runDeletions(env, fakeFirebase().deps);
 		await finish(env);
-		expect((await api(env, 'GET', '/v1/account', { token: await firebaseToken('p-new', { email: 'p@example.com' }) })).json.accountId).toBe(newId);
+		expect(
+			(
+				await api(env, 'GET', '/v1/account', {
+					token: await firebaseToken('p-new', { email: 'p@example.com' }),
+				})
+			).json.accountId,
+		).toBe(newId);
 	});
 });

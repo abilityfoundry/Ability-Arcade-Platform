@@ -24,7 +24,7 @@ function showDeleting(): void {
   panel.dataset.state = "deleting";
   title.textContent = "Deleting your account";
   text.textContent =
-    "You're signed out, and the account can't be used any more. Removing everything takes about 15 minutes. You can close this page; it carries on without it. This page changes when it's finished.";
+    "You're signed out, and the account can't be used any more. Removing everything is taking longer than usual, and it carries on by itself. You can close this page; it changes here when it's finished.";
   home.hidden = true;
   info.hidden = true;
   panel.hidden = false;

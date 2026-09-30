@@ -138,6 +138,8 @@ export async function resolveAccount(env: Env, providerUid: string, email?: stri
 	const found = await lookupIdentityAnyState(env, providerUid);
 	if (found?.deletedAt) throw deletedError();
 	if (!found) {
+		// A token issued before its account was deleted, still inside its hour.
+		if (await identityIsDeleted(env, providerUid, new Date().toISOString())) throw deletedError();
 		throw new AccountError('account_required', 'This sign-in has no Ability Arcade account yet.');
 	}
 	const account: Account = { accountId: found.accountId, role: found.role };

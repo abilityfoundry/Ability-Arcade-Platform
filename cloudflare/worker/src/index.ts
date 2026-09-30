@@ -138,7 +138,7 @@ async function route(
 		return handleGetAccount(request, env, getKey);
 	}
 	if (path === '/v1/account' && method === 'DELETE') {
-		return handleDeleteAccount(request, env, getKey, ctx, googleAuthDeps);
+		return handleDeleteAccount(request, env, getKey, googleAuthDeps);
 	}
 	const deletionStatus = path.match(/^\/v1\/account-deletions\/([^/]+)$/);
 	if (deletionStatus && method === 'GET')

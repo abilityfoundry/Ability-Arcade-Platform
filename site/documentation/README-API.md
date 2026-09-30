@@ -349,21 +349,23 @@ snake_case.
 
 ### Deleting an account (both account types)
 
-| Endpoint                          | Auth                                               | Returns                                                                            | Called from                 |
-| --------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------- |
-| `DELETE /account`                 | Firebase ID token from a sign-in in the last 5 min | Body `{ confirm: "delete my account" }`; **202** `{ status: "deleting", receipt }` | `delete-account-section.ts` |
-| `GET /account-deletions/:receipt` | None                                               | `{ status: "deleting" \| "deleted" }`                                              | `/delete-account`           |
+| Endpoint                          | Auth                                               | Returns                                                                                                                             | Called from                 |
+| --------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `DELETE /account`                 | Firebase ID token from a sign-in in the last 5 min | Body `{ confirm: "delete my account" }`; **200** `{ status: "deleted", receipt }`, or **202** `deleting` if a step is being retried | `delete-account-section.ts` |
+| `GET /account-deletions/:receipt` | None                                               | `{ status: "deleting" \| "deleted" }`                                                                                               | `/delete-account`           |
 
 - "Delete your account" is at the bottom of both account pages
   (`DeleteAccountSection.astro`). It asks in place (Delete / Keep), and asks
   for the password again only when the sign-in is more than 4 minutes old
   (`needsPasswordAgain` in `account-deletion.ts`), then gets a fresh token.
   A **401** `recent_sign_in_required` brings the password field back.
-- After **202** the page keeps the receipt in `localStorage`, clears what
-  the browser kept for the account, signs out, and goes to
-  `/delete-account?status=started`, which checks the receipt every 5
-  seconds and says "Your account was deleted." when it's done. No email
-  is sent.
+- The API deletes everything in that request, so the usual answer is
+  **200** `deleted`: the page clears what the browser kept for the account,
+  signs out, and goes to `/delete-account?status=deleted`, which says
+  "Your account was deleted." straight away. If a step failed (**202**
+  `deleting`), it keeps the receipt in `localStorage` and goes to
+  `?status=started`, which checks the receipt every 5 seconds until it
+  says deleted. No email is sent.
 - `/delete-account` is public (the address the app stores ask for): it
   says what is deleted and sends people to `/account?next=delete-account`
   or `/caretaker-account?next=delete-account`, which scroll to the

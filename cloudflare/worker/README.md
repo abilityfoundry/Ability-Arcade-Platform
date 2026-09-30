@@ -225,13 +225,17 @@ recent_sign_in_required`. Clients re-authenticate (password again), then
   access token of the account is refused from then on (`410
 account_deleted` for a Firebase token). A Caretaker's headset loses a
   deleted Player and keeps its others.
-- **Then cleanup**, by the every-minute cron, retried with backoff (up to an
-  hour apart) until it finishes, never given up: the Firebase user (by UID;
-  already gone counts as done), everything under the account's R2 prefixes
-  (`players/{id}/`, `avatars/{id}/`, swept again at least 15 minutes after
-  the request to catch uploads in progress), then every database row. The
-  three steps are independent, so a Firebase problem doesn't hold back the
-  rest.
+- **Then everything is removed straight away, in the same request:** the
+  Firebase user (by UID; already gone counts as done), everything under
+  the account's R2 prefixes (`players/{id}/`, `avatars/{id}/`), then every
+  database row. The answer is `200 { status: "deleted", receipt }`. If a
+  step fails it's `202 { status: "deleting", receipt }`, and the
+  every-minute cron retries it with backoff (up to an hour apart) until it
+  finishes, never giving up. The steps are independent, so a Firebase
+  problem doesn't hold back the rest.
+- **Behind the scenes,** about a minute after a deletion completes, the cron
+  sweeps its R2 prefixes once more, for an upload that was still in
+  progress and failed to remove itself. It never changes the answer.
 - **Signing up again:** the deleted Firebase sign-in is refused (`410`)
   until its user is deleted and for 2 hours after (its ID tokens last an
   hour). The same email under a new sign-in is a new account.

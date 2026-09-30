@@ -13,20 +13,26 @@ import { ValidationError } from './validate';
 /**
  * Account deletion. Deletion is asked for with a fresh sign-in; access ends
  * at once in one batch (revoke), and everything the account owns is then
- * removed by three steps the cron retries until they finish:
+ * removed straight away, in the same request, by three steps:
  *
  *   firebase  the Firebase user (by UID), after which its old ID tokens are
- *             refused at sign-up for two hours (deleted_identities).
+ *             refused for two hours (deleted_identities).
  *   storage   everything under the account's prefixes in R2 (the save and
- *             every avatar photo), swept again at least 15 minutes after
- *             revoke to catch an upload that was still in progress.
+ *             every avatar photo).
  *   data      every database row, children first, in one batch, after the
  *             storage step. An insert still in flight either lands before
  *             it (and is deleted by it) or fails its foreign keys after it.
  *
- * The steps are independent, so a Firebase failure doesn't hold back the
- * erasure of history and files. A row that is still unfinished after a day
- * is logged and the operator is emailed, once a day.
+ * When all three are done the deletion is complete and reported as
+ * deleted. A step that fails is retried by the cron until it finishes; the
+ * steps are independent, so a Firebase failure doesn't hold back the
+ * erasure of history and files. A deletion still unfinished after a day is
+ * logged and the operator is emailed, once a day.
+ *
+ * Behind the scenes, about a minute after completing, the cron sweeps the
+ * account's stored files once more, for an upload that was still in
+ * progress and failed to remove itself (see setAvatarPhoto and putSave).
+ * It never changes what the person is told.
  */
 
 /** What the client sends with the Delete button (never typed by the person). */
@@ -34,8 +40,8 @@ export const DELETE_CONFIRMATION = 'delete my account';
 /** A deletion needs a sign-in at most this old. */
 export const RECENT_SIGN_IN_SEC = 5 * 60;
 const CLOCK_SKEW_SEC = 30;
-/** The final storage sweep waits at least this long after revoke. */
-export const STORAGE_SWEEP_DELAY_MS = 15 * 60 * 1000;
+/** The background sweep runs this long after a deletion completes. */
+export const FINAL_SWEEP_DELAY_MS = 60 * 1000;
 /** Old tokens of a deleted Firebase user stay refused this long (1-hour tokens, plus skew). */
 export const DELETED_IDENTITY_TTL_MS = 2 * 60 * 60 * 1000;
 const CLAIM_MS = 5 * 60 * 1000;
@@ -130,16 +136,17 @@ export async function requestDeletion(
 
 /**
  * DELETE /v1/account { confirm: "delete my account" }, with a Firebase ID
- * token from a sign-in at most five minutes old. 202 { status: "deleting",
- * receipt } once access has ended; the cleanup starts straight after the
- * response. A sign-in whose sign-up never finished has only a Firebase
- * user, which is deleted at once: 200 { status: "deleted" }.
+ * token from a sign-in at most five minutes old. Access ends, then the
+ * whole deletion runs before answering: 200 { status: "deleted", receipt }
+ * when it finished, or 202 { status: "deleting", receipt } when a step
+ * failed and the cron will finish it. A sign-in whose sign-up never
+ * finished has only a Firebase user, which is deleted: 200 { status:
+ * "deleted" }.
  */
 export async function handleDeleteAccount(
 	request: Request,
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
-	ctx?: Pick<ExecutionContext, 'waitUntil'>,
 	deps: DeletionDeps = {},
 ): Promise<Response> {
 	const token = bearerFrom(request);
@@ -174,14 +181,29 @@ export async function handleDeleteAccount(
 		throw new ValidationError(`confirm must be "${DELETE_CONFIRMATION}".`);
 	}
 
-	const account = await lookupIdentityAnyState(env, identity.sub);
+	// The account, or, once its rows are gone but the deletion isn't finished
+	// (say Firebase is still being retried), the deletion it belongs to.
+	const account =
+		(await lookupIdentityAnyState(env, identity.sub)) ??
+		(await env.DB.prepare(
+			`SELECT d.account_id AS accountId, d.role
+       FROM deleted_identities i JOIN account_deletions d ON d.account_id = i.account_id
+       WHERE i.provider = ? AND i.provider_uid = ?`,
+		)
+			.bind(AUTH_PROVIDER_FIREBASE, identity.sub)
+			.first<{ accountId: string; role: Role }>());
 	if (!account) {
 		await deleteFirebaseUser(env, identity.sub, deps);
 		return json({ status: 'deleted' }, 200);
 	}
 	const receipt = await requestDeletion(env, account.accountId, account.role, nowMs);
-	ctx?.waitUntil(runDeletion(env, account.accountId, deps).then(() => undefined));
-	return json({ status: 'deleting', receipt }, 202);
+	let complete = false;
+	try {
+		complete = await runDeletion(env, account.accountId, deps);
+	} catch {
+		// Access has ended; the cron finishes the rest.
+	}
+	return complete ? json({ status: 'deleted', receipt }, 200) : json({ status: 'deleting', receipt }, 202);
 }
 
 /**
@@ -313,7 +335,6 @@ export async function runDeletion(env: Env, accountId: string, deps: DeletionDep
 	if (!row) return false;
 
 	const errors: string[] = [];
-	let waitUntilMs: number | null = null;
 
 	if (!row.firebase_done_at) {
 		try {
@@ -327,9 +348,7 @@ export async function runDeletion(env: Env, accountId: string, deps: DeletionDep
 	if (!row.storage_done_at) {
 		try {
 			await sweepStorage(env, accountId);
-			const finalSweepAt = Date.parse(row.requested_at) + STORAGE_SWEEP_DELAY_MS;
-			if (nowMs >= finalSweepAt) row.storage_done_at = now;
-			else waitUntilMs = finalSweepAt;
+			row.storage_done_at = now;
 		} catch (err) {
 			errors.push(errorCode(err, 'STORAGE_FAILED'));
 		}
@@ -348,7 +367,7 @@ export async function runDeletion(env: Env, accountId: string, deps: DeletionDep
 	const failed = errors.length > 0;
 	const attempts = failed ? row.attempts + 1 : row.attempts;
 	const backoffMs = Math.min(MAX_BACKOFF_MS, 60_000 * 2 ** Math.min(attempts, 10));
-	const next = complete ? now : failed ? iso(nowMs + backoffMs) : iso(waitUntilMs ?? nowMs);
+	const next = complete || !failed ? now : iso(nowMs + backoffMs);
 	await env.DB.prepare(
 		`UPDATE account_deletions
      SET firebase_done_at = ?, storage_done_at = ?, completed_at = ?, attempts = ?, next_attempt_at = ?,
@@ -405,10 +424,37 @@ async function alertStuck(
 export async function runDeletions(env: Env, deps: DeletionDeps = {}): Promise<number> {
 	const nowMs = (deps.now ?? Date.now)();
 	const now = iso(nowMs);
+	// The background sweep, about a minute after each completed deletion.
+	const toSweep = await env.DB.prepare(
+		`SELECT account_id FROM account_deletions
+     WHERE completed_at IS NOT NULL AND final_sweep_done_at IS NULL AND completed_at <= ?
+     LIMIT ?`,
+	)
+		.bind(iso(nowMs - FINAL_SWEEP_DELAY_MS), SWEEP_BATCH)
+		.all<{ account_id: string }>();
+	for (const { account_id } of toSweep.results ?? []) {
+		try {
+			await sweepStorage(env, account_id);
+			await env.DB.prepare(`UPDATE account_deletions SET final_sweep_done_at = ? WHERE account_id = ?`)
+				.bind(now, account_id)
+				.run();
+		} catch (err) {
+			// Tried again next minute.
+			console.error(
+				JSON.stringify({
+					event: 'account_deletion_sweep_error',
+					accountId: account_id,
+					code: errorCode(err, 'STORAGE_FAILED'),
+				}),
+			);
+		}
+	}
+
 	await env.DB.batch([
-		env.DB.prepare(`DELETE FROM account_deletions WHERE completed_at IS NOT NULL AND completed_at < ?`).bind(
-			iso(nowMs - COMPLETED_RETENTION_MS),
-		),
+		env.DB.prepare(
+			`DELETE FROM account_deletions
+       WHERE completed_at IS NOT NULL AND completed_at < ? AND final_sweep_done_at IS NOT NULL`,
+		).bind(iso(nowMs - COMPLETED_RETENTION_MS)),
 		env.DB.prepare(`DELETE FROM deleted_identities WHERE expires_at IS NOT NULL AND expires_at <= ?`).bind(
 			now,
 		),
