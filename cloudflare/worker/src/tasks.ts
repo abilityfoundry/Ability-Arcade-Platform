@@ -1,6 +1,7 @@
 import type { Env } from './constants';
 import { json } from './http';
 import { ValidationError } from './validate';
+import { outboxForNewTask } from './delivery';
 
 /**
  * Tasks: requests from a Player to the people who support them, and tasks a
@@ -364,14 +365,16 @@ export async function createTask(
 	const now = iso(nowMs);
 	// One statement, so a delete landing at the same moment can't be undone:
 	// the insert itself refuses an ID that has been deleted.
-	const result = await env.DB.prepare(
-		`INSERT INTO tasks (task_id, player_id, created_by_account_id, created_by_role, source, category, text, details,
-                        status, revision, created_at, updated_at)
-     SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'open', 1, ?, ?
-     WHERE NOT EXISTS (SELECT 1 FROM deleted_task_ids WHERE task_id = ?)
-     ON CONFLICT (task_id) DO NOTHING`,
-	)
-		.bind(
+	// One batch with its outbox job: a Player's new task and its push
+	// notification are stored together or not at all (delivery.ts).
+	const [result] = await env.DB.batch([
+		env.DB.prepare(
+			`INSERT INTO tasks (task_id, player_id, created_by_account_id, created_by_role, source, category, text, details,
+                          status, revision, created_at, updated_at)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'open', 1, ?, ?
+       WHERE NOT EXISTS (SELECT 1 FROM deleted_task_ids WHERE task_id = ?)
+       ON CONFLICT (task_id) DO NOTHING`,
+		).bind(
 			input.taskId,
 			playerId,
 			actor.accountId,
@@ -383,8 +386,9 @@ export async function createTask(
 			now,
 			now,
 			input.taskId,
-		)
-		.run();
+		),
+		outboxForNewTask(env, input.taskId, now),
+	]);
 
 	if ((result.meta?.changes ?? 0) === 0) {
 		const deleted = await env.DB.prepare(`SELECT 1 FROM deleted_task_ids WHERE task_id = ?`)

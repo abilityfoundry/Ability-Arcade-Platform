@@ -146,6 +146,29 @@ Caretaker sets for a Player; rules in `src/tasks.ts`)
 - Task responses are `Cache-Control: private, no-store`, and task text is never
   logged.
 
+**Push notifications and email** (rules in `src/delivery.ts`)
+
+| Route                                                     | Who                           | Does                                                                                                                                                                                                 |
+| --------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUT /v1/caretaker/push-registration`                     | Caretaker (the companion app) | `{ installationId, fcmToken, platform, sequence }`: register or refresh this install. `sequence` only goes up (for example milliseconds since 1970); an older one changes nothing (`applied: false`) |
+| `DELETE /v1/caretaker/push-registration/{installationId}` | Caretaker                     | On sign-out; only removes the caller's own registration                                                                                                                                              |
+
+- When a **Player** creates a task, their linked Caretakers' phones get a
+  notification: "{Player} sent a request", "Open Ability Arcade to see it."
+  The request itself never appears in the notification; the data carries
+  only `kind`, `taskId` and `playerId`. Android: channel `requests`, one
+  notification per Player (`tag`). iOS: alert, priority 10, collapse per
+  Player. Nothing is delivered more than an hour after the task was created.
+- Every new account gets a welcome email from `hello@abilityarcade.com`,
+  replies to `info@abilityfoundry.org`, through Cloudflare Email Service
+  (`EMAIL` binding).
+- Both go through the `outbox` table, written with the task or account in
+  one batch, tried straight after the response, and retried by a cron every
+  minute: five attempts in total. Delivery is at least once: a duplicate is
+  possible if the Worker stops after a provider accepted a message.
+- Registrations unused for 60 days, and jobs finished 30 days ago, are
+  removed. Nothing logs message content, tokens or addresses.
+
 **Errors** are JSON `{ "error": code, "message": … }`:
 
 | Status | Code                             | Means                                                                                                                              |

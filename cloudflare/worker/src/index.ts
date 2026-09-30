@@ -21,6 +21,8 @@ import {
 	handleListMyCaretakerRequests,
 	handleRejectCaretakerRequest,
 } from './caretakerBindings';
+import { runDue } from './delivery';
+import { handleDeletePushRegistration, handlePutPushRegistration } from './pushHandlers';
 import {
 	handleCreateMyTask,
 	handleCreateTaskForPlayer,
@@ -57,8 +59,13 @@ export type { Env };
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export default {
-	async fetch(request: Request, env: Env): Promise<Response> {
-		return handleRequest(request, env);
+	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+		return handleRequest(request, env, undefined, undefined, ctx);
+	},
+
+	/** Every minute (wrangler.toml [triggers]): delivers push and email jobs that are due. */
+	async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+		ctx.waitUntil(runDue(env).then(() => undefined));
 	},
 };
 
@@ -67,6 +74,7 @@ export async function handleRequest(
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
 	googleAuthDeps?: GoogleAuthDeps,
+	ctx?: Pick<ExecutionContext, 'waitUntil'>,
 ): Promise<Response> {
 	const origin = request.headers.get('Origin');
 	const allowed = parseAllowedOrigins(env.ALLOWED_ORIGINS);
@@ -91,7 +99,7 @@ export async function handleRequest(
 	}
 
 	try {
-		const response = await route(url, request, env, getKey, googleAuthDeps);
+		const response = await route(url, request, env, getKey, googleAuthDeps, ctx);
 		return applyCors(response, origin, allowed);
 	} catch (err) {
 		return applyCors(mapHandlerError(err), origin, allowed);
@@ -104,12 +112,13 @@ async function route(
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
 	googleAuthDeps?: GoogleAuthDeps,
+	ctx?: Pick<ExecutionContext, 'waitUntil'>,
 ): Promise<Response> {
 	const path = url.pathname.replace(/\/+$/, '') || '/';
 	const method = request.method.toUpperCase();
 
 	if (path === '/v1/accounts' && method === 'POST') {
-		return handleCreateAccount(request, env, getKey);
+		return handleCreateAccount(request, env, getKey, ctx);
 	}
 	if (path === '/v1/account' && method === 'GET') {
 		return handleGetAccount(request, env, getKey);
@@ -138,7 +147,12 @@ async function route(
 
 	// Tasks (tasks.ts, taskHandlers.ts).
 	if (path === '/v1/me/tasks' && method === 'GET') return handleListMyTasks(request, env, getKey);
-	if (path === '/v1/me/tasks' && method === 'POST') return handleCreateMyTask(request, env, getKey);
+	if (path === '/v1/me/tasks' && method === 'POST') return handleCreateMyTask(request, env, getKey, ctx);
+	if (path === '/v1/caretaker/push-registration' && method === 'PUT')
+		return handlePutPushRegistration(request, env, getKey);
+	const pushReg = path.match(/^\/v1\/caretaker\/push-registration\/([^/]+)$/);
+	if (pushReg && method === 'DELETE')
+		return handleDeletePushRegistration(request, env, decodeURIComponent(pushReg[1]), getKey);
 	const myTask = path.match(/^\/v1\/me\/tasks\/([^/]+?)(?:\/(done|reopen))?$/);
 	if (myTask) {
 		const [, taskId, verb] = myTask;

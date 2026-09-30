@@ -24,6 +24,7 @@ import { errorResponse, json } from './http';
 import { ValidationError } from './validate';
 import { DeviceError } from './devices';
 import { TaskError } from './tasks';
+import { deliverFor } from './delivery';
 import type * as jose from 'jose';
 
 async function readJsonBody(request: Request): Promise<unknown> {
@@ -59,6 +60,7 @@ export async function handleCreateAccount(
 	request: Request,
 	env: Env,
 	getKey?: jose.JWTVerifyGetKey,
+	ctx?: Pick<ExecutionContext, 'waitUntil'>,
 ): Promise<Response> {
 	const token = bearerToken(request);
 	const body = await readJsonBody(request);
@@ -77,6 +79,8 @@ export async function handleCreateAccount(
 		emailVerified: identity.emailVerified,
 		role: body.role,
 	});
+	// The welcome email, straight after the response; the cron retries it.
+	if (created) ctx?.waitUntil(deliverFor(env, 'welcome_email', account.accountId));
 	return json({ accountId: account.accountId, role: account.role }, created ? 201 : 200);
 }
 

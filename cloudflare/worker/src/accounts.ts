@@ -1,4 +1,5 @@
 import type { Env } from './constants';
+import { outboxForNewAccount } from './delivery';
 
 /**
  * Accounts: one internal account per person, with exactly one role.
@@ -165,6 +166,8 @@ export async function registerAccount(
 				`INSERT INTO account_identities (provider, provider_uid, account_id, created_at) VALUES (?, ?, ?, ?)`,
 			).bind(AUTH_PROVIDER_FIREBASE, input.providerUid, accountId, nowIso),
 			roleRow,
+			// The welcome email, stored with the account or not at all (delivery.ts).
+			outboxForNewAccount(env, accountId, nowIso),
 		]);
 	} catch (err) {
 		const winner = await lookupAccountByIdentity(env, input.providerUid);

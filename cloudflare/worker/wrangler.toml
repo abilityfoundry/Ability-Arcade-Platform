@@ -72,3 +72,13 @@ namespace_id = "2005"
   [ratelimits.simple]
   limit = 30
   period = 60
+
+# Delivers push notifications and email that are due (src/delivery.ts), every
+# minute. Each job is also tried straight after the request that created it.
+[triggers]
+crons = ["* * * * *"]
+
+# Cloudflare Email Service, for the welcome email (src/delivery.ts). Sending
+# needs abilityarcade.com onboarded as a sending domain in Email Service.
+[[send_email]]
+name = "EMAIL"

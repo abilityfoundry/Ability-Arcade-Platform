@@ -31,6 +31,8 @@ export interface Env {
 	CODE_APPROVE_LIMITER?: RateLimit;
 	/** Task creation per Player per minute, so a stuck switch can't flood Caretakers. */
 	TASK_CREATE_LIMITER?: RateLimit;
+	/** Cloudflare Email Service (send_email binding), for the welcome email. */
+	EMAIL?: import('./delivery').EmailSender;
 }
 
 export const COOKIE_NAME = 'xogo_session';

@@ -22,6 +22,7 @@ import {
 	type TaskActor,
 } from './tasks';
 import { ValidationError } from './validate';
+import { deliverFor } from './delivery';
 
 async function readJson(request: Request): Promise<Record<string, unknown>> {
 	const raw = await request.text();
@@ -65,7 +66,12 @@ export async function handleListMyTasks(request: Request, env: Env, getKey?: jos
 }
 
 /** POST /v1/me/tasks { taskId, category, text, details?, playerId (required from a headset) } */
-export async function handleCreateMyTask(request: Request, env: Env, getKey?: jose.JWTVerifyGetKey) {
+export async function handleCreateMyTask(
+	request: Request,
+	env: Env,
+	getKey?: jose.JWTVerifyGetKey,
+	ctx?: Pick<ExecutionContext, 'waitUntil'>,
+) {
 	const auth = await authenticateRequest(request, env, getKey, { allowDevice: true });
 	const body = await readJson(request);
 	// From a headset the body must name the Player its token is for, so a
@@ -74,6 +80,9 @@ export async function handleCreateMyTask(request: Request, env: Env, getKey?: jo
 	const input = parseNewTask(body);
 	await rateLimit(env.TASK_CREATE_LIMITER, `task:${auth.playerId}`);
 	const { task, created } = await createTask(env, playerActor(auth), auth.playerId, input);
+	// Notify the Player's Caretakers straight after the response; the cron
+	// retries if this doesn't finish.
+	if (created) ctx?.waitUntil(deliverFor(env, 'task_created', task.taskId));
 	return taskJson({ task }, created ? 201 : 200);
 }
 

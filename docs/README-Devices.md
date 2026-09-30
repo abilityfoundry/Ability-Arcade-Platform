@@ -129,6 +129,13 @@ then calls the API with the Firebase ID token:
 3. **After sign-in:** `GET /v1/account` says whether sign-up is finished
    (`403 account_required` if not).
 
+4. **Push notifications:** after sign-in, and whenever FCM gives it a new
+   token (and about daily while signed in), the app sends `PUT
+/v1/caretaker/push-registration` with its install ID, token, platform and
+   a sequence number that only goes up. On sign-out it sends `DELETE`
+   first. A notification says only who sent a request; tapping it opens the
+   request through the API.
+
 The app never uses cookies, and it never holds a device credential: the app
 is a person, not a headset. Its connection to a headset on the same network
 (casting, controls) is separate from all of this and doesn't touch the API.
