@@ -12,8 +12,9 @@ compatibility_date = "2024-12-18"
 
 # Free-plan MVP: Workers + D1 + R2. Replace database_id after:
 #   npx wrangler d1 create ability-foundry
-# Create the bucket with:
+# Create the buckets with:
 #   npx wrangler r2 bucket create ability-foundry-player-saves
+#   npx wrangler r2 bucket create ability-foundry-avatars
 
 [vars]
 FIREBASE_PROJECT_ID = "ability-foundry"
@@ -24,6 +25,12 @@ ALLOWED_ORIGINS = "https://abilityarcade.com,https://staging.abilityarcade.com,h
 [[r2_buckets]]
 binding = "SAVES"
 bucket_name = "ability-foundry-player-saves"
+
+# Uploaded avatar photos (src/avatars.ts). Private, no public access: the
+# API serves each photo only to people allowed to see it.
+[[r2_buckets]]
+binding = "AVATARS"
+bucket_name = "ability-foundry-avatars"
 
 [[d1_databases]]
 binding = "DB"
@@ -71,6 +78,14 @@ name = "TASK_CREATE_LIMITER"
 namespace_id = "2005"
   [ratelimits.simple]
   limit = 30
+  period = 60
+
+# Avatar changes per account (src/avatars.ts).
+[[ratelimits]]
+name = "AVATAR_WRITE_LIMITER"
+namespace_id = "2006"
+  [ratelimits.simple]
+  limit = 10
   period = 60
 
 # Delivers push notifications and email that are due (src/delivery.ts), every

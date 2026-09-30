@@ -132,7 +132,7 @@ describe('linking a headset (device code)', () => {
 		expect(issued.json.owner).toEqual({ role: 'player', displayName: null });
 
 		const players = await api(env, 'GET', '/v1/device/players', { token: issued.json.deviceCredential });
-		expect(players.json.players).toEqual([{ playerId, displayName: null }]);
+		expect(players.json.players).toEqual([{ playerId, displayName: null, avatar: null }]);
 
 		const session = await accessToken(env, issued.json.deviceCredential, playerId);
 		expect(session.status).toBe(200);

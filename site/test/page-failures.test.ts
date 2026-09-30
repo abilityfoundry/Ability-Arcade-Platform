@@ -42,6 +42,10 @@ vi.mock("../src/scripts/caretaker-requests", () => ({
   showCaretakerRequests: vi.fn(),
   hideCaretakerRequests: vi.fn(),
 }));
+vi.mock("../src/scripts/avatar-picker", () => ({
+  showAvatarPicker: vi.fn(),
+  hideAvatarPicker: vi.fn(),
+}));
 vi.mock("../src/scripts/headsets", () => ({
   showHeadsets: vi.fn(),
   hideHeadsets: vi.fn(),

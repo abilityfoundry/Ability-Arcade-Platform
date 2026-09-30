@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Env } from '../src/constants';
 import * as jose from 'jose';
 import { handleRequest } from '../src/index';
@@ -42,8 +44,10 @@ Nz12fCegU6PELUCFuiETxmc=
 -----END PRIVATE KEY-----`;
 
 interface R2Entry {
-	body: string;
+	bytes: Uint8Array;
 	etag: string;
+	httpMetadata?: R2HTTPMetadata;
+	customMetadata?: Record<string, string>;
 }
 
 export class MemoryR2 {
@@ -53,18 +57,40 @@ export class MemoryR2 {
 	async get(key: string): Promise<R2ObjectBody | null> {
 		const entry = this.store.get(key);
 		if (!entry) return null;
-		const text = entry.body;
+		const bytes = entry.bytes;
 		return {
 			etag: entry.etag,
-			text: async () => text,
-		} as R2ObjectBody;
+			httpMetadata: entry.httpMetadata,
+			customMetadata: entry.customMetadata,
+			get body() {
+				return new Response(bytes).body;
+			},
+			text: async () => new TextDecoder().decode(bytes),
+			arrayBuffer: async () => bytes.slice().buffer,
+		} as unknown as R2ObjectBody;
 	}
 
-	async put(key: string, value: Parameters<R2Bucket['put']>[1]): Promise<R2Object> {
-		const body = typeof value === 'string' ? value : await new Response(value as BodyInit).text();
+	async put(
+		key: string,
+		value: Parameters<R2Bucket['put']>[1],
+		options?: R2PutOptions,
+	): Promise<R2Object> {
+		const bytes =
+			typeof value === 'string'
+				? new TextEncoder().encode(value)
+				: new Uint8Array(await new Response(value as BodyInit).arrayBuffer());
 		const etag = `"${++this.n}"`;
-		this.store.set(key, { body, etag });
+		this.store.set(key, {
+			bytes,
+			etag,
+			httpMetadata: options?.httpMetadata as R2HTTPMetadata | undefined,
+			customMetadata: options?.customMetadata,
+		});
 		return { etag } as R2Object;
+	}
+
+	async delete(key: string): Promise<void> {
+		this.store.delete(key);
 	}
 
 	has(key: string): boolean {
@@ -72,8 +98,22 @@ export class MemoryR2 {
 	}
 
 	raw(key: string): string | undefined {
-		return this.store.get(key)?.body;
+		const entry = this.store.get(key);
+		return entry ? new TextDecoder().decode(entry.bytes) : undefined;
 	}
+
+	bytes(key: string): Uint8Array | undefined {
+		return this.store.get(key)?.bytes;
+	}
+
+	keys(): string[] {
+		return [...this.store.keys()];
+	}
+}
+
+/** A test image from test/fixtures/avatars. */
+export function avatarFixture(name: string): Uint8Array {
+	return new Uint8Array(readFileSync(join(import.meta.dirname, 'fixtures', 'avatars', name)));
 }
 
 export function sampleSave(playerId: string, updatedAt: string, extra?: Record<string, unknown>) {
@@ -204,9 +244,10 @@ export async function tokenWithOtherKey(sub: string): Promise<string> {
 }
 
 /** An Env whose DB is real SQLite with every migration applied. */
-export function createEnv(): Env & { SAVES: MemoryR2; DB: D1Database & SqliteD1 } {
+export function createEnv(): Env & { SAVES: MemoryR2; AVATARS: MemoryR2; DB: D1Database & SqliteD1 } {
 	return {
 		SAVES: new MemoryR2() as unknown as R2Bucket & MemoryR2,
+		AVATARS: new MemoryR2() as unknown as R2Bucket & MemoryR2,
 		DB: new SqliteD1() as unknown as D1Database & SqliteD1,
 		FIREBASE_PROJECT_ID: PROJECT_ID,
 		SESSION_SECRET,
@@ -214,7 +255,7 @@ export function createEnv(): Env & { SAVES: MemoryR2; DB: D1Database & SqliteD1 
 		ALLOWED_ORIGINS: 'http://localhost:4321',
 		FIREBASE_SERVICE_ACCOUNT_EMAIL: TEST_SERVICE_ACCOUNT_EMAIL,
 		FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY: TEST_SERVICE_ACCOUNT_PRIVATE_KEY_PEM,
-	} as Env & { SAVES: MemoryR2; DB: D1Database & SqliteD1 };
+	} as Env & { SAVES: MemoryR2; AVATARS: MemoryR2; DB: D1Database & SqliteD1 };
 }
 
 /**
@@ -264,11 +305,12 @@ export async function api(
 		cookie?: string;
 		body?: BodyInit;
 		json?: unknown;
+		headers?: Record<string, string>;
 		googleAuthDeps?: GoogleAuthDeps;
 	} = {},
-): Promise<{ status: number; json: any; headers: Headers }> {
+): Promise<{ status: number; json: any; headers: Headers; bytes: Uint8Array }> {
 	const { getKey } = await testKeys();
-	const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+	const headers: Record<string, string> = { 'Content-Type': 'application/json', ...options.headers };
 	if (options.token) headers.Authorization = `Bearer ${options.token}`;
 	if (options.cookie) headers.Cookie = options.cookie;
 	const request = new Request(`https://example.com${path}`, {
@@ -277,14 +319,15 @@ export async function api(
 		body: options.json !== undefined ? JSON.stringify(options.json) : options.body,
 	});
 	const response = await handleRequest(request, env, getKey, options.googleAuthDeps);
-	const text = await response.text();
+	const bytes = new Uint8Array(await response.arrayBuffer());
+	const text = new TextDecoder().decode(bytes);
 	let parsed: any = null;
 	try {
 		parsed = text ? JSON.parse(text) : null;
 	} catch {
 		parsed = text;
 	}
-	return { status: response.status, json: parsed, headers: response.headers };
+	return { status: response.status, json: parsed, headers: response.headers, bytes };
 }
 
 /**

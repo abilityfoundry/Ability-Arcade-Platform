@@ -1,5 +1,6 @@
 import { refreshTasks, startTasks, stopTasks } from "./caretaker-tasks";
 import type { ApiResult, CaretakerPlayer } from "./api-types";
+import { avatarImage } from "./avatars";
 import {
   cancelPlayerRequest,
   clearCaretakerReturnFromSignIn,
@@ -84,6 +85,9 @@ function renderPlayers(players: CaretakerPlayer[]): void {
       );
     meta.textContent = metaParts.join(". ") || "Hasn't played yet";
     info.append(name, meta);
+    const who = document.createElement("div");
+    who.className = "entity-who";
+    who.append(avatarImage(player.avatar), info);
 
     const actions = document.createElement("div");
     actions.className = "entity-actions";
@@ -102,7 +106,7 @@ function renderPlayers(players: CaretakerPlayer[]): void {
     );
     actions.appendChild(removeButton);
 
-    li.append(info, actions);
+    li.append(who, actions);
     playersListEl.appendChild(li);
   }
 }

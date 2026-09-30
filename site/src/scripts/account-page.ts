@@ -20,6 +20,7 @@ import { API_DISPLAY_URL } from "./config";
 import { byId, type StatusKind } from "./dom";
 import { linkReturn } from "./device-links";
 import { hideHeadsets, showHeadsets } from "./headsets";
+import { hideAvatarPicker, showAvatarPicker } from "./avatar-picker";
 
 const form = byId<HTMLFormElement>("login-form");
 const emailInput = byId<HTMLInputElement>("email");
@@ -65,6 +66,7 @@ function showError(text: string): void {
  */
 function showAccountProblem(problem: AccountProblem): void {
   forgetSignedInRole("player");
+  hideAvatarPicker();
   signedOut.hidden = false;
   signedIn.hidden = true;
   showError(problem.message);
@@ -115,6 +117,7 @@ watchAuth(async (user) => {
     forgetSignedInRole("player");
     hideCaretakerRequests();
     hideHeadsets();
+    hideAvatarPicker();
     signedOut.hidden = false;
     signedIn.hidden = true;
     userEl.textContent = "";
@@ -159,6 +162,7 @@ watchAuth(async (user) => {
       window.location.assign(`/${next}`);
       return;
     }
+    await showAvatarPicker(user);
     await showCaretakerRequests();
     await showHeadsets("player");
   } catch (error) {

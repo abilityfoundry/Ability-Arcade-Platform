@@ -25,6 +25,7 @@ import { ValidationError } from './validate';
 import { DeviceError } from './devices';
 import { TaskError } from './tasks';
 import { deliverFor } from './delivery';
+import { AvatarImageError } from './avatarImage';
 import type * as jose from 'jose';
 
 async function readJsonBody(request: Request): Promise<unknown> {
@@ -202,6 +203,9 @@ export function mapHandlerError(err: unknown): Response {
 	}
 	if (err instanceof ValidationError) {
 		return errorResponse(400, 'invalid_request', err.message);
+	}
+	if (err instanceof AvatarImageError) {
+		return errorResponse(err.status, err.code, err.message);
 	}
 	if (err instanceof TaskError) {
 		return errorResponse(err.status, err.code, err.message, err.extra);

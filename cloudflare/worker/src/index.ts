@@ -48,6 +48,15 @@ import {
 	handleRevokeOwnDevice,
 	handleRotateDeviceCredential,
 } from './deviceHandlers';
+import {
+	handleDeleteCaretakerAvatar,
+	handleDeleteMyAvatar,
+	handleDeletePlayerAvatarForCaretaker,
+	handleGetAvatarPhoto,
+	handlePutCaretakerAvatar,
+	handlePutMyAvatar,
+	handlePutPlayerAvatarForCaretaker,
+} from './avatars';
 import { handleGetSave, handlePutSave } from './save';
 import { handleSync } from './sync';
 import type { GoogleAuthDeps } from './firebaseAdmin';
@@ -144,6 +153,20 @@ async function route(
 	if (path === '/v1/caretaker/players' && method === 'GET') {
 		return handleListCaretakerPlayers(request, env, getKey);
 	}
+
+	// Avatars (avatars.ts).
+	const photo = path.match(/^\/v1\/avatars\/([^/]+)$/);
+	if (photo && method === 'GET') return handleGetAvatarPhoto(request, env, decodeURIComponent(photo[1]), getKey);
+	if (path === '/v1/me/avatar' && method === 'PUT') return handlePutMyAvatar(request, env, getKey);
+	if (path === '/v1/me/avatar' && method === 'DELETE') return handleDeleteMyAvatar(request, env, getKey);
+	if (path === '/v1/caretaker/avatar' && method === 'PUT') return handlePutCaretakerAvatar(request, env, getKey);
+	if (path === '/v1/caretaker/avatar' && method === 'DELETE')
+		return handleDeleteCaretakerAvatar(request, env, getKey);
+	const playerAvatar = path.match(/^\/v1\/caretaker\/players\/([^/]+)\/avatar$/);
+	if (playerAvatar && method === 'PUT')
+		return handlePutPlayerAvatarForCaretaker(request, env, decodeURIComponent(playerAvatar[1]), getKey);
+	if (playerAvatar && method === 'DELETE')
+		return handleDeletePlayerAvatarForCaretaker(request, env, decodeURIComponent(playerAvatar[1]), getKey);
 
 	// Tasks (tasks.ts, taskHandlers.ts).
 	if (path === '/v1/me/tasks' && method === 'GET') return handleListMyTasks(request, env, getKey);

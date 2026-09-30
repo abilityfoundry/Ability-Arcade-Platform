@@ -1,5 +1,7 @@
 export interface Env {
 	SAVES: R2Bucket;
+	/** Uploaded avatar photos (avatars.ts). Private: served only through the API. */
+	AVATARS: R2Bucket;
 	DB: D1Database;
 	FIREBASE_PROJECT_ID: string;
 	SESSION_SECRET: string;
@@ -31,6 +33,8 @@ export interface Env {
 	CODE_APPROVE_LIMITER?: RateLimit;
 	/** Task creation per Player per minute, so a stuck switch can't flood Caretakers. */
 	TASK_CREATE_LIMITER?: RateLimit;
+	/** Avatar changes per account per minute, so a stuck client can't churn storage. */
+	AVATAR_WRITE_LIMITER?: RateLimit;
 	/** Cloudflare Email Service (send_email binding), for the welcome email. */
 	EMAIL?: import('./delivery').EmailSender;
 }

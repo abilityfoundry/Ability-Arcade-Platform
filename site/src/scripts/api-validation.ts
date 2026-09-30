@@ -1,5 +1,8 @@
 import type {
   AccountCreated,
+  AccountProfile,
+  Avatar,
+  AvatarResult,
   CaretakerTasks,
   TaskResult,
   DeviceAnswer,
@@ -37,6 +40,37 @@ const validExpiry = (value: unknown) => isNumber(value) && value > 0;
 
 export function isApiError(value: unknown): value is ApiError {
   return isRecord(value) && isString(value.error) && isString(value.message);
+}
+
+export function isAvatar(value: unknown): value is Avatar {
+  if (value === null) return true;
+  if (!isRecord(value)) return false;
+  if (value.kind === "preset")
+    return (
+      Number.isInteger(value.preset) &&
+      (value.preset as number) >= 1 &&
+      (value.preset as number) <= 5
+    );
+  return (
+    value.kind === "photo" &&
+    isString(value.url) &&
+    value.url.startsWith("/v1/avatars/")
+  );
+}
+
+export function isAvatarResult(value: unknown): value is AvatarResult {
+  return isRecord(value) && isAvatar(value.avatar);
+}
+
+export function isAccountProfile(value: unknown): value is AccountProfile {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.accountId) &&
+    (value.role === "player" || value.role === "caretaker") &&
+    nullableString(value.email) &&
+    nullableString(value.displayName) &&
+    isAvatar(value.avatar)
+  );
 }
 
 export function isAccountCreated(value: unknown): value is AccountCreated {
@@ -130,6 +164,7 @@ export function isCaretakerPlayers(value: unknown): value is CaretakerPlayers {
         nonemptyString(row.playerId) &&
         nullableString(row.email) &&
         nullableString(row.displayName) &&
+        isAvatar(row.avatar) &&
         isString(row.linkedAt) &&
         nullableString(row.playerCreatedAt) &&
         nullableString(row.lastSeenAt) &&
@@ -169,7 +204,8 @@ export function isCaretakerRequests(
         isRecord(row.caretaker) &&
         nonemptyString(row.caretaker.caretakerId) &&
         nullableString(row.caretaker.email) &&
-        nullableString(row.caretaker.displayName),
+        nullableString(row.caretaker.displayName) &&
+        isAvatar(row.caretaker.avatar),
     )
   );
 }

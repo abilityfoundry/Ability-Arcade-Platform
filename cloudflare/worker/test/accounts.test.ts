@@ -232,7 +232,7 @@ describe('GET /v1/account', () => {
 				token: await firebaseToken('uid-1', { email: 'sam.lee@example.com' }),
 			});
 			expect(res.status).toBe(200);
-			expect(res.json).toEqual({ accountId, role, email: 'sam.lee@example.com', displayName: null });
+			expect(res.json).toEqual({ accountId, role, email: 'sam.lee@example.com', displayName: null, avatar: null });
 		},
 	);
 
@@ -425,13 +425,20 @@ describe('linking by email requires a verified Player', () => {
 });
 
 describe('a role never changes', () => {
-	it('has no API code that updates a role or deletes an account or role row', () => {
+	it('has no API code that updates a role or deletes an account or role row; only the avatar changes', () => {
 		const srcDir = join(import.meta.dirname, '..', 'src');
 		const source = readdirSync(srcDir)
 			.filter((name) => name.endsWith('.ts'))
 			.map((name) => readFileSync(join(srcDir, name), 'utf8'))
 			.join('\n');
-		expect(source).not.toMatch(/UPDATE\s+accounts\b/i);
+		// The only change to an accounts row is its avatar (avatars.ts).
+		const updates = [...source.matchAll(/UPDATE\s+accounts\s+SET\s+([^\n]*?)\s*(?:WHERE|$)/gim)];
+		expect(updates.length).toBeGreaterThan(0);
+		for (const [, assignments] of updates) {
+			const columns = assignments.split(',').map((part) => part.split('=')[0].trim());
+			expect(columns).toEqual(['avatar_preset', 'avatar_photo_id']);
+		}
+		expect(source.match(/UPDATE\s+accounts\b/gi)?.length).toBe(updates.length);
 		expect(source).not.toMatch(/SET\s+role\b/i);
 		expect(source).not.toMatch(/DELETE\s+FROM\s+(accounts|players|caretakers|account_identities)\b/i);
 	});

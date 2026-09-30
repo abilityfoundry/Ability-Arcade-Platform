@@ -4,6 +4,7 @@ import PageHeader from "../components/PageHeader.astro";
 import SignInForm from "../components/SignInForm.astro";
 import TechnicalDetails from "../components/TechnicalDetails.astro";
 import HeadsetsSection from "../components/HeadsetsSection.astro";
+import AvatarPicker from "../components/AvatarPicker.astro";
 ---
 
 <BaseLayout
@@ -45,6 +46,8 @@ import HeadsetsSection from "../components/HeadsetsSection.astro";
       </div>
     </Fragment>
   </SignInForm>
+
+  <AvatarPicker accountType="caretaker" />
 
   <HeadsetsSection linkHref="/caretaker-link" />
 

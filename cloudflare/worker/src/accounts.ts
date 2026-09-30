@@ -1,5 +1,6 @@
 import type { Env } from './constants';
 import { outboxForNewAccount } from './delivery';
+import { getAvatar, type Avatar } from './avatars';
 
 /**
  * Accounts: one internal account per person, with exactly one role.
@@ -173,6 +174,7 @@ export async function registerAccount(
 export interface AccountProfile extends Account {
 	email: string | null;
 	displayName: string | null;
+	avatar: Avatar;
 }
 
 export async function accountProfile(env: Env, account: Account): Promise<AccountProfile> {
@@ -184,5 +186,10 @@ export async function accountProfile(env: Env, account: Account): Promise<Accoun
 			: await env.DB.prepare(`SELECT email, display_name FROM caretakers WHERE caretaker_id = ?`)
 					.bind(account.accountId)
 					.first<{ email: string | null; display_name: string | null }>();
-	return { ...account, email: row?.email ?? null, displayName: row?.display_name ?? null };
+	return {
+		...account,
+		email: row?.email ?? null,
+		displayName: row?.display_name ?? null,
+		avatar: await getAvatar(env, account.accountId),
+	};
 }

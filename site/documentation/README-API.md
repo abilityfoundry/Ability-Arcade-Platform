@@ -284,6 +284,8 @@ snake_case.
 | `POST /me/caretaker-requests/:id/approve` | Cookie             | `{ requestId, status: "approved" }`; connects the Caretaker                          | account page                    |
 | `POST /me/caretaker-requests/:id/reject`  | Cookie             | `{ requestId, status: "rejected" }`                                                  | account page                    |
 
+- `GET /me/caretaker-requests` includes each Caretaker's `avatar`, shown
+  next to their name.
 - The site's `MeSummary` type only declares the three counts. `player` and
   `lastSession` are returned but unused.
 - The session and event lists have no paging. The dashboard says it's showing
@@ -303,6 +305,8 @@ snake_case.
 | `POST /caretaker/player-requests/:id/cancel` | Cookie                   | `{ requestId, status: "cancelled" }`                                                                  | Your players                               |
 | `DELETE /caretaker/players/:playerId`        | Cookie                   | `{ ok: true }`. Removes the connection only, never the Player's account or progress                   | Your players                               |
 
+- `GET /caretaker/players` includes each Player's `avatar`, shown next to
+  their name.
 - Sending a request returns **400** if no Player account uses that email, or
   if this Caretaker is already connected to that Player.
 - Cancel returns **400** if the request isn't pending anymore; remove returns
@@ -311,6 +315,37 @@ snake_case.
   players remembers the requests _this browser_ sent, in `localStorage`
   (`xogo-caretaker-pending-requests:<caretakerId>`), so requests sent from
   another device don't appear there.
+
+### Avatars (both account types)
+
+| Endpoint                                        | Auth                         | Returns                                                        | Called from                       |
+| ----------------------------------------------- | ---------------------------- | -------------------------------------------------------------- | --------------------------------- |
+| `GET /account`                                  | Firebase ID token (`Bearer`) | `{ accountId, role, email, displayName, avatar }`              | `avatars.ts` → both account pages |
+| `PUT /me/avatar`, `PUT /caretaker/avatar`       | Cookie                       | Body JSON `{ preset: 1-5 }`, or the photo itself; `{ avatar }` | `avatar-picker.ts`                |
+| `DELETE /me/avatar`, `DELETE /caretaker/avatar` | Cookie                       | `{ avatar: null }`                                             | `avatar-picker.ts`                |
+| `GET /avatars/:photoId`                         | Cookie                       | The photo, to people allowed to see it; otherwise **404**      | any `<img>` showing a photo       |
+
+- **The five built-in pictures are the site's own files**,
+  `public/avatars/preset-1.svg` to `preset-5.svg` (the "arcade badges": a
+  controller, music notes, a flower, a rocket, a star), listed with their
+  spoken names in `src/config/avatars.ts`. The API stores only the number,
+  and the companion app and headset ship the same five pictures under the
+  same numbers, so never renumber or reuse one. `public/avatars/none.svg`
+  stands in for an account with no avatar.
+- **A photo is shrunk in the browser before upload**
+  (`src/scripts/avatar-image.ts`): cropped to a centred square, scaled to
+  256×256, encoded as WebP (JPEG where the browser can't encode WebP), and
+  stepped down in quality until it's under the API's 128 KB limit. The
+  canvas drops the photo's metadata, including GPS location, and the API
+  strips it again on arrival. The API never resizes; it refuses anything
+  that isn't a small square still image, and its error message is shown as
+  it comes.
+- A photo's `url` is on this origin, so a plain `<img src>` sends the
+  session cookie through the `/v1` proxy. `avatarImage()` in `avatars.ts`
+  builds one (decorative, `alt=""`, because the name beside it says who it
+  is) and falls back to the placeholder if the photo can't load, for
+  example after a link was removed.
+- Ten changes a minute per account; more is **429**.
 
 ### Shapes
 
@@ -327,6 +362,7 @@ interface CaretakerRequest {
     caretakerId: string;
     email: string | null;
     displayName: string | null;
+    avatar: Avatar;
   };
 }
 
@@ -335,12 +371,18 @@ interface CaretakerPlayer {
   playerId: string;
   email: string | null;
   displayName: string | null;
+  avatar: Avatar;
   linkedAt: string;
   playerCreatedAt: string | null;
   lastSeenAt: string | null;
   lastPlatform: string | null;
   lastGame: string | null; // a game id; gameLabel() turns it into a name
 }
+
+type Avatar =
+  | { kind: "preset"; preset: number } // 1-5, public/avatars/preset-N.svg
+  | { kind: "photo"; url: string } // "/v1/avatars/<photoId>"
+  | null; // no avatar: show public/avatars/none.svg
 ```
 
 A person's `displayName` and `email` can both be `null`. `displayName` is
@@ -425,3 +467,7 @@ API behavior worth knowing before building on it:
 - **A misconfigured API looks like a signed-out visitor.** A missing
   `SESSION_SECRET` is a 401 (`missing_secret`), not a 500.
 - **Sessions and events aren't paged**: the newest 50 and 100 only.
+- **A Caretaker can't set a linked Player's avatar from the website yet.**
+  The API has it (`PUT|DELETE /caretaker/players/:playerId/avatar`, in
+  `cloudflare/worker/README.md`); only the companion app is meant to use it
+  so far.

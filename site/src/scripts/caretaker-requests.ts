@@ -8,6 +8,7 @@
   when they sign out.
 */
 import type { CaretakerRequest } from "./api-types";
+import { avatarImage } from "./avatars";
 import {
   approveCaretakerRequest,
   fetchMyCaretakerRequests,
@@ -95,6 +96,9 @@ function render(requests: CaretakerRequest[]): void {
     const when = formatWhen(request.createdAt);
     meta.textContent = `${email}${when ? `Asked ${when}` : "Asked recently"}`;
     info.append(nameEl, meta);
+    const who = document.createElement("div");
+    who.className = "entity-who";
+    who.append(avatarImage(request.caretaker.avatar), info);
 
     const actions = document.createElement("div");
     actions.className = "entity-actions";
@@ -116,7 +120,7 @@ function render(requests: CaretakerRequest[]): void {
     });
     actions.append(approve, decline);
 
-    li.append(info, actions);
+    li.append(who, actions);
     listEl.appendChild(li);
   }
   showEmptyIfNone();

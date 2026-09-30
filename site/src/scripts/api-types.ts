@@ -23,6 +23,27 @@ export interface ApiError {
 /** The two account types. An account has exactly one, chosen at sign-up. */
 export type Role = "player" | "caretaker";
 
+/**
+ * avatars.ts avatarOf: one of the built-in pictures (1-5), an uploaded photo
+ * (its URL is on this origin), or none.
+ */
+export type Avatar =
+  { kind: "preset"; preset: number } | { kind: "photo"; url: string } | null;
+
+/** avatars.ts PUT and DELETE responses. */
+export interface AvatarResult {
+  avatar: Avatar;
+}
+
+/** handlers.ts handleGetAccount → accounts.ts accountProfile. */
+export interface AccountProfile {
+  accountId: string;
+  role: Role;
+  email: string | null;
+  displayName: string | null;
+  avatar: Avatar;
+}
+
 /** handlers.ts handleCreateAccount (sign-up): 201 created, 200 already registered. */
 export interface AccountCreated {
   accountId: string;
@@ -95,6 +116,7 @@ export interface CaretakerPlayer {
   playerId: string;
   email: string | null;
   displayName: string | null;
+  avatar: Avatar;
   linkedAt: string;
   playerCreatedAt: string | null;
   lastSeenAt: string | null;
@@ -115,6 +137,7 @@ export interface CaretakerRequest {
     caretakerId: string;
     email: string | null;
     displayName: string | null;
+    avatar: Avatar;
   };
 }
 

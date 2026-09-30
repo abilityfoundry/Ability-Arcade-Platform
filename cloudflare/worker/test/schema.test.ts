@@ -245,3 +245,39 @@ describe('0010: clears names guessed from the email', () => {
 		expect(names('caretakers', 'caretaker_id')).toEqual({ c1: null, c2: 'Kim Park' });
 	});
 });
+
+describe('0011: avatars', () => {
+	const ID_A = '11111111-1111-4111-8111-111111111111';
+	const ID_B = '22222222-2222-4222-8222-222222222222';
+	const set = (d1: SqliteD1, id: string, preset: number | null, photo: string | null) =>
+		d1.db
+			.prepare(`UPDATE accounts SET avatar_preset = ?, avatar_photo_id = ? WHERE account_id = ?`)
+			.run(preset, photo, id);
+
+	it('existing accounts start with no avatar', () => {
+		const d1 = new SqliteD1('0010_clear_email_names.sql');
+		insertAccount(d1, 'p1', 'player');
+		d1.applyMigration('0011_avatars.sql');
+		expect(d1.db.prepare(`SELECT avatar_preset, avatar_photo_id FROM accounts`).get()).toEqual({
+			avatar_preset: null,
+			avatar_photo_id: null,
+		});
+	});
+
+	it('allows presets 1-5 or a photo ID, never both, and each photo belongs to one account', () => {
+		const d1 = new SqliteD1();
+		insertAccount(d1, 'p1', 'player');
+		insertAccount(d1, 'p2', 'player');
+		set(d1, 'p1', 1, null);
+		set(d1, 'p1', 5, null);
+		set(d1, 'p1', null, ID_A);
+		set(d1, 'p1', null, null);
+		expect(() => set(d1, 'p1', 0, null)).toThrow(/CHECK/);
+		expect(() => set(d1, 'p1', 6, null)).toThrow(/CHECK/);
+		expect(() => set(d1, 'p1', 2, ID_A)).toThrow(/CHECK/);
+		expect(() => set(d1, 'p1', null, 'short')).toThrow(/CHECK/);
+		set(d1, 'p1', null, ID_A);
+		expect(() => set(d1, 'p2', null, ID_A)).toThrow(/UNIQUE/);
+		set(d1, 'p2', null, ID_B);
+	});
+});

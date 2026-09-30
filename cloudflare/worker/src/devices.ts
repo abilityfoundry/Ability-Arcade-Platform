@@ -1,5 +1,6 @@
 import type { Env } from './constants';
 import type { Account } from './accounts';
+import { avatarOf, type Avatar, type AvatarColumns } from './avatars';
 
 /**
  * Headsets: sign-in by device code (RFC 8628 device authorization grant) and
@@ -571,23 +572,36 @@ export async function revokeDevice(
 export interface DevicePlayer {
 	playerId: string;
 	displayName: string | null;
+	avatar: Avatar;
 }
+
+type DevicePlayerRow = { player_id: string; display_name: string | null } & AvatarColumns;
 
 export async function devicePlayers(env: Env, device: DeviceContext): Promise<DevicePlayer[]> {
 	const rows =
 		device.ownerRole === 'player'
-			? await env.DB.prepare(`SELECT player_id, display_name FROM players WHERE player_id = ?`)
+			? await env.DB.prepare(
+					`SELECT p.player_id, p.display_name, a.avatar_preset, a.avatar_photo_id
+           FROM players p JOIN accounts a ON a.account_id = p.player_id
+           WHERE p.player_id = ?`,
+				)
 					.bind(device.ownerAccountId)
-					.all<{ player_id: string; display_name: string | null }>()
+					.all<DevicePlayerRow>()
 			: await env.DB.prepare(
-					`SELECT p.player_id, p.display_name
-           FROM caretaker_player_bindings b JOIN players p ON p.player_id = b.player_id
+					`SELECT p.player_id, p.display_name, a.avatar_preset, a.avatar_photo_id
+           FROM caretaker_player_bindings b
+           JOIN players p ON p.player_id = b.player_id
+           JOIN accounts a ON a.account_id = p.player_id
            WHERE b.caretaker_id = ?
            ORDER BY p.display_name`,
 				)
 					.bind(device.ownerAccountId)
-					.all<{ player_id: string; display_name: string | null }>();
-	return (rows.results ?? []).map((r) => ({ playerId: r.player_id, displayName: r.display_name }));
+					.all<DevicePlayerRow>();
+	return (rows.results ?? []).map((r) => ({
+		playerId: r.player_id,
+		displayName: r.display_name,
+		avatar: avatarOf(r),
+	}));
 }
 
 async function mayActAs(

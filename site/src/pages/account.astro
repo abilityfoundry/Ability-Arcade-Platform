@@ -4,6 +4,7 @@ import PageHeader from "../components/PageHeader.astro";
 import SignInForm from "../components/SignInForm.astro";
 import TechnicalDetails from "../components/TechnicalDetails.astro";
 import HeadsetsSection from "../components/HeadsetsSection.astro";
+import AvatarPicker from "../components/AvatarPicker.astro";
 ---
 
 <BaseLayout
@@ -71,6 +72,8 @@ import HeadsetsSection from "../components/HeadsetsSection.astro";
     </div>
     <ul id="requests-list" class="entity-list" hidden></ul>
   </section>
+
+  <AvatarPicker accountType="player" />
 
   <HeadsetsSection linkHref="/player-link" />
 

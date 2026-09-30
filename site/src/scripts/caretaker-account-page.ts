@@ -12,6 +12,7 @@ import { forgetSignedInRole } from "../config/signed-in-role";
 import { byId, type StatusKind } from "./dom";
 import { linkReturn } from "./device-links";
 import { hideHeadsets, showHeadsets } from "./headsets";
+import { hideAvatarPicker, showAvatarPicker } from "./avatar-picker";
 import {
   deriveDisplayNameFromEmail,
   localStorageHasSensitiveKeys,
@@ -56,6 +57,7 @@ function showError(text: string): void {
  */
 function showAccountProblem(problem: AccountProblem): void {
   forgetSignedInRole("caretaker");
+  hideAvatarPicker();
   signedOut.hidden = false;
   signedIn.hidden = true;
   showError(problem.message);
@@ -82,6 +84,7 @@ watchAuth(async (user) => {
   if (!user) {
     forgetSignedInRole("caretaker");
     hideHeadsets();
+    hideAvatarPicker();
     signedOut.hidden = false;
     signedIn.hidden = true;
     displayNameEl.textContent = "—";
@@ -110,6 +113,7 @@ watchAuth(async (user) => {
       window.location.assign(`/${next}`);
       return;
     }
+    await showAvatarPicker(user);
     await showHeadsets("caretaker");
   } catch (error) {
     showSignInFailure(error);

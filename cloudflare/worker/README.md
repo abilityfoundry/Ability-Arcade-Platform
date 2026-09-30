@@ -35,8 +35,11 @@ The API's storage lives on the Cloudflare account that owns
 | R2 bucket (saves) | `ability-foundry-player-saves` | `SAVES`. Private: no public or `r2.dev` access                                                                                                                                                                         | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-player-saves)           |
 | R2 bucket (game)  | `ability-foundry-webgl-assets` | Not bound to the API. Holds the WebGL build's large files (`Build/*.unityweb`). Public, read-only, at `https://assets.abilityarcade.com`; CORS rules in [`../r2/webgl-assets-cors.json`](../r2/webgl-assets-cors.json) | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-webgl-assets)           |
 
-Player saves hold personal progress. Never give the saves bucket a public
-domain or turn on its `r2.dev` address.
+| R2 bucket (avatars) | `ability-foundry-avatars` | `AVATARS`. Private: no public or `r2.dev` access. Uploaded avatar photos at `avatars/{photoId}` | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-avatars) |
+
+Player saves hold personal progress, and avatar photos are often pictures of
+people. Never give either bucket a public domain or turn on its `r2.dev`
+address.
 
 ## First-time Cloudflare account setup (manual)
 
@@ -47,7 +50,8 @@ These steps require your Cloudflare login. They are not run by the agent.
 3. `npx wrangler d1 create ability-foundry`
 4. Put the printed `database_id` into `wrangler.toml` (`[[d1_databases]].database_id`).
 5. `npx wrangler d1 migrations apply ability-foundry --remote`
-6. `npx wrangler r2 bucket create ability-foundry-player-saves` (stays private)
+6. `npx wrangler r2 bucket create ability-foundry-player-saves` and
+   `npx wrangler r2 bucket create ability-foundry-avatars` (both stay private)
 7. `openssl rand -base64 48 | npx wrangler secret put SESSION_SECRET` (signs session cookies).
 8. Firebase console → Project settings → Service accounts → **Generate new private key**, then
    put its `client_email` into `FIREBASE_SERVICE_ACCOUNT_EMAIL` and its `private_key` into
@@ -73,7 +77,7 @@ for the flows the website uses.
 | Route                                                    | Auth                           | Does                                                                                                                                                                                                         |
 | -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `POST /v1/accounts`                                      | Firebase token, verified email | Sign-up. Body `{ "role": "player" \| "caretaker" }` and nothing else. `201` created, `200` already registered with that role (safe to retry), `409 role_conflict` for the other role, `403 email_unverified` |
-| `GET /v1/account`                                        | Firebase token                 | `{ accountId, role, email, displayName }`, or `403 account_required` if sign-up isn't finished                                                                                                               |
+| `GET /v1/account`                                        | Firebase token                 | `{ accountId, role, email, displayName, avatar }`, or `403 account_required` if sign-up isn't finished                                                                                                       |
 | `POST /v1/auth/session`                                  | Firebase token in the body     | Player session cookie `xogo_session`                                                                                                                                                                         |
 | `POST /v1/caretaker/auth/session`                        | Firebase token in the body     | Caretaker session cookie `xogo_caretaker_session`                                                                                                                                                            |
 | `POST /v1/auth/logout`, `POST /v1/caretaker/auth/logout` | none                           | Clear the cookie                                                                                                                                                                                             |
@@ -146,6 +150,59 @@ Caretaker sets for a Player; rules in `src/tasks.ts`)
 - Task responses are `Cache-Control: private, no-store`, and task text is never
   logged.
 
+**Avatars** (rules in `src/avatars.ts` and `src/avatarImage.ts`)
+
+Every account has an avatar: one of five built-in pictures, its own photo,
+or none. Responses that show a person (`GET /v1/account`, the Caretaker's
+Players list, a Player's Caretaker requests, the headset's Players list)
+include it as `avatar`:
+
+```json
+null
+{ "kind": "preset", "preset": 3 }
+{ "kind": "photo", "url": "/v1/avatars/6f1c…" }
+```
+
+With `null`, show a neutral placeholder. The built-in pictures ship with
+each app; the API stores only their number. A photo's `url` is relative to
+`https://abilityarcade.com` and needs the same sign-in as any other request.
+
+| Route                                                 | Who                      | Does                                                    |
+| ----------------------------------------------------- | ------------------------ | ------------------------------------------------------- |
+| `PUT /v1/me/avatar`, `DELETE /v1/me/avatar`           | Player (not a headset)   | Set or remove their own avatar                          |
+| `PUT\|DELETE /v1/caretaker/avatar`                    | Caretaker                | The same, for the Caretaker                             |
+| `PUT\|DELETE /v1/caretaker/players/{playerId}/avatar` | Caretaker, linked        | Set or remove a linked Player's avatar for them         |
+| `GET /v1/avatars/{photoId}`                           | anyone allowed to see it | The photo. Not found and not allowed are the same `404` |
+
+A `PUT` body is either JSON `{ "preset": 1-5 }` to choose a built-in picture,
+or the photo itself with `Content-Type: image/webp`, `image/jpeg` or
+`image/png`. The response is `{ avatar }`. Choosing anything else deletes the
+previous photo.
+
+**Each app shrinks the photo before uploading it.** The API never resizes
+images (that would need a paid image service); it only checks them:
+
+- Crop to a centred square, scale to **256×256**, and encode as WebP at
+  quality 0.85, or JPEG at 0.85 where WebP encoding isn't available. That is
+  usually 10-40 KB. Apply the photo's EXIF orientation before encoding, so
+  it isn't sideways once the metadata is gone.
+- The API accepts only a square still image, 64-512 pixels a side, at most
+  128 KB, whose bytes match its `Content-Type`. Otherwise `413
+image_too_large`, `415 unsupported_image_type` or `400 invalid_image`,
+  and the current avatar is kept.
+- The API removes metadata that can identify a person or place from every
+  upload: EXIF (including GPS location), XMP, IPTC, text comments and
+  timestamps. Colour profiles are kept.
+- Ten avatar changes per account per minute (`AVATAR_WRITE_LIMITER`).
+
+Who may see a photo: its owner; a Caretaker and a Player who are linked see
+each other's; and a Player sees the photo of a Caretaker who is asking to
+link with them. A Caretaker never sees a Player's photo before the Player
+approves, or after the link is removed. A headset sees what the account that
+linked it sees; an access token sees what its Player sees. Photos are served
+`Cache-Control: private, max-age=31536000, immutable` (a new photo always
+gets a new URL), `nosniff`, and a CSP that allows nothing to run.
+
 **Push notifications and email** (rules in `src/delivery.ts`)
 
 | Route                                                     | Who                           | Does                                                                                                                                                                                                 |
@@ -174,6 +231,9 @@ Caretaker sets for a Player; rules in `src/tasks.ts`)
 | Status | Code                             | Means                                                                                                                              |
 | ------ | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | 400    | `invalid_request`                | Malformed or unexpected input                                                                                                      |
+| 400    | `invalid_image`                  | An avatar photo that is damaged, animated, not square, the wrong size in pixels, or not the type it claims                         |
+| 413    | `image_too_large`                | An avatar photo over 128 KB                                                                                                        |
+| 415    | `unsupported_image_type`         | An avatar body that isn't JSON, WebP, JPEG or PNG                                                                                  |
 | 401    | `unauthorized`, `invalid_token`  | No valid token or session                                                                                                          |
 | 403    | `forbidden_origin`               | A request that changes data came from a web page not in `ALLOWED_ORIGINS`                                                          |
 | 403    | `account_required`               | Signed in, but sign-up isn't finished                                                                                              |
@@ -204,7 +264,7 @@ D1 `ability-foundry`, schema in [`migrations/`](migrations/):
 
 | Table                                                    | Holds                                                                                                                    |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `accounts`                                               | One row per account: random ID and role (`player` or `caretaker`), never changed                                         |
+| `accounts`                                               | One row per account: random ID and role (`player` or `caretaker`), never changed; its avatar (a preset or a photo ID)    |
 | `account_identities`                                     | Sign-in identity (provider + UID, e.g. a Firebase UID) → account. One identity, one account; an account may have several |
 | `players`, `caretakers`                                  | Role-specific details, keyed by the account ID and pinned to their role by a composite foreign key                       |
 | `sessions`, `gameplay_events`                            | A Player's play history                                                                                                  |

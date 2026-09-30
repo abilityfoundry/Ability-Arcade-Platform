@@ -3,6 +3,7 @@ import { authenticateCaretakerRequest, authenticateRequest, AuthError } from './
 import { lookupAccountByIdentity } from './accounts';
 import { getFirebaseUserByEmail, type GoogleAuthDeps } from './firebaseAdmin';
 import { json } from './http';
+import { avatarOf } from './avatars';
 import { ValidationError } from './validate';
 import type * as jose from 'jose';
 
@@ -130,6 +131,8 @@ type RequestWithCaretakerRow = {
 	caretaker_id: string;
 	caretaker_email: string | null;
 	caretaker_display_name: string | null;
+	avatar_preset: number | null;
+	avatar_photo_id: string | null;
 };
 
 /**
@@ -144,9 +147,11 @@ export async function handleListMyCaretakerRequests(
 	const auth = await authenticateRequest(request, env, getKey);
 	const rows = await env.DB.prepare(
 		`SELECT r.request_id, r.status, r.created_at,
-            c.caretaker_id, c.email AS caretaker_email, c.display_name AS caretaker_display_name
+            c.caretaker_id, c.email AS caretaker_email, c.display_name AS caretaker_display_name,
+            a.avatar_preset, a.avatar_photo_id
      FROM caretaker_player_requests r
      JOIN caretakers c ON c.caretaker_id = r.caretaker_id
+     JOIN accounts a ON a.account_id = c.caretaker_id
      WHERE r.player_id = ? AND r.status = 'pending'
      ORDER BY r.created_at DESC`,
 	)
@@ -161,6 +166,7 @@ export async function handleListMyCaretakerRequests(
 			caretakerId: r.caretaker_id,
 			email: r.caretaker_email,
 			displayName: r.caretaker_display_name,
+			avatar: avatarOf(r),
 		},
 	}));
 
@@ -321,6 +327,8 @@ type CaretakerPlayerListRow = {
 	last_game: string | null;
 	email: string | null;
 	display_name: string | null;
+	avatar_preset: number | null;
+	avatar_photo_id: string | null;
 };
 
 export async function handleListCaretakerPlayers(
@@ -332,9 +340,10 @@ export async function handleListCaretakerPlayers(
 	const rows = await env.DB.prepare(
 		`SELECT b.player_id, b.created_at AS linked_at,
             p.created_at AS player_created_at, p.last_seen_at, p.last_platform, p.last_game,
-            p.email, p.display_name
+            p.email, p.display_name, a.avatar_preset, a.avatar_photo_id
      FROM caretaker_player_bindings b
      JOIN players p ON p.player_id = b.player_id
+     JOIN accounts a ON a.account_id = p.player_id
      WHERE b.caretaker_id = ?
      ORDER BY b.created_at DESC`,
 	)
@@ -345,6 +354,7 @@ export async function handleListCaretakerPlayers(
 		playerId: p.player_id,
 		email: p.email,
 		displayName: p.display_name,
+		avatar: avatarOf(p),
 		linkedAt: p.linked_at,
 		playerCreatedAt: p.player_created_at,
 		lastSeenAt: p.last_seen_at,
