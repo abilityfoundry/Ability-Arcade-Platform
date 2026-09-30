@@ -1,12 +1,12 @@
 /*
   Avatars on the website, without a browser: which square of a photo is
-  kept, how the encoder falls back and steps down in quality to fit the
-  API's limit, which picture each avatar shows, and the requests that
+  kept, the encoder's single quality and its JPEG fallback, which picture each avatar shows, and the requests that
   change it.
 */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AVATAR_MAX_BYTES,
+  AVATAR_QUALITY,
   AvatarPhotoError,
   centreSquare,
   encodeAvatar,
@@ -38,38 +38,32 @@ describe("centreSquare", () => {
 });
 
 describe("encodeAvatar", () => {
-  it("uses WebP when the browser encodes it", async () => {
-    const encode = vi.fn(async (type: string) => blob(type, 20_000));
+  it("uses WebP at quality 0.5 when the browser encodes it", async () => {
+    const encode = vi.fn(async (type: string) => blob(type, 5_000));
     const out = await encodeAvatar(encode);
     expect(out.type).toBe("image/webp");
-    expect(encode).toHaveBeenCalledTimes(1);
+    expect(encode.mock.calls).toEqual([["image/webp", AVATAR_QUALITY]]);
+    expect(AVATAR_QUALITY).toBe(0.5);
   });
 
-  it("falls back to JPEG when the browser quietly returns PNG for WebP", async () => {
+  it("falls back to JPEG at the same quality when the browser returns PNG for WebP", async () => {
     const encode = vi.fn(async (type: string) =>
-      blob(type === "image/webp" ? "image/png" : type, 20_000),
+      blob(type === "image/webp" ? "image/png" : type, 5_000),
     );
     const out = await encodeAvatar(encode);
     expect(out.type).toBe("image/jpeg");
-    expect(encode.mock.calls.map((c) => c[0])).toEqual([
-      "image/webp",
-      "image/jpeg",
+    expect(encode.mock.calls).toEqual([
+      ["image/webp", 0.5],
+      ["image/jpeg", 0.5],
     ]);
   });
 
-  it("lowers the quality until the file fits the limit", async () => {
-    const encode = vi.fn(async (type: string, quality: number) =>
-      blob(type, quality > 0.6 ? AVATAR_MAX_BYTES + 1 : AVATAR_MAX_BYTES),
+  it("encodes once, never stepping the quality down", async () => {
+    const encode = vi.fn(async (type: string) =>
+      blob(type, AVATAR_MAX_BYTES + 1),
     );
-    const out = await encodeAvatar(encode);
-    expect(out.size).toBe(AVATAR_MAX_BYTES);
-    expect(encode.mock.calls.map((c) => c[1])).toEqual([0.85, 0.7, 0.55]);
-  });
-
-  it("gives up with a message when nothing fits", async () => {
-    await expect(
-      encodeAvatar(async (type) => blob(type, AVATAR_MAX_BYTES + 1)),
-    ).rejects.toBeInstanceOf(AvatarPhotoError);
+    await expect(encodeAvatar(encode)).rejects.toBeInstanceOf(AvatarPhotoError);
+    expect(encode).toHaveBeenCalledTimes(1);
     await expect(encodeAvatar(async () => null)).rejects.toBeInstanceOf(
       AvatarPhotoError,
     );

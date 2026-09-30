@@ -334,8 +334,8 @@ snake_case.
   stands in for an account with no avatar.
 - **A photo is shrunk in the browser before upload**
   (`src/scripts/avatar-image.ts`): cropped to a centred square, scaled to
-  256×256, encoded as WebP (JPEG where the browser can't encode WebP), and
-  stepped down in quality until it's under the API's 128 KB limit. The
+  256×256, and encoded once at quality 0.5 as WebP (JPEG where the browser
+  can't encode WebP): a few KB, far under the API's 128 KB limit. The
   canvas drops the photo's metadata, including GPS location, and the API
   strips it again on arrival. The API never resizes; it refuses anything
   that isn't a small square still image, and its error message is shown as

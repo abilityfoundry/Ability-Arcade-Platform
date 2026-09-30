@@ -13,8 +13,8 @@
 const AVATAR_SIDE = 256;
 /** The API's upload limit (avatarImage.ts AVATAR_MAX_BYTES). */
 export const AVATAR_MAX_BYTES = 128 * 1024;
-/** Qualities tried in order until the file fits the limit. */
-const QUALITIES = [0.85, 0.7, 0.55, 0.4];
+/** Encoding quality for every upload, WebP or JPEG. */
+export const AVATAR_QUALITY = 0.5;
 
 /** The error a page shows when a photo can't be used. */
 export class AvatarPhotoError extends Error {
@@ -42,22 +42,25 @@ export type Encoder = (type: string, quality: number) => Promise<Blob | null>;
 
 /**
  * WebP if the browser encodes it (it quietly returns PNG when it can't),
- * otherwise JPEG; the highest quality that fits the limit.
+ * otherwise JPEG, at AVATAR_QUALITY. A 256×256 image at that quality is a
+ * few KB, far under the limit; the check is only a safeguard.
  */
 export async function encodeAvatar(encode: Encoder): Promise<Blob> {
-  const probe = await encode("image/webp", QUALITIES[0]);
-  const type = probe?.type === "image/webp" ? "image/webp" : "image/jpeg";
-  for (const quality of QUALITIES) {
-    const blob =
-      type === "image/webp" && quality === QUALITIES[0]
-        ? probe
-        : await encode(type, quality);
-    if (blob && blob.type === type && blob.size <= AVATAR_MAX_BYTES)
-      return blob;
+  const webp = await encode("image/webp", AVATAR_QUALITY);
+  const blob =
+    webp?.type === "image/webp"
+      ? webp
+      : await encode("image/jpeg", AVATAR_QUALITY);
+  if (
+    !blob ||
+    (blob.type !== "image/webp" && blob.type !== "image/jpeg") ||
+    blob.size > AVATAR_MAX_BYTES
+  ) {
+    throw new AvatarPhotoError(
+      "This photo couldn't be prepared. Try a different photo.",
+    );
   }
-  throw new AvatarPhotoError(
-    "This photo couldn't be made small enough. Try a different photo.",
-  );
+  return blob;
 }
 
 /** The chosen file, ready to upload: square, 256×256, WebP or JPEG. */

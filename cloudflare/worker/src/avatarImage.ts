@@ -13,7 +13,7 @@
 export const AVATAR_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const;
 export type AvatarType = (typeof AVATAR_TYPES)[number];
 
-/** Largest upload accepted. A 256×256 WebP or JPEG is usually 10–40 KB. */
+/** Largest upload accepted. A 256×256 WebP or JPEG at quality 0.5 is a few KB. */
 export const AVATAR_MAX_BYTES = 128 * 1024;
 /** Photos are square, between these sizes in pixels. Apps upload 256×256. */
 export const AVATAR_MIN_SIDE = 64;

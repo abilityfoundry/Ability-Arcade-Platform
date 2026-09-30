@@ -183,8 +183,8 @@ previous photo.
 images (that would need a paid image service); it only checks them:
 
 - Crop to a centred square, scale to **256×256**, and encode as WebP at
-  quality 0.85, or JPEG at 0.85 where WebP encoding isn't available. That is
-  usually 10-40 KB. Apply the photo's EXIF orientation before encoding, so
+  quality 0.5, or JPEG at 0.5 where WebP encoding isn't available: one
+  encode, no retries at other qualities. That is a few KB. Apply the photo's EXIF orientation before encoding, so
   it isn't sideways once the metadata is gone.
 - The API accepts only a square still image, 64-512 pixels a side, at most
   128 KB, whose bytes match its `Content-Type`. Otherwise `413
