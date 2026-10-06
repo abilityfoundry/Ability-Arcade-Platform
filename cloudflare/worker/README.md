@@ -41,6 +41,24 @@ Player saves hold personal progress, and avatar photos are often pictures of
 people. Never give either bucket a public domain or turn on its `r2.dev`
 address.
 
+## Secrets
+
+Set on the Worker with `npx wrangler secret put <NAME>` (from
+`cloudflare/worker`). `npx wrangler secret list` shows the names only;
+Cloudflare never shows a value again, so keep every value in the
+organization's password manager. Local development reads placeholder values
+from `.dev.vars` (copied from `dev.vars.example`).
+
+| Secret                                 | What it does                                                                                                                               | Where the value comes from                                                                              | If it's replaced                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `SESSION_SECRET`                       | Signs the session cookies of signed-in Players and Caretakers                                                                              | A random value: `openssl rand -base64 48`                                                               | Everyone is signed out once and signs in again                                                  |
+| `DEVICE_TOKEN_SECRET`                  | Signs headset access tokens (`deviceCredential`). Never the same value as `SESSION_SECRET`                                                 | A random value: `openssl rand -base64 48`                                                               | Every paired headset stops working and is paired again with a device code                       |
+| `FIREBASE_SERVICE_ACCOUNT_EMAIL`       | The Firebase service account the API uses to send push notifications (FCM) and act on Firebase Auth users, for example on account deletion | `client_email` in the service account's JSON key (Firebase console, Project settings, Service accounts) | Change together with the private key                                                            |
+| `FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY` | The private key for that service account                                                                                                   | `private_key` in the same JSON key file. Firebase shows a key only once, when it's generated            | Generate a new key, set both secrets, deploy, check a push, then delete the old key in Firebase |
+
+Plain settings that aren't secret (`FIREBASE_PROJECT_ID`, `ALLOWED_ORIGINS`
+and the like) are in `wrangler.toml` under `[vars]`.
+
 ## First-time Cloudflare account setup (manual)
 
 These steps require your Cloudflare login. They are not run by the agent.
@@ -52,11 +70,15 @@ These steps require your Cloudflare login. They are not run by the agent.
 5. `npx wrangler d1 migrations apply ability-foundry --remote`
 6. `npx wrangler r2 bucket create ability-foundry-player-saves` and
    `npx wrangler r2 bucket create ability-foundry-avatars` (both stay private)
-7. `openssl rand -base64 48 | npx wrangler secret put SESSION_SECRET` (signs session cookies).
-8. Firebase console → Project settings → Service accounts → **Generate new private key**, then
-   put its `client_email` into `FIREBASE_SERVICE_ACCOUNT_EMAIL` and its `private_key` into
-   `FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY` with `npx wrangler secret put`. Delete the key file after.
-9. `openssl rand -base64 48 | npx wrangler secret put DEVICE_TOKEN_SECRET` (signs headset access tokens; never the same value as `SESSION_SECRET`).
+7. `openssl rand -base64 48`, save the value in the password manager as `SESSION_SECRET`, then
+   `npx wrangler secret put SESSION_SECRET` and paste it (signs session cookies).
+8. Firebase console → Project settings → Service accounts → **Generate new private key**, save
+   the JSON file in the password manager, then put its `client_email` into
+   `FIREBASE_SERVICE_ACCOUNT_EMAIL` and its `private_key` into
+   `FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY` with `npx wrangler secret put`.
+9. `openssl rand -base64 48` again, save it as `DEVICE_TOKEN_SECRET`, then
+   `npx wrangler secret put DEVICE_TOKEN_SECRET` and paste it (signs headset access tokens; never
+   the same value as `SESSION_SECRET`).
 10. `npx wrangler deploy`
 
 The Firebase project is `ability-foundry` (`FIREBASE_PROJECT_ID`); see
