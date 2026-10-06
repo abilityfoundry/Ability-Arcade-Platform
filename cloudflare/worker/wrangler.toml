@@ -1,7 +1,7 @@
 name = "ability-foundry-api"
 # The Cloudflare account that owns abilityarcade.com. Pinned so wrangler never
 # asks, or picks another account a login can also see.
-account_id = "6e6f7e1d87158cd2ab1a887a7c1b5473"
+account_id = "d192ba52b6d7109f577ace6a546ddac8"
 main = "src/index.ts"
 # No public workers.dev address or preview URLs: the site reaches this Worker
 # through a service binding, so its only public entrance is
@@ -35,7 +35,7 @@ bucket_name = "ability-foundry-avatars"
 [[d1_databases]]
 binding = "DB"
 database_name = "ability-foundry"
-database_id = "f24cecdc-b5c2-46e4-ac4d-a85881d94b05"
+database_id = "c8f36cf1-e58f-405f-b242-f0b051ea58c0"
 migrations_dir = "migrations"
 
 # Coarse per-minute limits for headset sign-in (src/devices.ts). Workers Rate

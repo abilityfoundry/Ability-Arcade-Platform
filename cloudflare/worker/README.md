@@ -26,16 +26,16 @@ To point the Editor at local `wrangler dev`, put that URL in
 
 ## Cloudflare resources
 
-The API's storage lives on the Cloudflare account that owns
-`abilityarcade.com` (account ID `6e6f7e1d87158cd2ab1a887a7c1b5473`).
+The API's storage lives on the Ability Foundry Cloudflare account, which owns
+`abilityarcade.com` (account ID `d192ba52b6d7109f577ace6a546ddac8`).
 
 | Resource          | Name                           | ID / binding                                                                                                                                                                                                           | Dashboard                                                                                                                      |
 | ----------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| D1 database       | `ability-foundry`              | `f24cecdc-b5c2-46e4-ac4d-a85881d94b05`, `DB`                                                                                                                                                                           | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/workers/d1/databases/f24cecdc-b5c2-46e4-ac4d-a85881d94b05) |
-| R2 bucket (saves) | `ability-foundry-player-saves` | `SAVES`. Private: no public or `r2.dev` access                                                                                                                                                                         | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-player-saves)           |
-| R2 bucket (game)  | `ability-foundry-webgl-assets` | Not bound to the API. Holds the WebGL build's large files (`Build/*.unityweb`). Public, read-only, at `https://assets.abilityarcade.com`; CORS rules in [`../r2/webgl-assets-cors.json`](../r2/webgl-assets-cors.json) | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-webgl-assets)           |
+| D1 database       | `ability-foundry`              | `c8f36cf1-e58f-405f-b242-f0b051ea58c0`, `DB`                                                                                                                                                                           | [Open](https://dash.cloudflare.com/d192ba52b6d7109f577ace6a546ddac8/workers/d1/databases/c8f36cf1-e58f-405f-b242-f0b051ea58c0) |
+| R2 bucket (saves) | `ability-foundry-player-saves` | `SAVES`. Private: no public or `r2.dev` access                                                                                                                                                                         | [Open](https://dash.cloudflare.com/d192ba52b6d7109f577ace6a546ddac8/r2/default/buckets/ability-foundry-player-saves)           |
+| R2 bucket (game)  | `ability-foundry-webgl-assets` | Not bound to the API. Holds the WebGL build's large files (`Build/*.unityweb`). Public, read-only, at `https://assets.abilityarcade.com`; CORS rules in [`../r2/webgl-assets-cors.json`](../r2/webgl-assets-cors.json) | [Open](https://dash.cloudflare.com/d192ba52b6d7109f577ace6a546ddac8/r2/default/buckets/ability-foundry-webgl-assets)           |
 
-| R2 bucket (avatars) | `ability-foundry-avatars` | `AVATARS`. Private: no public or `r2.dev` access. Uploaded avatar photos at `avatars/{accountId}/{photoId}` | [Open](https://dash.cloudflare.com/6e6f7e1d87158cd2ab1a887a7c1b5473/r2/default/buckets/ability-foundry-avatars) |
+| R2 bucket (avatars) | `ability-foundry-avatars` | `AVATARS`. Private: no public or `r2.dev` access. Uploaded avatar photos at `avatars/{accountId}/{photoId}` | [Open](https://dash.cloudflare.com/d192ba52b6d7109f577ace6a546ddac8/r2/default/buckets/ability-foundry-avatars) |
 
 Player saves hold personal progress, and avatar photos are often pictures of
 people. Never give either bucket a public domain or turn on its `r2.dev`

@@ -8,7 +8,7 @@
   "name": "ability-arcade-site",
   // The Cloudflare account that owns abilityarcade.com. Pinned so wrangler
   // never asks, or picks another account a login can also see.
-  "account_id": "6e6f7e1d87158cd2ab1a887a7c1b5473",
+  "account_id": "d192ba52b6d7109f577ace6a546ddac8",
   "compatibility_date": "2026-09-21",
   "compatibility_flags": ["global_fetch_strictly_public"],
   "main": "@astrojs/cloudflare/entrypoints/server",
