@@ -67,7 +67,9 @@ These steps require your Cloudflare login. They are not run by the agent.
 2. From `cloudflare/worker`: `npx wrangler login`
 3. `npx wrangler d1 create ability-foundry`
 4. Put the printed `database_id` into `wrangler.toml` (`[[d1_databases]].database_id`).
-5. `npx wrangler d1 migrations apply ability-foundry --remote`
+5. `CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler d1 migrations apply ability-foundry --remote`
+   (the `d1 migrations` commands don't read `account_id` from `wrangler.toml`; without the
+   variable they ask which account when the login can see more than one)
 6. `npx wrangler r2 bucket create ability-foundry-player-saves` and
    `npx wrangler r2 bucket create ability-foundry-avatars` (both stay private)
 7. `openssl rand -base64 48`, save the value in the password manager as `SESSION_SECRET`, then

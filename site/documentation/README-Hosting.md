@@ -98,8 +98,9 @@ It never deploys.
 
 ### What you do: deploy
 
-Deploying needs Wrangler signed in to the Cloudflare account that owns
-`abilityarcade.com` (`npx wrangler login`; check with `npx wrangler whoami`). Then, from
+Deploying needs Wrangler signed in to a login that's a member of the Ability
+Foundry Cloudflare account, which owns `abilityarcade.com` (`npx wrangler login`;
+check with `npx wrangler whoami`). `wrangler.jsonc` pins that account's ID. Then, from
 `site/`:
 
 ```sh
@@ -218,7 +219,7 @@ element. See `README-Testing.md`.
 
 Done once; kept here so it can be checked and redone.
 
-**Cloudflare** (the account that owns `abilityarcade.com`)
+**Cloudflare** (the Ability Foundry account, which owns `abilityarcade.com`)
 
 1. The `abilityarcade.com` zone is on this account, with its nameservers
    active.
