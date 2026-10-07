@@ -26,6 +26,7 @@ import {
   rememberSignedInRole,
 } from "../config/signed-in-role";
 import { FIREBASE_CONFIG, workerUrl } from "./config";
+import { signUpFor } from "./sign-up";
 import {
   exchangeIdTokenForSession,
   probeSession,
@@ -74,6 +75,14 @@ export async function exchangeFirebaseIdTokenForCaretaker(
   rememberSignedInRole("caretaker");
   return session;
 }
+
+/** Sign-up as a Caretaker, on this module's Firebase instance (see sign-up.ts). */
+export const signUp = signUpFor(
+  auth,
+  persistenceReady,
+  "caretaker",
+  exchangeFirebaseIdTokenForCaretaker,
+);
 
 export async function logout(): Promise<void> {
   try {

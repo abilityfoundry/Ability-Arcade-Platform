@@ -3,19 +3,23 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import SignInForm from "../components/SignInForm.astro";
 import TechnicalDetails from "../components/TechnicalDetails.astro";
+import HeadsetsSection from "../components/HeadsetsSection.astro";
+import AvatarPicker from "../components/AvatarPicker.astro";
+import DeleteAccountSection from "../components/DeleteAccountSection.astro";
 ---
 
 <BaseLayout
   title="Caretaker account"
   description="Sign in to Ability Arcade as a Caretaker to follow the players you support."
-  footer="Caretaker sign-in is separate from Player sign-in, even when both use the same email."
+  footer="Each email address is one account: either a Player or a Caretaker."
 >
   <PageHeader
     title="Caretaker account"
-    lede="Sign in to see how the players you support are doing. Caretaker accounts are separate from Player accounts, even if you use the same email for both."
+    lede="Sign in to see how the players you support are doing."
   />
 
   <SignInForm
+    signUp={{ href: "/caretaker-sign-up", label: "Create a Caretaker account" }}
     otherRole={{
       href: "/account",
       question: "Playing the games yourself?",
@@ -43,6 +47,12 @@ import TechnicalDetails from "../components/TechnicalDetails.astro";
       </div>
     </Fragment>
   </SignInForm>
+
+  <AvatarPicker accountType="caretaker" />
+
+  <HeadsetsSection linkHref="/caretaker-link" />
+
+  <DeleteAccountSection accountType="caretaker" />
 
   <TechnicalDetails>
     <p id="storage-status"></p>

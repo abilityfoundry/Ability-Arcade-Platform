@@ -1,0 +1,183 @@
+---
+/*
+  "Your picture" on an account page: the current avatar, the five built-in
+  pictures, and uploading a photo. Shown only while signed in, by
+  src/scripts/avatar-picker.ts.
+
+  ACCESSIBILITY: the built-in pictures are a radio group with a visible and
+  spoken name for each, so they work with arrow keys, switches and screen
+  readers alike; choosing one changes nothing until "Use this picture" is
+  pressed, so moving through the group can't save by accident. Upload opens
+  the device's own file or camera picker. Remove asks first, in place. Every
+  result is written to the status line, which takes focus.
+*/
+import type { Role } from "../scripts/api-types";
+import { AVATAR_PRESETS, NO_AVATAR_SRC } from "../config/avatars";
+
+interface Props {
+  accountType: Role;
+}
+
+const { accountType } = Astro.props;
+const who =
+  accountType === "player"
+    ? "You and the Caretakers you've approved can see it, in the app, on the headset and here."
+    : "You and the Players you're connected with can see it. A Player asking to connect with you sees it too.";
+---
+
+<section
+  id="avatar-section"
+  class="avatar-section"
+  aria-labelledby="avatar-heading"
+  data-account-type={accountType}
+  hidden
+>
+  <h2 id="avatar-heading">Your picture</h2>
+  <p class="note">{who}</p>
+
+  <div class="avatar-now">
+    <img
+      id="avatar-current"
+      class="avatar avatar-large"
+      src={NO_AVATAR_SRC}
+      alt=""
+      width="96"
+      height="96"
+    />
+    <p id="avatar-current-text"></p>
+  </div>
+
+  <form id="avatar-form" novalidate>
+    <fieldset class="avatar-choices">
+      <legend>Choose a picture</legend>
+      <div class="avatar-grid">
+        {AVATAR_PRESETS.map((p) => (
+          <label class="avatar-choice">
+            <input type="radio" name="avatar-preset" value={p.preset} />
+            <img src={p.src} alt="" width="72" height="72" />
+            <span>{p.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button id="avatar-save" class="btn btn-primary" type="submit">
+        Use this picture
+      </button>
+      <button id="avatar-upload" class="btn btn-ghost" type="button">
+        Upload a photo
+      </button>
+      <span id="avatar-remove-area" class="avatar-remove-area">
+        <button id="avatar-remove" class="btn btn-ghost" type="button">
+          Remove picture
+        </button>
+      </span>
+    </div>
+    <input
+      id="avatar-file"
+      class="sr-only"
+      type="file"
+      accept="image/*"
+      tabindex="-1"
+      aria-hidden="true"
+    />
+  </form>
+  <p class="note avatar-help">
+    A photo is cropped to a square and made small on this device before it's
+    sent. Its location and other hidden details are removed.
+  </p>
+  <p id="avatar-status" class="note" role="status" tabindex="-1"></p>
+</section>
+
+<style>
+  .avatar-section {
+    max-width: 720px;
+    margin-top: 48px;
+  }
+
+  .avatar-section h2 {
+    margin: 0 0 8px;
+  }
+
+  .avatar-now {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .avatar-now p {
+    margin: 0;
+  }
+
+  .avatar-choices {
+    margin: 24px 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .avatar-choices legend {
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+  }
+
+  /*
+    The whole tile is the target (well over 44×44px). The radio itself stays
+    in the page for keyboards and screen readers, drawn as a ring around the
+    tile when chosen; focus gets its own outline.
+  */
+  .avatar-choice {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 12px 8px;
+    border: 2px solid var(--color-rule);
+    border-radius: 14px;
+    background: var(--color-surface);
+    text-align: center;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .avatar-choice input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .avatar-choice:has(input:checked) {
+    border-color: var(--color-blue-ink);
+    box-shadow: 0 0 0 2px var(--color-blue-ink);
+    background: var(--color-blue-tint);
+  }
+
+  .avatar-choice:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .avatar-choice img {
+    border-radius: 50%;
+  }
+
+  .avatar-help {
+    margin-top: 16px;
+  }
+
+  .avatar-remove-area {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+</style>

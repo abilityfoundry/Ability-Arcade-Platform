@@ -20,6 +20,36 @@ export interface ApiError {
   message: string;
 }
 
+/** The two account types. An account has exactly one, chosen at sign-up. */
+export type Role = "player" | "caretaker";
+
+/**
+ * avatars.ts avatarOf: one of the built-in pictures (1-5), an uploaded photo
+ * (its URL is on this origin), or none.
+ */
+export type Avatar =
+  { kind: "preset"; preset: number } | { kind: "photo"; url: string } | null;
+
+/** avatars.ts PUT and DELETE responses. */
+export interface AvatarResult {
+  avatar: Avatar;
+}
+
+/** handlers.ts handleGetAccount → accounts.ts accountProfile. */
+export interface AccountProfile {
+  accountId: string;
+  role: Role;
+  email: string | null;
+  displayName: string | null;
+  avatar: Avatar;
+}
+
+/** handlers.ts handleCreateAccount (sign-up): 201 created, 200 already registered. */
+export interface AccountCreated {
+  accountId: string;
+  role: Role;
+}
+
 /** handlers.ts handleAuthSession. */
 export interface PlayerSession {
   playerId: string;
@@ -86,6 +116,7 @@ export interface CaretakerPlayer {
   playerId: string;
   email: string | null;
   displayName: string | null;
+  avatar: Avatar;
   linkedAt: string;
   playerCreatedAt: string | null;
   lastSeenAt: string | null;
@@ -106,6 +137,7 @@ export interface CaretakerRequest {
     caretakerId: string;
     email: string | null;
     displayName: string | null;
+    avatar: Avatar;
   };
 }
 
@@ -122,4 +154,57 @@ export interface PlayerRequestResult {
 /** Generic `{ ok: true }` (logout, remove player). */
 export interface OkResult {
   ok: boolean;
+}
+
+/** devices.ts previewAuthorization: a headset waiting to be linked. Never a secret. */
+export interface DeviceAuthorizationPreview {
+  userCode: string;
+  deviceName: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+/** deviceHandlers.ts answer: the result of approving or denying a code. */
+export interface DeviceAnswer {
+  status: "approved" | "denied";
+}
+
+/** devices.ts listOwnedDevices. */
+export interface OwnedDevice {
+  deviceId: string;
+  name: string;
+  createdAt: string;
+  lastSeenAt: string;
+}
+
+export interface OwnedDevices {
+  devices: OwnedDevice[];
+}
+
+/** tasks.ts Task, as the Caretaker's list returns it (with the Player's name). */
+export interface CaretakerTask {
+  taskId: string;
+  playerId: string;
+  playerDisplayName: string | null;
+  category: string;
+  text: string;
+  details: string | null;
+  status: "open" | "done";
+  source: "headset" | "app" | "website";
+  createdBy: "player" | "caretaker";
+  createdByMe: boolean;
+  createdAt: string;
+  doneAt: string | null;
+  revision: number;
+}
+
+/** GET /v1/caretaker/tasks. */
+export interface CaretakerTasks {
+  tasks: CaretakerTask[];
+  nextCursor: string | null;
+}
+
+/** POST …/tasks/{taskId}/done. */
+export interface TaskResult {
+  task: { taskId: string; status: "open" | "done"; revision: number };
 }

@@ -82,58 +82,97 @@ const base64url = (value: Json) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
 /** An unsigned ID token with the claims the Firebase SDK reads. */
-function fakeIdToken(email: string, uid: string): string {
+function fakeIdToken(email: string, uid: string, verified = true): string {
   const now = Math.floor(Date.now() / 1000);
   const payload = {
-    iss: "https://securetoken.google.com/xogo-test",
-    aud: "xogo-test",
+    iss: "https://securetoken.google.com/ability-foundry",
+    aud: "ability-foundry",
     auth_time: now,
     user_id: uid,
     sub: uid,
     iat: now,
     exp: now + 3600,
     email,
-    email_verified: true,
+    email_verified: verified,
     firebase: { identities: { email: [email] }, sign_in_provider: "password" },
   };
   return `${base64url({ alg: "none", typ: "JWT" })}.${base64url(payload)}.sig`;
 }
 
+const firebaseError = (route: Route, message: string) =>
+  json(route, {
+    status: 400,
+    json: { error: { code: 400, message, errors: [] } },
+  });
+
+export interface FakeFirebase {
+  /** Marks the email verified, as opening the verification link would. */
+  verify(): void;
+  /** How many verification emails the page asked Firebase to send. */
+  verificationEmails(): number;
+  /** How many requests reached Firebase at all. */
+  calls(): number;
+}
+
 /**
- * Answers the Firebase Auth REST calls the SDK makes during an email/password
- * sign-in. `accept: false` rejects the password the way Firebase does.
+ * Answers the Firebase Auth REST calls the SDK makes for email/password
+ * sign-in and sign-up.
+ *
+ * - `accept: false` rejects the password the way Firebase does.
+ * - `existing: false` means the email has no Firebase sign-in yet, so
+ *   sign-up creates one; `existing: true` (the default) makes sign-up report
+ *   the email as taken.
+ * - `verified: false` starts with an unverified email; call `verify()` to
+ *   verify it mid-test.
  */
 export async function fakeFirebase(
   page: Page,
-  { email, accept = true }: { email: string; accept?: boolean },
-) {
+  {
+    email,
+    accept = true,
+    existing = true,
+    verified = true,
+  }: {
+    email: string;
+    accept?: boolean;
+    existing?: boolean;
+    verified?: boolean;
+  },
+): Promise<FakeFirebase> {
   const uid = `uid_${email.split("@")[0].replace(/\W/g, "")}`;
+  const state = { verified, emails: 0, calls: 0 };
+  const signedIn = () => ({
+    localId: uid,
+    email,
+    displayName: "",
+    idToken: fakeIdToken(email, uid, state.verified),
+    refreshToken: "fake-refresh-token",
+    expiresIn: "3600",
+  });
+
   await page.route("https://identitytoolkit.googleapis.com/**", (route) => {
+    state.calls++;
     const { pathname } = new URL(route.request().url());
     if (pathname.endsWith("accounts:signInWithPassword")) {
-      if (!accept) {
-        return json(route, {
-          status: 400,
-          json: {
-            error: {
-              code: 400,
-              message: "INVALID_LOGIN_CREDENTIALS",
-              errors: [],
-            },
-          },
-        });
-      }
+      if (!accept) return firebaseError(route, "INVALID_LOGIN_CREDENTIALS");
       return json(route, {
         json: {
           kind: "identitytoolkit#VerifyPasswordResponse",
-          localId: uid,
-          email,
-          displayName: "",
-          idToken: fakeIdToken(email, uid),
           registered: true,
-          refreshToken: "fake-refresh-token",
-          expiresIn: "3600",
+          ...signedIn(),
         },
+      });
+    }
+    if (pathname.endsWith("accounts:signUp")) {
+      if (existing) return firebaseError(route, "EMAIL_EXISTS");
+      return json(route, {
+        json: { kind: "identitytoolkit#SignupNewUserResponse", ...signedIn() },
+      });
+    }
+    if (pathname.endsWith("accounts:sendOobCode")) {
+      state.emails++;
+      return json(route, {
+        json: { kind: "identitytoolkit#GetOobConfirmationCodeResponse", email },
       });
     }
     if (pathname.endsWith("accounts:lookup")) {
@@ -143,7 +182,7 @@ export async function fakeFirebase(
             {
               localId: uid,
               email,
-              emailVerified: true,
+              emailVerified: state.verified,
               providerUserInfo: [
                 {
                   providerId: "password",
@@ -161,6 +200,30 @@ export async function fakeFirebase(
     }
     return route.abort("blockedbyclient");
   });
+
+  // getIdToken(true) refreshes through the Secure Token API.
+  await page.route("https://securetoken.googleapis.com/**", (route) => {
+    state.calls++;
+    return json(route, {
+      json: {
+        access_token: fakeIdToken(email, uid, state.verified),
+        expires_in: "3600",
+        token_type: "Bearer",
+        refresh_token: "fake-refresh-token",
+        id_token: fakeIdToken(email, uid, state.verified),
+        user_id: uid,
+        project_id: "ability-foundry",
+      },
+    });
+  });
+
+  return {
+    verify: () => {
+      state.verified = true;
+    },
+    verificationEmails: () => state.emails,
+    calls: () => state.calls,
+  };
 }
 
 /**

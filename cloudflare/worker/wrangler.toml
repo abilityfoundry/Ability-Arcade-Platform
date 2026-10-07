@@ -1,22 +1,99 @@
-name = "xogo-api"
+name = "ability-foundry-api"
+# The Cloudflare account that owns abilityarcade.com. Pinned so wrangler never
+# asks, or picks another account a login can also see.
+account_id = "d192ba52b6d7109f577ace6a546ddac8"
 main = "src/index.ts"
+# No public workers.dev address or preview URLs: the site reaches this Worker
+# through a service binding, so its only public entrance is
+# https://abilityarcade.com/v1/*.
+workers_dev = false
+preview_urls = false
 compatibility_date = "2024-12-18"
 
 # Free-plan MVP: Workers + D1 + R2. Replace database_id after:
-#   npx wrangler d1 create xogo-analytics
-# Create the bucket with:
-#   npx wrangler r2 bucket create xogo-player-saves
+#   npx wrangler d1 create ability-foundry
+# Create the buckets with:
+#   npx wrangler r2 bucket create ability-foundry-player-saves
+#   npx wrangler r2 bucket create ability-foundry-avatars
 
 [vars]
-FIREBASE_PROJECT_ID = "xogo-test"
-ALLOWED_ORIGINS = "http://localhost:8888,http://127.0.0.1:8888,https://xogo-site.pages.dev"
+FIREBASE_PROJECT_ID = "ability-foundry"
+# Origins that get CORS headers. The site calls the API through its own /v1
+# proxy, so this only matters for direct cross-origin browser calls.
+ALLOWED_ORIGINS = "https://abilityarcade.com,https://staging.abilityarcade.com,http://localhost:4321,http://127.0.0.1:4321"
 
 [[r2_buckets]]
 binding = "SAVES"
-bucket_name = "xogo-player-saves"
+bucket_name = "ability-foundry-player-saves"
+
+# Uploaded avatar photos (src/avatars.ts). Private, no public access: the
+# API serves each photo only to people allowed to see it.
+[[r2_buckets]]
+binding = "AVATARS"
+bucket_name = "ability-foundry-avatars"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "xogo-analytics"
-database_id = "c00d7cde-45b6-4410-ab91-584f3ac7c4cb"
+database_name = "ability-foundry"
+database_id = "c8f36cf1-e58f-405f-b242-f0b051ea58c0"
 migrations_dir = "migrations"
+
+# Coarse per-minute limits for headset sign-in (src/devices.ts). Workers Rate
+# Limiting counts per Cloudflare location and is approximate; the exact limit
+# on wrong codes is kept in D1 (code_entry_attempts). namespace_id only needs
+# to be unique on this account. Sized for a clinic with several headsets on
+# one IP.
+[[ratelimits]]
+name = "DEVICE_CREATE_LIMITER"
+namespace_id = "2001"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "DEVICE_POLL_LIMITER"
+namespace_id = "2002"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[ratelimits]]
+name = "CODE_LOOKUP_LIMITER"
+namespace_id = "2003"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "CODE_APPROVE_LIMITER"
+namespace_id = "2004"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Task creation per Player (src/tasks.ts): generous, but stops a stuck switch
+# flooding Caretakers with requests.
+[[ratelimits]]
+name = "TASK_CREATE_LIMITER"
+namespace_id = "2005"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# Avatar changes per account (src/avatars.ts).
+[[ratelimits]]
+name = "AVATAR_WRITE_LIMITER"
+namespace_id = "2006"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Delivers push notifications and email that are due (src/delivery.ts), every
+# minute. Each job is also tried straight after the request that created it.
+[triggers]
+crons = ["* * * * *"]
+
+# Cloudflare Email Service, for the welcome email (src/delivery.ts). Sending
+# needs abilityarcade.com onboarded as a sending domain in Email Service.
+[[send_email]]
+name = "EMAIL"

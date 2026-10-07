@@ -1,4 +1,6 @@
+import { refreshTasks, startTasks, stopTasks } from "./caretaker-tasks";
 import type { ApiResult, CaretakerPlayer } from "./api-types";
+import { avatarImage } from "./avatars";
 import {
   cancelPlayerRequest,
   clearCaretakerReturnFromSignIn,
@@ -83,6 +85,9 @@ function renderPlayers(players: CaretakerPlayer[]): void {
       );
     meta.textContent = metaParts.join(". ") || "Hasn't played yet";
     info.append(name, meta);
+    const who = document.createElement("div");
+    who.className = "entity-who";
+    who.append(avatarImage(player.avatar), info);
 
     const actions = document.createElement("div");
     actions.className = "entity-actions";
@@ -101,7 +106,7 @@ function renderPlayers(players: CaretakerPlayer[]): void {
     );
     actions.appendChild(removeButton);
 
-    li.append(info, actions);
+    li.append(who, actions);
     playersListEl.appendChild(li);
   }
 }
@@ -198,6 +203,8 @@ async function onRemovePlayer(
     const result = await removeCaretakerPlayer(player.playerId);
     if (result.status === 200) {
       await refreshPlayersAfterChange();
+      // Their requests leave this list too: the link was what gave access.
+      await refreshTasks();
     } else {
       window.alert(
         friendlyError(
@@ -290,6 +297,7 @@ addForm.addEventListener("submit", async (event) => {
 watchAuth(async (user) => {
   if (!user) {
     forgetSignedInRole("caretaker");
+    stopTasks();
     if (redirectToCaretakerSignIn("caretaker-players")) return;
     setStatus(
       "You signed in, but this browser isn't keeping you signed in. Allow cookies and site data for this site, then sign in again from your Caretaker account page.",
@@ -307,6 +315,7 @@ watchAuth(async (user) => {
     setStatus("");
     renderPending();
     await loadPlayers();
+    await startTasks();
   } catch (error) {
     // The Firebase user is signed in, but exchanging for a Caretaker Worker
     // session failed — most likely this is actually a Player. Send them to

@@ -1,0 +1,51 @@
+# Firebase security rules (firebase/): runs the rules tests in the Firebase
+# emulators on every pull request and push to main that touches them.
+#
+# This workflow never deploys rules. A maintainer deploys them by hand; see
+# firebase/README.md.
+name: Firebase rules
+
+on:
+  pull_request:
+    paths:
+      - 'firebase/**'
+      - '.github/workflows/firebase.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'firebase/**'
+      - '.github/workflows/firebase.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Rules tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firebase
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Firestore and Storage emulators run on Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

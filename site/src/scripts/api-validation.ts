@@ -1,4 +1,13 @@
 import type {
+  AccountCreated,
+  AccountProfile,
+  Avatar,
+  AvatarResult,
+  CaretakerTasks,
+  TaskResult,
+  DeviceAnswer,
+  DeviceAuthorizationPreview,
+  OwnedDevices,
   ApiError,
   CaretakerPlayers,
   CaretakerSession,
@@ -31,6 +40,45 @@ const validExpiry = (value: unknown) => isNumber(value) && value > 0;
 
 export function isApiError(value: unknown): value is ApiError {
   return isRecord(value) && isString(value.error) && isString(value.message);
+}
+
+export function isAvatar(value: unknown): value is Avatar {
+  if (value === null) return true;
+  if (!isRecord(value)) return false;
+  if (value.kind === "preset")
+    return (
+      Number.isInteger(value.preset) &&
+      (value.preset as number) >= 1 &&
+      (value.preset as number) <= 5
+    );
+  return (
+    value.kind === "photo" &&
+    isString(value.url) &&
+    value.url.startsWith("/v1/avatars/")
+  );
+}
+
+export function isAvatarResult(value: unknown): value is AvatarResult {
+  return isRecord(value) && isAvatar(value.avatar);
+}
+
+export function isAccountProfile(value: unknown): value is AccountProfile {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.accountId) &&
+    (value.role === "player" || value.role === "caretaker") &&
+    nullableString(value.email) &&
+    nullableString(value.displayName) &&
+    isAvatar(value.avatar)
+  );
+}
+
+export function isAccountCreated(value: unknown): value is AccountCreated {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.accountId) &&
+    (value.role === "player" || value.role === "caretaker")
+  );
 }
 
 export function isPlayerSession(value: unknown): value is PlayerSession {
@@ -116,6 +164,7 @@ export function isCaretakerPlayers(value: unknown): value is CaretakerPlayers {
         nonemptyString(row.playerId) &&
         nullableString(row.email) &&
         nullableString(row.displayName) &&
+        isAvatar(row.avatar) &&
         isString(row.linkedAt) &&
         nullableString(row.playerCreatedAt) &&
         nullableString(row.lastSeenAt) &&
@@ -155,7 +204,73 @@ export function isCaretakerRequests(
         isRecord(row.caretaker) &&
         nonemptyString(row.caretaker.caretakerId) &&
         nullableString(row.caretaker.email) &&
-        nullableString(row.caretaker.displayName),
+        nullableString(row.caretaker.displayName) &&
+        isAvatar(row.caretaker.avatar),
     )
+  );
+}
+
+export function isDeviceAuthorizationPreview(
+  value: unknown,
+): value is DeviceAuthorizationPreview {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.userCode) &&
+    nonemptyString(value.deviceName) &&
+    isString(value.createdAt) &&
+    isString(value.expiresAt)
+  );
+}
+
+export function isDeviceAnswer(value: unknown): value is DeviceAnswer {
+  return (
+    isRecord(value) &&
+    (value.status === "approved" || value.status === "denied")
+  );
+}
+
+export function isOwnedDevices(value: unknown): value is OwnedDevices {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.devices) &&
+    value.devices.every(
+      (d) =>
+        isRecord(d) &&
+        nonemptyString(d.deviceId) &&
+        nonemptyString(d.name) &&
+        isString(d.createdAt) &&
+        isString(d.lastSeenAt),
+    )
+  );
+}
+
+export function isCaretakerTasks(value: unknown): value is CaretakerTasks {
+  return (
+    isRecord(value) &&
+    (value.nextCursor === null || isString(value.nextCursor)) &&
+    Array.isArray(value.tasks) &&
+    value.tasks.every(
+      (t) =>
+        isRecord(t) &&
+        nonemptyString(t.taskId) &&
+        nonemptyString(t.playerId) &&
+        nullableString(t.playerDisplayName) &&
+        isString(t.category) &&
+        nonemptyString(t.text) &&
+        nullableString(t.details) &&
+        (t.status === "open" || t.status === "done") &&
+        isString(t.createdAt) &&
+        isNumber(t.revision),
+    )
+  );
+}
+
+export function isTaskResult(value: unknown): value is TaskResult {
+  return (
+    isRecord(value) &&
+    isRecord(value.task) &&
+    nonemptyString(value.task.taskId) &&
+    (value.task.status === "open" || value.task.status === "done") &&
+    isNumber(value.task.revision)
   );
 }

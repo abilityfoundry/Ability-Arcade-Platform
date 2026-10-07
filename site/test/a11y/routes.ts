@@ -58,6 +58,8 @@ async function stubGame(page: Page) {
 
 const caretakerBase: ApiFixtures = {
   "POST /v1/caretaker/auth/session": { json: fx.caretakerSession },
+  // Caretakers sign in through /caretaker-account, which lists their headsets.
+  "GET /v1/caretaker/devices": { json: fx.devicesEmpty },
 };
 
 export const APP_STATES: AppState[] = [
@@ -159,9 +161,24 @@ export const APP_STATES: AppState[] = [
     api: {
       ...caretakerBase,
       "GET /v1/caretaker/players": { json: fx.playersPopulated },
+      "GET /v1/caretaker/tasks": { json: fx.caretakerTasksEmpty },
     },
     ready: async (page) => {
       await page.locator("#players-list li").nth(1).waitFor();
+      await page.locator("#tasks-empty").waitFor();
+    },
+  },
+  {
+    route: "/caretaker-players",
+    name: "with requests from players",
+    caretaker: true,
+    api: {
+      ...caretakerBase,
+      "GET /v1/caretaker/players": { json: fx.playersPopulated },
+      "GET /v1/caretaker/tasks": { json: fx.caretakerTasksPopulated },
+    },
+    ready: async (page) => {
+      await page.locator("#tasks-list li").nth(1).waitFor();
     },
   },
   {
@@ -171,6 +188,7 @@ export const APP_STATES: AppState[] = [
     api: {
       ...caretakerBase,
       "GET /v1/caretaker/players": { json: fx.playersEmpty },
+      "GET /v1/caretaker/tasks": { json: fx.caretakerTasksEmpty },
     },
     ready: async (page) => {
       await page.locator("#players-empty").waitFor();

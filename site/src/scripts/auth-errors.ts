@@ -30,6 +30,43 @@ const MESSAGES: Record<string, string> = {
     "The sign-in service can't be reached. Check your internet connection and try again.",
 };
 
+/*
+  Sign-up failures from Firebase. An address that already has a Firebase
+  sign-in is handled by the sign-up page itself (it signs in with the same
+  password and carries on), so it only gets a message when that fails too.
+*/
+const SIGN_UP_MESSAGES: Record<string, string> = {
+  "auth/email-already-in-use":
+    "This email already has an account, and that password doesn't match it. Sign in instead, or use a different email.",
+  "auth/weak-password":
+    "Choose a longer password: at least 8 characters. A short phrase is easy to remember.",
+  "auth/password-does-not-meet-requirements":
+    "Choose a longer password: at least 8 characters. A short phrase is easy to remember.",
+  "auth/invalid-email":
+    "That email address isn't complete. Check it and try again.",
+  "auth/missing-password": "Enter a password, then create your account.",
+  "auth/too-many-requests":
+    "There have been too many attempts. Wait a few minutes, then try again.",
+  "auth/network-request-failed":
+    "The sign-in service can't be reached. Check your internet connection and try again.",
+};
+
+/**
+ * The API's answers about the account itself (see cloudflare/worker/README.md).
+ * The pages add a link that fixes each one: to finish setting up, or to the
+ * other account type's sign-in.
+ */
+export const ACCOUNT_MESSAGES = {
+  account_required:
+    "Your sign-in worked, but setting up your account isn't finished.",
+  email_unverified:
+    "Your email address isn't verified yet. Open the link in the email we sent you, then try again.",
+  role_conflict_player:
+    "This email belongs to a Player account. Sign in on the Player page instead.",
+  role_conflict_caretaker:
+    "This email belongs to a Caretaker account. Sign in on the Caretaker page instead.",
+} as const;
+
 /** Shown when the account is fine but the site couldn't finish signing in. */
 export const SESSION_FAILED =
   "You couldn't be signed in to Ability Arcade just now. Try again in a moment.";
@@ -55,4 +92,12 @@ export function signInErrorMessage(error: unknown): string {
   return code?.startsWith("auth/")
     ? "Sign-in didn't work. Check your email and password and try again."
     : SESSION_FAILED;
+}
+
+/** A plain-language message for a failed sign-up step. */
+export function signUpErrorMessage(error: unknown): string {
+  const code = errorCode(error);
+  if (code && SIGN_UP_MESSAGES[code]) return SIGN_UP_MESSAGES[code];
+  console.error("Sign-up failed:", error);
+  return "Your account couldn't be created just now. Try again in a moment.";
 }

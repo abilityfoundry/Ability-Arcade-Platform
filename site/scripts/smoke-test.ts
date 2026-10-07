@@ -48,9 +48,9 @@ const HOME_HEADING = '<h1 id="intro-heading"';
  * a connection reset mid-deploy) becomes a status-0 response, so it fails
  * that check and the run is retried, instead of crashing the smoke test.
  */
-async function text(fetchImpl: Fetch, url: string) {
+async function text(fetchImpl: Fetch, url: string, init: RequestInit = {}) {
   try {
-    const response = await fetchImpl(url, { redirect: "manual" });
+    const response = await fetchImpl(url, { ...init, redirect: "manual" });
     return { response, body: await response.text() };
   } catch (error) {
     const reason =
@@ -120,7 +120,8 @@ export async function runSmokeChecks(
   );
 
   // 3. /v1 reaches the API. A 401 with the API's own JSON proves the proxy
-  //    and API_ORIGIN; the site's HTML 404 would mean /v1 isn't routed.
+  //    and its service binding; the site's HTML 404 would mean /v1 isn't
+  //    routed.
   {
     const { response, body } = await text(fetchImpl, url("/v1/me/summary"));
     check(
@@ -139,6 +140,23 @@ export async function runSmokeChecks(
       response.status === 404 &&
         isJson(response) &&
         json(body)?.error === "not_found",
+      `status ${response.status}, body ${body.slice(0, 200)}`,
+    );
+  }
+
+  // A POST as the headset and the companion app send it (no Origin, no body,
+  // no Content-Type) must reach the API and get its JSON 401. Anything in
+  // front of the API that treats it as a cross-site form would lock native
+  // clients out of every POST.
+  {
+    const { response, body } = await text(fetchImpl, url("/v1/device/revoke"), {
+      method: "POST",
+    });
+    check(
+      "a native client's POST reaches the API",
+      response.status === 401 &&
+        isJson(response) &&
+        json(body)?.error === "unauthorized",
       `status ${response.status}, body ${body.slice(0, 200)}`,
     );
   }

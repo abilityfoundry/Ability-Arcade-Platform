@@ -1,0 +1,193 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Hourglass from "lucide-astro/Hourglass";
+import CircleCheck from "lucide-astro/CircleCheck";
+
+/*
+  The public place to delete an account (the web address given to the app
+  stores). Works signed out: it says what is deleted, and sends the person
+  to sign in, as either account type, and back to "Delete your account".
+  After a deletion the page becomes a status screen instead: the heading
+  says what is happening, the instructions are hidden, and one large panel
+  shows progress until it's finished, by the receipt the account page left
+  (src/scripts/delete-account-page.ts).
+
+  ACCESSIBILITY: the state is said in the <h1> (which takes focus), in the
+  panel's words and by its icon, never by colour alone; the panel's text is
+  a status region, so the change to "deleted" is announced. Nothing moves.
+*/
+---
+
+<BaseLayout
+  title="Delete your account"
+  description="How to delete your Ability Arcade account, and what is deleted."
+  footer="Questions about deleting your account or your data? Email info@abilityfoundry.org."
+>
+  <PageHeader title="Delete your account" headingId="deletion-heading" />
+
+  <div
+    id="deletion-status"
+    class="deletion-status"
+    data-state="deleting"
+    hidden
+  >
+    <span class="deletion-icon deletion-icon-deleting" aria-hidden="true">
+      <Hourglass size={40} />
+    </span>
+    <span class="deletion-icon deletion-icon-deleted" aria-hidden="true">
+      <CircleCheck size={40} />
+    </span>
+    <div role="status">
+      <p id="deletion-status-title" class="deletion-status-title"></p>
+      <p id="deletion-status-text"></p>
+    </div>
+    <a id="deletion-home" class="btn btn-primary" href="/" hidden>
+      Go to the home page
+    </a>
+  </div>
+
+  <section
+    id="deletion-info"
+    class="deletion-info"
+    aria-labelledby="what-heading"
+  >
+    <p class="lede">
+      You can delete your Ability Arcade account at any time. It can't be
+      undone.
+    </p>
+    <h2 id="what-heading">What is deleted</h2>
+    <ul>
+      <li>
+        For a Player: your game progress, play history, picture, requests,
+        linked headsets, and your links with Caretakers.
+      </li>
+      <li>
+        For a Caretaker: your picture, linked headsets, the tasks you set for
+        Players, and your links with Players. Your Players keep their own
+        accounts.
+      </li>
+      <li>Your sign-in, so the email address can be used again.</li>
+    </ul>
+    <p>
+      Deleting happens straight away. A record that holds no personal details is
+      kept for 30 days to show that the deletion finished. Our database backups
+      keep a copy for up to 30 days before it is gone from them too.
+    </p>
+
+    <h2>How to delete it</h2>
+    <p>
+      Sign in with your account, then choose "Delete my account" at the bottom
+      of the page. You'll be asked to confirm.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/account?next=delete-account">
+        Delete a Player account
+      </a>
+      <a class="btn btn-ghost" href="/caretaker-account?next=delete-account">
+        Delete a Caretaker account
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import "../scripts/delete-account-page";
+</script>
+
+<style>
+  .deletion-status {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px 24px;
+    align-items: start;
+    max-width: 720px;
+    margin-bottom: 64px;
+    padding: 28px;
+    background: var(--color-amber-tint);
+    color: var(--color-amber-ink);
+    border: 2px solid currentColor;
+    border-radius: 20px;
+  }
+
+  .deletion-status[data-state="deleted"] {
+    background: var(--color-green-tint);
+    color: var(--color-green-ink);
+  }
+
+  .deletion-status p {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  .deletion-status-title {
+    margin-bottom: 8px !important;
+    font-size: 1.5rem !important;
+    font-weight: 700;
+  }
+
+  .deletion-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--color-surface);
+  }
+
+  .deletion-status[data-state="deleting"] .deletion-icon-deleted,
+  .deletion-status[data-state="deleted"] .deletion-icon-deleting {
+    display: none;
+  }
+
+  .deletion-status .btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  /* The heading takes focus so a screen reader starts there; it isn't a
+     control, so it needs no focus ring. */
+  :global(#deletion-heading:focus) {
+    outline: none;
+  }
+
+  @media (max-width: 480px) {
+    .deletion-status {
+      grid-template-columns: 1fr;
+      padding: 20px;
+    }
+
+    .deletion-status .btn {
+      grid-column: 1;
+    }
+  }
+
+  .deletion-info .lede {
+    margin: 0 0 32px;
+  }
+
+  .deletion-info {
+    max-width: 720px;
+    margin-bottom: 64px;
+  }
+
+  .deletion-info h2 {
+    margin: 40px 0 12px;
+  }
+
+  .deletion-info h2:first-child {
+    margin-top: 0;
+  }
+
+  .deletion-info ul {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding-left: 1.5rem;
+    list-style: disc;
+  }
+
+  .deletion-info p {
+    margin: 0 0 12px;
+  }
+</style>

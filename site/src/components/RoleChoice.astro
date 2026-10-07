@@ -1,8 +1,8 @@
 ---
 /*
   The Caretaker / Player choice: two panels, each a single link to that role's
-  sign-in page, so the whole panel is the target. Used on the home page and on
-  /sign-in, which the header's "Sign in" link goes to.
+  sign-in or sign-up page, so the whole panel is the target. Used on the home
+  page and /sign-in (the header's "Sign in" link goes there), and on /sign-up.
 
   Caretaker comes first in reading order, and so first when the panels stack
   on narrow screens.
@@ -10,29 +10,57 @@
 interface Props {
   /** The panel titles' heading level, one below the heading they sit under. */
   titleLevel: "h2" | "h3";
+  /** Whether the panels lead to sign-in (the default), sign-up, or linking a headset. */
+  mode?: "sign-in" | "sign-up" | "link";
 }
 
-const { titleLevel: Title } = Astro.props;
+const { titleLevel: Title, mode = "sign-in" } = Astro.props;
+
+const TEXT = {
+  "sign-in": {
+    caretakerHref: "/caretaker-account",
+    playerHref: "/account",
+    caretakerAction: "Sign in as a Caretaker",
+    playerAction: "Sign in as a Player",
+    caretakerText:
+      "See how the players you support are doing, and manage who you're connected to.",
+    playerText:
+      "Sign in to play in your browser, keep your progress, and look back at your sessions.",
+  },
+  "sign-up": {
+    caretakerHref: "/caretaker-sign-up",
+    playerHref: "/player-sign-up",
+    caretakerAction: "Create a Caretaker account",
+    playerAction: "Create a Player account",
+    caretakerText:
+      "See how the players you support are doing, and manage who you're connected to.",
+    playerText:
+      "Play in your browser and on the VR headset, and keep your progress in one place.",
+  },
+  link: {
+    caretakerHref: "/caretaker-link",
+    playerHref: "/player-link",
+    caretakerAction: "Link a shared headset",
+    playerAction: "Link my headset",
+    caretakerText:
+      "A headset for the players you support. You choose the player on the headset.",
+    playerText: "Your own headset. It plays as you and keeps your progress.",
+  },
+}[mode];
 ---
 
 <div class="role-choice">
-  <a class="role role--caretaker" href="/caretaker-account">
+  <a class="role role--caretaker" href={TEXT.caretakerHref} data-role-link>
     <p class="label role__who">For caretakers</p>
     <Title class="role__title">I support a player</Title>
-    <p class="role__text">
-      See how the players you support are doing, and manage who you're connected
-      to.
-    </p>
-    <span class="role__action">Sign in as a Caretaker</span>
+    <p class="role__text">{TEXT.caretakerText}</p>
+    <span class="role__action">{TEXT.caretakerAction}</span>
   </a>
-  <a class="role role--player" href="/account">
+  <a class="role role--player" href={TEXT.playerHref} data-role-link>
     <p class="label role__who">For players</p>
     <Title class="role__title">I play the games</Title>
-    <p class="role__text">
-      Sign in to play in your browser, keep your progress, and look back at your
-      sessions.
-    </p>
-    <span class="role__action">Sign in as a Player</span>
+    <p class="role__text">{TEXT.playerText}</p>
+    <span class="role__action">{TEXT.playerAction}</span>
   </a>
 </div>
 

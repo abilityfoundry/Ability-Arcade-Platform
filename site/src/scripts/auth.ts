@@ -32,6 +32,7 @@ import {
   rememberSignedInRole,
 } from "../config/signed-in-role";
 import { FIREBASE_CONFIG, workerUrl } from "./config";
+import { signUpFor } from "./sign-up";
 import {
   exchangeIdTokenForSession,
   localStorageHasSensitiveKeys,
@@ -66,6 +67,14 @@ export async function exchangeFirebaseIdToken(
   rememberSignedInRole("player");
   return session;
 }
+
+/** Sign-up as a Player, on this module's Firebase instance (see sign-up.ts). */
+export const signUp = signUpFor(
+  auth,
+  persistenceReady,
+  "player",
+  exchangeFirebaseIdToken,
+);
 
 async function request<T>(
   path: string,

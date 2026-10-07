@@ -8,15 +8,15 @@ API differently: a bearer token instead of a cookie, and the save and sync
 endpoints. They'll get their own document.
 
 The API itself is a separate Cloudflare Worker in `cloudflare/worker/`
-(`xogo-api`), with its own package, tests and deploys. When this document and
-the Worker's code disagree, the code is right; fix this document.
+(`ability-foundry-api`), with its own package, tests and deploys. When this
+document and the Worker's code disagree, the code is right; fix this document.
 
 ---
 
 ## 1. How a request gets there
 
 ```
-browser ──/v1/*──▶ site Worker (abilityarcade.com) ──HTTPS──▶ API Worker (xogo-api)
+browser ──/v1/*──▶ site Worker (abilityarcade.com) ──HTTPS──▶ API Worker (ability-foundry-api)
                    src/pages/v1/[...path].ts                 cloudflare/worker/
                                                                  ├─ D1 (sessions, events, Caretakers)
                                                                  └─ R2 (saves)
@@ -25,25 +25,37 @@ browser ──/v1/*──▶ site Worker (abilityarcade.com) ──HTTPS──�
 - **The browser only ever calls its own origin**, at `/v1/...`. Page scripts
   build URLs with `workerUrl()` (`src/scripts/config.ts`), which returns a
   same-origin path.
-- **`src/pages/v1/[...path].ts` forwards every `/v1` request** to
-  `API_ORIGIN` (`wrangler.jsonc`), unchanged: method, headers, body, query.
+- **`src/pages/v1/[...path].ts` forwards every `/v1` request** through the
+  `API` service binding (`wrangler.jsonc`), unchanged: method, headers, body,
+  query. A service binding is a direct Worker-to-Worker call on the same
+  Cloudflare account; the request never crosses the public internet.
   Redirects aren't followed (`redirect: "manual"`), and the API's response
   comes back as it is. `src/middleware.ts` then adds the site's security
   headers, keeping any the API already set.
 - **Why a proxy.** The session cookie is set by the API, but because the
   browser receives it from `abilityarcade.com` it's a first-party cookie.
-  Browsers that block third-party cookies still keep it, and there's no CORS:
-  the API's `ALLOWED_ORIGINS` doesn't need the site's domains. It's an HTTP
-  proxy rather than a service binding only because the API is on a different
-  Cloudflare account (xogo-rehab) for now. Moving it later means changing
-  `API_ORIGIN` or switching to a binding; no page code changes.
+  Browsers that block third-party cookies still keep it, and there's no CORS.
+  The API has no public `workers.dev` address, so `abilityarcade.com/v1` is
+  its only public entrance.
+- **Cross-site request forgery.** The cookies are `SameSite=Lax`, so another
+  site's POST doesn't carry them, and the API refuses any POST, PUT or DELETE
+  whose `Origin` isn't in its `ALLOWED_ORIGINS` (`403 forbidden_origin`).
+  The site's own origins (live, staging, `localhost:4321` for `npm run dev`)
+  must stay in that list, or signing in and every change from the site
+  fails.
+  Astro's own origin check is off (`security.checkOrigin: false` in
+  `astro.config.ts`): it covered only the `/v1` proxy and refused the headset's
+  and the app's POSTs. The smoke test checks a native client's POST reaches the
+  API.
 - **Staging and live share one API, one database and one Firebase project.**
   Anything done on staging happens to real records. See
   [README-Hosting.md](./README-Hosting.md).
 
 ### Local development hits the real API
 
-`npm run dev` forwards `/v1` to the same deployed API as staging and live.
+`npm run dev` forwards `/v1` to the same deployed API as staging and live
+(the binding is marked `remote`, so local development calls the deployed
+Worker; it needs `npx wrangler login`).
 Signing in locally signs in to real accounts, and approving a request locally
 really connects a Caretaker to a Player. **Use the dedicated test accounts
 only.** The browser suite (section 6) never reaches the API at all.
@@ -73,10 +85,12 @@ call is authorized by the cookie alone; the page never handles a token again.
 
 Things to know:
 
-- **The two roles are separate identities**, even with the same email: a
-  Firebase user maps to a `playerId` in one table and a `caretakerId` in
-  another. Each role has its own module, its own Firebase app instance and
-  its own cookie, so the two sign-ins never overwrite each other. **A page
+- **An account has one role.** A Firebase sign-in belongs to one account,
+  which is either a Player or a Caretaker, chosen at sign-up
+  (`POST /v1/accounts`). The session exchange never creates an account: it
+  returns `403 account_required` when sign-up isn't finished and
+  `409 role_conflict` when the account is the other role. Each role still has
+  its own module, its own Firebase app instance and its own cookie. **A page
   imports one of the two modules, never both.**
 - **IDs are the API's own** (`playerId`, `caretakerId`), never Firebase UIDs.
   Don't send or store Firebase UIDs.
@@ -102,7 +116,64 @@ Things to know:
   (`logout()` in each module). The Player account page then confirms it with
   a follow-up request that must return 401, and offers a retry if it doesn't.
 
-### Before a signed-in page draws
+### Signing up
+
+An account is created only by sign-up, and only once its email is verified.
+`/sign-up` asks Player or Caretaker; each choice has its own page
+(`/player-sign-up`, `/caretaker-sign-up`) that imports only its own role's
+module, like the sign-in pages.
+
+```
+1. createUserWithEmailAndPassword             (Firebase; an email that already has a
+                                               sign-in signs in with the same password instead)
+2. sendEmailVerification                      (Firebase sends the link, back to this page)
+3. user.reload() until emailVerified          ("I've opened the link", or on return from the link)
+4. POST /v1/accounts  { role }                (Authorization: Bearer <fresh ID token>)
+5. ◀── 201 { accountId, role }                (200 if it already exists with this role)
+6. POST /v1/auth/session  (or caretaker)      (session cookie, then on to the dashboard)
+```
+
+| Where                                | Module                                                                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Firebase steps, shared by both roles | `src/scripts/sign-up.ts` (`signUpFor`, called by `auth.ts` and `caretaker-auth.ts` with their own Firebase instance) |
+| The page's steps                     | `src/scripts/sign-up-page.ts`, markup `src/components/SignUpFlow.astro`                                              |
+| The request                          | `createAccount` in `src/scripts/session-exchange.ts`                                                                 |
+
+The page works out its step from whoever is signed in to Firebase: nobody
+(email and password), unverified (check your email), verified (create the
+account). So it also finishes a sign-up that was interrupted, and it's where
+the sign-in pages send someone whose sign-up isn't finished.
+
+**When the account can't be used.** Sign-in pages and sign-up turn the API's
+account errors into a message and the one link that fixes it
+(`src/scripts/account-problems.ts`):
+
+| API answer                                   | Message                                      | Link                     |
+| -------------------------------------------- | -------------------------------------------- | ------------------------ |
+| `403 account_required` or `email_unverified` | Setting up your account isn't finished       | This role's sign-up page |
+| `409 role_conflict`                          | This email belongs to the other account type | The other role's sign-in |
+
+The Firebase sign-in is kept, so the linked page carries on without asking
+for the password again. The session exchange raises `ApiRequestError`, which
+keeps the status and code; `apiErrorCode(error)` reads it.
+
+### Linking a headset
+
+A headset signs in by showing a code that a signed-in person enters on
+`/link` (then `/player-link` or `/caretaker-link`). The whole flow, and what a
+Player's versus a Caretaker's approval grants, is in
+[`docs/README-Devices.md`](../../docs/README-Devices.md). On the website:
+
+- The link pages use only the session cookie (`src/scripts/device-links.ts`),
+  never Firebase, so they work for whoever is signed in as that page's role.
+  Signed out, they offer sign-in and sign-up with `?next=player-link` (or
+  `caretaker-link`) and the code, and those pages come straight back
+  (`linkReturn`, which honors only that exact page). The verification email
+  keeps the query too.
+- `?code=` from the headset's QR code fills the code in; the confirm step
+  shows it large so it can be checked against the headset.
+- The **Headsets** section on each account page lists linked headsets, with
+  Remove behind an in-place confirmation.
 
 A signed-in page (`/play`, `/dashboard`, the Caretaker pages) runs a check in
 `<head>` before anything is painted (`signInGateScript` in
@@ -213,6 +284,8 @@ snake_case.
 | `POST /me/caretaker-requests/:id/approve` | Cookie             | `{ requestId, status: "approved" }`; connects the Caretaker                          | account page                    |
 | `POST /me/caretaker-requests/:id/reject`  | Cookie             | `{ requestId, status: "rejected" }`                                                  | account page                    |
 
+- `GET /me/caretaker-requests` includes each Caretaker's `avatar`, shown
+  next to their name.
 - The site's `MeSummary` type only declares the three counts. `player` and
   `lastSession` are returned but unused.
 - The session and event lists have no paging. The dashboard says it's showing
@@ -232,6 +305,8 @@ snake_case.
 | `POST /caretaker/player-requests/:id/cancel` | Cookie                   | `{ requestId, status: "cancelled" }`                                                                  | Your players                               |
 | `DELETE /caretaker/players/:playerId`        | Cookie                   | `{ ok: true }`. Removes the connection only, never the Player's account or progress                   | Your players                               |
 
+- `GET /caretaker/players` includes each Player's `avatar`, shown next to
+  their name.
 - Sending a request returns **400** if no Player account uses that email, or
   if this Caretaker is already connected to that Player.
 - Cancel returns **400** if the request isn't pending anymore; remove returns
@@ -240,6 +315,63 @@ snake_case.
   players remembers the requests _this browser_ sent, in `localStorage`
   (`xogo-caretaker-pending-requests:<caretakerId>`), so requests sent from
   another device don't appear there.
+
+### Avatars (both account types)
+
+| Endpoint                                        | Auth                         | Returns                                                        | Called from                       |
+| ----------------------------------------------- | ---------------------------- | -------------------------------------------------------------- | --------------------------------- |
+| `GET /account`                                  | Firebase ID token (`Bearer`) | `{ accountId, role, email, displayName, avatar }`              | `avatars.ts` → both account pages |
+| `PUT /me/avatar`, `PUT /caretaker/avatar`       | Cookie                       | Body JSON `{ preset: 1-5 }`, or the photo itself; `{ avatar }` | `avatar-picker.ts`                |
+| `DELETE /me/avatar`, `DELETE /caretaker/avatar` | Cookie                       | `{ avatar: null }`                                             | `avatar-picker.ts`                |
+| `GET /avatars/:photoId`                         | Cookie                       | The photo, to people allowed to see it; otherwise **404**      | any `<img>` showing a photo       |
+
+- **The five built-in pictures are the site's own files**,
+  `public/avatars/preset-1.svg` to `preset-5.svg` (the "arcade badges": a
+  controller, music notes, a flower, a rocket, a star), listed with their
+  spoken names in `src/config/avatars.ts`. The API stores only the number,
+  and the companion app and headset ship the same five pictures under the
+  same numbers, so never renumber or reuse one. `public/avatars/none.svg`
+  stands in for an account with no avatar.
+- **A photo is shrunk in the browser before upload**
+  (`src/scripts/avatar-image.ts`): cropped to a centred square, scaled to
+  256×256, and encoded once at quality 0.5 as WebP (JPEG where the browser
+  can't encode WebP): a few KB, far under the API's 128 KB limit. The
+  canvas drops the photo's metadata, including GPS location, and the API
+  strips it again on arrival. The API never resizes; it refuses anything
+  that isn't a small square still image, and its error message is shown as
+  it comes.
+- A photo's `url` is on this origin, so a plain `<img src>` sends the
+  session cookie through the `/v1` proxy. `avatarImage()` in `avatars.ts`
+  builds one (decorative, `alt=""`, because the name beside it says who it
+  is) and falls back to the placeholder if the photo can't load, for
+  example after a link was removed.
+- Ten changes a minute per account; more is **429**.
+
+### Deleting an account (both account types)
+
+| Endpoint                          | Auth                                               | Returns                                                                                                                             | Called from                 |
+| --------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `DELETE /account`                 | Firebase ID token from a sign-in in the last 5 min | Body `{ confirm: "delete my account" }`; **200** `{ status: "deleted", receipt }`, or **202** `deleting` if a step is being retried | `delete-account-section.ts` |
+| `GET /account-deletions/:receipt` | None                                               | `{ status: "deleting" \| "deleted" }`                                                                                               | `/delete-account`           |
+
+- "Delete your account" is at the bottom of both account pages
+  (`DeleteAccountSection.astro`). It asks in place (Delete / Keep), and asks
+  for the password again only when the sign-in is more than 4 minutes old
+  (`needsPasswordAgain` in `account-deletion.ts`), then gets a fresh token.
+  A **401** `recent_sign_in_required` brings the password field back.
+- The API deletes everything in that request, so the usual answer is
+  **200** `deleted`: the page clears what the browser kept for the account,
+  signs out, and goes to `/delete-account?status=deleted`, which says
+  "Your account was deleted." straight away. If a step failed (**202**
+  `deleting`), it keeps the receipt in `localStorage` and goes to
+  `?status=started`, which checks the receipt every 5 seconds until it
+  says deleted. No email is sent.
+- `/delete-account` is public (the address the app stores ask for): it
+  says what is deleted and sends people to `/account?next=delete-account`
+  or `/caretaker-account?next=delete-account`, which scroll to the
+  section after sign-in.
+- Any call answering **410** `account_deleted` means the account is gone
+  or going.
 
 ### Shapes
 
@@ -256,6 +388,7 @@ interface CaretakerRequest {
     caretakerId: string;
     email: string | null;
     displayName: string | null;
+    avatar: Avatar;
   };
 }
 
@@ -264,16 +397,23 @@ interface CaretakerPlayer {
   playerId: string;
   email: string | null;
   displayName: string | null;
+  avatar: Avatar;
   linkedAt: string;
   playerCreatedAt: string | null;
   lastSeenAt: string | null;
   lastPlatform: string | null;
   lastGame: string | null; // a game id; gameLabel() turns it into a name
 }
+
+type Avatar =
+  | { kind: "preset"; preset: number } // 1-5, public/avatars/preset-N.svg
+  | { kind: "photo"; url: string } // "/v1/avatars/<photoId>"
+  | null; // no avatar: show public/avatars/none.svg
 ```
 
-A person's `displayName` and `email` can both be `null`. Always have a
-fallback ("this player", "A Caretaker").
+A person's `displayName` and `email` can both be `null`. `displayName` is
+never guessed from the email: it stays `null` until the person sets a name,
+which is optional. Always have a fallback ("this player", "A Caretaker").
 
 Game ids (`monster_mash`, `music_cafe`, ...) match `src/data/games.ts`. Use
 `gameLabel()` to display one. It shows an unknown id as-is instead of hiding
@@ -353,3 +493,7 @@ API behavior worth knowing before building on it:
 - **A misconfigured API looks like a signed-out visitor.** A missing
   `SESSION_SECRET` is a 401 (`missing_secret`), not a 500.
 - **Sessions and events aren't paged**: the newest 50 and 100 only.
+- **A Caretaker can't set a linked Player's avatar from the website yet.**
+  The API has it (`PUT|DELETE /caretaker/players/:playerId/avatar`, in
+  `cloudflare/worker/README.md`); only the companion app is meant to use it
+  so far.

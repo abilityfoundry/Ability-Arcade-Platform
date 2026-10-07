@@ -25,10 +25,9 @@ audits every pull request and push to `main`, but **never deploys**. See
   `src/layouts/BaseLayout.astro`. Page behavior lives in `src/scripts/*.ts`,
   bundled by Astro.
 - **`/v1/*`** is the only on-demand route (`src/pages/v1/[...path].ts`). It
-  forwards to the API Worker at `API_ORIGIN` (`wrangler.jsonc`), so the API's
-  session cookie is first-party on this domain. The API, D1 and R2 are on the
-  xogo-rehab Cloudflare account, which is why this is an HTTP proxy rather than
-  a service binding.
+  forwards to the API Worker through the `API` service binding
+  (`wrangler.jsonc`), so the API's session cookie is first-party on this
+  domain.
 - **Routes** are listed in `src/config/routes.ts`, which drives the sitemap and
   the accessibility audits.
 - **Header links** are in `src/config/navigation.ts`, shared by every page.

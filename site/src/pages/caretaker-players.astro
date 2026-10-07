@@ -38,6 +38,24 @@ import PageHeader from "../components/PageHeader.astro";
       <p id="add-player-status" class="note" role="status"></p>
     </section>
 
+    {/*
+        Open requests from every player this Caretaker supports, by
+        src/scripts/caretaker-tasks.ts. The status line takes focus after
+        Done, because the answered row (and its button) is removed.
+      */}
+    <section id="tasks" aria-labelledby="tasks-heading" hidden>
+      <h2 id="tasks-heading">What your players need</h2>
+      <p class="note">
+        Requests your players sent, most from the headset. Mark each one done
+        when it's handled. This list checks for new requests every 30 seconds.
+      </p>
+      <p id="tasks-status" class="note" role="status" tabindex="-1"></p>
+      <div id="tasks-empty" class="empty-state" hidden>
+        <p>No requests right now.</p>
+      </div>
+      <ul id="tasks-list" class="entity-list" hidden></ul>
+    </section>
+
     <section aria-labelledby="players-heading">
       <h2 id="players-heading">Players you support</h2>
       <div id="players-empty" class="empty-state" hidden>

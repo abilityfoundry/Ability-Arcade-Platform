@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import LinkFlow from "../components/LinkFlow.astro";
+---
+
+<BaseLayout
+  title="Link your headset"
+  description="Link your own VR headset to your Ability Arcade Player account."
+  footer="You can remove a headset at any time from your account page."
+>
+  <PageHeader
+    title="Link your headset"
+    lede="Enter the code the headset shows. The headset will play as you and keep your progress."
+  />
+
+  <LinkFlow
+    roleName="Player"
+    grants="Linking lets this headset play as you: load and save your progress, and add to your history. It can't change your account or who you're connected to."
+    signInHref="/account?next=player-link"
+    signUpHref="/player-sign-up?next=player-link"
+  />
+</BaseLayout>
+
+<script>
+  import { runLinkPage } from "../scripts/link-page";
+
+  runLinkPage("player");
+</script>

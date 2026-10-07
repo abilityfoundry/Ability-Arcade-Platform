@@ -1,0 +1,177 @@
+---
+/*
+  The sign-up steps shared by the Player and Caretaker sign-up pages. The ids
+  are the contract with src/scripts/sign-up-page.ts.
+
+  Three steps, one visible at a time:
+    1. #step-details  email and password
+    2. #step-verify   "check your email", with resend and "use a different email"
+    3. #step-working  creating the account (brief; then the page moves on)
+
+  ACCESSIBILITY:
+  - Every field has a visible <label>. `autocomplete` lets password managers
+    fill the email and generate a password (WCAG 1.3.5); nothing blocks paste
+    (WCAG 3.3.8 Accessible Authentication). The password's length rule is
+    stated before it's typed, not only after it fails (WCAG 3.3.2).
+  - "Show password" lets people check what they typed instead of typing it
+    twice.
+  - The status line is a live region. On an error the script focuses it, and
+    when the step changes it focuses the new step's heading, so a screen
+    reader user hears where they are.
+  - When the fix is on another page (the other account type's sign-in), the
+    link right after the status says so (#sign-up-fix).
+*/
+interface Props {
+  /** This account type, as people read it: "Player" or "Caretaker". */
+  roleName: string;
+  /** This account type's sign-in page. */
+  signInHref: string;
+  /** The other account type's sign-up page, for someone who chose wrong. */
+  otherRole: { href: string; question: string; label: string };
+}
+
+const { roleName, signInHref, otherRole } = Astro.props;
+---
+
+<p id="sign-up-status" class="note auth-banner" role="status" tabindex="-1">
+  Checking whether you're signed in…
+</p>
+<p id="sign-up-fix" class="account-fix" hidden>
+  <a id="sign-up-fix-link" class="btn btn-primary" href={signInHref}>
+    Sign in
+  </a>
+</p>
+
+<section
+  id="step-details"
+  class="card auth-card"
+  aria-labelledby="details-heading"
+  hidden
+>
+  <h2 id="details-heading" tabindex="-1">
+    Your email and a password
+  </h2>
+  <form id="sign-up-form" novalidate>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required />
+    <label for="password">Password</label>
+    <p id="password-hint" class="field-hint">
+      At least 8 characters. A short phrase is easy to remember.
+    </p>
+    <input
+      id="password"
+      name="password"
+      type="password"
+      autocomplete="new-password"
+      minlength="8"
+      aria-describedby="password-hint"
+      required
+    />
+    <label class="check">
+      <input id="show-password" type="checkbox" />
+      Show password
+    </label>
+    <button class="btn btn-primary" id="create-button" type="submit">
+      Create {roleName} account
+    </button>
+  </form>
+  <p class="other-role">
+    Already have an account? <a href={signInHref}>Sign in</a>
+  </p>
+  <p class="other-role other-role--next">
+    {otherRole.question} <a href={otherRole.href}>{otherRole.label}</a>
+  </p>
+</section>
+
+<section
+  id="step-verify"
+  class="card auth-card"
+  aria-labelledby="verify-heading"
+  hidden
+>
+  <h2 id="verify-heading" tabindex="-1">
+    Check your email
+  </h2>
+  <p>
+    We sent a link to <strong id="verify-email"></strong>. Open it to confirm
+    this is your email address, then come back here.
+  </p>
+  <p class="note verify-note">
+    It can take a minute to arrive. If it doesn't, check your spam or junk
+    folder.
+  </p>
+  <div class="actions">
+    <button class="btn btn-primary" id="verified-button" type="button">
+      I've opened the link
+    </button>
+    <button class="btn btn-ghost" id="resend-button" type="button">
+      Send the email again
+    </button>
+    <button class="btn btn-ghost" id="different-email-button" type="button">
+      Use a different email
+    </button>
+  </div>
+</section>
+
+<section
+  id="step-working"
+  class="card auth-card"
+  aria-labelledby="working-heading"
+  hidden
+>
+  <h2 id="working-heading" tabindex="-1">
+    Setting up your account
+  </h2>
+  <p>This only takes a moment.</p>
+  <button class="btn btn-ghost" id="retry-button" type="button" hidden>
+    Try again
+  </button>
+</section>
+
+<style>
+  .auth-card h2 {
+    margin: 0 0 8px;
+  }
+
+  .verify-note {
+    margin-top: 12px;
+  }
+
+  .field-hint {
+    margin: 0 0 6px;
+    color: var(--color-ink-muted);
+    font-size: 1rem;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 16px;
+    font-weight: 400;
+  }
+
+  .check input {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+
+  .other-role {
+    margin: 20px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-ink-muted);
+    font-size: 1rem;
+  }
+
+  .other-role--next {
+    margin-top: 8px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .account-fix {
+    margin: -8px 0 24px;
+  }
+</style>

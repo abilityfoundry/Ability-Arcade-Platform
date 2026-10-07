@@ -23,63 +23,62 @@ const webGameNames = GAMES.filter((game) => game.platforms.includes("web")).map(
     lede="Most accessible games feel like exercises. These are built to be fun, because a game someone enjoys is one they come back to, and that repeat play is what builds skill and confidence. Every game works with one or two switches, at the player's own pace."
   >
     <p class="games__where">
-      All five run on the VR headset. {webGameNames.join(" and ")} also run in a web
-      browser on any computer.
+      All five run on the VR headset. {webGameNames.join(" and ")} also run in a
+      web browser on any computer.
     </p>
   </PageHeader>
 
-  {
-    /*
+  {/*
       One article per game, each with its own heading, so a screen reader user
       can jump between games by heading. The heading comes first in reading
       order; on wide screens the screenshot sits to its left. The facts are a
       description list, each announced as a label and its value.
-    */
-  }
+    */}
   <div class="games">
-    {
-      GAMES.map((game, index) => (
-        <article class="game" aria-labelledby={`game-${game.id}`}>
-          <h2 id={`game-${game.id}`} class="game__title">
-            {game.name}
-          </h2>
-          <img
-            class="game__shot"
-            src={game.screenshot.src}
-            width={game.screenshot.width}
-            height={game.screenshot.height}
-            alt={game.screenshot.alt}
-            loading={index === 0 ? "eager" : "lazy"}
-            decoding="async"
-          />
-          <div class="game__body">
-            <p class="game__description">{game.description}</p>
-            <dl class="game__facts">
-              <div>
-                <dt class="label">How you play</dt>
-                <dd>{game.howToPlay}</dd>
-              </div>
-              <div>
-                <dt class="label">Where</dt>
-                <dd>
-                  <ul class="pills">
-                    {game.platforms.map((platform) => (
-                      <li class:list={["pill", `pill-${platform}`]}>
-                        {PLATFORM_NAMES[platform]}
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </article>
-      ))
-    }
+    {GAMES.map((game, index) => (
+      <article class="game" aria-labelledby={`game-${game.id}`}>
+        <h2 id={`game-${game.id}`} class="game__title">
+          {game.name}
+        </h2>
+        <img
+          class="game__shot"
+          src={game.screenshot.src}
+          width={game.screenshot.width}
+          height={game.screenshot.height}
+          alt={game.screenshot.alt}
+          loading={index === 0 ? "eager" : "lazy"}
+          decoding="async"
+        />
+        <div class="game__body">
+          <p class="game__description">{game.description}</p>
+          <dl class="game__facts">
+            <div>
+              <dt class="label">How you play</dt>
+              <dd>{game.howToPlay}</dd>
+            </div>
+            <div>
+              <dt class="label">Where</dt>
+              <dd>
+                <ul class="pills">
+                  {game.platforms.map((platform) => (
+                    <li class:list={["pill", `pill-${platform}`]}>
+                      {PLATFORM_NAMES[platform]}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+    ))}
   </div>
 
   <p class="games__play">
-    <a class="btn btn-primary" href="/play"> Play in your browser </a>
+    <a class="btn btn-primary" href="/play">
+      {" "}
+      Play in your browser{" "}
+    </a>
   </p>
 </BaseLayout>
 

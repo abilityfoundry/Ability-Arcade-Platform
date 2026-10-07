@@ -1,0 +1,46 @@
+# The API Worker (cloudflare/worker/): typechecks and runs its tests on every
+# pull request and push to main that touches it. The tests run on real SQLite
+# (Node's built-in node:sqlite) with the repository's own migrations.
+#
+# This workflow never deploys. A maintainer deploys the API by hand; see
+# cloudflare/worker/README.md.
+name: API
+
+on:
+  pull_request:
+    paths:
+      - 'cloudflare/worker/**'
+      - '.github/workflows/api.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'cloudflare/worker/**'
+      - '.github/workflows/api.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck and test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/worker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cloudflare/worker/package-lock.json
+
+      - run: npm ci
+      - run: npm run types
+      - run: npm test

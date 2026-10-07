@@ -1,0 +1,54 @@
+---
+/*
+  "Headsets" on an account page: the headsets linked to this account, with
+  Remove. Shown only while signed in, by src/scripts/headsets.ts.
+
+  ACCESSIBILITY: Remove asks first, in place ("Remove Quest 3?" with Remove
+  and Keep), so a stray press from a switch or a tremor can't cut a headset
+  off. After a removal the row is gone, so focus moves to the status line,
+  which says what happened.
+*/
+interface Props {
+  /** How linking works for this account type, for the empty state. */
+  linkHref: string;
+}
+
+const { linkHref } = Astro.props;
+---
+
+<section
+  id="headsets"
+  class="headsets"
+  aria-labelledby="headsets-heading"
+  hidden
+>
+  <h2 id="headsets-heading">Headsets</h2>
+  <p class="note">
+    Headsets linked to your account. Removing one signs it out straight away.
+  </p>
+  <p id="headsets-status" class="note" role="status" tabindex="-1"></p>
+  <div id="headsets-empty" class="empty-state" hidden>
+    <p>
+      No headsets are linked. To link one, open Ability Arcade on the headset
+      and enter the code it shows at{" "}
+      <a href={linkHref}>abilityarcade.com/link</a>.
+    </p>
+  </div>
+  <ul id="headsets-list" class="entity-list" hidden></ul>
+</section>
+
+<style>
+  .headsets {
+    max-width: 720px;
+    margin-top: 48px;
+  }
+
+  .headsets h2 {
+    margin: 0 0 8px;
+  }
+
+  .headsets .empty-state,
+  .headsets .entity-list {
+    margin-top: 16px;
+  }
+</style>

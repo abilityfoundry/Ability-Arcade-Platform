@@ -495,6 +495,28 @@
     color: var(--color-ink-muted);
     font-size: 0.9rem;
   }
+  /* An avatar: always round, a photo cropped to fill it. */
+  .avatar {
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--color-sunken);
+  }
+  .avatar-small {
+    width: 48px;
+    height: 48px;
+  }
+  .avatar-large {
+    width: 96px;
+    height: 96px;
+  }
+  .entity-who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
   .entity-actions {
     display: flex;
     flex-wrap: wrap;

@@ -16,6 +16,11 @@ import type {
   PlayerRequestResult,
   PlayerSession,
   CaretakerRequests,
+  DeviceAnswer,
+  DeviceAuthorizationPreview,
+  OwnedDevices,
+  CaretakerTasks,
+  TaskResult,
 } from "../../src/scripts/api-types";
 
 const PLAYER_ID = "p_test_0001";
@@ -152,6 +157,7 @@ export const playersPopulated: CaretakerPlayers = {
       playerId: PLAYER_ID,
       email: PLAYER_EMAIL,
       displayName: "Sam",
+      avatar: { kind: "preset", preset: 2 },
       linkedAt: "2026-09-20T12:00:00.000Z",
       playerCreatedAt: "2026-09-01T12:00:00.000Z",
       lastSeenAt: "2026-09-27T15:00:00.000Z",
@@ -162,6 +168,7 @@ export const playersPopulated: CaretakerPlayers = {
       playerId: "p_test_0002",
       email: "jordan.player@example.com",
       displayName: null,
+      avatar: null,
       linkedAt: "2026-09-21T12:00:00.000Z",
       playerCreatedAt: null,
       lastSeenAt: null,
@@ -189,6 +196,10 @@ export const caretakerRequestsPopulated: CaretakerRequests = {
         caretakerId: CARETAKER_ID,
         email: CARETAKER_EMAIL,
         displayName: "Alex",
+        avatar: {
+          kind: "photo",
+          url: "/v1/avatars/6f1c2d3e-4a5b-4c6d-8e7f-8091a2b3c4d5",
+        },
       },
     },
     {
@@ -199,6 +210,7 @@ export const caretakerRequestsPopulated: CaretakerRequests = {
         caretakerId: "c_test_0002",
         email: "robin.caretaker@example.com",
         displayName: null,
+        avatar: null,
       },
     },
   ],
@@ -221,3 +233,87 @@ export const apiError = (error: string, message: string) => ({
   error,
   message,
 });
+
+/* --- Headsets ------------------------------------------------------------ */
+
+export const HEADSET_CODE = "BCDF-GHJK";
+
+export const devicePreview: DeviceAuthorizationPreview = {
+  userCode: HEADSET_CODE,
+  deviceName: "Quest 3",
+  createdAt: "2026-10-01T12:00:00.000Z",
+  expiresAt: "2026-10-01T12:10:00.000Z",
+};
+
+export const deviceApproved: DeviceAnswer = { status: "approved" };
+export const deviceDenied: DeviceAnswer = { status: "denied" };
+
+export const devicesPopulated: OwnedDevices = {
+  devices: [
+    {
+      deviceId: "device-1",
+      name: "Living room Quest",
+      createdAt: "2026-09-20T10:00:00.000Z",
+      lastSeenAt: "2026-09-30T18:30:00.000Z",
+    },
+    {
+      deviceId: "device-2",
+      name: "Clinic headset 2",
+      createdAt: "2026-09-21T09:00:00.000Z",
+      lastSeenAt: "2026-09-29T14:00:00.000Z",
+    },
+  ],
+};
+
+export const devicesEmpty: OwnedDevices = { devices: [] };
+
+/* --- Tasks ---------------------------------------------------------------- */
+
+export const caretakerTasksPopulated: CaretakerTasks = {
+  tasks: [
+    {
+      taskId: "00000000-0000-4000-8000-000000000001",
+      playerId: PLAYER_ID,
+      playerDisplayName: "Sam",
+      category: "food_and_drink",
+      text: "I'm thirsty",
+      details: "Cold water, please",
+      status: "open",
+      source: "headset",
+      createdBy: "player",
+      createdByMe: false,
+      createdAt: "2026-10-01T15:02:00.000Z",
+      doneAt: null,
+      revision: 1,
+    },
+    {
+      taskId: "00000000-0000-4000-8000-000000000002",
+      playerId: PLAYER_ID,
+      playerDisplayName: "Sam",
+      category: "other",
+      text: "Stretch break at 3pm",
+      details: null,
+      status: "open",
+      source: "website",
+      createdBy: "caretaker",
+      createdByMe: true,
+      createdAt: "2026-10-01T13:00:00.000Z",
+      doneAt: null,
+      revision: 1,
+    },
+  ],
+  nextCursor: null,
+};
+
+export const caretakerTasksEmpty: CaretakerTasks = {
+  tasks: [],
+  nextCursor: null,
+};
+
+export const taskDone: TaskResult = {
+  task: {
+    taskId: "00000000-0000-4000-8000-000000000001",
+    status: "done",
+    revision: 2,
+  },
+};

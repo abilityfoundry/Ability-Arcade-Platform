@@ -1,3 +1,4 @@
+import { accountProblem, type AccountProblem } from "./account-problems";
 import { signInErrorMessage } from "./auth-errors";
 import {
   markCaretakerReturnFromSignIn,
@@ -9,6 +10,10 @@ import {
 } from "./caretaker-auth";
 import { forgetSignedInRole } from "../config/signed-in-role";
 import { byId, type StatusKind } from "./dom";
+import { linkReturn } from "./device-links";
+import { hideHeadsets, showHeadsets } from "./headsets";
+import { hideAvatarPicker, showAvatarPicker } from "./avatar-picker";
+import { hideDeleteAccount, showDeleteAccount } from "./delete-account-section";
 import {
   deriveDisplayNameFromEmail,
   localStorageHasSensitiveKeys,
@@ -20,6 +25,8 @@ const passwordInput = byId<HTMLInputElement>("password");
 const loginButton = byId<HTMLButtonElement>("login-button");
 const logoutButton = byId<HTMLButtonElement>("logout-button");
 const statusEl = byId("auth-status");
+const accountFix = byId("account-fix");
+const accountFixLink = byId<HTMLAnchorElement>("account-fix-link");
 const displayNameEl = byId("account-display-name");
 const emailEl = byId("account-email");
 const storageEl = byId("storage-status");
@@ -27,6 +34,7 @@ const signedOut = byId("signed-out");
 const signedIn = byId("signed-in");
 
 function setStatus(text: string, kind: StatusKind): void {
+  accountFix.hidden = true;
   statusEl.textContent = text;
   statusEl.className =
     "note auth-banner" + (kind ? ` auth-banner-${kind}` : "");
@@ -42,6 +50,30 @@ function showError(text: string): void {
   statusEl.focus();
 }
 
+/**
+ * Sign-in worked but the account can't be used here: sign-up isn't finished,
+ * or it's the other account type. Says so, offers the page that fixes it,
+ * and shows the sign-in form again. The Firebase sign-in is kept, so the
+ * page the link leads to carries on without asking for the password again.
+ */
+function showAccountProblem(problem: AccountProblem): void {
+  forgetSignedInRole("caretaker");
+  hideAvatarPicker();
+  hideDeleteAccount();
+  signedOut.hidden = false;
+  signedIn.hidden = true;
+  showError(problem.message);
+  accountFixLink.href = problem.link.href;
+  accountFixLink.textContent = problem.link.label;
+  accountFix.hidden = false;
+}
+
+function showSignInFailure(error: unknown): void {
+  const problem = accountProblem(error, "caretaker");
+  if (problem) showAccountProblem(problem);
+  else showError(signInErrorMessage(error));
+}
+
 function renderStorageCheck(): void {
   const hits = localStorageHasSensitiveKeys();
   storageEl.textContent = hits.length
@@ -53,6 +85,9 @@ watchAuth(async (user) => {
   renderStorageCheck();
   if (!user) {
     forgetSignedInRole("caretaker");
+    hideHeadsets();
+    hideAvatarPicker();
+    hideDeleteAccount();
     signedOut.hidden = false;
     signedIn.hidden = true;
     displayNameEl.textContent = "—";
@@ -66,6 +101,12 @@ watchAuth(async (user) => {
   setStatus("Signing you in…", "");
   try {
     await exchangeFirebaseIdTokenForCaretaker(user);
+    // Came here from linking a headset: go straight back, with the code.
+    const backToLink = linkReturn("caretaker", window.location.search);
+    if (backToLink) {
+      window.location.assign(backToLink);
+      return;
+    }
     displayNameEl.textContent = deriveDisplayNameFromEmail(user.email) || "—";
     emailEl.textContent = user.email || "—";
     setStatus("You're signed in as a Caretaker.", "ok");
@@ -75,8 +116,12 @@ watchAuth(async (user) => {
       window.location.assign(`/${next}`);
       return;
     }
+    await showAvatarPicker(user);
+    await showHeadsets("caretaker");
+    // Sent here from /delete-account: go straight to it.
+    showDeleteAccount(user, logout, wantsToDelete());
   } catch (error) {
-    showError(signInErrorMessage(error));
+    showSignInFailure(error);
   }
   renderStorageCheck();
 });
@@ -89,7 +134,7 @@ form.addEventListener("submit", async (event) => {
     await signInWithEmail(emailInput.value.trim(), passwordInput.value);
     passwordInput.value = "";
   } catch (error) {
-    showError(signInErrorMessage(error));
+    showSignInFailure(error);
   } finally {
     loginButton.disabled = false;
     renderStorageCheck();
@@ -112,6 +157,13 @@ logoutButton.addEventListener("click", async () => {
 });
 
 renderStorageCheck();
+
+/** `?next=delete-account` (from /delete-account): no redirect, just the section. */
+function wantsToDelete(): boolean {
+  return (
+    new URLSearchParams(window.location.search).get("next") === "delete-account"
+  );
+}
 
 /**
  * Where a Caretaker page sent the visitor from, to return there after

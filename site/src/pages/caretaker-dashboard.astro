@@ -6,12 +6,10 @@ import PageHeader from "../components/PageHeader.astro";
 <BaseLayout
   title="Caretaker dashboard"
   description="An overview of the players you support on Ability Arcade."
-  footer="Caretaker sign-in is separate from Player sign-in, even when both use the same email."
+  footer="Each email address is one account: either a Player or a Caretaker."
 >
-  {
-    /* The script replaces the heading with a welcome once it knows who is
-       signed in; "Your dashboard" is what shows before that, or without it. */
-  }
+  {/* The script replaces the heading with a welcome once it knows who is
+       signed in; "Your dashboard" is what shows before that, or without it. */}
   <PageHeader title="Your dashboard" headingId="welcome-heading" />
 
   <p id="page-status" class="note auth-banner" role="status">

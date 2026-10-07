@@ -13,17 +13,26 @@
     retype a password (WCAG 3.3.8 Accessible Authentication).
   - The status line above the form is a live region, and the page script
     moves focus to it when sign-in fails, so the error is announced at once.
+    When the fix is on another page (finish setting up, or the other account
+    type's sign-in), the link right after it says so (#account-fix).
 */
 interface Props {
   /** Where someone who picked the wrong sign-in should go instead. */
   otherRole: { href: string; question: string; label: string };
+  /** This account type's sign-up page. */
+  signUp: { href: string; label: string };
 }
 
-const { otherRole } = Astro.props;
+const { otherRole, signUp } = Astro.props;
 ---
 
 <p id="auth-status" class="note auth-banner" role="status" tabindex="-1">
   Checking whether you're signed in…
+</p>
+<p id="account-fix" class="account-fix" hidden>
+  <a id="account-fix-link" class="btn btn-primary" href="/sign-up">
+    Finish setting up your account
+  </a>
 </p>
 
 <section
@@ -48,8 +57,10 @@ const { otherRole } = Astro.props;
     </button>
   </form>
   <p class="other-role">
-    {otherRole.question}
-    <a href={otherRole.href}>{otherRole.label}</a>
+    New to Ability Arcade? <a href={signUp.href}>{signUp.label}</a>
+  </p>
+  <p class="other-role other-role--next">
+    {otherRole.question} <a href={otherRole.href}>{otherRole.label}</a>
   </p>
 </section>
 
@@ -74,5 +85,15 @@ const { otherRole } = Astro.props;
     border-top: 1px solid var(--color-rule);
     color: var(--color-ink-muted);
     font-size: 1rem;
+  }
+
+  .other-role--next {
+    margin-top: 8px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .account-fix {
+    margin: -8px 0 24px;
   }
 </style>

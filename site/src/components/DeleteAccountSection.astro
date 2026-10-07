@@ -1,0 +1,80 @@
+---
+/*
+  "Delete your account" at the bottom of an account page. Shown only while
+  signed in, by src/scripts/delete-account-section.ts.
+
+  ACCESSIBILITY: it says what is deleted before anything is pressed, asks
+  once more in place ("Delete your account? This can't be undone." with
+  Delete and Keep), so a stray press from a switch or a tremor can't do it,
+  and asks for the password only when the sign-in is more than a few
+  minutes old. Every result is written to the status line, which takes
+  focus.
+*/
+import type { Role } from "../scripts/api-types";
+
+interface Props {
+  accountType: Role;
+}
+
+const { accountType } = Astro.props;
+const what =
+  accountType === "player"
+    ? "your game progress, your play history, your picture, your requests, your headsets, and your links with Caretakers"
+    : "your picture, your headsets, the tasks you set for Players, and your links with Players. Your Players keep their own accounts";
+---
+
+<section
+  id="delete-section"
+  class="delete-section"
+  aria-labelledby="delete-heading"
+  data-account-type={accountType}
+  hidden
+>
+  <h2 id="delete-heading" tabindex="-1">
+    Delete your account
+  </h2>
+  <p>This deletes {what}. It happens straight away and can't be undone.</p>
+  <form id="delete-form" novalidate>
+    <div id="delete-password-area" class="delete-password" hidden>
+      <label for="delete-password">
+        Enter your password to confirm it's you
+      </label>
+      <input
+        id="delete-password"
+        class="field"
+        type="password"
+        autocomplete="current-password"
+      />
+    </div>
+    <div id="delete-actions" class="actions">
+      <button id="delete-button" class="btn btn-danger" type="submit">
+        Delete my account
+      </button>
+    </div>
+  </form>
+  <p id="delete-status" class="note" role="status" tabindex="-1"></p>
+</section>
+
+<style>
+  .delete-section {
+    max-width: 720px;
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .delete-section h2 {
+    margin: 0 0 8px;
+  }
+
+  .delete-password {
+    display: grid;
+    gap: 8px;
+    max-width: 360px;
+    margin-top: 16px;
+  }
+
+  .delete-password label {
+    font-weight: 700;
+  }
+</style>

@@ -69,10 +69,11 @@
       }
 
       var buildUrl = "Build";
-      // Cloudflare Pages/Workers Assets cap individual files at 25MiB; the Unity
-      // data/wasm/framework binaries exceed that, so they're hosted on R2 instead
-      // (public via its r2.dev URL) while the small loader stays same-origin.
-      var remoteAssetsUrl = "https://pub-12f764ff662742b998cfc04e3b11fb97.r2.dev/Build";
+      // Workers static assets cap individual files at 25 MiB; the Unity
+      // data/wasm/framework binaries exceed that, so they're served from the
+      // ability-foundry-webgl-assets R2 bucket at assets.abilityarcade.com,
+      // while the small loader stays same-origin.
+      var remoteAssetsUrl = "https://assets.abilityarcade.com/Build";
       var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
       var config = {
         dataUrl: remoteAssetsUrl + "/{{{ DATA_FILENAME }}}",

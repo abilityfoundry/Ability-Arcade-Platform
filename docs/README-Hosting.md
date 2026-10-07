@@ -40,6 +40,25 @@ player the browser version isn't available.
 The placeholder `site/public/game/index.html` stays in git so `/play` never
 shows a blank page.
 
+### The large files on R2
+
+The R2 bucket `ability-foundry-webgl-assets` serves the three large files
+publicly, read-only, at `https://assets.abilityarcade.com/Build/`. Anyone can
+download them. Its CORS rules, in
+[`cloudflare/r2/webgl-assets-cors.json`](../cloudflare/r2/webgl-assets-cors.json),
+only decide which web pages a browser lets use them.
+After a new build, upload them from `cloudflare/worker/` with
+`--content-type application/gzip --remote` (without `--remote`, wrangler only
+writes a local copy):
+
+```sh
+npx wrangler r2 object put ability-foundry-webgl-assets/Build/game.data.unityweb --file <build>/Build/game.data.unityweb --content-type application/gzip --remote
+```
+
+Repeat for `game.framework.js.unityweb` and `game.wasm.unityweb`. To change
+which origins may load the files, edit the JSON and apply it with
+`npx wrangler r2 bucket cors set ability-foundry-webgl-assets --file ../r2/webgl-assets-cors.json`.
+
 Do not open `index.html` via `file://`.
 
 ---
