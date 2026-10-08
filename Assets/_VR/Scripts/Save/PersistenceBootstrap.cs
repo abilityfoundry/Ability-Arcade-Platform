@@ -47,7 +47,12 @@ public static class PersistenceBootstrap
 #if UNITY_WEBGL && !UNITY_EDITOR
         Configure(new WebsiteSessionIdentity(), host);
 #else
-        Configure(new FirebasePlayerIdentity(), host);
+        if (host.GetComponent<DeviceAuthClient>() == null) host.AddComponent<DeviceAuthClient>();
+        if (AccountManager.instance == null && host.GetComponent<AccountManager>() == null)
+            host.AddComponent<AccountManager>();
+        if (FirestoreService.Instance == null && host.GetComponent<FirestoreService>() == null)
+            host.AddComponent<FirestoreService>();
+        Configure(new DevicePlayerIdentity(), host);
 #endif
     }
 

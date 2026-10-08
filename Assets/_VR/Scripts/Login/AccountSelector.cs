@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class AccountSelector : MonoBehaviour
@@ -17,6 +18,8 @@ public class AccountSelector : MonoBehaviour
     public GameObject ButtonParent;
     public GameObject childrenPanel;
     public GameObject LoginPanel;
+
+    private bool _guestHooked;
 
     private void Awake()
     {
@@ -43,6 +46,7 @@ public class AccountSelector : MonoBehaviour
         {
             ClientAvatarDisplay.instance.accountSelector = this;
         }
+        HookGuestButton();
 #endif
         if (buttonList.Count == 0)
         {
@@ -87,16 +91,16 @@ public class AccountSelector : MonoBehaviour
             accountIcon.GetComponent<BaseButton>().ButtonParent = ButtonParent;
             accountIcon.GetComponent<BaseButton>().childrenPanel = childrenPanel;
             accountIcon.GetComponent<ProfileButton>().accountSelector = this;
-            accountIcon.GetComponent<ProfileButton>().clientId = accountList[i].userId;
+            accountIcon.GetComponent<ProfileButton>().clientId = accountList[i].playerId;
             accountIcon.GetComponent<ProfileButton>().index = i;
 
           
             if (ClientAvatarDisplay.instance != null)
             {
                 ClientAvatarDisplay.instance.LoadClientAvatar(
-                    accountList[i].userId, accountIcon.GetComponent<BaseButton>().img);
+                    accountList[i].playerId, accountIcon.GetComponent<BaseButton>().img);
                 ClientAvatarDisplay.instance.LoadClientName(
-                    accountList[i].userId, accountIcon.GetComponent<BaseButton>().txt);
+                    accountList[i].playerId, accountIcon.GetComponent<BaseButton>().txt);
             }
 
             buttonList.Add(accountIcon);
@@ -125,6 +129,39 @@ public class AccountSelector : MonoBehaviour
         }
         RebuildLayout();
 #endif
+    }
+
+#if !UNITY_WEBGL || UNITY_EDITOR
+    private void HookGuestButton()
+    {
+        if (_guestHooked || guestModeButton == null) return;
+        Button button = guestModeButton.GetComponent<Button>();
+        if (button == null) return;
+        // Runs after the scene's ChangePanel listener: leave the selected Player.
+        button.onClick.AddListener(() => AccountManager.instance?.ChooseGuest());
+        _guestHooked = true;
+    }
+#endif
+
+    /// <summary>Return here from the login panel and focus the first Player.</summary>
+    public void ShowFromLoginPanel()
+    {
+        UIContainer from = LoginPanel != null ? LoginPanel.GetComponent<UIContainer>() : null;
+        UIContainer to = ButtonParent != null ? ButtonParent.GetComponent<UIContainer>() : null;
+        if (from == null || to == null) return;
+        from.GoInvisibleAndShowNext(to);
+        SetupUI();
+        if (buttonList.Count == 0) return;
+        if (GameManager.currentButton != null)
+            GameManager.currentButton.GetComponent<BaseButton>()?.DeHighlighted();
+        GameManager.currentButton = buttonList[0];
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(buttonList[0]);
+        buttonList[0].GetComponent<BaseButton>()?.Highlighted();
+        // Going to the login panel counted a step; coming back undoes it.
+        TutorialManager tutorial = BackgroundPanel != null ? BackgroundPanel.GetComponent<TutorialManager>() : null;
+        if (tutorial != null && tutorial.progressBar != null)
+            tutorial.SetCurrentStep(tutorial.progressBar.currentStep - 1);
+        if (!InputProfile.isTutorialMove) Narration.SpeakCurrentButton();
     }
 
     private void RebuildLayout()

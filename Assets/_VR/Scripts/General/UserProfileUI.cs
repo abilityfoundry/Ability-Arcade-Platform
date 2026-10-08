@@ -32,12 +32,14 @@ public class UserProfileUI : MonoBehaviour
     {
         if (GameManager.isGuestMode) {
             nicknameText.text = XogoCopy.Get(XogoCopy.Key.Guest);
+            if (icon != null) icon.enabled = false;
             return;
 
         }
         if (icon != null)
         {
             icon.sprite = clientSprite;
+            icon.enabled = clientSprite != null;
         }
 
         if (nicknameText != null)

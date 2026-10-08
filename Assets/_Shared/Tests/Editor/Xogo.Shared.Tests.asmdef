@@ -2,7 +2,8 @@
     "name": "Xogo.Shared.Tests",
     "rootNamespace": "",
     "references": [
-        "Xogo.Shared"
+        "Xogo.Shared",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

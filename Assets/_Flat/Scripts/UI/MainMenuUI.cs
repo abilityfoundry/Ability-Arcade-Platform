@@ -42,7 +42,42 @@ public class MainMenuUI : MonoBehaviour
     private Coroutine confirmRoutine;
     private MenuPanel confirmPanel;
     private MenuEntry confirmEntry;
+    private IMenuFocusable chargeOwner;
+    private bool chargeLostFocus;
     private const float CheckmarkHold = 0.45f;
+
+    // The menu uses its own panel/row focus rather than Unity Selectables.
+    public IReadOnlyList<MenuPanel> AccessiblePanels => panels;
+    public MenuPanel AccessibleOpenPanel => openPanel;
+    public GameObject AccessibleFocusedObject => Focused is Component component ? component.gameObject : null;
+
+    public void FocusAccessible(GameObject target)
+    {
+        if (confirmRoutine != null || target == null) return;
+        if (AccessibleFocusedObject != target)
+        {
+            chargeOwner?.ClearCharge();
+            chargeOwner = null;
+            chargeLostFocus = false;
+        }
+        if (openPanel == null)
+        {
+            int index = panels.FindIndex(panel => panel != null && panel.gameObject == target);
+            if (index >= 0) FocusPanel(index);
+        }
+        else
+        {
+            int index = openPanel.entries.FindIndex(entry => entry != null && entry.gameObject == target);
+            if (index >= 0) FocusEntry(index);
+        }
+    }
+
+    public void ActivateAccessible(GameObject target)
+    {
+        FocusAccessible(target);
+        chargeLostFocus = false;
+        if (AccessibleFocusedObject == target) OnConfirm();
+    }
 
     private void Awake()
     {
@@ -71,9 +106,14 @@ public class MainMenuUI : MonoBehaviour
         {
             StopCoroutine(confirmRoutine);
             confirmRoutine = null;
-            confirmPanel = null;
-            confirmEntry = null;
         }
+        confirmPanel?.ClearCharge();
+        confirmEntry?.ClearCharge();
+        confirmPanel = null;
+        confirmEntry = null;
+        chargeOwner?.ClearCharge();
+        chargeOwner = null;
+        chargeLostFocus = false;
         if (router == null)
         {
             return;
@@ -90,6 +130,7 @@ public class MainMenuUI : MonoBehaviour
     {
         WarnAboutTrappedPanels();
         EnsureLanguageRow();
+        EnsureReadTextRow();
         StartCoroutine(ApplyCopyWhenReady());
         FocusPanel(0);
     }
@@ -181,6 +222,9 @@ public class MainMenuUI : MonoBehaviour
                 panels[i].SetFocused(i == panelIndex);
             }
         }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebGLAccessibilityBridge.Focus(AccessibleFocusedObject);
+#endif
     }
 
     private void FocusEntry(int index)
@@ -198,6 +242,9 @@ public class MainMenuUI : MonoBehaviour
                 entries[i].SetFocused(i == entryIndex);
             }
         }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebGLAccessibilityBridge.Focus(AccessibleFocusedObject);
+#endif
     }
 
     #endregion
@@ -206,6 +253,10 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnMoveNext()
     {
+        if (confirmRoutine != null)
+        {
+            return;
+        }
         SetStatus("");
         if (openPanel == null)
         {
@@ -219,6 +270,10 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnMovePrevious()
     {
+        if (confirmRoutine != null)
+        {
+            return;
+        }
         SetStatus("");
         if (openPanel == null)
         {
@@ -232,6 +287,14 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnConfirm()
     {
+        if (chargeLostFocus)
+        {
+            // The router omits ChargeEnded after a completed hold. Discard this
+            // hold and allow a fresh press to start at zero on the new row.
+            chargeLostFocus = false;
+            chargeOwner = null;
+            return;
+        }
         if (confirmRoutine != null)
         {
             return;
@@ -258,6 +321,7 @@ public class MainMenuUI : MonoBehaviour
         entry?.ClearCharge();
         confirmPanel = null;
         confirmEntry = null;
+        chargeOwner = null;
     }
 
     private void ApplyConfirm()
@@ -282,16 +346,35 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnChargeProgress(float progress)
     {
-        Focused?.SetCharge(progress);
-    }
-
-    private void OnChargeEnded()
-    {
         if (confirmRoutine != null)
         {
             return;
         }
-        Focused?.ClearCharge();
+        IMenuFocusable focused = Focused;
+        if (chargeOwner != null && chargeOwner != focused)
+        {
+            chargeOwner.ClearCharge();
+            chargeOwner = null;
+            chargeLostFocus = true;
+        }
+        if (chargeLostFocus || focused == null)
+        {
+            return;
+        }
+        chargeOwner = focused;
+        focused.SetCharge(progress);
+    }
+
+    private void OnChargeEnded()
+    {
+        chargeLostFocus = false;
+        if (confirmRoutine != null)
+        {
+            chargeOwner = null;
+            return;
+        }
+        chargeOwner?.ClearCharge();
+        chargeOwner = null;
     }
 
     #endregion
@@ -335,6 +418,9 @@ public class MainMenuUI : MonoBehaviour
         }
         openPanel = null;
         entryIndex = 0;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebGLAccessibilityBridge.Focus(AccessibleFocusedObject);
+#endif
     }
 
     #endregion
@@ -365,6 +451,12 @@ public class MainMenuUI : MonoBehaviour
             case MenuEntry.EntryAction.CycleLocale:
                 XogoLocale.Cycle();
                 entry.ApplyCopy();
+                break;
+
+            case MenuEntry.EntryAction.ToggleNarration:
+                GameManager.SwitchNarrator();
+                entry.ApplyCopy();
+                Narration.Speak(entry.label != null ? entry.label.text : "");
                 break;
         }
     }
@@ -403,6 +495,9 @@ public class MainMenuUI : MonoBehaviour
         {
             statusLabel.text = message;
         }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (!string.IsNullOrWhiteSpace(message)) WebGLAccessibilityBridge.Announce(message);
+#endif
     }
 
     #endregion
@@ -495,6 +590,34 @@ public class MainMenuUI : MonoBehaviour
             entry.ApplyCopy();
             ApplyLanguageIcon(clone);
             panel.entries.Insert(recalibrate, entry);
+            return;
+        }
+    }
+
+    private void EnsureReadTextRow()
+    {
+        foreach (var panel in panels)
+        {
+            if (panel == null || panel.copyKey != XogoCopy.Key.MenuSettings || panel.entries == null ||
+                panel.entries.Exists(e => e != null && e.action == MenuEntry.EntryAction.ToggleNarration))
+                continue;
+
+            int templateIndex = panel.entries.FindIndex(e => e != null && e.action == MenuEntry.EntryAction.Recalibrate);
+            int backIndex = panel.entries.FindIndex(e => e != null && e.action == MenuEntry.EntryAction.ClosePanel);
+            if (templateIndex < 0 || backIndex < 0) return;
+
+            MenuEntry template = panel.entries[templateIndex];
+            var clone = Instantiate(template.gameObject, template.transform.parent);
+            clone.name = "Read text aloud";
+            clone.transform.SetSiblingIndex(panel.entries[backIndex].transform.GetSiblingIndex());
+            foreach (var image in clone.GetComponentsInChildren<Image>(true))
+                if (image.gameObject.name == "Icon") image.gameObject.SetActive(false);
+            var entry = clone.GetComponent<MenuEntry>();
+            entry.action = MenuEntry.EntryAction.ToggleNarration;
+            entry.copyKey = "";
+            entry.sceneName = "";
+            entry.ApplyCopy();
+            panel.entries.Insert(backIndex, entry);
             return;
         }
     }

@@ -1,323 +1,213 @@
 #if !UNITY_WEBGL || UNITY_EDITOR
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using Firebase.Auth;
-using Firebase.Extensions;
-using Firebase.Firestore;
-using Firebase.Functions;
-using Firebase.Storage;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>Shows only Players returned by this headset's device credential.</summary>
 public class AccountManager : MonoBehaviour
 {
     public static AccountManager instance;
-    private FirebaseAuth auth;
-    private FirebaseFunctions functions;
     public UserAccount currentAccount;
-    [SerializeField]
-    public List<UserAccount> savedAccounts = new List<UserAccount>(); // Store logged-in accounts with tokens
-
-    [SerializeField]
-    private int selectedAccountIndex = 0; // Index to keep track of the selected account in the dropdown
-
-    private string saveFilePath; // Path for savedAccounts JSON file
+    public List<UserAccount> savedAccounts = new List<UserAccount>();
+    private bool _guestChosen;
+    private DeviceAuthClient _subscribedClient;
 
     private void Awake()
     {
-        auth = FirebaseAuth.DefaultInstance;
-        functions = FirebaseFunctions.DefaultInstance;
-        saveFilePath = Path.Combine(Application.persistentDataPath, "savedAccounts.json");
-        if (instance != null && instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
+        if (instance != null && instance != this) { Destroy(this); return; }
         instance = this;
         DontDestroyOnLoad(gameObject);
-        LoadAccounts();
     }
 
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
+        SubscribeToDevice();
     }
 
     private void Start()
     {
-        TrySetupAccountSelector();
+        // DeviceAuthClient may wake after this object; without the list events a
+        // Player-paired headset would never select its Player on launch.
+        SubscribeToDevice();
+        RefreshPlayers();
+    }
+
+    private void SubscribeToDevice()
+    {
+        DeviceAuthClient client = DeviceAuthClient.Instance;
+        if (client == null || client == _subscribedClient) return;
+        UnsubscribeFromDevice();
+        client.PlayersChanged += RefreshPlayers;
+        _subscribedClient = client;
+    }
+
+    private void UnsubscribeFromDevice()
+    {
+        if (_subscribedClient != null) _subscribedClient.PlayersChanged -= RefreshPlayers;
+        _subscribedClient = null;
     }
 
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
-    }
-
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        TrySetupAccountSelector();
-    }
-
-    /// <summary>
-    /// Build account slots while SelectAccountPanel is still inactive so
-    /// UIContainer.Awake can fade them with the rest of the page.
-    /// </summary>
-    private static void TrySetupAccountSelector()
-    {
-        AccountSelector selector = null;
-        AccountSelector[] found = FindObjectsOfType<AccountSelector>(true);
-        for (int i = 0; i < found.Length; i++)
-        {
-            if (found[i] != null && found[i].gameObject.scene.IsValid() &&
-                found[i].gameObject.scene.isLoaded)
-            {
-                selector = found[i];
-                break;
-            }
-        }
-        if (selector == null)
-        {
-            return;
-        }
-        if (ClientAvatarDisplay.instance != null)
-        {
-            ClientAvatarDisplay.instance.accountSelector = selector;
-        }
-        selector.SetupUI();
+        UnsubscribeFromDevice();
     }
 
     private void OnDestroy()
     {
-        if (instance == this)
-        {
-            instance = null;
-        }
+        if (instance == this) instance = null;
     }
 
-    public void AddAccount(FirebaseUser user)
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (!savedAccounts.Any(account => account.userId == user.UserId))
-        {
-            var tokenInfo = new UserAccount
-            {
-                userId = user.UserId,
-                email = user.Email
-            };
-            savedAccounts.Add(tokenInfo);
-            Debug.Log("Account added: " + user.UserId+"current count:"+savedAccounts.Count);
-            currentAccount = GetCurrentAccount();
-            SaveAccounts();
-        }
+        SubscribeToDevice();
+        TrySetupAccountSelector();
     }
-    public UserAccount GetCurrentAccount() {
-    return new UserAccount { email = auth.CurrentUser.Email, userId = auth.CurrentUser.UserId };
-    }
-    private void SaveAccounts()
+
+    public void RefreshPlayers()
     {
-
-
-        try
-        {
-            // Convert the list to JSON
-            string json = JsonUtility.ToJson(new UserAccountListWrapper { accounts = savedAccounts }, true);
-
-            // Save to file
-            File.WriteAllText(saveFilePath, json);
-
-            Debug.Log("Accounts saved successfully to " + saveFilePath);
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError("Failed to save accounts: " + ex.Message);
-        }
+        savedAccounts.Clear();
+        if (DeviceAuthClient.Instance != null)
+            savedAccounts.AddRange(DeviceAuthClient.Instance.Players);
+        currentAccount = GetCurrentAccount();
+        TrySetupAccountSelector();
+        AutoSelectOwner(null);
     }
 
-    private void LoadAccounts()
+    /// <summary>
+    /// A Player-paired headset can only ever act as that Player (the API refuses
+    /// any other), so it never asks who is playing. Guest stays available.
+    /// </summary>
+    public void AutoSelectOwner(Action<bool> completed)
     {
-        try
+        DeviceAuthClient client = DeviceAuthClient.Instance;
+        if (client == null || !client.IsPlayerOwned || savedAccounts.Count != 1 || _guestChosen)
         {
-            // Check if the file exists
-            if (File.Exists(saveFilePath))
-            {
-                // Read JSON from file
-                string json = File.ReadAllText(saveFilePath);
-
-                // Deserialize JSON to savedAccounts
-                UserAccountListWrapper wrapper = JsonUtility.FromJson<UserAccountListWrapper>(json);
-                if (wrapper != null && wrapper.accounts != null)
-                {
-                    savedAccounts = wrapper.accounts;
-                }
-
-                Debug.Log("Accounts loaded successfully. SavedAccounts count"+ savedAccounts.Count);
-            }
-            else
-            {
-                Debug.Log("No saved accounts file found. Starting with an empty list.");
-            }
+            completed?.Invoke(false);
+            return;
         }
-        catch (Exception ex)
-        {
-            Debug.LogError("Failed to load accounts: " + ex.Message);
-        }
+        SelectAndShow(0, completed, false);
     }
 
-    public void SwitchAccount(int index)
+    /// <summary>The Player who just approved a new link on the website is the one playing.</summary>
+    public void SelectLinkedPlayer(string playerId, Action<bool> completed)
     {
-        Debug.Log("Switching account: " + index);
+        SelectAndShow(savedAccounts.FindIndex(a => a.playerId == playerId), completed, true);
+    }
+
+    private void SelectAndShow(int index, Action<bool> completed, bool chosenByPerson)
+    {
         if (index < 0 || index >= savedAccounts.Count)
         {
-            Debug.LogError("Selected account index is out of range.");
-        
+            completed?.Invoke(false);
             return;
         }
-
         UserAccount account = savedAccounts[index];
-
-        if (auth.CurrentUser != null && auth.CurrentUser.UserId == account.userId)
+        SwitchAccount(index, success =>
         {
-            DataSyncHandler.instance.SelectAACData();
-            GameManager.instance.LoadAuthenticatedPlayerSave();
-            currentAccount = account;
-            Debug.Log("Already signed in as this user: " + account.userId);
-            return;
-        }
+            if (success) ShowAsCurrentPlayer(account);
+            completed?.Invoke(success);
+        }, chosenByPerson);
+    }
 
-        // Request the token while still signed in as the current account, so
-        // generateCustomToken's caller is an authenticated Firebase session
-        // (required once that function's auth check is restored). Only sign
-        // out of the current account after the new token actually arrives,
-        // so a failed/cancelled request leaves the current session intact.
-        GetCustomTokenFromServer(account.userId).ContinueWithOnMainThread(task =>
+    /// <summary>Guest play must never save to a Player selected earlier.</summary>
+    public void ChooseGuest()
+    {
+        _guestChosen = true;
+        DeviceAuthClient.Instance?.ClearPlayer();
+        currentAccount = new UserAccount();
+        GameManager.isGuestMode = true;
+        UserProfileManager.instance?.UpdateAllUIElements();
+    }
+
+    private void ShowAsCurrentPlayer(UserAccount account)
+    {
+        GameManager.isGuestMode = false;
+        GameManager.currentClientName = !string.IsNullOrEmpty(account.displayName)
+            ? account.displayName
+            : XogoCopy.Get(XogoCopy.Key.User);
+        GameManager.currentClientSprite = null;
+        UserProfileManager.instance?.UpdateAllUIElements();
+        ClientAvatarDisplay.instance?.LoadClientAvatarSprite(account.playerId, sprite =>
         {
-            if (task.IsFaulted || task.IsCanceled)
-            {
-                Debug.LogError("Failed to get custom token: " + task.Exception);
-                return;
-            }
-
-            string customToken = task.Result;
-            auth.SignOut();
-            CloudSyncHost.Instance?.ClearVrIdentity();
-            SignInWithCustomToken(customToken);
+            if (GameManager.isGuestMode || DeviceAuthClient.Instance == null ||
+                DeviceAuthClient.Instance.SelectedPlayerId != account.playerId) return;
+            GameManager.currentClientSprite = sprite;
+            UserProfileManager.instance?.UpdateAllUIElements();
         });
     }
 
-    public void SwitchAccountByEmail(string email)
+    private static void TrySetupAccountSelector()
     {
-        
-        if (string.IsNullOrEmpty(email))
+        AccountSelector[] found = FindObjectsOfType<AccountSelector>(true);
+        foreach (AccountSelector selector in found)
         {
-            Debug.LogError("Email is empty or null. Please provide a valid email.");
+            if (selector == null || !selector.gameObject.scene.IsValid() || !selector.gameObject.scene.isLoaded)
+                continue;
+            if (ClientAvatarDisplay.instance != null) ClientAvatarDisplay.instance.accountSelector = selector;
+            selector.SetupUI();
+            break;
+        }
+    }
+
+    public UserAccount GetCurrentAccount()
+    {
+        string playerId = DeviceAuthClient.Instance != null ? DeviceAuthClient.Instance.SelectedPlayerId : "";
+        return savedAccounts.Find(account => account.playerId == playerId) ?? new UserAccount();
+    }
+
+    public void SwitchAccount(int index) { SwitchAccount(index, null); }
+
+    public void SwitchAccount(int index, Action<bool> completed)
+    {
+        SwitchAccount(index, completed, true);
+    }
+
+    private void SwitchAccount(int index, Action<bool> completed, bool chosenByPerson)
+    {
+        if (chosenByPerson) _guestChosen = false;
+        if (index < 0 || index >= savedAccounts.Count || DeviceAuthClient.Instance == null)
+        {
+            completed?.Invoke(false);
             return;
         }
-
-       
-        UserAccount account = savedAccounts.FirstOrDefault(acc => acc.email == email);
-
-        if (account == null)
+        UserAccount account = savedAccounts[index];
+        DeviceAuthClient.Instance.SelectPlayer(account.playerId, success =>
         {
-            Debug.LogError("No account found with the provided email: " + email);
-            return;
-        }
-
-        
-        if (auth.CurrentUser != null && auth.CurrentUser.UserId == account.userId)
-        {
-            DataSyncHandler.instance.SelectAACData();
-            GameManager.instance.LoadAuthenticatedPlayerSave();
-            currentAccount = account;
-            Debug.Log("Already signed in as this user: " + account.userId);
-            return;
-        }
-
-
-        // Same ordering as SwitchAccount: request the token while still
-        // signed in as the current account, and only sign out on success.
-        GetCustomTokenFromServer(account.userId).ContinueWithOnMainThread(task =>
-        {
-            if (task.IsFaulted || task.IsCanceled)
-            {
-                Debug.LogError("Failed to get custom token for email: " + email + ". Error: " + task.Exception);
-                return;
-            }
-
-            string customToken = task.Result;
-            auth.SignOut();
-            CloudSyncHost.Instance?.ClearVrIdentity();
-            SignInWithCustomToken(customToken);
+            if (success) currentAccount = account;
+            completed?.Invoke(success);
         });
     }
 
-
-    private Task<string> GetCustomTokenFromServer(string userId)
+    // Older local-controller messages used an email. The headset now receives
+    // only server-authorized player IDs and display names; no email lookup or
+    // account switching by Firebase UID is possible here.
+    public void SwitchAccountByEmail(string value, Action<bool> completed = null)
     {
-        // Call your Firebase Function or backend endpoint to get the custom token
-        var function = FirebaseFunctions.DefaultInstance.GetHttpsCallable("generateCustomToken");
-        return function.CallAsync(new Dictionary<string, object> { { "userId", userId } })
-            .ContinueWith(task =>
-            {
-                if (task.IsFaulted || task.IsCanceled)
-                {
-                    throw task.Exception;
-                }
-
-                var resultData = task.Result.Data as IDictionary;
-                if (resultData != null && resultData.Contains("customToken"))
-                {
-                    return resultData["customToken"] as string;
-                }
-                else
-                {
-                    throw new Exception("Custom token not found in the function result.");
-                }
-            });
-    }
-
-
-    private void SignInWithCustomToken(string customToken)
-    {
-        auth.SignInWithCustomTokenAsync(customToken).ContinueWithOnMainThread(task =>
+        int index = savedAccounts.FindIndex(a => a.playerId == value);
+        if (index < 0)
         {
-            if (task.IsCanceled)
+            // The legacy LAN UI sends a display name. Accept it only if it
+            // identifies exactly one server-authorized Player on this headset.
+            index = savedAccounts.FindIndex(a => a.displayName == value);
+            if (index < 0 || savedAccounts.FindLastIndex(a => a.displayName == value) != index)
             {
-                Debug.LogError("SignInWithCustomTokenAsync was canceled.");
+                completed?.Invoke(false);
                 return;
             }
-            if (task.IsFaulted)
-            {
-                Debug.LogError("SignInWithCustomTokenAsync encountered an error: " + task.Exception);
-                return;
-            }
-
-            FirebaseUser newUser = task.Result.User;
-            Debug.LogFormat("Switched to user: {0} ({1})", newUser.Email, newUser.UserId);
-
-            // Update or add the account in savedAccounts if necessary
-            AddAccount(newUser);
-            CloudSyncHost.Instance?.ResolveVrIdentity();
-            GameManager.instance.LoadAuthenticatedPlayerSave();
-        });
-    }
-
-
-    public List<string> AccountsToString(List<UserAccount> userAccounts)
-    {
-       
-        if (userAccounts == null || userAccounts.Count == 0)
-        {
-            return new List<string>();
         }
-
-      
-        return userAccounts.Select(account => account.email).ToList();
+        SwitchAccount(index, completed);
     }
 
+    public List<string> AccountsToString(List<UserAccount> accounts)
+    {
+        var names = new List<string>();
+        if (accounts != null)
+            foreach (UserAccount account in accounts)
+                names.Add(!string.IsNullOrEmpty(account.displayName) ? account.displayName : account.playerId);
+        return names;
+    }
 }
-
 #endif

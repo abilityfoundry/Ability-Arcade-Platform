@@ -4,6 +4,7 @@ using UnityEngine;
 public class UpdateSwitchText : MonoBehaviour
 {
     public TextMeshProUGUI txt;
+    private bool lastNarrationState;
 
     private void Awake()
     {
@@ -22,6 +23,11 @@ public class UpdateSwitchText : MonoBehaviour
         XogoLocale.Changed -= Refresh;
     }
 
+    private void Update()
+    {
+        if (lastNarrationState != GameManager.isTTSOn) Refresh();
+    }
+
     public void Refresh()
     {
         if (txt == null)
@@ -34,5 +40,6 @@ public class UpdateSwitchText : MonoBehaviour
         }
         txt.text = XogoCopy.Get(
             GameManager.isTTSOn ? XogoCopy.Key.NarratorOn : XogoCopy.Key.NarratorOff);
+        lastNarrationState = GameManager.isTTSOn;
     }
 }

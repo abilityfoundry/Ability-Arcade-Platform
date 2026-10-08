@@ -240,6 +240,7 @@ public class MenuInputRouter : MonoBehaviour
 
     private void OnPrimaryPressed(InputAction.CallbackContext context)
     {
+        if (!UniversalInput.IsPressButton(context.control)) return;
         PrimaryPressed?.Invoke();
 
         primaryHeld = true;
@@ -273,6 +274,7 @@ public class MenuInputRouter : MonoBehaviour
 
     private void OnPrimaryReleased(InputAction.CallbackContext context)
     {
+        if (!UniversalInput.IsPressButton(context.control)) return;
         PrimaryReleased?.Invoke();
 
         primaryHeld = false;
@@ -309,6 +311,7 @@ public class MenuInputRouter : MonoBehaviour
 
     private void OnSecondaryPressed(InputAction.CallbackContext context)
     {
+        if (!UniversalInput.IsPressButton(context.control)) return;
         if (mode == BindingCalibrator.InputMode.DualButtonHolding)
         {
             MovePrevious?.Invoke();

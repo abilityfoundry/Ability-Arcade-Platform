@@ -11,8 +11,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// VR/Flat/WebGL host for authenticated Worker sync. VR uses Firebase ID tokens
-/// as Bearer auth. WebGL uses the website HttpOnly session cookie via a JS fetch
+/// VR/Flat/WebGL host for authenticated Worker sync. VR uses short-lived
+/// per-Player device access tokens. WebGL uses the website HttpOnly cookie via a JS fetch
 /// bridge and never reads tokens. Batches local Phase 1 files; never sends one
 /// request per gameplay action.
 /// </summary>
@@ -29,10 +29,11 @@ public class CloudSyncHost : MonoBehaviour
     private bool _flushing;
     private bool _webGlBootstrapping;
     private bool _vrIdentityBootstrapping;
+    private bool _vrResolveRequested;
 
     public bool IsWebsiteSessionPending => _webGlBootstrapping;
 
-    /// <summary>True while WebGL session or VR Firebase→playerId resolve is in flight.</summary>
+    /// <summary>True while WebGL session or VR device Player hydration is in flight.</summary>
     public bool IsIdentityPending => _webGlBootstrapping || _vrIdentityBootstrapping;
     private float _retryDelay = CloudSyncSettings.InitialRetrySeconds;
     private float _periodic;
@@ -78,27 +79,14 @@ public class CloudSyncHost : MonoBehaviour
     }
 
     /// <summary>
-    /// (Re)resolve the VR player's internal playerId and hydrate their save from
-    /// the Worker. Call again after a fresh sign-in — <see cref="Configure"/> only
-    /// runs once per app session and usually fires before the player has signed
-    /// in, so a login completing later needs its own trigger. Safe to call
-    /// repeatedly: no-ops while a resolve is already in flight or already
-    /// resolved for the current identity.
-    /// </summary>
-    /// <summary>
-    /// Call on VR sign-out, before signing in as a different account. Without
-    /// this, <see cref="FirebasePlayerIdentity.PlayerId"/> keeps returning the
-    /// previous account's resolved id — since <see cref="FirebasePlayerIdentity.IsAuthenticated"/>
-    /// only checks that *a* Firebase user is signed in and that some id was
-    /// resolved, the next account to sign in would inherit the previous
-    /// account's saves/sessions instead of resolving its own.
+    /// Clear the in-memory save before a headset switches Players.
     /// </summary>
     public void ClearVrIdentity()
     {
-        if (GameplayAnalytics.Identity is FirebasePlayerIdentity firebaseIdentity)
-        {
-            firebaseIdentity.ClearResolvedPlayerId();
-        }
+#if !UNITY_WEBGL || UNITY_EDITOR
+        GameplayAnalytics.SetCurrentSave(null);
+        GameManager.currentClientId = null;
+#endif
     }
 
     public void ResolveVrIdentity()
@@ -108,20 +96,27 @@ public class CloudSyncHost : MonoBehaviour
             return;
         }
 
+        if (_vrIdentityBootstrapping)
+        {
+            _vrResolveRequested = true;
+            return;
+        }
+
+        StartCoroutine(BootstrapVrPlayerId());
+    }
+
+    private void FinishVrIdentityBootstrap()
+    {
+        _vrIdentityBootstrapping = false;
+        if (!_vrResolveRequested) return;
+        _vrResolveRequested = false;
         StartCoroutine(BootstrapVrPlayerId());
     }
 
     /// <summary>
-    /// VR: authenticate with the Firebase ID token as a Bearer token against
-    /// GET /v1/me/save. The Worker resolves/creates the internal playerId as a
-    /// side effect of any authenticated request, so this single call both
-    /// learns the internal id and hydrates the player's existing save (if any)
-    /// in the same round trip — mirrors <see cref="BootstrapWebsiteSession"/>'s
-    /// cookie-based flow. Hydrating from the server (rather than only looking
-    /// locally) matters here: once the internal id differs from the Firebase
-    /// UID, a returning player's on-disk files are keyed by the old id and
-    /// would otherwise look empty, and saving that "empty" state back to the
-    /// server would overwrite their real save.
+    /// VR: the selected Player's access token first hydrates the server save.
+    /// Gameplay remains unauthenticated until that GET has succeeded, so a
+    /// blank local save can never be uploaded over existing server progress.
     /// </summary>
     private IEnumerator BootstrapVrPlayerId()
     {
@@ -130,28 +125,54 @@ public class CloudSyncHost : MonoBehaviour
             yield break;
         }
 
-        if (GameplayAnalytics.Identity is FirebasePlayerIdentity current &&
-            !string.IsNullOrEmpty(current.PlayerId))
+#if UNITY_WEBGL && !UNITY_EDITOR
+        yield break;
+#else
+        if (GameplayAnalytics.IsAuthenticated)
         {
             yield break;
         }
 
         _vrIdentityBootstrapping = true;
-        string token = null;
-        yield return FetchFirebaseIdToken(value => token = value);
-        if (string.IsNullOrEmpty(token))
+        string requestedPlayerId = DeviceAuthClient.Instance != null
+            ? DeviceAuthClient.Instance.SelectedPlayerId : "";
+        if (string.IsNullOrEmpty(requestedPlayerId))
         {
-            _vrIdentityBootstrapping = false;
+            FinishVrIdentityBootstrap();
+            yield break;
+        }
+        string token = null;
+        yield return FetchDeviceAccessToken(value => token = value);
+        if (string.IsNullOrEmpty(token) || DeviceAuthClient.Instance == null ||
+            DeviceAuthClient.Instance.SelectedPlayerId != requestedPlayerId)
+        {
+            FinishVrIdentityBootstrap();
             yield break;
         }
 
         CloudSyncHttpResult http = null;
         yield return BearerRequest("GET", CloudSyncSettings.MeSaveUrl, token, result => http = result);
+        if (http != null && http.statusCode == 401 &&
+            DeviceAuthClient.Instance != null &&
+            DeviceAuthClient.Instance.SelectedPlayerId == requestedPlayerId)
+        {
+            DeviceAuthClient.Instance.InvalidateAccessToken();
+            string refreshed = null;
+            yield return FetchDeviceAccessToken(value => refreshed = value);
+            if (!string.IsNullOrEmpty(refreshed) &&
+                DeviceAuthClient.Instance != null &&
+                DeviceAuthClient.Instance.SelectedPlayerId == requestedPlayerId)
+                yield return BearerRequest("GET", CloudSyncSettings.MeSaveUrl, refreshed, result => http = result);
+        }
         if (http == null || http.networkError || http.statusCode != 200)
         {
             Debug.LogWarning("[CloudSync] VR identity resolve failed. http=" +
                              (http != null ? http.statusCode.ToString() : "none"));
-            _vrIdentityBootstrapping = false;
+            if (http != null && http.statusCode == 401)
+                DeviceAuthClient.Instance?.InvalidateAccessToken();
+            if (http != null && http.statusCode == 403)
+                DeviceAuthClient.Instance?.RefreshPlayers();
+            FinishVrIdentityBootstrap();
             yield break;
         }
 
@@ -159,16 +180,19 @@ public class CloudSyncHost : MonoBehaviour
             string.IsNullOrEmpty(playerId))
         {
             Debug.LogWarning("[CloudSync] VR identity response missing playerId.");
-            _vrIdentityBootstrapping = false;
+            FinishVrIdentityBootstrap();
             yield break;
         }
 
-        if (GameplayAnalytics.Identity is FirebasePlayerIdentity firebaseIdentity)
+        if (DeviceAuthClient.Instance == null || DeviceAuthClient.Instance.SelectedPlayerId != requestedPlayerId ||
+            playerId != requestedPlayerId ||
+            (hasSave && serverSave == null) ||
+            (hasSave && !string.IsNullOrEmpty(serverSave.playerId) && serverSave.playerId != playerId))
         {
-            firebaseIdentity.SetResolvedPlayerId(playerId);
+            Debug.LogWarning("[CloudSync] VR save did not match the selected Player.");
+            FinishVrIdentityBootstrap();
+            yield break;
         }
-
-        GameManager.currentClientId = playerId;
 
         if (hasSave && serverSave != null)
         {
@@ -176,18 +200,32 @@ public class CloudSyncHost : MonoBehaviour
             _saves?.Save(serverSave);
             AckHydratedSave(playerId, serverSave.updatedAt);
             GameManager.instance?.ApplyPlayerSave(serverSave);
-            Debug.Log("[CloudSync] Hydrated VR PlayerSave from Worker session for " + playerId);
+            Debug.Log("[CloudSync] Hydrated VR PlayerSave for " + playerId);
             ReportCloudState(http.statusCode, 0, playerId, true, serverSave.xogold);
         }
         else
         {
-            PlayerSave created = PersistenceBootstrap.LoadOrCreateCurrentSave();
-            GameManager.instance?.ApplyPlayerSave(created);
-            ReportCloudState(http.statusCode, 0, playerId, false, created != null ? created.xogold : 0);
+            // No server save exists. Retain unsynced local progress for this same
+            // internal Player ID; never import a UID-keyed legacy save here.
+            PlayerSave local = _saves?.Load(playerId) ?? PlayerSave.CreateNew(
+                playerId, XogoPlatform.Current(), DateTime.UtcNow);
+            GameplayAnalytics.SetCurrentSave(local);
+            _saves?.Save(local);
+            if (_acks != null)
+            {
+                CloudSyncAck ack = _acks.Load(playerId);
+                ack.lastAckedSaveUpdatedAt = "";
+                _acks.Save(playerId, ack);
+            }
+            GameManager.instance?.ApplyPlayerSave(local);
+            ReportCloudState(http.statusCode, 0, playerId, false, local.xogold);
         }
 
-        _vrIdentityBootstrapping = false;
+        GameManager.currentClientId = playerId;
+        DeviceAuthClient.Instance.MarkHydrated(playerId);
+        FinishVrIdentityBootstrap();
         RequestFlushImmediate();
+#endif
     }
 
     public void RequestFlush()
@@ -355,7 +393,7 @@ public class CloudSyncHost : MonoBehaviour
         string token = null;
         if (!cookieSession)
         {
-            yield return FetchFirebaseIdToken(value => token = value);
+            yield return FetchDeviceAccessToken(value => token = value);
             if (string.IsNullOrEmpty(token))
             {
                 _flushing = false;
@@ -405,11 +443,18 @@ public class CloudSyncHost : MonoBehaviour
         }
 
         CloudSyncHttpResult http = null;
-        yield return PostSync(CloudSyncSettings.SyncUrl, token, syncPlan.ToJson(), result => http = result);
+        yield return PostSync(CloudSyncSettings.SyncUrl, token,
+            syncPlan.ToJson(cookieSession ? null : playerId), result => http = result);
 
         var flush = new CloudSyncFlushResult { Attempted = true };
         if (http == null || http.networkError || (http.statusCode != 200 && http.statusCode != 409))
         {
+#if !UNITY_WEBGL || UNITY_EDITOR
+            if (http != null && http.statusCode == 401)
+                DeviceAuthClient.Instance?.InvalidateAccessToken();
+            if (http != null && http.statusCode == 403)
+                DeviceAuthClient.Instance?.RefreshPlayers();
+#endif
             flush.NetworkError = http == null || http.networkError;
             flush.StatusCode = http != null ? http.statusCode : 0;
             Debug.LogWarning("[CloudSync] Flush failed; pending local data retained. " +
@@ -462,55 +507,14 @@ public class CloudSyncHost : MonoBehaviour
         RequestFlush();
     }
 
-    private static IEnumerator FetchFirebaseIdToken(Action<string> done)
+    private static IEnumerator FetchDeviceAccessToken(Action<string> done)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         done(null);
         yield break;
 #else
-        Firebase.Auth.FirebaseUser user = null;
-        bool lookupFailed = false;
-        string lookupError = null;
-        try
-        {
-            if (Firebase.Auth.FirebaseAuth.DefaultInstance != null)
-            {
-                user = Firebase.Auth.FirebaseAuth.DefaultInstance.CurrentUser;
-            }
-        }
-        catch (Exception e)
-        {
-            lookupFailed = true;
-            lookupError = e.Message;
-        }
-
-        if (lookupFailed)
-        {
-            Debug.LogWarning("[CloudSync] Firebase auth unavailable: " + lookupError);
-            done(null);
-            yield break;
-        }
-
-        if (user == null)
-        {
-            done(null);
-            yield break;
-        }
-
-        System.Threading.Tasks.Task<string> task = user.TokenAsync(false);
-        yield return new WaitUntil(() => task.IsCompleted);
-        if (task.IsFaulted || task.IsCanceled || string.IsNullOrEmpty(task.Result))
-        {
-            if (task.IsFaulted)
-            {
-                Debug.LogWarning("[CloudSync] TokenAsync failed: " + task.Exception?.Message);
-            }
-
-            done(null);
-            yield break;
-        }
-
-        done(task.Result);
+        if (DeviceAuthClient.Instance == null) { done(null); yield break; }
+        yield return DeviceAuthClient.Instance.GetAccessToken(done);
 #endif
     }
 
@@ -581,7 +585,7 @@ public class CloudSyncHost : MonoBehaviour
 #endif
     }
 
-    /// <summary>VR-only: a request carrying the Firebase ID token as a Bearer header (no cookie transport).</summary>
+    /// <summary>VR-only: a request carrying the selected Player's device access token.</summary>
     private static IEnumerator BearerRequest(string method, string url, string bearer, Action<CloudSyncHttpResult> done)
     {
         var result = new CloudSyncHttpResult();

@@ -49,7 +49,23 @@ public class GameManager : MonoBehaviour
 
     public static List<GameObject> RecenterButtonBuffers = new List<GameObject>(); 
     public static bool isLookingAway; 
-    [SerializeField] public static GameObject currentButton;
+    private static GameObject focusedButton;
+    public static GameObject currentButton
+    {
+        get => focusedButton;
+        set
+        {
+            if (focusedButton == value)
+            {
+                return;
+            }
+            if (focusedButton != null)
+            {
+                focusedButton.GetComponent<BaseButton>()?.CancelCharge();
+            }
+            focusedButton = value;
+        }
+    }
 
     private AudioSource audioSource;
     private bool _hasStarted;
@@ -171,7 +187,7 @@ public class GameManager : MonoBehaviour
             {
                 gameData = new GameData();
             }
-            if (TTCControler == null && OvertonePrefab != null)
+            if (!Narration.UsesUnityAccessibility && TTCControler == null && OvertonePrefab != null)
             {
                 TTCControler = GameObject.Instantiate(OvertonePrefab);
             }
@@ -185,6 +201,7 @@ public class GameManager : MonoBehaviour
             DontDestroyOnLoad(this.gameObject);
             EnsurePersistenceConfigured();
             ApplyCurrentSaveToRuntime();
+            Narration.Initialize();
         }
         else
         {
@@ -301,7 +318,7 @@ public class GameManager : MonoBehaviour
         if (save.settings != null)
         {
             XogoLocale.ApplySavedCode(save.settings.locale);
-            isTTSOn = save.settings.ttsOn;
+            Narration.SetEnabled(save.settings.ttsOn);
             isARMode = save.settings.arMode;
             IsDesaturated = save.settings.desaturated;
             isColorEnhencedMode = save.settings.contrastEnhanced;
@@ -493,11 +510,13 @@ public class GameManager : MonoBehaviour
     public static void SwitchNarrator()
     {
         Narration.SetEnabled(!isTTSOn);
+        GameplayAnalytics.PersistSave();
     }
 
     public static void SwitchNarrator(bool narrator)
     {
         Narration.SetEnabled(narrator);
+        GameplayAnalytics.PersistSave();
     }
 
     public void SwitchBackgroundMusic(AudioClip newClip, float fadeDuration = 1f)

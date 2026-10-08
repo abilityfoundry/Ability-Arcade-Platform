@@ -25,7 +25,10 @@ public class MenuEntry : MonoBehaviour, IMenuFocusable
         ClosePanel,
 
         /// <summary>Advance to the next Unity Locale. The row label updates in place.</summary>
-        CycleLocale
+        CycleLocale,
+
+        /// <summary>Toggle the shared PlayerSave text-to-speech setting.</summary>
+        ToggleNarration
     }
 
     [Header("Behaviour")]
@@ -59,10 +62,25 @@ public class MenuEntry : MonoBehaviour, IMenuFocusable
         ApplyCopy();
     }
 
+    private bool lastNarrationState;
+
+    private void Update()
+    {
+        // Cloud hydration can arrive after the menu is shown.
+        if (action == EntryAction.ToggleNarration && lastNarrationState != GameManager.isTTSOn)
+            ApplyCopy();
+    }
+
     public void ApplyCopy()
     {
         if (label == null)
         {
+            return;
+        }
+        if (action == EntryAction.ToggleNarration)
+        {
+            lastNarrationState = GameManager.isTTSOn;
+            label.text = XogoCopy.Get(lastNarrationState ? XogoCopy.Key.ReadTextOn : XogoCopy.Key.ReadTextOff);
             return;
         }
         if (action == EntryAction.CycleLocale)

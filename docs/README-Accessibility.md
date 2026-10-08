@@ -1,5 +1,11 @@
 # Accessibility Guidelines
 
+**Unity 6 narration experiment:** the active default now uses OS accessibility
+focus and announcements, with Overtone preserved for explicit rollback. See
+[implementation, limitations and Quest checklist](Unity6-Accessibility-Experiment.md).
+Quest speech is not yet verified; historical TTS descriptions below describe
+the previous Overtone behavior where they differ from that experiment.
+
 Ability Foundry builds technology for people with disabilities. In the org
 website repo, the site is the portfolio. Here it is more direct than that:
 **the application is the intervention.** A control a player cannot operate does

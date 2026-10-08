@@ -86,10 +86,32 @@ public static class XogoLocale
         return DefaultCode;
     }
 
-    /// <summary>Applies a locale stored on PlayerSave. Empty values are ignored.</summary>
+    /// <summary>True once a language was chosen on this device (or this Play Mode session).</summary>
+    public static bool HasDeviceChoice
+    {
+        get
+        {
+            if (!string.IsNullOrEmpty(sessionCode))
+            {
+                return true;
+            }
+#if !UNITY_EDITOR
+            return !string.IsNullOrEmpty(PlayerPrefs.GetString(PlayerPrefKey, ""));
+#else
+            return false;
+#endif
+        }
+    }
+
+    /// <summary>
+    /// Applies a locale stored on PlayerSave only when this device has no choice
+    /// yet. Saves default to "en", so loading a Player (now often automatic, in
+    /// the middle of calibration) must not undo the language picked on the
+    /// headset; that language is written back to the save on the next save.
+    /// </summary>
     public static void ApplySavedCode(string code)
     {
-        if (string.IsNullOrEmpty(code))
+        if (string.IsNullOrEmpty(code) || HasDeviceChoice)
         {
             return;
         }

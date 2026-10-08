@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class CloudSyncSettings
 {
-    public const string DefaultBaseUrl = "https://xogo-api.xogo-rehab.workers.dev";
+    public const string DefaultBaseUrl = "https://abilityarcade.com";
     public const int MaxSessionsPerSync = 50;
     public const int MaxEventsPerSync = 200;
     public const float PeriodicFlushSeconds = 60f;

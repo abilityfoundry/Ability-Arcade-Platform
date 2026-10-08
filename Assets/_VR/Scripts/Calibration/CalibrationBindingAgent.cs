@@ -39,7 +39,7 @@ public class CalibrationBindingAgent : MonoBehaviour
 
         // Scene onClick is ChangePanel. A leftover press must not click the next
         // step button (DoubleTap → Another). Advancing is the checkmark coroutine.
-        string[] visualButtons = { "PressButton", "HoldButton", "DoubleTapButton" };
+        string[] visualButtons = { "PressButton", "HoldButton", "DoubleTapButton", "AnotherButton" };
         for (int i = 0; i < visualButtons.Length; i++)
         {
             Button uiButton = GetBaseButton(visualButtons[i])?.GetComponent<Button>();
@@ -77,6 +77,15 @@ public class CalibrationBindingAgent : MonoBehaviour
     private void OnDisable()
     {
         XogoLocale.Changed -= ApplyCalibrationCopy;
+        if (panelAdvance != null)
+        {
+            StopCoroutine(panelAdvance);
+            panelAdvance = null;
+        }
+        GetBaseButton("PressButton")?.CancelCharge();
+        GetBaseButton("HoldButton")?.CancelCharge();
+        GetBaseButton("DoubleTapButton")?.CancelCharge();
+        GetBaseButton("Skip")?.CancelCharge();
         if (calibrator == null)
         {
             return;
@@ -152,7 +161,7 @@ public class CalibrationBindingAgent : MonoBehaviour
     private void HandleHoldTooShort()
     {
         var holdButton = GetBaseButton("HoldButton");
-        holdButton?.SetChargeProgress(0f);
+        holdButton?.CancelCharge();
         if (holdButton != null)
         {
             holdButton.tag = XogoCopy.Get(XogoCopy.Key.HoldRetry);
@@ -191,32 +200,25 @@ public class CalibrationBindingAgent : MonoBehaviour
         }
         else
         {
-            anotherButton?.HoldIndicator?.SetActive(true);
+            anotherButton?.PlayHoldFinish();
+            GoToNextPanel("AnotherButton");
         }
 
-        StartCoroutine(HandOffAfterRelease(!single ? anotherButton : null));
+        StartCoroutine(HandOffAfterRelease());
     }
 
-    private System.Collections.IEnumerator HandOffAfterRelease(BaseButton anotherButton)
+    private System.Collections.IEnumerator HandOffAfterRelease()
     {
         string path = calibrator != null ? calibrator.PrimaryBindingPath : "";
-        while (!string.IsNullOrEmpty(path) && UniversalInput.IsControlPressed(path))
+        while ((!string.IsNullOrEmpty(path) && UniversalInput.IsControlPressed(path)) ||
+               panelAdvance != null)
         {
             yield return null;
         }
         yield return null;
-        if (anotherButton != null)
-        {
-            GameManager.currentButton = anotherButton.gameObject;
-            if (EventSystem.current != null)
-            {
-                EventSystem.current.SetSelectedGameObject(anotherButton.gameObject);
-            }
-            anotherButton.Highlighted();
-        }
         calibrator?.HandOffToRouter();
         InputProfile.currentGameInputMode = InputProfile.GameInputMode.None;
-        InputRuntime.Ensure();
+        InputRuntime.Ensure()?.Router?.RefreshFromProfile();
     }
 
     private void ApplyCalibrationCopy()
@@ -395,7 +397,12 @@ public class CalibrationBindingAgent : MonoBehaviour
     private System.Collections.IEnumerator GoToNextPanelRoutine(string completedButtonName)
     {
         yield return new WaitForSecondsRealtime(0.4f);
-        GetBaseButton(completedButtonName)?.GetComponent<UIButton>()?.ChangePanel();
+        BaseButton completedButton = GetBaseButton(completedButtonName);
+        if (completedButton != null)
+        {
+            completedButton.CancelCharge();
+            completedButton.GetComponent<UIButton>()?.ChangePanel();
+        }
         panelAdvance = null;
     }
 

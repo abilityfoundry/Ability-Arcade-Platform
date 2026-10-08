@@ -36,6 +36,14 @@ public class CloudSyncQueueTests
     }
 
     [Test]
+    public void DeviceSyncEnvelope_NamesAuthenticatedPlayerAtTopLevel()
+    {
+        var plan = new CloudSyncPlan { Sessions = new[] { OpenSession("p1", "sess-1") } };
+        StringAssert.StartsWith("{\"playerId\":\"p1\",\"sessions\":", plan.ToJson("p1"));
+        StringAssert.StartsWith("{\"sessions\":", plan.ToJson());
+    }
+
+    [Test]
     public void Planner_OmitsAckedItems_UntilSessionIsUpdated()
     {
         var session = OpenSession("p1", "sess-1");

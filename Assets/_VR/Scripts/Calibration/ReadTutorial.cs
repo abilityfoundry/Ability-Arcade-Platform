@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
-using LeastSquares.Overtone;
 using System.Text;
 
 public class ReadTutorial : MonoBehaviour
@@ -84,7 +83,8 @@ public class ReadTutorial : MonoBehaviour
         
         Debug.Log($"[ReadTutorial] Starting TTS reading: {tutorialText}");
         
-        // Awaited so isCurrentlyReading stays true for the duration of the speech.
+        // Guards submission, not audible duration: Unity announcements expose no
+        // completion callback. MIN_READING_INTERVAL still suppresses rapid repeats.
         await Narration.SpeakAndWait(tutorialText);
 
         isCurrentlyReading = false;

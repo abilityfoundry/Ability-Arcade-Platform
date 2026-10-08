@@ -20,6 +20,10 @@ public class BaseButton : MonoBehaviour
     public GameObject HoldIndicator;
     public GameObject BonusElement;
     protected Image progressCircle;
+    private Sprite chargeRingSprite;
+    private Vector3 chargeRingScale;
+    private Color chargeRingColor;
+    private bool chargeRingCaptured;
     protected bool isTweening = false;
 
     public float scaleMultiplier = 1.08f;
@@ -51,6 +55,7 @@ public class BaseButton : MonoBehaviour
         {
             progressCircle = HoldIndicator.GetComponent<Image>();
         }
+        CaptureChargeRing();
 
         // Assign parent and initial positions
         if (ButtonParent == null && transform.parent != null)
@@ -85,17 +90,6 @@ public class BaseButton : MonoBehaviour
         {
             parentLayoutGroup.enabled = true; // Re-enable layout group after moving
         }
-    }
-
-    private void Update()
-    {
-        if (isCharging && progressCircle)
-        {
-
-            if (InputProfile.timePressed < InputProfile.EffectiveHoldTime)
-                progressCircle.fillAmount = InputProfile.timePressed / InputProfile.EffectiveHoldTime;
-        }
-
     }
 
     public void AnimateButtonUp()
@@ -154,11 +148,7 @@ public class BaseButton : MonoBehaviour
         float clamped = Mathf.Clamp01(progress);
         if (clamped <= 0f && hideWhenEmpty)
         {
-            var animator = HoldIndicator.GetComponent<Animator>();
-            if (animator != null)
-            {
-                animator.enabled = true;
-            }
+            RestoreChargeRing();
             progressCircle.fillAmount = 0f;
             HoldIndicator.SetActive(false);
             isCharging = false;
@@ -166,13 +156,7 @@ public class BaseButton : MonoBehaviour
         }
 
         HoldIndicator.SetActive(true);
-        var holdAnimator = HoldIndicator.GetComponent<Animator>();
-        if (holdAnimator != null)
-        {
-            holdAnimator.enabled = false;
-        }
-        progressCircle.type = Image.Type.Filled;
-        progressCircle.fillMethod = Image.FillMethod.Radial360;
+        RestoreChargeRing();
         progressCircle.fillAmount = clamped;
         isCharging = clamped > 0f && clamped < 1f;
     }
@@ -232,6 +216,36 @@ public class BaseButton : MonoBehaviour
             progressCircle = HoldIndicator.GetComponent<Image>()
                 ?? HoldIndicator.GetComponentInChildren<Image>(true);
         }
+        CaptureChargeRing();
+    }
+
+    private void CaptureChargeRing()
+    {
+        if (chargeRingCaptured || progressCircle == null)
+        {
+            return;
+        }
+        chargeRingSprite = progressCircle.sprite;
+        chargeRingScale = progressCircle.transform.localScale;
+        chargeRingColor = progressCircle.color;
+        chargeRingCaptured = true;
+    }
+
+    private void RestoreChargeRing()
+    {
+        var animator = HoldIndicator.GetComponent<Animator>();
+        if (animator != null)
+        {
+            animator.enabled = false;
+        }
+        if (chargeRingCaptured)
+        {
+            progressCircle.sprite = chargeRingSprite;
+            progressCircle.transform.localScale = chargeRingScale;
+            progressCircle.color = chargeRingColor;
+        }
+        progressCircle.type = Image.Type.Filled;
+        progressCircle.fillMethod = Image.FillMethod.Radial360;
     }
 
     public Transform GetFirstActiveChild(GameObject parent)
