@@ -54,6 +54,8 @@ public sealed class DeviceAuthClient : MonoBehaviour
     [Serializable] private sealed class StoredLink
     {
         public string credential, issuedAtUtc, ownerRole;
+        /// <summary>Last list from the server, so icons show without a connection.</summary>
+        public List<UserAccount> players;
     }
     [Serializable] private sealed class StoredLinks
     {
@@ -89,6 +91,8 @@ public sealed class DeviceAuthClient : MonoBehaviour
     public bool IsPlayerOwned => _links.Count == 1 && _links[0].OwnerRole == "player";
     /// <summary>The Player who approved the newest link, or empty if a Caretaker did.</summary>
     public string LastLinkedPlayerId { get; private set; } = "";
+    /// <summary>True when the last access-token request failed for lack of a connection.</summary>
+    public bool LastTokenFailureWasNetwork { get; private set; }
 
     private readonly List<Link> _links = new List<Link>();
     private string _accessToken = "";
@@ -102,6 +106,7 @@ public sealed class DeviceAuthClient : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
         LoadLinks(DeviceCredentialStore.Load());
+        RebuildPlayerList(); // Saved Players show at once; Start refreshes them.
     }
 
     private void Start()
@@ -244,7 +249,7 @@ public sealed class DeviceAuthClient : MonoBehaviour
         if (response == null || response.status != 200)
         {
             if (response != null && response.status == 401) RemoveLink(link, true);
-            else StatusChanged?.Invoke("Could not load linked Players. Try again later.");
+            else if (link.Players.Count == 0) StatusChanged?.Invoke("Could not load linked Players. Try again later.");
             yield break;
         }
         PlayersResponse data = Parse<PlayersResponse>(response.body);
@@ -260,14 +265,19 @@ public sealed class DeviceAuthClient : MonoBehaviour
     /// <summary>Everyone any link may act as, each Player once.</summary>
     private void MergePlayers()
     {
-        Players.Clear();
-        foreach (Link link in _links)
-            foreach (UserAccount player in link.Players)
-                if (!Players.Exists(p => p.playerId == player.playerId)) Players.Add(player);
+        RebuildPlayerList();
         if (!string.IsNullOrEmpty(SelectedPlayerId) &&
             !Players.Exists(p => p.playerId == SelectedPlayerId)) ClearPlayer();
         PlayersChanged?.Invoke();
         if (IsPaired && Players.Count == 0) StatusChanged?.Invoke("No Players linked yet. Link a Player on the website.");
+    }
+
+    private void RebuildPlayerList()
+    {
+        Players.Clear();
+        foreach (Link link in _links)
+            foreach (UserAccount player in link.Players)
+                if (!Players.Exists(p => p.playerId == player.playerId)) Players.Add(player);
     }
 
     /// <summary>The link to use for a Player: their own headset link first.</summary>
@@ -296,13 +306,19 @@ public sealed class DeviceAuthClient : MonoBehaviour
         if (many != null && many.links != null && many.links.Count > 0)
         {
             foreach (StoredLink item in many.links)
-                if (item != null && !string.IsNullOrEmpty(item.credential))
-                    _links.Add(new Link
-                    {
-                        Credential = item.credential,
-                        IssuedAt = ParseDate(item.issuedAtUtc),
-                        OwnerRole = item.ownerRole ?? ""
-                    });
+            {
+                if (item == null || string.IsNullOrEmpty(item.credential)) continue;
+                var link = new Link
+                {
+                    Credential = item.credential,
+                    IssuedAt = ParseDate(item.issuedAtUtc),
+                    OwnerRole = item.ownerRole ?? ""
+                };
+                if (item.players != null)
+                    foreach (UserAccount player in item.players)
+                        if (player != null && !string.IsNullOrEmpty(player.playerId)) link.Players.Add(player);
+                _links.Add(link);
+            }
             return;
         }
         StoredCredential one = Parse<StoredCredential>(stored); // Single-link build.
@@ -323,7 +339,8 @@ public sealed class DeviceAuthClient : MonoBehaviour
             {
                 credential = link.Credential,
                 issuedAtUtc = link.IssuedAt == DateTime.MinValue ? "" : link.IssuedAt.ToString("o"),
-                ownerRole = link.OwnerRole
+                ownerRole = link.OwnerRole,
+                players = new List<UserAccount>(link.Players)
             });
         return DeviceCredentialStore.Save(JsonUtility.ToJson(data));
     }
@@ -408,7 +425,16 @@ public sealed class DeviceAuthClient : MonoBehaviour
         string token = null;
         yield return GetAccessToken(t => token = t);
         if (version != _selectionVersion) yield break;
-        if (string.IsNullOrEmpty(token)) { _selecting = false; done?.Invoke(false); yield break; }
+        if (string.IsNullOrEmpty(token))
+        {
+            // No connection: continue from this headset's own copy of the
+            // Player's progress, which syncs once the connection is back.
+            bool offline = LastTokenFailureWasNetwork && CloudSyncHost.Instance != null &&
+                           CloudSyncHost.Instance.UseOfflineSave(playerId);
+            _selecting = false;
+            done?.Invoke(offline && IsPlayerReady);
+            yield break;
+        }
         CloudSyncHost.Instance?.ResolveVrIdentity();
         float deadline = Time.realtimeSinceStartup + 35f;
         while (version == _selectionVersion && !IsPlayerReady && Time.realtimeSinceStartup < deadline)
@@ -426,6 +452,7 @@ public sealed class DeviceAuthClient : MonoBehaviour
 
     public IEnumerator GetAccessToken(Action<string> done)
     {
+        LastTokenFailureWasNetwork = false;
         Link link = LinkFor(SelectedPlayerId);
         if (link == null) { done(null); yield break; }
         if (!string.IsNullOrEmpty(_accessToken) && DateTime.UtcNow < _accessExpiresAt.AddMinutes(-2))
@@ -454,6 +481,8 @@ public sealed class DeviceAuthClient : MonoBehaviour
         }
         if (response != null && response.status == 401) RemoveLink(link, true);
         else if (response != null && response.status == 403) RefreshPlayers();
+        else LastTokenFailureWasNetwork = response == null || response.networkError ||
+                                          response.status == 0 || response.status >= 500;
         done(null);
     }
 

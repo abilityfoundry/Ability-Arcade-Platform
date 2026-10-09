@@ -11,6 +11,18 @@ public class AccountManager : MonoBehaviour
     public UserAccount currentAccount;
     public List<UserAccount> savedAccounts = new List<UserAccount>();
     private bool _guestChosen;
+    private const string LastPlayerKey = "AbilityArcade.LastPlayerId";
+
+    /// <summary>The Player who last played on this headset; their icon is focused first.</summary>
+    public static string LastPlayerId
+    {
+        get { return PlayerPrefs.GetString(LastPlayerKey, ""); }
+        private set
+        {
+            PlayerPrefs.SetString(LastPlayerKey, value ?? "");
+            PlayerPrefs.Save();
+        }
+    }
     private DeviceAuthClient _subscribedClient;
 
     private void Awake()
@@ -176,7 +188,11 @@ public class AccountManager : MonoBehaviour
         UserAccount account = savedAccounts[index];
         DeviceAuthClient.Instance.SelectPlayer(account.playerId, success =>
         {
-            if (success) currentAccount = account;
+            if (success)
+            {
+                currentAccount = account;
+                LastPlayerId = account.playerId;
+            }
             completed?.Invoke(success);
         });
     }

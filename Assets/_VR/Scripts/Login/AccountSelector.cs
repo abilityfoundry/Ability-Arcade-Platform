@@ -84,7 +84,16 @@ public class AccountSelector : MonoBehaviour
         buttonList.Clear();
 
       
+        // The Player who played last comes first, so the panel opens on them.
+        var order = new List<int>();
+        string lastPlayerId = AccountManager.LastPlayerId;
         for (int i = 0; i < accountList.Count; i++)
+        {
+            if (accountList[i].playerId == lastPlayerId) order.Insert(0, i);
+            else order.Add(i);
+        }
+
+        foreach (int i in order)
         {
             GameObject accountIcon = Instantiate(accountPrefab, parentContainer);
            

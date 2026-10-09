@@ -105,6 +105,41 @@ public class CloudSyncHost : MonoBehaviour
         StartCoroutine(BootstrapVrPlayerId());
     }
 
+    /// <summary>
+    /// VR offline: play from this headset's own copy of the selected Player's
+    /// save. Only a save this headset has already synced with the server is
+    /// used, never a blank one, so offline play can't replace server progress
+    /// with an empty save. Sync catches up once the connection returns, and the
+    /// server refuses a save older than its own (409).
+    /// </summary>
+    public bool UseOfflineSave(string playerId)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return false;
+#else
+        if (string.IsNullOrEmpty(playerId) || _saves == null || _acks == null ||
+            DeviceAuthClient.Instance == null || DeviceAuthClient.Instance.SelectedPlayerId != playerId)
+        {
+            return false;
+        }
+
+        CloudSyncAck ack = _acks.Load(playerId);
+        PlayerSave local = _saves.Load(playerId);
+        if (ack == null || string.IsNullOrEmpty(ack.lastAckedSaveUpdatedAt) ||
+            local == null || local.playerId != playerId)
+        {
+            return false;
+        }
+
+        GameplayAnalytics.SetCurrentSave(local);
+        GameManager.instance?.ApplyPlayerSave(local);
+        GameManager.currentClientId = playerId;
+        DeviceAuthClient.Instance.MarkHydrated(playerId);
+        Debug.Log("[CloudSync] Offline: playing from this headset's save for " + playerId);
+        return true;
+#endif
+    }
+
     private void FinishVrIdentityBootstrap()
     {
         _vrIdentityBootstrapping = false;
