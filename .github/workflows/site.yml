@@ -36,13 +36,18 @@ jobs:
       # A push to main is always checked, whatever it changed.
       site: ${{ github.event_name != 'pull_request' || steps.filter.outputs.site == 'true' }}
     steps:
+      # The repository includes the Unity project (several GB), and the runner
+      # runs out of disk checking it all out. Each job takes only what it needs.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
       - uses: dorny/paths-filter@v3
         id: filter
         with:
           filters: |
             site:
               - "Website/**"
+              - "Shared/**"
               - ".github/workflows/site.yml"
 
   build:
@@ -54,7 +59,12 @@ jobs:
       run:
         working-directory: Website
     steps:
+      # The site reads ../Shared (logos); nothing else outside Website/.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Website
+            Shared
 
       # A pull request into main (and main itself) is built as a production
       # build, so the audit sees exactly what `npm run deploy:production`
@@ -103,7 +113,12 @@ jobs:
       run:
         working-directory: Website
     steps:
+      # The site reads ../Shared (logos); nothing else outside Website/.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Website
+            Shared
 
       - uses: actions/setup-node@v4
         with:
