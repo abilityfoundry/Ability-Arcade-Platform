@@ -16,17 +16,26 @@ unrelated work.
 
 The Cloudflare resources are named `ability-foundry` (the
 `ability-foundry-api` Worker, its D1 database and R2 buckets). They are listed
-in [`cloudflare/worker/README.md`](cloudflare/worker/README.md).
+in [`Server/cloudflare/worker/README.md`](Server/cloudflare/worker/README.md).
 
-This repository is **one Unity project, two shells**:
+## Repository layout
+
+| Folder     | What it is                                                                |
+| ---------- | ------------------------------------------------------------------------- |
+| `Unity/`   | The Unity project (`Assets`, `Packages`, `ProjectSettings`), its `Tools/` and `docs/`. Open this folder in Unity Hub. |
+| `Website/` | The Astro site at abilityarcade.com                                       |
+| `Server/`  | The API Worker and R2 rules (`cloudflare/`) and the Firebase rules (`firebase/`) |
+| `Brand/`   | Logo source files                                                         |
+
+The Unity project is **one project, two shells**:
 
 | Shell                | Folder            | Ships as                                          |
 | -------------------- | ----------------- | ------------------------------------------------- |
-| **VR / Quest**       | `Assets/_VR/`     | Headset build                                     |
-| **2D Web / desktop** | `Assets/_Flat/`   | WebGL (the website's `/play` page) and standalone |
-| **Shared**           | `Assets/_Shared/` | Both — copy, calibration, Monster Mash art        |
+| **VR / Quest**       | `Unity/Assets/_VR/`     | Headset build                                     |
+| **2D Web / desktop** | `Unity/Assets/_Flat/`   | WebGL (the website's `/play` page) and standalone |
+| **Shared**           | `Unity/Assets/_Shared/` | Both — copy, calibration, Monster Mash art        |
 
-This README is the map. Per-system notes live under [`docs/`](docs/).
+This README is the map. Per-system notes live under [`Unity/docs/`](Unity/docs/).
 
 ---
 
@@ -39,7 +48,7 @@ to both. That is the architecture, not a feature module.
 to confirm. If a feature cannot be driven in that mode, it is not done.
 
 The four modes, the hold/tap measurement, and which script is allowed to read
-devices: [`docs/README-Input.md`](docs/README-Input.md).
+devices: [`docs/README-Input.md`](Unity/docs/README-Input.md).
 
 ---
 
@@ -54,7 +63,7 @@ devices: [`docs/README-Input.md`](docs/README-Input.md).
 | **World Tour**     | yes | not ported |
 
 How a session starts, and which scenes to tick in Build Settings:
-[`docs/README-Platform.md`](docs/README-Platform.md).
+[`docs/README-Platform.md`](Unity/docs/README-Platform.md).
 
 ---
 
@@ -78,13 +87,13 @@ gh repo clone abilityfoundry/Xogo-Game-Platform
 
 ## Website
 
-`site/` is the public website at abilityarcade.com: an Astro site on
+`Website/` is the public website at abilityarcade.com: an Astro site on
 Cloudflare Workers with the games list, the 2D WebGL player, and Player and
 Caretaker pages. Auth goes through Firebase → Worker session cookies
 (`xogo_session` / `xogo_caretaker_session`); saves and analytics live on
 D1/R2 via the API Worker.
 
-[`site/README.md`](site/README.md) · [`site/documentation/`](site/documentation/README.md) · [`docs/README-Hosting.md`](docs/README-Hosting.md) (the WebGL build)
+[`Website/README.md`](Website/README.md) · [`Website/documentation/`](Website/documentation/README.md) · [`docs/README-Hosting.md`](Unity/docs/README-Hosting.md) (the WebGL build)
 
 ---
 
@@ -107,7 +116,7 @@ sign-up and never changes; someone who is both uses two accounts.
 - **The database enforces one role.** An identity belongs to one account
   (primary key), and a `players` or `caretakers` row can only point at an
   account of its own role (composite foreign key). See
-  `cloudflare/worker/migrations/0006_accounts.sql`.
+  `Server/cloudflare/worker/migrations/0006_accounts.sql`.
 - **Only sign-up creates an account.** `POST /v1/accounts` takes the chosen
   role and a Firebase ID token with a verified email. Every other request
   looks the account up and never creates one: no account is
@@ -132,8 +141,8 @@ Website pages: `sign-up.astro`, `player-sign-up.astro` and
 Headsets); `link.astro`, `player-link.astro` and `caretaker-link.astro`
 (linking a headset by its code); `dashboard.astro`,
 `caretaker-dashboard.astro`, `caretaker-players.astro`, all in
-`site/src/pages/`. Player and Caretaker sign-in stay in separate
-modules (`site/src/scripts/auth.ts`, `caretaker-auth.ts`) so they never share
+`Website/src/pages/`. Player and Caretaker sign-in stay in separate
+modules (`Website/src/scripts/auth.ts`, `caretaker-auth.ts`) so they never share
 one browser session.
 
 **VR:** `CloudSyncHost.ResolveVrIdentity()` resolves the account after login
@@ -143,9 +152,9 @@ returning Player's local save isn't overwritten with a blank one.
 `CloudSyncHost.ClearVrIdentity()` must run on sign-out before another account
 signs in, or the next account inherits the previous one's ID.
 
-Headsets and the companion app: [`docs/README-Devices.md`](docs/README-Devices.md).
-API details: [`cloudflare/worker/README.md`](cloudflare/worker/README.md) and
-[`site/documentation/README-API.md`](site/documentation/README-API.md).
+Headsets and the companion app: [`docs/README-Devices.md`](Unity/docs/README-Devices.md).
+API details: [`Server/cloudflare/worker/README.md`](Server/cloudflare/worker/README.md) and
+[`Website/documentation/README-API.md`](Website/documentation/README-API.md).
 
 ## The legacy `xogo-test` Firebase project
 
@@ -159,7 +168,7 @@ down, until those builds are retired:
   removed), so player switching on those builds no longer works.
 - **Firestore and Storage deny every client request.** They used to allow
   anyone to read and write everything. They now run the deny-all rules in
-  [`firebase/`](firebase/README.md), which are tested there.
+  [`firebase/`](Server/firebase/README.md), which are tested there.
 - **The legacy email keys (Mailgun, SendGrid) are revoked**, so the legacy
   functions no longer send email.
 
@@ -175,18 +184,18 @@ security boundary.
 
 | Doc                                                            | What it covers                                                         |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [`docs/README-Accessibility.md`](docs/README-Accessibility.md) | The ship bar. **Read before adding UI or touching input.**             |
-| [`docs/README-Input.md`](docs/README-Input.md)                 | Calibration, four modes, glyphs, who may read devices                  |
-| [`docs/README-Platform.md`](docs/README-Platform.md)           | `_VR` / `_Flat` / `_Shared`, Build Settings, how to run                |
-| [`docs/README-Localization.md`](docs/README-Localization.md)   | Five-language catalog, language cycling, CJK                           |
-| [`docs/README-Games.md`](docs/README-Games.md)                 | What each title does, input mode, port status                          |
-| [`docs/README-Hosting.md`](docs/README-Hosting.md)             | The WebGL build for the website, compression                           |
-| [`docs/README-Devices.md`](docs/README-Devices.md)             | Signing in on the website, headset and companion app; pairing headsets |
-| [`site/documentation/`](site/documentation/README.md)          | The website: accessibility, style, testing, hosting                    |
-| [`cloudflare/worker/README.md`](cloudflare/worker/README.md)   | The API: Cloudflare resources, setup, endpoints                        |
-| [`firebase/README.md`](firebase/README.md)                     | What Firebase is used for, security rules and their tests              |
+| [`docs/README-Accessibility.md`](Unity/docs/README-Accessibility.md) | The ship bar. **Read before adding UI or touching input.**             |
+| [`docs/README-Input.md`](Unity/docs/README-Input.md)                 | Calibration, four modes, glyphs, who may read devices                  |
+| [`docs/README-Platform.md`](Unity/docs/README-Platform.md)           | `_VR` / `_Flat` / `_Shared`, Build Settings, how to run                |
+| [`docs/README-Localization.md`](Unity/docs/README-Localization.md)   | Five-language catalog, language cycling, CJK                           |
+| [`docs/README-Games.md`](Unity/docs/README-Games.md)                 | What each title does, input mode, port status                          |
+| [`docs/README-Hosting.md`](Unity/docs/README-Hosting.md)             | The WebGL build for the website, compression                           |
+| [`docs/README-Devices.md`](Unity/docs/README-Devices.md)             | Signing in on the website, headset and companion app; pairing headsets |
+| [`Website/documentation/`](Website/documentation/README.md)          | The website: accessibility, style, testing, hosting                    |
+| [`Server/cloudflare/worker/README.md`](Server/cloudflare/worker/README.md)   | The API: Cloudflare resources, setup, endpoints                        |
+| [`firebase/README.md`](Server/firebase/README.md)                     | What Firebase is used for, security rules and their tests              |
 
-`Tools/a11y_contrast.py` audits fill/ink pairs. Run it rather than quoting a
+`Unity/Tools/a11y_contrast.py` audits fill/ink pairs. Run it rather than quoting a
 ratio from memory.
 
 ---
