@@ -27,6 +27,9 @@ async function signInAsPlayer(page: Page, api: ApiFixtures) {
     "POST /v1/auth/session": { json: fx.playerSession },
     "GET /v1/me/save": { json: fx.saveWithProgress },
     "GET /v1/me/devices": { json: fx.devicesEmpty },
+    "GET /v1/account": { json: fx.playerAccount },
+    // Alex's photo, from caretakerRequestsPopulated.
+    "GET /v1/avatars/6f1c2d3e-4a5b-4c6d-8e7f-8091a2b3c4d5": fx.avatarPhoto,
     ...api,
   });
   await fakeFirebase(page, { email: fx.PLAYER_EMAIL });

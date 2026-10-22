@@ -7,6 +7,7 @@
   that no longer matches what the site accepts fails there first.
 */
 import type {
+  AccountProfile,
   CaretakerPlayers,
   CaretakerSession,
   MeEvents,
@@ -27,6 +28,31 @@ const PLAYER_ID = "p_test_0001";
 const CARETAKER_ID = "c_test_0001";
 export const PLAYER_EMAIL = "sam.player@example.com";
 export const CARETAKER_EMAIL = "alex.caretaker@example.com";
+
+/* --- The signed-in account (GET /v1/account) -------------------------------- */
+
+/** The account pages load this for the avatar picker. */
+export const playerAccount: AccountProfile = {
+  accountId: PLAYER_ID,
+  role: "player",
+  email: PLAYER_EMAIL,
+  displayName: "Sam",
+  avatar: { kind: "preset", preset: 2 },
+};
+
+export const caretakerAccount: AccountProfile = {
+  accountId: CARETAKER_ID,
+  role: "caretaker",
+  email: CARETAKER_EMAIL,
+  displayName: "Alex",
+  avatar: null,
+};
+
+/** A stand-in for an uploaded avatar photo, served for /v1/avatars/{id}. */
+export const avatarPhoto = {
+  contentType: "image/svg+xml",
+  body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="#6a8"/></svg>',
+};
 
 export const playerSession: PlayerSession = {
   playerId: PLAYER_ID,

@@ -211,7 +211,9 @@ test("signing in from a link page goes straight back to it, with the code", asyn
   await fakeFirebase(page, { email: fx.PLAYER_EMAIL });
   await page.goto(`/account?next=player-link&code=${CODE}`);
   await page.getByLabel("Email").fill(fx.PLAYER_EMAIL);
-  await page.getByLabel("Password", { exact: true }).fill("not-a-real-password");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("not-a-real-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(`**/player-link?code=${CODE}`);
   await expect(page.locator("#confirm-code")).toHaveText(CODE);
@@ -225,6 +227,7 @@ async function playerAccount(page: Page, devices: unknown, extra = {}) {
     "GET /v1/me/save": { json: fx.saveWithProgress },
     "GET /v1/me/caretaker-requests": { json: fx.caretakerRequestsEmpty },
     "GET /v1/me/devices": { json: devices },
+    "GET /v1/account": { json: fx.playerAccount },
     ...extra,
   });
   await fakeFirebase(page, { email: fx.PLAYER_EMAIL });

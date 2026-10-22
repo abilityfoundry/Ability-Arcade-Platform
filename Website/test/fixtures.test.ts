@@ -6,6 +6,7 @@
 */
 import { describe, expect, it } from "vitest";
 import {
+  isAccountProfile,
   isCaretakerPlayers,
   isCaretakerRequests,
   isCaretakerSession,
@@ -25,6 +26,8 @@ import * as fx from "./fixtures/api";
 
 describe("API fixtures match what the page scripts accept", () => {
   it.each([
+    ["playerAccount", fx.playerAccount, isAccountProfile],
+    ["caretakerAccount", fx.caretakerAccount, isAccountProfile],
     ["playerSession", fx.playerSession, isPlayerSession],
     ["caretakerSession", fx.caretakerSession, isCaretakerSession],
     ["saveWithProgress", fx.saveWithProgress, isMeSave],

@@ -22,6 +22,7 @@ async function openPage(
   const result = await offline(page, {
     "POST /v1/caretaker/auth/session": { json: fx.caretakerSession },
     "GET /v1/caretaker/devices": { json: fx.devicesEmpty },
+    "GET /v1/account": { json: fx.caretakerAccount },
     "GET /v1/caretaker/players": { json: fx.playersPopulated },
     "GET /v1/caretaker/tasks": { json: fx.caretakerTasksPopulated },
     ...api,

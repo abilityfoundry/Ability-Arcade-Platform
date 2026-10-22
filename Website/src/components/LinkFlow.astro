@@ -158,6 +158,10 @@ const { roleName, grants, signInHref, signUpHref } = Astro.props;
   }
 
   #code {
+    /* A text input is sized for 20 characters by default, which at this size
+       is wider than a 320px phone. Let it shrink to the card instead. */
+    min-width: 0;
+    max-width: 100%;
     font-size: 1.5rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;

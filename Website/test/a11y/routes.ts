@@ -60,6 +60,7 @@ const caretakerBase: ApiFixtures = {
   "POST /v1/caretaker/auth/session": { json: fx.caretakerSession },
   // Caretakers sign in through /caretaker-account, which lists their headsets.
   "GET /v1/caretaker/devices": { json: fx.devicesEmpty },
+  "GET /v1/account": { json: fx.caretakerAccount },
 };
 
 export const APP_STATES: AppState[] = [

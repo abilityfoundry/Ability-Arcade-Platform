@@ -31,9 +31,11 @@ export type Theme = "light" | "dark";
 
 type Json = Record<string, unknown>;
 type Reply = { status?: number; json: unknown };
+/** A non-JSON reply, such as an avatar photo. */
+type FileReply = { status?: number; contentType: string; body: string };
 
 /** A /v1 path (with method) mapped to the fake response it gets. */
-export type ApiFixtures = Record<string, Reply>;
+export type ApiFixtures = Record<string, Reply | FileReply>;
 
 const json = (route: Route, { status = 200, json }: Reply) =>
   route.fulfill({
@@ -69,6 +71,10 @@ export async function offline(
         status: 501,
         json: { error: "no_fixture", message: `No fixture for ${key}` },
       });
+    }
+    if ("body" in reply) {
+      const { status = 200, contentType, body } = reply;
+      return route.fulfill({ status, contentType, body });
     }
     return json(route, reply);
   });
@@ -234,7 +240,9 @@ export async function fakeFirebase(
 export async function signIn(page: Page, accountPath: string, email: string) {
   await page.goto(accountPath);
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill("not-a-real-password");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("not-a-real-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator("#signed-in")).toBeVisible();
 }
