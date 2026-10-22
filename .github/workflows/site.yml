@@ -27,6 +27,10 @@ permissions:
 
 env:
   NODE_VERSION: 24
+  # pa11y and Playwright drive the Chrome already on the runner (.pa11yci.cjs
+  # and playwright.config.ts). npm ci still runs puppeteer's own browser
+  # download, which fails when the download host drops the connection.
+  PUPPETEER_SKIP_DOWNLOAD: "true"
 
 jobs:
   changes:
