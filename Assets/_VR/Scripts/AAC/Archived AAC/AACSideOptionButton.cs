@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.EventSystems;
+using System;
 
 public class AACSideOptionButton : BaseButton
 {
@@ -12,6 +13,9 @@ public class AACSideOptionButton : BaseButton
     public Color normalBgColor, highlightedBgColor,normalTextColor, highlightedTextColor;
     public GameObject parentButton,thisPanel;
     public AACTextManager aacTextManager;
+    private bool _sending;
+    private string _taskId;
+    private string _taskSignature;
 
 
     private void Start()
@@ -47,11 +51,40 @@ public class AACSideOptionButton : BaseButton
     }
  
 
-    public void Send()
+    public async void Send()
     {
+        if (_sending) return;
+        _sending = true;
 #if !UNITY_WEBGL || UNITY_EDITOR
-        TCPServer.Instance.SendTodoListTask(aacTextManager.AACText.text);
-        FirestoreService.Instance.AddTaskForClient(FirestoreService.Instance.GetClientId(),aacTextManager.category, aacTextManager.detail, aacTextManager.notes);
+        string requestedText = aacTextManager.AACText.text;
+        string playerId = FirestoreService.Instance != null ? FirestoreService.Instance.GetClientId() : "";
+        string signature = playerId + "\n" + aacTextManager.category + "\n" +
+            requestedText + "\n" + aacTextManager.detail + "\n" + aacTextManager.notes;
+        if (_taskId == null || _taskSignature != signature)
+        {
+            _taskId = Guid.NewGuid().ToString("D");
+            _taskSignature = signature;
+        }
+        if (txt != null) txt.text = "Sending…";
+        try
+        {
+            if (FirestoreService.Instance == null)
+                throw new InvalidOperationException("Player task service is unavailable.");
+            string details = aacTextManager.detail +
+                (string.IsNullOrEmpty(aacTextManager.notes) ? "" : "\n" + aacTextManager.notes);
+            await FirestoreService.Instance.AddTaskForClient(playerId,
+                aacTextManager.category, requestedText, details, _taskId);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[AAC] Could not send Player task: " + e.Message);
+            if (this != null && txt != null) txt.text = "Could not send. Try again";
+            Narration.Speak("Could not send request. Please try again.");
+            _sending = false;
+            return;
+        }
+        if (this == null) return;
+        TCPServer.Instance?.SendTodoListTask(requestedText);
 #endif
         aacTextManager.ResetDetail();
         aacTextManager.OnBackButtonPressed();

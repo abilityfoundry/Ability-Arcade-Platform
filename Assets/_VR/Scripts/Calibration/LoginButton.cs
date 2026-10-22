@@ -10,7 +10,8 @@ public class LoginButton : MonoBehaviour
     public Animator anim;
     public void Openkeyboard() {
 #if !UNITY_WEBGL || UNITY_EDITOR
-        TCPServer.Instance.needKeyboard = true;
+        LoginRequestHandler.Instance?.BeginPairing();
+        return;
 #endif
         EmailInputField.SetActive(true);
         Keyboardpanel.SetActive(true);

@@ -111,6 +111,14 @@ public static class InputProfile
             return;
         }
 
+        // Older calibrations could bind a Quest capacitive touch sensor before
+        // the press-only filter existed. Do not restore an unusable binding.
+        if (UniversalInput.IsNonPressSensorPath(calibration.primaryPath) ||
+            UniversalInput.IsNonPressSensorPath(calibration.secondaryPath))
+        {
+            return;
+        }
+
         if (!System.Enum.TryParse(calibration.mode, out BindingCalibrator.InputMode mode) ||
             mode == BindingCalibrator.InputMode.Uninitialized)
         {

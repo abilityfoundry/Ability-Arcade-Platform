@@ -2,6 +2,7 @@ using System;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.Utilities;
+using UnityEngine.InputSystem.XR;
 
 /// <summary>
 /// Device-agnostic button helpers shared by VR and Flat. Calibration and menus
@@ -146,7 +147,26 @@ public static class UniversalInput
             return path;
         }
 
-        return "<" + path.Substring(1, slash - 1) + ">/" + path.Substring(slash + 1);
+        InputControl control = InputSystem.FindControl(path);
+        if (control == null)
+        {
+            // The exact device path is safer than treating a device name as a
+            // layout name (Quest's two names are different).
+            return path;
+        }
+
+        string usage = "";
+        foreach (var deviceUsage in control.device.usages)
+        {
+            string hand = deviceUsage.ToString();
+            if (hand == "LeftHand" || hand == "RightHand")
+            {
+                usage = "{" + hand + "}";
+                break;
+            }
+        }
+        return "<" + control.device.layout + ">" + usage + "/" +
+               path.Substring(slash + 1);
     }
 
     public static bool IsControlPressed(string path)
@@ -158,7 +178,7 @@ public static class UniversalInput
 
         InputControl control = InputSystem.FindControl(path) ??
                                InputSystem.FindControl(ToBindingPath(path));
-        return control is ButtonControl button && button.isPressed;
+        return control is ButtonControl button && IsPressButton(button) && button.isPressed;
     }
 
     private static InputControl ResolvePhysicalButton(InputControl control)
@@ -173,7 +193,7 @@ public static class UniversalInput
             return FirstPressedKey(control.device as Keyboard);
         }
 
-        return control is ButtonControl ? control : null;
+        return control is ButtonControl button && IsPressButton(button) ? button : null;
     }
 
     private static KeyControl FirstPressedKey(Keyboard keyboard)
@@ -199,8 +219,7 @@ public static class UniversalInput
         foreach (InputControl control in device.allControls)
         {
             if (control is ButtonControl button &&
-                control.name != "anyKey" &&
-                !button.synthetic &&
+                IsPressButton(button) &&
                 button.wasPressedThisFrame)
             {
                 return button;
@@ -208,5 +227,54 @@ public static class UniversalInput
         }
 
         return null;
+    }
+
+    public static bool IsPressButton(InputControl control)
+    {
+        if (!(control is ButtonControl button) || button.name == "anyKey" ||
+            IsNonPressName(button.name))
+        {
+            return false;
+        }
+
+        if (!(button.device is XRController))
+        {
+            return true;
+        }
+
+        // OpenXR exposes pose/isTracked, proximity and touch sensors as buttons.
+        // Only direct physical click/press controls can be calibrated.
+        if (button.parent != button.device)
+        {
+            return false;
+        }
+        string name = button.name;
+        return name.EndsWith("button", StringComparison.OrdinalIgnoreCase) ||
+               name.EndsWith("pressed", StringComparison.OrdinalIgnoreCase) ||
+               name.EndsWith("clicked", StringComparison.OrdinalIgnoreCase) ||
+               name.StartsWith("button", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static bool IsNonPressSensorPath(string path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return false;
+        }
+        int slash = path.LastIndexOf('/');
+        return path.IndexOf("/devicepose/", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               path.IndexOf("/pointer/", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               IsNonPressName(path.Substring(slash + 1));
+    }
+
+    private static bool IsNonPressName(string name)
+    {
+        return name.EndsWith("touched", StringComparison.OrdinalIgnoreCase) ||
+               name.EndsWith("touch", StringComparison.OrdinalIgnoreCase) ||
+               name.EndsWith("proximity", StringComparison.OrdinalIgnoreCase) ||
+               name.EndsWith("tracked", StringComparison.OrdinalIgnoreCase) ||
+               name.Equals("menu", StringComparison.OrdinalIgnoreCase) ||
+               name.IndexOf("systembutton", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               name.IndexOf("settingsbutton", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 }

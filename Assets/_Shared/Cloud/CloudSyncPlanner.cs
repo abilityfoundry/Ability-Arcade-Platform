@@ -11,9 +11,9 @@ public sealed class CloudSyncPlan
         (Sessions != null && Sessions.Length > 0) ||
         (Events != null && Events.Length > 0);
 
-    public string ToJson()
+    public string ToJson(string playerId = null)
     {
-        return CloudSyncJson.BuildEnvelope(Save, Sessions, Events);
+        return CloudSyncJson.BuildEnvelope(Save, Sessions, Events, playerId);
     }
 }
 

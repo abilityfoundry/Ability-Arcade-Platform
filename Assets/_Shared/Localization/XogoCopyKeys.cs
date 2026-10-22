@@ -79,6 +79,10 @@ public abstract class XogoCopyKeys
     public const string FocusOff = "settings.focus_off";
     public const string NarratorOn = "settings.narrator_on";
     public const string NarratorOff = "settings.narrator_off";
+    public const string ReadTextOn = "settings.read_text_on";
+    public const string ReadTextOff = "settings.read_text_off";
+    public const string ReadInstructions = "calibration.read_instructions";
+    public const string PrimaryButton = "calibration.primary_button";
 
     public const string MashTime = "mash.time";
     public const string MashAttempts = "mash.attempts";

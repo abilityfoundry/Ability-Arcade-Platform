@@ -184,13 +184,23 @@ public class CloudSyncConflictRecord
 
 public static class CloudSyncJson
 {
-    public static string BuildEnvelope(PlayerSave save, GameSession[] sessions, GameplayEvent[] events)
+    [Serializable] private sealed class PlayerIdField { public string playerId; }
+
+    public static string BuildEnvelope(PlayerSave save, GameSession[] sessions, GameplayEvent[] events,
+        string playerId = null)
     {
         var sb = new StringBuilder();
         sb.Append('{');
         bool first = true;
+        if (!string.IsNullOrEmpty(playerId))
+        {
+            string field = JsonUtility.ToJson(new PlayerIdField { playerId = playerId });
+            sb.Append(field, 1, field.Length - 2);
+            first = false;
+        }
         if (save != null)
         {
+            if (!first) sb.Append(',');
             sb.Append("\"save\":");
             sb.Append(JsonUtility.ToJson(save));
             first = false;

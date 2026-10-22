@@ -3,6 +3,19 @@ using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.Layouts;
+using UnityEngine.InputSystem.XR;
+
+[InputControlLayout]
+public class QuestCalibrationTestController : XRController
+{
+    [InputControl] public ButtonControl primaryButton { get; private set; }
+    [InputControl] public ButtonControl gripPressed { get; private set; }
+    [InputControl] public ButtonControl primaryTouched { get; private set; }
+    [InputControl] public ButtonControl rightThumbProximity { get; private set; }
+}
 
 public sealed class TestPlayerIdentity : IPlayerIdentity
 {
@@ -12,6 +25,95 @@ public sealed class TestPlayerIdentity : IPlayerIdentity
 
 public class PlayerSaveAndSessionTests
 {
+    [Test]
+    public void QuestTouchSensorsAreNotPressButtons()
+    {
+        Assert.IsTrue(UniversalInput.IsNonPressSensorPath("/MetaQuestTouchPlusControllerOpenXR/primarytouched"));
+        Assert.IsTrue(UniversalInput.IsNonPressSensorPath("/MetaQuestTouchPlusControllerOpenXR/thumbstickTouch"));
+        Assert.IsTrue(UniversalInput.IsNonPressSensorPath("/MetaQuestTouchPlusControllerOpenXR/rightthumbproximity"));
+        Assert.IsTrue(UniversalInput.IsNonPressSensorPath("/MetaQuestTouchPlusControllerOpenXR/devicepose/isTracked"));
+        Assert.IsFalse(UniversalInput.IsNonPressSensorPath("/MetaQuestTouchPlusControllerOpenXR/primarybutton"));
+        Assert.IsFalse(UniversalInput.IsNonPressSensorPath("/MetaQuestTouchPlusControllerOpenXR/grippressed"));
+    }
+
+    [Test]
+    public void BoundActionUsesDeviceLayoutRatherThanDeviceName()
+    {
+        InputSystem.RegisterLayout<QuestCalibrationTestController>();
+        InputDevice device = InputSystem.AddDevice(nameof(QuestCalibrationTestController),
+            "MetaQuestTouchPlusControllerOpenXR");
+        var action = new InputAction("CalibrationTest", InputActionType.Button);
+        try
+        {
+            ButtonControl button = device.GetChildControl<ButtonControl>("primaryButton");
+            string path = button.path;
+            string binding = UniversalInput.ToBindingPath(path);
+            Assert.AreEqual("<QuestCalibrationTestController>/primaryButton", binding);
+            action.AddBinding(binding);
+            action.Enable();
+            bool bound = false;
+            foreach (var control in action.controls)
+            {
+                if (control == button) bound = true;
+            }
+            Assert.IsTrue(bound);
+        }
+        finally
+        {
+            action.Dispose();
+            InputSystem.RemoveDevice(device);
+            InputSystem.RemoveLayout(nameof(QuestCalibrationTestController));
+        }
+    }
+
+    [Test]
+    public void QuestOnlyCalibratesPhysicalPressControls()
+    {
+        InputSystem.RegisterLayout<QuestCalibrationTestController>();
+        var device = InputSystem.AddDevice<QuestCalibrationTestController>();
+        try
+        {
+            Assert.IsTrue(UniversalInput.IsPressButton(device.GetChildControl<ButtonControl>("primaryButton")));
+            Assert.IsTrue(UniversalInput.IsPressButton(device.GetChildControl<ButtonControl>("gripPressed")));
+            Assert.IsFalse(UniversalInput.IsPressButton(device.GetChildControl<ButtonControl>("primaryTouched")));
+            Assert.IsFalse(UniversalInput.IsPressButton(device.GetChildControl<ButtonControl>("rightThumbProximity")));
+            Assert.IsFalse(UniversalInput.IsPressButton(device.isTracked));
+        }
+        finally
+        {
+            InputSystem.RemoveDevice(device);
+            InputSystem.RemoveLayout(nameof(QuestCalibrationTestController));
+        }
+    }
+
+    [Test]
+    public void SavedQuestTouchBindingIsNotRestored()
+    {
+        InputProfile.Clear();
+        try
+        {
+            InputProfile.ApplySaved(new PlayerSaveCalibration
+            {
+                mode = "SingleButtonHolding",
+                primaryPath = "/MetaQuestTouchPlusControllerOpenXR/primarytouched"
+            });
+            Assert.IsFalse(InputProfile.HasPrimary);
+            Assert.IsFalse(InputProfile.IsCalibrated);
+        }
+        finally
+        {
+            InputProfile.Clear();
+        }
+    }
+
+    [Test]
+    public void NewPlayerSave_EnablesTextToSpeechByDefaultOnVrAndFlat()
+    {
+        var now = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        Assert.IsTrue(PlayerSave.CreateNew("vr-player", XogoPlatform.Vr, now).settings.ttsOn);
+        Assert.IsTrue(PlayerSave.CreateNew("flat-player", XogoPlatform.Flat, now).settings.ttsOn);
+    }
+
     [Test]
     public void PlayerSave_RoundTrip_PreservesXogoldCalibrationAndProgress()
     {

@@ -1,146 +1,90 @@
 #if !UNITY_WEBGL || UNITY_EDITOR
-using UnityEngine;
-using Firebase;
-using Firebase.Auth;
-using Firebase.Firestore;
-using Firebase.Extensions;
+using System;
+using System.Collections;
+using System.Text;
 using System.Threading.Tasks;
-using System.Collections.Generic;
-using Firebase.Functions;
+using UnityEngine;
+using UnityEngine.Networking;
 
+/// <summary>Legacy scene component. AAC requests now go to the Player's Worker task API.</summary>
 public class FirestoreService : MonoBehaviour
 {
-    private FirebaseAuth auth;
+    [Serializable] private sealed class TaskBody
+    {
+        public string taskId, playerId, category, text, details;
+    }
+
     public static FirestoreService Instance;
-    private FirebaseFirestore db;
-    private CollectionReference tasksCollection;
     public string categoryExample, taskExample, notesExample;
 
     private void Awake()
     {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-            // Initialize Firebase Auth and Firestore instances
-            auth = FirebaseAuth.DefaultInstance;
-            db = FirebaseFirestore.DefaultInstance;
-
-            // Get a reference to the 'tasks' collection
-            tasksCollection = db.Collection("tasks");
-
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-      
+        if (Instance != null && Instance != this) { Destroy(this); return; }
+        Instance = this;
     }
+    private void OnDestroy() { if (Instance == this) Instance = null; }
 
-
-     /// <summary>
-    /// Fetches the client data from Firestore.
-    /// </summary>
-    /// <param name="clientId">The client's UID.</param>
-    /// <returns>A Task containing a Dictionary of the client's data.</returns>
-    public Task<Dictionary<string, object>> GetClientData(string clientId)
-    {
-        DocumentReference docRef = db.Collection("client_accounts").Document(clientId);
-
-        return docRef.GetSnapshotAsync().ContinueWithOnMainThread(task =>
-        {
-            if (task.IsCompleted)
-            {
-                DocumentSnapshot snapshot = task.Result;
-
-                if (snapshot.Exists)
-                {
-                    Dictionary<string, object> clientData = snapshot.ToDictionary();
-                    return clientData;
-                }
-                else
-                {
-                    Debug.LogWarning($"Client document with ID {clientId} does not exist.");
-                    return null;
-                }
-            }
-            else
-            {
-                Debug.LogError("Error getting client data: " + task.Exception);
-                return null;
-            }
-        });
-    }
-
-    /// <summary>
-    /// Adds a task for a specific client to the Firestore database.
-    /// </summary>
-    /// <param name="clientId">The UID of the client.</param>
-    /// <param name="category">The category of the task.</param>
-    /// <param name="taskDescription">The description of the task.</param>
-    /// <param name="notes">Additional notes for the task.</param>
-    public Task AddTaskForClient(string clientId, string category, string taskDescription, string notes)
-    {
-        // Create a new document in the 'tasks' collection
-        DocumentReference newTaskRef = tasksCollection.Document();
-
-        // Prepare the task data
-        Dictionary<string, object> taskData = new Dictionary<string, object>
-        {
-            { "category", category },
-            { "task", taskDescription },
-            { "notes", notes },
-            { "completed", false },
-            { "timestamp", FieldValue.ServerTimestamp }, // Use server timestamp
-            { "uid", clientId } // Associate the task with the clientId
-        };
-
-        // Add the task data to Firestore
-        return newTaskRef.SetAsync(taskData).ContinueWithOnMainThread(task =>
-        {
-            if (task.IsCompletedSuccessfully)
-            {
-                Debug.Log("Task added successfully.");
-            }
-            else
-            {
-                Debug.LogError("Error adding task: " + task.Exception);
-            }
-        });
-    }
-
-    /// <summary>
-    /// Example function to create a task for the currently signed-in user.
-    /// </summary>
-    /// <param name="category">The category of the task.</param>
-    /// <param name="taskDescription">The description of the task.</param>
-    /// <param name="notes">Additional notes for the task.</param>
-    public void CreateTaskForCurrentUserWithExample()
-    {
-        FirebaseUser user = auth.CurrentUser;
-        if (user != null)
-        {
-            string clientId = user.UserId;
-            AddTaskForClient(clientId, categoryExample, taskExample, notesExample);
-        }
-        else
-        {
-            Debug.LogError("No user is currently signed in.");
-        }
-    }
     public string GetClientId()
     {
-        // For example, use the current user's ID
-        FirebaseUser user = auth.CurrentUser;
-        if (user != null)
+        return DeviceAuthClient.Instance != null ? DeviceAuthClient.Instance.SelectedPlayerId : "";
+    }
+
+    public Task AddTaskForClient(string clientId, string category, string taskDescription, string notes,
+        string taskId = null)
+    {
+        var completion = new TaskCompletionSource<bool>();
+        if (DeviceAuthClient.Instance == null || !DeviceAuthClient.Instance.IsPlayerReady ||
+            string.IsNullOrEmpty(clientId) || clientId != GetClientId() ||
+            string.IsNullOrWhiteSpace(taskDescription))
         {
-            return user.UserId;
+            completion.SetException(new InvalidOperationException("Select a Player before sending a request."));
+            return completion.Task;
         }
-        else
+        StartCoroutine(SendTask(clientId, category, taskDescription, notes,
+            string.IsNullOrEmpty(taskId) ? Guid.NewGuid().ToString("D") : taskId, completion));
+        return completion.Task;
+    }
+
+    private IEnumerator SendTask(string playerId, string category, string description, string notes, string taskId,
+        TaskCompletionSource<bool> completion)
+    {
+        string token = null;
+        yield return DeviceAuthClient.Instance.GetAccessToken(value => token = value);
+        if (string.IsNullOrEmpty(token))
         {
-            Debug.LogError("No user is currently signed in.");
-            return null;
+            completion.SetException(new InvalidOperationException("Headset access expired. Reconnect and retry."));
+            yield break;
         }
+        string mapped = category == "food_and_drink" || category == "personal_care" ? category : "other";
+        string details = mapped == "other" && !string.IsNullOrWhiteSpace(category)
+            ? category + (string.IsNullOrWhiteSpace(notes) ? "" : ": " + notes)
+            : notes;
+        var body = new TaskBody
+        {
+            taskId = taskId,
+            playerId = playerId,
+            category = mapped,
+            text = description.Trim().Substring(0, Math.Min(200, description.Trim().Length)),
+            details = (details ?? "").Substring(0, Math.Min(500, (details ?? "").Length))
+        };
+        using (var request = new UnityWebRequest(CloudSyncSettings.BaseUrl.TrimEnd('/') + "/v1/me/tasks", "POST"))
+        {
+            request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(body)));
+            request.downloadHandler = new DownloadHandlerBuffer();
+            request.SetRequestHeader("Content-Type", "application/json");
+            request.SetRequestHeader("Authorization", "Bearer " + token);
+            request.timeout = 30;
+            yield return request.SendWebRequest();
+            if (request.responseCode == 200 || request.responseCode == 201)
+                completion.SetResult(true);
+            else
+                completion.SetException(new InvalidOperationException("Could not send request. Please try again."));
+        }
+    }
+
+    public void CreateTaskForCurrentUserWithExample()
+    {
+        _ = AddTaskForClient(GetClientId(), categoryExample, taskExample, notesExample);
     }
 }
 #endif

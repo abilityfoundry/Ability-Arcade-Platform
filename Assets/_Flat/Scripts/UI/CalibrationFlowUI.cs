@@ -52,6 +52,7 @@ public class CalibrationFlowUI : MonoBehaviour
     [SerializeField] private Image progressBarFill;
 
     private Coroutine advanceRoutine;
+    private CalibrationButton advancingButton;
     private const float CheckmarkHold = 0.45f;
 
     private void Awake()
@@ -103,6 +104,20 @@ public class CalibrationFlowUI : MonoBehaviour
     private void OnDisable()
     {
         XogoLocale.Changed -= OnLocaleChanged;
+        if (advanceRoutine != null)
+        {
+            StopCoroutine(advanceRoutine);
+            advanceRoutine = null;
+        }
+        advancingButton = null;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebGLAccessibilityBridge.SetReadPrompt("", "");
+#endif
+        pressButton?.ResetIndicator();
+        holdButton?.ResetIndicator();
+        doubleTapButton?.ResetIndicator();
+        anotherButton?.ResetIndicator();
+        skipButton?.ResetIndicator();
         if (calibrator == null)
         {
             return;
@@ -126,10 +141,12 @@ public class CalibrationFlowUI : MonoBehaviour
                 ApplyStepCopy(calibrator.CurrentSettingState);
                 ShowOnly(calibrator.CurrentSettingState);
                 UpdateProgress();
+                PublishStepInstruction(calibrator.CurrentSettingState);
             }
             else
             {
                 ShowOnly(BindingCalibrator.SettingState.None);
+                PublishStepInstruction(BindingCalibrator.SettingState.None);
             }
         }
         finally
@@ -149,6 +166,9 @@ public class CalibrationFlowUI : MonoBehaviour
         if (advanceRoutine != null)
         {
             StopCoroutine(advanceRoutine);
+            advanceRoutine = null;
+            advancingButton?.ResetIndicator();
+            advancingButton = null;
         }
         if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
         {
@@ -163,8 +183,11 @@ public class CalibrationFlowUI : MonoBehaviour
         CalibrationButton finishing = ButtonFinishedByEntering(state);
         if (finishing != null)
         {
+            advancingButton = finishing;
             finishing.PlayHoldFinish();
             yield return new WaitForSecondsRealtime(CheckmarkHold);
+            finishing.ResetIndicator();
+            advancingButton = null;
         }
         ApplyStepVisuals(state);
         advanceRoutine = null;
@@ -174,6 +197,7 @@ public class CalibrationFlowUI : MonoBehaviour
     {
         ShowOnly(state);
         ApplyStepCopy(state);
+        PublishStepInstruction(state);
         if (state == BindingCalibrator.SettingState.Finished && calibrator != null)
         {
             WriteSummary(calibrator.CurrentInputMode);
@@ -269,6 +293,11 @@ public class CalibrationFlowUI : MonoBehaviour
     {
         holdButton?.FlagRetry();
         SetHoldRetryVisible(true);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        string retry = XogoCopy.Get(XogoCopy.Key.HoldRetry);
+        WebGLAccessibilityBridge.SetReadPrompt(retry, XogoCopy.Get(XogoCopy.Key.ReadInstructions));
+        Narration.Speak(retry);
+#endif
     }
 
     private void HandleBindingCompleted(BindingCalibrator.InputMode mode)
@@ -434,7 +463,43 @@ public class CalibrationFlowUI : MonoBehaviour
                     XogoCopy.Get(XogoCopy.Key.ContinuePrefix), true, false,
                     XogoCopy.Get(XogoCopy.Key.ContinueSuffix));
             }
+            PublishStepInstruction(calibrator.CurrentSettingState);
         }
+    }
+
+    private static void PublishStepInstruction(BindingCalibrator.SettingState state)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        string primary = InputProfile.PrimaryButtonName;
+        if (string.IsNullOrWhiteSpace(primary)) primary = XogoCopy.Get(XogoCopy.Key.PrimaryButton);
+        string instruction;
+        switch (state)
+        {
+            case BindingCalibrator.SettingState.SettingHoldingTime:
+                instruction = XogoCopy.Get(XogoCopy.Key.HoldPrefix) + primary + XogoCopy.Get(XogoCopy.Key.HoldSuffix);
+                break;
+            case BindingCalibrator.SettingState.SettingTapDuration:
+                instruction = XogoCopy.Get(XogoCopy.Key.DoubleTapPrefix) + primary;
+                break;
+            case BindingCalibrator.SettingState.SecondButtonOrHold:
+                instruction = XogoCopy.Get(XogoCopy.Key.AnotherButton) + ". " +
+                    XogoCopy.Get(XogoCopy.Key.SkipHoldPrefix) + primary + XogoCopy.Get(XogoCopy.Key.SkipHoldSuffix);
+                break;
+            case BindingCalibrator.SettingState.SecondButtonOrDoubleClick:
+                instruction = XogoCopy.Get(XogoCopy.Key.AnotherButton) + ". " +
+                    XogoCopy.Get(XogoCopy.Key.SkipDoublePrefix) + primary + XogoCopy.Get(XogoCopy.Key.SkipHoldSuffix);
+                break;
+            case BindingCalibrator.SettingState.Finished:
+                instruction = XogoCopy.Get(XogoCopy.Key.AllSet) + " " +
+                    XogoCopy.Get(XogoCopy.Key.ContinuePrefix) + primary + XogoCopy.Get(XogoCopy.Key.ContinueSuffix);
+                break;
+            default:
+                instruction = XogoCopy.Get(XogoCopy.Key.PressAny);
+                break;
+        }
+        WebGLAccessibilityBridge.SetReadPrompt(instruction, XogoCopy.Get(XogoCopy.Key.ReadInstructions));
+        Narration.Speak(instruction);
+#endif
     }
 
     private void ApplyStaticCopy()

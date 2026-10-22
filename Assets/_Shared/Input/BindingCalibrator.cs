@@ -185,7 +185,10 @@ public class BindingCalibrator : MonoBehaviour
             else
             {
                 releaseQuietTime += Time.unscaledDeltaTime;
-                if (releaseQuietTime >= ReleaseDebounce)
+                // A double tap needs the first release immediately. Waiting for
+                // the normal debounce can swallow the second press entirely.
+                if (currentSettingState == SettingState.SettingTapDuration ||
+                    releaseQuietTime >= ReleaseDebounce)
                 {
                     InputControl released = trackedPress;
                     trackedPress = null;
@@ -280,6 +283,23 @@ public class BindingCalibrator : MonoBehaviour
             return;
         }
 
+        if (currentSettingState == SettingState.Finished && IsPrimaryControl(control))
+        {
+            trackedPress = control;
+            pollWaitingRelease = true;
+            OnPrimaryPressed();
+            return;
+        }
+
+        if (currentSettingState == SettingState.SettingTapDuration &&
+            !ignorePrimaryUntilRelease && IsPrimaryControl(control))
+        {
+            trackedPress = control;
+            pollWaitingRelease = true;
+            OnPrimaryPressed();
+            return;
+        }
+
         if (IsSecondButtonStep())
         {
             if (secondaryActionBound)
@@ -309,6 +329,12 @@ public class BindingCalibrator : MonoBehaviour
             return;
         }
 
+        if (currentSettingState == SettingState.SettingTapDuration && IsPrimaryControl(control))
+        {
+            OnPrimaryReleased();
+            return;
+        }
+
         if (currentSettingState == SettingState.SecondButtonOrHold ||
             currentSettingState == SettingState.SecondButtonOrDoubleClick)
         {
@@ -316,17 +342,7 @@ public class BindingCalibrator : MonoBehaviour
         }
     }
 
-    private void OnBoundPrimaryPressed(InputAction.CallbackContext context)
-    {
-        OnPrimaryPressed(context);
-    }
-
-    private void OnBoundPrimaryReleased(InputAction.CallbackContext context)
-    {
-        OnPrimaryReleased(context);
-    }
-
-    private void OnPrimaryPressed(InputAction.CallbackContext context)
+    private void OnPrimaryPressed()
     {
         if (currentSettingState == SettingState.Finished)
         {
@@ -369,7 +385,7 @@ public class BindingCalibrator : MonoBehaviour
         }
     }
 
-    private void OnPrimaryReleased(InputAction.CallbackContext context)
+    private void OnPrimaryReleased()
     {
         switch (currentSettingState)
         {
@@ -395,8 +411,6 @@ public class BindingCalibrator : MonoBehaviour
         DestroyBoundPrimary();
         boundPrimary = new InputAction("CalibratedPrimary", InputActionType.Button);
         boundPrimary.AddBinding(UniversalInput.ToBindingPath(path));
-        boundPrimary.performed += OnBoundPrimaryPressed;
-        boundPrimary.canceled += OnBoundPrimaryReleased;
         boundPrimary.Enable();
 
         PrimaryBindingPath = path;
@@ -643,8 +657,6 @@ public class BindingCalibrator : MonoBehaviour
         {
             return;
         }
-        boundPrimary.performed -= OnBoundPrimaryPressed;
-        boundPrimary.canceled -= OnBoundPrimaryReleased;
         boundPrimary.Disable();
         boundPrimary.Dispose();
         boundPrimary = null;

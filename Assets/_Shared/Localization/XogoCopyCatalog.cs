@@ -218,6 +218,14 @@ public static class XogoCopyCatalog
             "Narrator:\nON", "旁白：\n开", "旁白：\n開", "ナレーター：\nオン", "Narrador:\nSÍ" } },
         { XogoCopyKeys.NarratorOff, new[] {
             "Narrator:\nOFF", "旁白：\n关", "旁白：\n關", "ナレーター：\nオフ", "Narrador:\nNO" } },
+        { XogoCopyKeys.ReadTextOn, new[] {
+            "Read text aloud:\nON", "朗读文字：\n开", "朗讀文字：\n開", "テキスト読み上げ：\nオン", "Leer texto:\nSÍ" } },
+        { XogoCopyKeys.ReadTextOff, new[] {
+            "Read text aloud:\nOFF", "朗读文字：\n关", "朗讀文字：\n關", "テキスト読み上げ：\nオフ", "Leer texto:\nNO" } },
+        { XogoCopyKeys.ReadInstructions, new[] {
+            "Read instructions", "朗读提示", "朗讀提示", "説明を読み上げる", "Leer instrucciones" } },
+        { XogoCopyKeys.PrimaryButton, new[] {
+            "main button", "主按钮", "主按鈕", "メインボタン", "botón principal" } },
         { XogoCopyKeys.RunnerPressIcon, new[] {
             "Press {0} to start", "按 {0} 开始", "按 {0} 開始", "{0} でスタート", "Pulsa {0} para empezar" } },
         { XogoCopyKeys.RunnerPressAny, new[] {

@@ -286,13 +286,18 @@ public class TCPServer : MonoBehaviour
         SendGameData();
     }
 
-    private void HandleProfileSwitch(string email)
+    private void HandleProfileSwitch(string playerIdOrName)
     {
-       
-        
-        AccountManager.instance.SwitchAccountByEmail(email);
-        CurrentProfiles = AccountManager.instance.GetCurrentAccount().email;
-        SendGameData();
+        if (AccountManager.instance == null) return;
+        AccountManager.instance.SwitchAccountByEmail(playerIdOrName, success =>
+        {
+            if (!success) return;
+            UserAccount selected = AccountManager.instance.GetCurrentAccount();
+            CurrentProfiles = selected.displayName;
+            GameManager.isGuestMode = false;
+            GameManager.UpdateCurrentUser(selected.playerId, selected.displayName, null);
+            SendGameData();
+        });
     }
 
     private void HandleOverrideProfile()
@@ -446,7 +451,7 @@ public class TCPServer : MonoBehaviour
                 Controls = controls,
                 CurrentPlaying = CurrentPlaying,
                 Profiles = AccountManager.instance.AccountsToString(AccountManager.instance.savedAccounts),
-                CurrentProfiles = AccountManager.instance.GetCurrentAccount().email,
+                CurrentProfiles = AccountManager.instance.GetCurrentAccount().displayName,
                 NeedKeyboard = _needKeyboard,
                 Timer = timer,
             };

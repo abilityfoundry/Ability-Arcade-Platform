@@ -1,218 +1,85 @@
 #if !UNITY_WEBGL || UNITY_EDITOR
-using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.Networking;
-using Firebase.Auth;
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
+/// <summary>Player display comes only from the device-authorized API list.</summary>
 public class ClientAvatarDisplay : MonoBehaviour
 {
     public static ClientAvatarDisplay instance;
-   
-    public Sprite defaultAvatar; // Assign a default avatar image in the Editor
-    public string clientId; // Set this to the client's ID whose avatar you want to display
+    public Sprite defaultAvatar;
+    public string clientId;
     public AccountSelector accountSelector;
-    private FirestoreService firestoreService;
-    private FirebaseAuth auth;
+    private readonly Dictionary<string, Sprite> _sprites = new Dictionary<string, Sprite>();
 
     private void Awake()
     {
-        firestoreService = FindObjectOfType<FirestoreService>();
-        auth = FirebaseAuth.DefaultInstance;
-        if (instance != null && instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
+        if (instance != null && instance != this) { Destroy(this); return; }
         instance = this;
-        DontDestroyOnLoad(this.gameObject);
     }
 
-    private void OnDestroy()
+    private void OnDestroy() { if (instance == this) instance = null; }
+
+    public void LoadClientAvatar(string playerId, Image image)
     {
-        if (instance == this)
+        if (image == null) return;
+        image.sprite = LocalAvatar("none") ?? defaultAvatar;
+        LoadClientAvatarSprite(playerId, sprite =>
         {
-            instance = null;
-        }
+            if (image != null && sprite != null) image.sprite = sprite;
+        });
     }
 
-    
-    
-    private string GetClientId()
+    /// <summary>Resolves a Player's avatar; a photo arrives after its download.</summary>
+    public void LoadClientAvatarSprite(string playerId, Action<Sprite> done)
     {
-        // For example, use the current user's ID
-        FirebaseUser user = auth.CurrentUser;
-        if (user != null)
-        {
-            return user.UserId;
-        }
+        Sprite fallback = LocalAvatar("none") ?? defaultAvatar;
+        UserAccount account = AccountManager.instance?.savedAccounts.Find(a => a.playerId == playerId);
+        if (account?.avatar != null && account.avatar.kind == "preset" &&
+            account.avatar.preset >= 1 && account.avatar.preset <= 5)
+            done(LocalAvatar("preset-" + account.avatar.preset) ?? fallback);
+        else if (account?.avatar != null && account.avatar.kind == "photo" && !string.IsNullOrEmpty(account.avatar.url))
+            StartCoroutine(LoadPhoto(playerId, account.avatar.url, sprite => done(sprite ?? fallback)));
         else
-        {
-            Debug.LogError("No user is currently signed in.");
-            return null;
-        }
+            done(fallback);
     }
 
-    public async void LoadClientAvatar(string clientId, Image avatar)
+    private Sprite LocalAvatar(string name)
     {
-        Dictionary<string, object> clientData = await firestoreService.GetClientData(clientId);
-
-        if (clientData != null)
-        {
-            if (clientData.TryGetValue("avatar_url", out object avatarUrlObj))
-            {
-                string avatarUrl = avatarUrlObj as string;
-
-                if (!string.IsNullOrEmpty(avatarUrl))
-                {
-                    Debug.Log("avatarUrl is:" + avatarUrl);
-                    await DownloadAndSetAvatar(avatarUrl, avatar);
-                }
-                else
-                {
-                    Debug.Log("Avatar URL is empty. Using default avatar.");
-                    SetDefaultAvatar(avatar);
-                }
-            }
-            else
-            {
-                Debug.Log("Avatar URL not found in client data. Using default avatar.");
-                SetDefaultAvatar(avatar);
-            }
-        }
-        else
-        {
-            Debug.LogError("Failed to get client data.");
-            SetDefaultAvatar(avatar);
-        }
-    }
-    public async void LoadClientName(string clientId, TextMeshProUGUI text)
-    {
-        Dictionary<string, object> clientData = await firestoreService.GetClientData(clientId);
-
-        if (clientData != null)
-        {
-            if (clientData.TryGetValue("nickname", out object nicknameObj))
-            {
-                string nickname = nicknameObj as string;
-
-                if (!string.IsNullOrEmpty(nickname))
-                {
-                    Debug.Log("nickname is:" + nickname);
-                    text.text = nickname;
-                }
-                else
-                {
-                    Debug.Log("nickname is empty. Using default nickname.");
-                    text.text = XogoCopy.Get(XogoCopy.Key.User);
-                }
-            }
-            else
-            {
-                Debug.Log("nickname not found in client data. Using default nickname.");
-                text.text = XogoCopy.Get(XogoCopy.Key.User);
-            }
-        }
-        else
-        {
-            Debug.LogError("Failed to get client data.");
-            text.text = XogoCopy.Get(XogoCopy.Key.User);
-        }
-    }
-
-
-    private async Task DownloadAndSetAvatar(string url, Image avatar)
-    {
-        Debug.Log("ENTER ASYNC AVATAR DOWNLAOD");
-        UnityWebRequest request = UnityWebRequestTexture.GetTexture(url);
-
-        var operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-        {
-            Debug.Log("Downloading...");
-            await Task.Yield(); // Await until the web request is done
-        }
-
-        if (request.result != UnityWebRequest.Result.Success)
-        {
-            long statusCode = request.responseCode;
-            Debug.LogWarning(
-                $"Avatar download failed ({statusCode}): {request.error}. URL: {url}");
-
-            if (statusCode == 402 &&
-                (url.Contains("firebasestorage.googleapis.com") || url.Contains("firebasestorage.app")))
-            {
-                Debug.LogWarning(
-                    "Firebase Storage returned 402 Payment Required. " +
-                    "The Firebase project likely needs the Blaze (pay-as-you-go) plan to access Storage buckets. " +
-                    "See: https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024");
-            }
-
-            SetDefaultAvatar(avatar);
-        }
-        else
-        {
-            Debug.Log("Avatar Download success");
-            Texture2D texture = DownloadHandlerTexture.GetContent(request);
-            avatar.sprite = SpriteFromTexture(texture);
-            avatar.preserveAspect = true;
-         
-        }
-    }
-
-    private void SetDefaultAvatar(Image avatar)
-    {
-        avatar.sprite = defaultAvatar;
-        avatar.preserveAspect = true;
-       // avatar.rectTransform.localEulerAngles = new Vector3(0, 0, -90); 
-
-    }
-
-    private Sprite SpriteFromTexture(Texture2D texture)
-    {
-      
+        if (_sprites.TryGetValue(name, out Sprite sprite)) return sprite;
+        Texture2D texture = Resources.Load<Texture2D>("Avatars/" + name);
         if (texture == null) return null;
-
-    
-        float textureAspect = (float)texture.width / texture.height;
-
-      
-        int size = Mathf.Min(texture.width, texture.height); // 取较小的尺寸
-
-      
-        Rect rect;
-        if (texture.width > texture.height)
-        {
-         
-            int xOffset = (texture.width - texture.height) / 2;
-            rect = new Rect(xOffset, 0, size, size);
-        }
-        else if (texture.height > texture.width)
-        {
-            
-            int yOffset = (texture.height - texture.width) / 2;
-            rect = new Rect(0, yOffset, size, size);
-        }
-        else
-        {
-           
-            rect = new Rect(0, 0, texture.width, texture.height);
-        }
-
-      
-        Sprite newSprite = Sprite.Create(
-            texture,
-            rect,
-            new Vector2(0.5f, 0.5f) 
-        );
-
-        return newSprite;
+        sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+            new Vector2(0.5f, 0.5f));
+        _sprites[name] = sprite;
+        return sprite;
     }
 
+    private IEnumerator LoadPhoto(string playerId, string path, Action<Sprite> done)
+    {
+        if (_sprites.TryGetValue(path, out Sprite cached))
+        {
+            done(cached);
+            yield break;
+        }
+        if (DeviceAuthClient.Instance == null) { done(null); yield break; }
+        Texture2D texture = null;
+        yield return DeviceAuthClient.Instance.LoadAvatar(playerId, path, value => texture = value);
+        if (texture == null) { done(null); yield break; }
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+            new Vector2(0.5f, 0.5f));
+        _sprites[path] = sprite;
+        done(sprite);
+    }
+
+    public void LoadClientName(string playerId, TextMeshProUGUI text)
+    {
+        if (text == null) return;
+        UserAccount account = AccountManager.instance?.savedAccounts.Find(a => a.playerId == playerId);
+        text.text = !string.IsNullOrEmpty(account?.displayName) ? account.displayName : XogoCopy.Get(XogoCopy.Key.User);
+    }
 }
 #endif

@@ -3,7 +3,10 @@ using UnityEngine;
 using LeastSquares.Overtone;
 
 /// <summary>
-/// Single entry point for text-to-speech narration.
+/// Single entry point for focus accessibility and informational announcements.
+/// WebGL uses browser-native DOM/ARIA and optional Web Speech; other players use Unity Accessibility by
+/// default. The preserved Overtone path is enabled by the explicit
+/// ABILITY_ARCADE_OVERTONE_NARRATION build define outside WebGL.
 /// <para>
 /// Call sites used to spell out
 /// <c>GameManager.TTCControler.GetComponent&lt;OvertoneManager&gt;().ReadText()</c>
@@ -19,6 +22,31 @@ using LeastSquares.Overtone;
 /// </summary>
 public static class Narration
 {
+    // Explicit build-time rollback for Quest; WebGL never instantiates Overtone.
+    public static bool UsesUnityAccessibility
+    {
+        get
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return true;
+#elif ABILITY_ARCADE_OVERTONE_NARRATION
+            return false;
+#else
+            return true;
+#endif
+        }
+    }
+
+    public static void Initialize()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebGLAccessibilityBridge.EnsureInitialized();
+#else
+        if (UsesUnityAccessibility)
+            UnityAccessibilityNarration.EnsureInitialized();
+#endif
+    }
+
     private static OvertoneManager cachedManager;
     private static GameObject cachedHost;
 
@@ -58,11 +86,18 @@ public static class Narration
                 return false;
             }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return true;
+#else
+            if (UsesUnityAccessibility)
+                return UnityAccessibilityNarration.IsAvailable;
+
             OvertoneManager manager = Manager;
             return manager != null
                 && manager.ttsPlayer != null
                 && manager.ttsPlayer.Voice != null
                 && manager.ttsPlayer.Voice.VoiceModel != null;
+#endif
         }
     }
 
@@ -72,6 +107,16 @@ public static class Narration
     /// </summary>
     public static void SpeakCurrentButton()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebGLAccessibilityBridge.Focus(GameManager.currentButton);
+        return;
+#else
+        if (UsesUnityAccessibility)
+        {
+            UnityAccessibilityNarration.Focus(GameManager.currentButton);
+            return;
+        }
+
         if (!IsAvailable)
         {
             return;
@@ -90,26 +135,48 @@ public static class Narration
         }
 
         Speak(button.tag);
+#endif
     }
 
     /// <summary>Reads out an arbitrary string. Does nothing when narration is off.</summary>
     public static void Speak(string text)
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebGLAccessibilityBridge.Announce(text);
+        return;
+#else
+        if (UsesUnityAccessibility)
+        {
+            UnityAccessibilityNarration.Announce(text);
+            return;
+        }
+
         if (string.IsNullOrEmpty(text) || !IsAvailable)
         {
             return;
         }
 
         SpeakAsync(text);
+#endif
     }
 
     /// <summary>
-    /// Reads out an arbitrary string and completes when the voice has finished, for
-    /// callers that need to know when speech ended. Completes immediately when
-    /// narration is off.
+    /// Submits an informational announcement. Unity's dispatcher has no speech-completion
+    /// callback; this task completes after submission, NOT after audible playback.
+    /// The legacy Overtone path also only awaited synthesis, not AudioSource playback.
     /// </summary>
     public static async Task SpeakAndWait(string text)
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebGLAccessibilityBridge.Announce(text);
+        await Task.CompletedTask;
+        return;
+#else
+        if (UsesUnityAccessibility)
+        {
+            UnityAccessibilityNarration.Announce(text);
+            return;
+        }
         if (string.IsNullOrEmpty(text) || !IsAvailable)
         {
             return;
@@ -124,6 +191,7 @@ public static class Narration
         {
             Debug.LogWarning($"Narration failed for \"{text}\": {e.Message}");
         }
+#endif
     }
 
     /// <summary>
@@ -157,11 +225,22 @@ public static class Narration
     {
         GameManager.isTTSOn = enabled;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebGLAccessibilityBridge.SetSpeechEnabled(enabled);
+        return;
+#else
+        if (UsesUnityAccessibility)
+        {
+            UnityAccessibilityNarration.RefreshEnabledState();
+            return;
+        }
+
         OvertoneManager manager = Manager;
         if (manager != null && manager.ttsPlayer != null)
         {
             manager.ttsPlayer.enabled = enabled;
         }
+#endif
     }
 
     /// <summary>

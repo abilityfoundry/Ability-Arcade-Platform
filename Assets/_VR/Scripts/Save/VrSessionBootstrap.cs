@@ -2,7 +2,7 @@
 using UnityEngine;
 
 /// <summary>
-/// VR/Editor platform bootstrap. Chooses Firebase identity, then hands off to
+/// VR/Editor platform bootstrap. Chooses the headset's device identity, then hands off to
 /// <see cref="PersistenceBootstrap"/>. Does not run in the WebGL player.
 /// </summary>
 public static class VrSessionBootstrap
@@ -15,9 +15,12 @@ public static class VrSessionBootstrap
             return;
         }
 
-        var host = new GameObject("XogoVrSession");
+        var host = new GameObject("AbilityArcadeVrSession");
         Object.DontDestroyOnLoad(host);
-        PersistenceBootstrap.Configure(new FirebasePlayerIdentity(), host);
+        host.AddComponent<DeviceAuthClient>();
+        host.AddComponent<AccountManager>();
+        host.AddComponent<FirestoreService>();
+        PersistenceBootstrap.Configure(new DevicePlayerIdentity(), host);
     }
 }
 #endif
