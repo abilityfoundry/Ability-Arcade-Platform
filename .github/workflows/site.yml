@@ -1,13 +1,13 @@
-# The Ability Arcade site (site/): builds, tests and audits every pull request
+# The Ability Arcade site (Website/): builds, tests and audits every pull request
 # and every push to main.
 #
 # This workflow never deploys. Deploys are manual: a maintainer runs
 # `npm run deploy:staging` or `npm run deploy:production` (see
-# site/documentation/README-Hosting.md). GitHub holds no Cloudflare
+# Website/documentation/README-Hosting.md). GitHub holds no Cloudflare
 # credentials.
 #
 # Required status check for branch protection: "site-ci". It always reports,
-# including on pull requests that don't touch site/, so it never leaves a PR
+# including on pull requests that don't touch Website/, so it never leaves a PR
 # waiting.
 name: Site
 
@@ -27,6 +27,10 @@ permissions:
 
 env:
   NODE_VERSION: 24
+  # pa11y and Playwright drive the Chrome already on the runner (.pa11yci.cjs
+  # and playwright.config.ts). npm ci still runs puppeteer's own browser
+  # download, which fails when the download host drops the connection.
+  PUPPETEER_SKIP_DOWNLOAD: "true"
 
 jobs:
   changes:
@@ -36,13 +40,18 @@ jobs:
       # A push to main is always checked, whatever it changed.
       site: ${{ github.event_name != 'pull_request' || steps.filter.outputs.site == 'true' }}
     steps:
+      # The repository includes the Unity project (several GB), and the runner
+      # runs out of disk checking it all out. Each job takes only what it needs.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
       - uses: dorny/paths-filter@v3
         id: filter
         with:
           filters: |
             site:
-              - "site/**"
+              - "Website/**"
+              - "Shared/**"
               - ".github/workflows/site.yml"
 
   build:
@@ -52,9 +61,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: site
+        working-directory: Website
     steps:
+      # The site reads ../Shared (logos); nothing else outside Website/.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Website
+            Shared
 
       # A pull request into main (and main itself) is built as a production
       # build, so the audit sees exactly what `npm run deploy:production`
@@ -75,7 +89,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: Website/package-lock.json
 
       - run: npm ci
 
@@ -90,7 +104,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: site-dist
-          path: site/dist
+          path: Website/dist
           include-hidden-files: true
           retention-days: 7
           if-no-files-found: error
@@ -101,15 +115,20 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: site
+        working-directory: Website
     steps:
+      # The site reads ../Shared (logos); nothing else outside Website/.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Website
+            Shared
 
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: Website/package-lock.json
 
       - run: npm ci
 
@@ -117,7 +136,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: site-dist
-          path: site/dist
+          path: Website/dist
 
       # Both suites drive the Google Chrome already on the runner.
       - name: Signed-in pages, WCAG 2.2, reflow (Playwright + axe)
@@ -131,11 +150,11 @@ jobs:
         with:
           name: playwright-report
           path: |
-            site/playwright-report
-            site/test-results
+            Website/playwright-report
+            Website/test-results
           retention-days: 7
 
-  # The single required check. Passes when site/ didn't change, or when the
+  # The single required check. Passes when Website/ didn't change, or when the
   # build and audit both passed; fails if either failed or was cancelled.
   site-ci:
     name: site-ci

@@ -1,0 +1,177 @@
+---
+/*
+  Linking a headset, for one account type. The ids are the contract with
+  src/scripts/link-page.ts.
+
+  Steps, one visible at a time:
+    #link-sign-in  not signed in as this account type: sign in (or sign up)
+                   and come straight back, with the code kept
+    #link-code     enter the code shown on the headset
+    #link-confirm  the code, the headset's name and exactly what approving
+                   grants; Approve or Deny
+    #link-done     the answer, and what happens next on the headset
+
+  ACCESSIBILITY:
+  - One code field, not eight boxes: any case, with or without the hyphen or
+    spaces. `autocomplete="one-time-code"` lets a phone offer it, and
+    autocorrect and spellcheck are off so nothing rewrites the letters.
+  - The code is shown large on the confirm step, so a person can check it
+    against the headset even when it came from the QR code.
+  - The status line is a live region. Errors are focused; when the step
+    changes, focus moves to the new step's heading.
+*/
+interface Props {
+  /** "Player" or "Caretaker". */
+  roleName: string;
+  /** What approving grants, in plain words. */
+  grants: string;
+  signInHref: string;
+  signUpHref: string;
+}
+
+const { roleName, grants, signInHref, signUpHref } = Astro.props;
+---
+
+<p id="link-status" class="note auth-banner" role="status" tabindex="-1">
+  Checking whether you're signed in…
+</p>
+
+<section
+  id="link-sign-in"
+  class="card auth-card"
+  aria-labelledby="link-sign-in-heading"
+  hidden
+>
+  <h2 id="link-sign-in-heading" tabindex="-1">
+    Sign in to link a headset
+  </h2>
+  <p>
+    Sign in as a {roleName}, and you'll come straight back here with your code.
+  </p>
+  <div class="actions">
+    <a id="link-sign-in-link" class="btn btn-primary" href={signInHref}>
+      Sign in as a {roleName}
+    </a>
+    <a id="link-sign-up-link" class="btn btn-ghost" href={signUpHref}>
+      Create a {roleName} account
+    </a>
+  </div>
+</section>
+
+<section
+  id="link-code"
+  class="card auth-card"
+  aria-labelledby="link-code-heading"
+  hidden
+>
+  <h2 id="link-code-heading" tabindex="-1">
+    Enter the code
+  </h2>
+  <form id="link-code-form" novalidate>
+    <label for="code">Code shown on the headset</label>
+    <p id="code-hint" class="field-hint">
+      8 letters, like BCDF-GHJK.
+    </p>
+    <input
+      id="code"
+      name="code"
+      type="text"
+      autocomplete="one-time-code"
+      autocapitalize="characters"
+      autocorrect="off"
+      spellcheck="false"
+      aria-describedby="code-hint"
+      maxlength="12"
+      required
+    />
+    <button class="btn btn-primary" id="code-button" type="submit">
+      Continue
+    </button>
+  </form>
+</section>
+
+<section
+  id="link-confirm"
+  class="card auth-card"
+  aria-labelledby="link-confirm-heading"
+  hidden
+>
+  <h2 id="link-confirm-heading" tabindex="-1">
+    Link this headset?
+  </h2>
+  <p class="label">Check the code matches the headset</p>
+  <p id="confirm-code" class="code-display"></p>
+  <dl class="account-facts">
+    <div>
+      <dt class="label">Headset</dt>
+      <dd id="confirm-name"></dd>
+    </div>
+  </dl>
+  <p>{grants}</p>
+  <div class="actions">
+    <button class="btn btn-primary" id="approve-button" type="button">
+      Link this headset
+    </button>
+    <button class="btn btn-ghost" id="deny-button" type="button">
+      Don't link it
+    </button>
+  </div>
+</section>
+
+<section
+  id="link-done"
+  class="card auth-card"
+  aria-labelledby="link-done-heading"
+  hidden
+>
+  <h2 id="link-done-heading" tabindex="-1">
+    Done
+  </h2>
+  <p id="link-done-text"></p>
+  <div class="actions">
+    <button class="btn btn-ghost" id="another-button" type="button">
+      Link another headset
+    </button>
+  </div>
+</section>
+
+<style>
+  .auth-card h2 {
+    margin: 0 0 8px;
+  }
+
+  .field-hint {
+    margin: 0 0 6px;
+    color: var(--color-ink-muted);
+    font-size: 1rem;
+  }
+
+  .account-facts {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 16px;
+  }
+
+  .account-facts dd {
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  #code {
+    /* A text input is sized for 20 characters by default, which at this size
+       is wider than a 320px phone. Let it shrink to the card instead. */
+    min-width: 0;
+    max-width: 100%;
+    font-size: 1.5rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Large and spaced, so each letter can be checked against the headset. */
+  .code-display {
+    margin: 4px 0 16px;
+    font-size: clamp(2rem, 1.5rem + 3vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+</style>
