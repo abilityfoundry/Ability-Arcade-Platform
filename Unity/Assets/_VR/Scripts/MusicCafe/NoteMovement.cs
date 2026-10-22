@@ -5,6 +5,9 @@ using UnityEngine.UI;
 
 public class NoteMovement : MonoBehaviour
 {
+    public const float PerfectZoneRatio = 0.2f;
+    public const float GreatZoneRatio = 0.6f;
+    public const float GoodZoneRatio = 1f;
     public Transform canvasTransform; 
     private float moveSpeed; 
     public AudioClip noteSound; 
@@ -20,9 +23,9 @@ public class NoteMovement : MonoBehaviour
     private RectTransform rectTransform;
 
     [Header("Grade Threshold Ratios")]
-    public float perfectRatio = 0.2f; 
-    public float greatRatio = 0.6f;   
-    public float goodRatio = 1f;  
+    public float perfectRatio = PerfectZoneRatio;
+    public float greatRatio = GreatZoneRatio;
+    public float goodRatio = GoodZoneRatio;
 
     private float activationLength;
     private float perfectY;
@@ -42,8 +45,8 @@ public class NoteMovement : MonoBehaviour
         rectTransform = GetComponent<RectTransform>();
         noteImage.DOFade(0, 0f);
         noteImage.DOFade(1, 0.3f);
-        float activationY = activationPoint.GetComponent<RectTransform>().anchoredPosition.y;
-        float inactivationY = inactivationPoint.GetComponent<RectTransform>().anchoredPosition.y;
+        float activationY = MusicManager.Instance.HitZoneTopY;
+        float inactivationY = MusicManager.Instance.HitZoneBottomY;
         activationLength = Mathf.Abs(activationY - inactivationY);
         perfectY = (activationY + inactivationY) / 2f;
     }
@@ -109,14 +112,14 @@ public class NoteMovement : MonoBehaviour
 
     bool OutOfBoundCondition()
     {
-        return rectTransform.anchoredPosition.y < inactivationPoint.GetComponent<RectTransform>().anchoredPosition.y;
+        return rectTransform.anchoredPosition.y < MusicManager.Instance.HitZoneBottomY;
     }
 
     bool ActiveCondition()
     {
         float positionY = rectTransform.anchoredPosition.y;
-        return positionY < activationPoint.GetComponent<RectTransform>().anchoredPosition.y &&
-               positionY > inactivationPoint.GetComponent<RectTransform>().anchoredPosition.y;
+        return positionY < MusicManager.Instance.HitZoneTopY &&
+               positionY > MusicManager.Instance.HitZoneBottomY;
     }
 
     public void ActiveTone()

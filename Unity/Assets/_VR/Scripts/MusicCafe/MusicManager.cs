@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using static InputProfile;
 
 public class MusicManager : MiniGameSession<MusicManager>
@@ -27,6 +29,13 @@ public class MusicManager : MiniGameSession<MusicManager>
     private Color currentJuiceColor = Color.clear;
     private int juiceCount = 0;
     public Transform activePosition, inactivePosition;
+    [Tooltip("Raises the scoring zone and its drawn bands above the two markers, in UI units.")]
+    public float hitZoneRaise = 8f;
+
+    /// <summary>Top of the scoring zone, raised by hitZoneRaise.</summary>
+    public float HitZoneTopY => ((RectTransform)activePosition).anchoredPosition.y + hitZoneRaise;
+    /// <summary>Bottom of the scoring zone, raised by hitZoneRaise.</summary>
+    public float HitZoneBottomY => ((RectTransform)inactivePosition).anchoredPosition.y + hitZoneRaise;
     public GameObject LevelOneEnvir, LevelTwoEnvir,LevelThreeEnvir;
     public Material Level1Skybox, Level3Skybox;
     public AudioClip backgroundMusic;
@@ -74,6 +83,7 @@ public class MusicManager : MiniGameSession<MusicManager>
 
     protected override void Start()
     {    
+        ShowHitZones();
         GenerateNoteDisplay();
         StartCoroutine(LoopSequence());
       
@@ -99,6 +109,67 @@ public class MusicManager : MiniGameSession<MusicManager>
         if (!_recordedLevelStart)
         {
             RecordLevelStarted();
+        }
+    }
+
+    // The moving notes and the scoring markers share the same RectTransform space.
+    // Draw the markers behind notes so the timing windows are visible in VR and Flat.
+    private void ShowHitZones()
+    {
+        if (activePosition == null || inactivePosition == null || movingNoteSpawnPoint == null) return;
+
+        RectTransform top = activePosition as RectTransform;
+        RectTransform bottom = inactivePosition as RectTransform;
+        if (top == null || bottom == null) return;
+
+        float center = (HitZoneTopY + HitZoneBottomY) * 0.5f;
+        float halfHeight = Mathf.Abs(HitZoneTopY - HitZoneBottomY) * 0.5f;
+        // Notes are instantiated at movingNoteSpawnPoint.position, so their track is x = 0.
+        float noteX = 0f;
+        Transform zones = new GameObject("Visible Hit Zones", typeof(RectTransform)).transform;
+        zones.SetParent(movingNoteSpawnPoint, false);
+        zones.SetAsFirstSibling();
+
+        AddHitZone(zones, noteX, center, halfHeight, NoteMovement.GreatZoneRatio,
+            NoteMovement.GoodZoneRatio, XogoCopy.Get(XogoCopy.Key.MusicGood), new Color(0.13f, 0.65f, 0.43f));
+        AddHitZone(zones, noteX, center, halfHeight, NoteMovement.PerfectZoneRatio,
+            NoteMovement.GreatZoneRatio, XogoCopy.Get(XogoCopy.Key.MusicGreat), new Color(0.16f, 0.51f, 0.84f));
+        AddHitZone(zones, noteX, center, halfHeight, 0f,
+            NoteMovement.PerfectZoneRatio, XogoCopy.Get(XogoCopy.Key.MusicPerfect), new Color(1f, 0.72f, 0.12f));
+    }
+
+    private void AddHitZone(Transform parent, float noteX, float center, float halfHeight,
+        float innerRatio, float outerRatio, string label, Color color)
+    {
+        // The upper and lower bands have the same grade; Perfect occupies the center.
+        int count = innerRatio == 0f ? 1 : 2;
+        for (int side = 0; side < count; side++)
+        {
+            float sign = side == 0 ? 1f : -1f;
+            float y = count == 1 ? center : center + sign * (innerRatio + outerRatio) * halfHeight * 0.5f;
+            float height = (outerRatio - innerRatio) * halfHeight;
+            if (count == 1) height *= 2f;
+
+            GameObject band = new GameObject(label + " Zone", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            band.transform.SetParent(parent, false);
+            RectTransform bandRect = (RectTransform)band.transform;
+            bandRect.anchoredPosition = new Vector2(noteX, y);
+            bandRect.sizeDelta = new Vector2(22f, height);
+            Image image = band.GetComponent<Image>();
+            image.color = new Color(color.r, color.g, color.b, 0.48f);
+            image.raycastTarget = false;
+
+            GameObject caption = new GameObject(label + " Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            caption.transform.SetParent(parent, false);
+            RectTransform captionRect = (RectTransform)caption.transform;
+            captionRect.anchoredPosition = new Vector2(noteX + 29f, y);
+            captionRect.sizeDelta = new Vector2(42f, height);
+            TextMeshProUGUI text = caption.GetComponent<TextMeshProUGUI>();
+            text.text = label;
+            text.fontSize = 2.8f;
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+            text.color = Color.white;
+            text.raycastTarget = false;
         }
     }
 
@@ -532,4 +603,4 @@ public class MusicManager : MiniGameSession<MusicManager>
             noteCount = noteCount
         });
     }
-} 
+}
