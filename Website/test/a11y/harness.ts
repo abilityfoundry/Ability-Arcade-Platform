@@ -234,7 +234,7 @@ export async function fakeFirebase(
 export async function signIn(page: Page, accountPath: string, email: string) {
   await page.goto(accountPath);
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("not-a-real-password");
+  await page.getByLabel("Password", { exact: true }).fill("not-a-real-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator("#signed-in")).toBeVisible();
 }

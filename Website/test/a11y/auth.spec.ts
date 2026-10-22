@@ -21,7 +21,7 @@ for (const path of ["/account", "/caretaker-account"]) {
         "autocomplete",
         "email",
       );
-      await expect(page.getByLabel("Password")).toHaveAttribute(
+      await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
         "autocomplete",
         "current-password",
       );
@@ -52,7 +52,7 @@ for (const path of ["/account", "/caretaker-account"]) {
       await fakeFirebase(page, { email: fx.PLAYER_EMAIL, accept: false });
       await page.goto(path);
       await page.getByLabel("Email").fill(fx.PLAYER_EMAIL);
-      await page.getByLabel("Password").fill("wrong-password");
+      await page.getByLabel("Password", { exact: true }).fill("wrong-password");
       await page.getByRole("button", { name: "Sign in" }).click();
 
       const status = page.locator("#auth-status");
@@ -78,7 +78,7 @@ test("a Player who signs in is shown their signed-in account", async ({
   await fakeFirebase(page, { email: fx.PLAYER_EMAIL });
   await page.goto("/account");
   await page.getByLabel("Email").fill(fx.PLAYER_EMAIL);
-  await page.getByLabel("Password").fill("not-a-real-password");
+  await page.getByLabel("Password", { exact: true }).fill("not-a-real-password");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page.locator("#auth-user")).toHaveText(
@@ -129,7 +129,7 @@ for (const p of ACCOUNT_PROBLEMS) {
       await fakeFirebase(page, { email: p.email });
       await page.goto(p.path);
       await page.getByLabel("Email").fill(p.email);
-      await page.getByLabel("Password").fill("not-a-real-password");
+      await page.getByLabel("Password", { exact: true }).fill("not-a-real-password");
       await page.getByRole("button", { name: "Sign in" }).click();
 
       const status = page.locator("#auth-status");
@@ -159,7 +159,7 @@ for (const p of ACCOUNT_PROBLEMS) {
       await fakeFirebase(page, { email: p.email });
       await page.goto(p.path);
       await page.getByLabel("Email").fill(p.email);
-      await page.getByLabel("Password").fill("not-a-real-password");
+      await page.getByLabel("Password", { exact: true }).fill("not-a-real-password");
       await page.getByRole("button", { name: "Sign in" }).click();
 
       const link = page.getByRole("link", { name: p.otherLabel });
