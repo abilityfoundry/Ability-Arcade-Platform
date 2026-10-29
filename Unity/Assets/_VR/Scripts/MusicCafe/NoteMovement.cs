@@ -1,12 +1,16 @@
 using System.Collections;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class NoteMovement : MonoBehaviour
 {
-    public const float PerfectZoneRatio = 0.2f;
-    public const float GreatZoneRatio = 0.6f;
+    // Half-heights of the timing bands, as fractions of the zone's half-height.
+    // A fruit earns the innermost band that any of its visible pixels touch, so
+    // Perfect is a thin line: the fruit itself is most of the zone's height.
+    public const float PerfectZoneRatio = 0.12f;
+    public const float GreatZoneRatio = 0.55f;
     public const float GoodZoneRatio = 1f;
     public Transform canvasTransform; 
     private float moveSpeed; 
@@ -22,14 +26,10 @@ public class NoteMovement : MonoBehaviour
     public float requiredTime;
     private RectTransform rectTransform;
 
-    [Header("Grade Threshold Ratios")]
-    public float perfectRatio = PerfectZoneRatio;
-    public float greatRatio = GreatZoneRatio;
-    public float goodRatio = GoodZoneRatio;
-
     private float activationLength;
     private float perfectY;
     private float _spawnTime;
+    private static readonly Dictionary<Sprite, Vector2> visibleRowsBySprite = new Dictionary<Sprite, Vector2>();
     public void SetContentPanel(Transform panel)
     {
         contentPanel = panel;
@@ -110,16 +110,70 @@ public class NoteMovement : MonoBehaviour
         }
     }
 
+    // Out of bounds once the fruit's highest visible pixel has left the bottom of the zone.
     bool OutOfBoundCondition()
     {
-        return rectTransform.anchoredPosition.y < MusicManager.Instance.HitZoneBottomY;
+        GetVisibleSpan(out _, out float top);
+        return top < MusicManager.Instance.HitZoneBottomY;
     }
 
     bool ActiveCondition()
     {
-        float positionY = rectTransform.anchoredPosition.y;
-        return positionY < MusicManager.Instance.HitZoneTopY &&
-               positionY > MusicManager.Instance.HitZoneBottomY;
+        return IsTouchingHitZone();
+    }
+
+    /// <summary>True while any visible pixel of the fruit overlaps the timing zone.</summary>
+    public bool IsTouchingHitZone()
+    {
+        GetVisibleSpan(out float bottom, out float top);
+        return MusicManager.Instance.GradeForSpan(bottom, top) > 0;
+    }
+
+    /// <summary>
+    /// Lowest and highest visible pixel of the fruit, in the note track's space (the same
+    /// space as the zone markers). Uses the rendered Image rect, so every scale on the way
+    /// is included, trimmed to the sprite's tight mesh so transparent margins do not count.
+    /// </summary>
+    public void GetVisibleSpan(out float bottom, out float top)
+    {
+        RectTransform image = noteImage.rectTransform;
+        Rect rect = image.rect;
+        Vector2 rows = VisibleRows(noteImage.sprite);
+        Transform track = transform.parent;
+        float a = track.InverseTransformPoint(image.TransformPoint(
+            new Vector3(rect.center.x, rect.yMin + rect.height * rows.x, 0f))).y;
+        float b = track.InverseTransformPoint(image.TransformPoint(
+            new Vector3(rect.center.x, rect.yMin + rect.height * rows.y, 0f))).y;
+        bottom = Mathf.Min(a, b);
+        top = Mathf.Max(a, b);
+    }
+
+    // Bottom and top of the sprite's opaque area, as fractions of its rect height.
+    static Vector2 VisibleRows(Sprite sprite)
+    {
+        if (sprite == null) return new Vector2(0f, 1f);
+        if (visibleRowsBySprite.TryGetValue(sprite, out Vector2 rows)) return rows;
+
+        Vector2[] vertices = sprite.vertices;
+        float height = sprite.rect.height;
+        if (vertices.Length == 0 || height <= 0f)
+        {
+            rows = new Vector2(0f, 1f);
+        }
+        else
+        {
+            float min = float.MaxValue, max = float.MinValue;
+            foreach (Vector2 v in vertices)
+            {
+                // Sprite vertices are in units around the pivot; convert back to pixel rows.
+                float row = v.y * sprite.pixelsPerUnit + sprite.pivot.y;
+                min = Mathf.Min(min, row);
+                max = Mathf.Max(max, row);
+            }
+            rows = new Vector2(Mathf.Clamp01(min / height), Mathf.Clamp01(max / height));
+        }
+        visibleRowsBySprite[sprite] = rows;
+        return rows;
     }
 
     public void ActiveTone()
@@ -146,32 +200,33 @@ public class NoteMovement : MonoBehaviour
 
    public int EvaluateGrade(bool wasPressed = true)
     {
-        float positionY = rectTransform.anchoredPosition.y;
-        int feedback;
+        GetVisibleSpan(out float bottom, out float top);
+        int feedback = MusicManager.Instance.GradeForSpan(bottom, top);
+        // Analytics keep the old meaning: centre distance over the zone's half-height.
+        float relativePosition = Mathf.Abs(rectTransform.anchoredPosition.y - perfectY) / (activationLength / 2f);
 
-        float relativePosition = Mathf.Abs(positionY - perfectY) / (activationLength / 2f);
+        switch (feedback)
+        {
+            case 3:
+                Debug.Log("Perfect Hit!");
+                HandlePerfectHit();
+                break;
+            case 2:
+                HandleGreatHit();
+                break;
+            case 1:
+                HandleGoodHit();
+                break;
+            default:
+                Debug.Log(relativePosition + " outside the zone");
+                HandleMissHit();
+                break;
+        }
 
-        if (relativePosition <= perfectRatio)
+        MusicHitZoneView view = MusicManager.Instance.HitZoneView;
+        if (view != null)
         {
-            feedback = 3;
-            Debug.Log("Perfect Hit!");
-            HandlePerfectHit();
-        }
-        else if (relativePosition <= greatRatio)
-        {
-            feedback = 2;
-            HandleGreatHit();
-        }
-        else if (relativePosition <= goodRatio)
-        {
-            feedback = 1;
-            HandleGoodHit();
-        }
-        else
-        {
-            feedback = 0;
-            Debug.Log(relativePosition+"/"+goodRatio);
-            HandleMissHit();
+            view.PlayJudgement(feedback, (bottom + top) * 0.5f, top - bottom);
         }
 
         Note note = GetComponent<Note>();

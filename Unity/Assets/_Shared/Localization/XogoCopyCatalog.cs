@@ -249,6 +249,10 @@ public static class XogoCopyCatalog
         { XogoCopyKeys.MusicGreat, new[] { "Great Hit!", "很好！", "很好！", "すごい！", "¡Genial!" } },
         { XogoCopyKeys.MusicPerfect, new[] { "Perfect Hit!", "完美！", "完美！", "パーフェクト！", "¡Perfecto!" } },
         { XogoCopyKeys.MusicMiss, new[] { "Miss!", "错过了！", "錯過了！", "ミス！", "¡Fallaste!" } },
+        // Short labels beside the timing bands; the pop-up after a hit uses MusicGood etc.
+        { XogoCopyKeys.MusicZonePerfect, new[] { "Perfect", "完美", "完美", "パーフェクト", "Perfecto" } },
+        { XogoCopyKeys.MusicZoneGreat, new[] { "Great", "很好", "很好", "すごい", "Genial" } },
+        { XogoCopyKeys.MusicZoneGood, new[] { "Good", "不错", "不錯", "いいね", "Bien" } },
         { XogoCopyKeys.MusicSqueeze, new[] { "Squeeze!", "挤一挤！", "擠一擠！", "しぼって！", "¡Exprime!" } },
         { XogoCopyKeys.MusicSqueezeHint, new[] {
             "Press the button at the correct time to squeeze out the juice",
