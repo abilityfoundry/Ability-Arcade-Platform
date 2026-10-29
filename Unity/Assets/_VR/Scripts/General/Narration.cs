@@ -4,8 +4,9 @@ using LeastSquares.Overtone;
 
 /// <summary>
 /// Single entry point for focus accessibility and informational announcements.
-/// WebGL uses browser-native DOM/ARIA and optional Web Speech; other players use Unity Accessibility by
-/// default. The preserved Overtone path is enabled by the explicit
+/// WebGL uses browser-native DOM/ARIA and optional Web Speech. Quest and the Mac
+/// Editor VR shell use offline real-time speech; other players use Unity Accessibility.
+/// The preserved Overtone path is enabled by the explicit
 /// ABILITY_ARCADE_OVERTONE_NARRATION build define outside WebGL.
 /// <para>
 /// Call sites used to spell out
@@ -22,6 +23,22 @@ using LeastSquares.Overtone;
 /// </summary>
 public static class Narration
 {
+    public static bool UsesRealtimeSpeech
+    {
+        get
+        {
+#if ABILITY_ARCADE_OVERTONE_NARRATION || (UNITY_WEBGL && !UNITY_EDITOR)
+            return false;
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            return !XogoShell.IsFlat;
+#elif UNITY_EDITOR_OSX
+            return !XogoShell.IsFlat;
+#else
+            return false;
+#endif
+        }
+    }
+
     // Explicit build-time rollback for Quest; WebGL never instantiates Overtone.
     public static bool UsesUnityAccessibility
     {
@@ -32,7 +49,7 @@ public static class Narration
 #elif ABILITY_ARCADE_OVERTONE_NARRATION
             return false;
 #else
-            return true;
+            return !UsesRealtimeSpeech;
 #endif
         }
     }
@@ -42,7 +59,9 @@ public static class Narration
 #if UNITY_WEBGL && !UNITY_EDITOR
         WebGLAccessibilityBridge.EnsureInitialized();
 #else
-        if (UsesUnityAccessibility)
+        if (UsesRealtimeSpeech)
+            RealtimeSpeech.EnsureInitialized();
+        else if (UsesUnityAccessibility)
             UnityAccessibilityNarration.EnsureInitialized();
 #endif
     }
@@ -89,6 +108,8 @@ public static class Narration
 #if UNITY_WEBGL && !UNITY_EDITOR
             return true;
 #else
+            if (UsesRealtimeSpeech)
+                return RealtimeSpeech.IsAvailable;
             if (UsesUnityAccessibility)
                 return UnityAccessibilityNarration.IsAvailable;
 
@@ -134,7 +155,13 @@ public static class Narration
             return;
         }
 
-        Speak(button.tag);
+        // Like the screen-reader paths, an empty tag falls back to the visible label.
+        string label = button.tag;
+        if (string.IsNullOrWhiteSpace(label) && button.txt != null)
+        {
+            label = button.txt.text;
+        }
+        Speak(UnityAccessibilityNarration.CleanText(label));
 #endif
     }
 
@@ -145,6 +172,11 @@ public static class Narration
         WebGLAccessibilityBridge.Announce(text);
         return;
 #else
+        if (UsesRealtimeSpeech)
+        {
+            _ = RealtimeSpeech.SpeakAndWait(text);
+            return;
+        }
         if (UsesUnityAccessibility)
         {
             UnityAccessibilityNarration.Announce(text);
@@ -161,9 +193,9 @@ public static class Narration
     }
 
     /// <summary>
-    /// Submits an informational announcement. Unity's dispatcher has no speech-completion
-    /// callback; this task completes after submission, NOT after audible playback.
-    /// The legacy Overtone path also only awaited synthesis, not AudioSource playback.
+    /// Submits an informational announcement. This task does not wait for audible
+    /// playback: the realtime and legacy Overtone paths await synthesis, while
+    /// Unity Accessibility returns after submission.
     /// </summary>
     public static async Task SpeakAndWait(string text)
     {
@@ -172,6 +204,11 @@ public static class Narration
         await Task.CompletedTask;
         return;
 #else
+        if (UsesRealtimeSpeech)
+        {
+            await RealtimeSpeech.SpeakAndWait(text);
+            return;
+        }
         if (UsesUnityAccessibility)
         {
             UnityAccessibilityNarration.Announce(text);
@@ -229,6 +266,11 @@ public static class Narration
         WebGLAccessibilityBridge.SetSpeechEnabled(enabled);
         return;
 #else
+        if (UsesRealtimeSpeech)
+        {
+            RealtimeSpeech.SetEnabled(enabled);
+            return;
+        }
         if (UsesUnityAccessibility)
         {
             UnityAccessibilityNarration.RefreshEnabledState();

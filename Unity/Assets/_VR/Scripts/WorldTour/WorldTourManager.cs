@@ -254,6 +254,8 @@ public class WorldTourManager : MonoBehaviour
     {
         if (btnObj == null) return;
         var baseBtn = btnObj.GetComponent<BaseButton>();
+        // Narration reads the tag; without this every option is read as "Answer".
+        if (baseBtn != null) baseBtn.tag = text;
         if (baseBtn != null && baseBtn.txt != null)
         {
             baseBtn.txt.text = text;

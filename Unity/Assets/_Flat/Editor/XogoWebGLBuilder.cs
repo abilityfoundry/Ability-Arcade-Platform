@@ -166,18 +166,24 @@ public static class XogoWebGLBuilder
     }
 }
 
-// Also covers WebGL builds started from Unity Build Profiles, not just the Xogo menu.
-public sealed class WebGLOvertoneBuildExclusion : IPreprocessBuildWithReport, IPostprocessBuildWithReport
+// WebGL and Android VR use their own speech providers. Keep the large legacy
+// Overtone model in the repository, but exclude it from either player build.
+public sealed class OvertoneBuildExclusion : IPreprocessBuildWithReport, IPostprocessBuildWithReport
 {
     public int callbackOrder => -10000;
 
+    private static bool ExcludesOvertone(BuildTarget target)
+    {
+        return target == BuildTarget.WebGL || target == BuildTarget.Android;
+    }
+
     public void OnPreprocessBuild(BuildReport report)
     {
-        if (report.summary.platform == BuildTarget.WebGL) XogoWebGLBuilder.ExcludeVoice();
+        if (ExcludesOvertone(report.summary.platform)) XogoWebGLBuilder.ExcludeVoice();
     }
 
     public void OnPostprocessBuild(BuildReport report)
     {
-        if (report.summary.platform == BuildTarget.WebGL) XogoWebGLBuilder.RestoreVoice();
+        if (ExcludesOvertone(report.summary.platform)) XogoWebGLBuilder.RestoreVoice();
     }
 }

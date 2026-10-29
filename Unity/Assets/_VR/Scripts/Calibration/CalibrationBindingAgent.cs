@@ -58,6 +58,24 @@ public class CalibrationBindingAgent : MonoBehaviour
     {
         yield return XogoCopy.WhenReady();
         ApplyCalibrationCopy();
+        AnnounceFirstPrompt();
+    }
+
+    // The first panel gets focus from the EventSystem, not from ChangePanel, so
+    // nothing announced it. Realtime speech only speaks on explicit requests.
+    private void AnnounceFirstPrompt()
+    {
+        if (calibrator == null || calibrator.CurrentSettingState != BindingCalibrator.SettingState.None)
+        {
+            return;
+        }
+        BaseButton pressButton = GetBaseButton("PressButton");
+        if (pressButton == null || !pressButton.gameObject.activeInHierarchy)
+        {
+            return;
+        }
+        GameManager.currentButton = pressButton.gameObject;
+        Narration.SpeakCurrentButton();
     }
 
     private void OnEnable()
@@ -229,6 +247,9 @@ public class CalibrationBindingAgent : MonoBehaviour
             : BindingCalibrator.SettingState.None;
         switch (state)
         {
+            case BindingCalibrator.SettingState.None:
+                ApplyButtonNarration("PressButton", XogoCopy.Key.PressAny);
+                break;
             case BindingCalibrator.SettingState.SettingHoldingTime:
                 ConfigureIcon(holdPrompt, XogoCopy.Get(XogoCopy.Key.HoldPrefix), true, false,
                     XogoCopy.Get(XogoCopy.Key.HoldSuffix));
