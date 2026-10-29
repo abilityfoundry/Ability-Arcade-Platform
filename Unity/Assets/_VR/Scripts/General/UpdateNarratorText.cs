@@ -40,6 +40,9 @@ public class UpdateSwitchText : MonoBehaviour
         }
         txt.text = XogoCopy.Get(
             GameManager.isTTSOn ? XogoCopy.Key.NarratorOn : XogoCopy.Key.NarratorOff);
+        // Narration reads the button's tag, so it must follow the label.
+        var button = GetComponentInParent<BaseButton>();
+        if (button != null) button.tag = txt.text;
         lastNarrationState = GameManager.isTTSOn;
     }
 }

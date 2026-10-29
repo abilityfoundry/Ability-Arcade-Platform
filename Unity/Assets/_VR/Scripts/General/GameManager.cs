@@ -187,7 +187,8 @@ public class GameManager : MonoBehaviour
             {
                 gameData = new GameData();
             }
-            if (!Narration.UsesUnityAccessibility && TTCControler == null && OvertonePrefab != null)
+            if (!Narration.UsesUnityAccessibility && !Narration.UsesRealtimeSpeech &&
+                TTCControler == null && OvertonePrefab != null)
             {
                 TTCControler = GameObject.Instantiate(OvertonePrefab);
             }

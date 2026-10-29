@@ -18,7 +18,7 @@ public class DifficultyManager : MonoBehaviour
         }
     }
     public void SwitchToEasyMode() {
-        t.text = XogoCopy.Get(XogoCopy.Key.MashEasyOn);
+        SetLabel(XogoCopy.Get(XogoCopy.Key.MashEasyOn));
         if (MusicManager.Instance != null)
         {
             MusicManager.Instance.TurnOnEasyMode();
@@ -26,11 +26,18 @@ public class DifficultyManager : MonoBehaviour
     }
 
     public void SwitchToNormalMode() {
-        t.text = XogoCopy.Get(XogoCopy.Key.MashEasyOff);
+        SetLabel(XogoCopy.Get(XogoCopy.Key.MashEasyOff));
         if (MusicManager.Instance != null)
         {
             MusicManager.Instance.TurnOffEasyMode();
         }
 
+    }
+
+    // Narration reads the button's tag, so it must follow the label.
+    private void SetLabel(string label) {
+        t.text = label;
+        var button = GetComponent<BaseButton>();
+        if (button != null) button.tag = label;
     }
 }

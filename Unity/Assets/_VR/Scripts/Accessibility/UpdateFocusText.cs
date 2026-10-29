@@ -34,5 +34,8 @@ public class UpdateFocusText : MonoBehaviour
         }
         txt.text = XogoCopy.Get(
             GameManager.instance.IsDesaturated ? XogoCopy.Key.FocusOn : XogoCopy.Key.FocusOff);
+        // Narration reads the button's tag, so it must follow the label.
+        var button = GetComponentInParent<BaseButton>();
+        if (button != null) button.tag = txt.text;
     }
 }

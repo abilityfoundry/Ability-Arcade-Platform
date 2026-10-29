@@ -34,5 +34,8 @@ public class UpdateContrastText : MonoBehaviour
         }
         txt.text = XogoCopy.Get(
             GameManager.instance.isColorEnhencedMode ? XogoCopy.Key.ContrastOn : XogoCopy.Key.ContrastOff);
+        // Narration reads the button's tag, so it must follow the label.
+        var button = GetComponentInParent<BaseButton>();
+        if (button != null) button.tag = txt.text;
     }
 }
