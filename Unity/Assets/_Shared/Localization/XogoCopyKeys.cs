@@ -122,6 +122,9 @@ public abstract class XogoCopyKeys
     public const string MusicMiss = "music.miss";
     public const string MusicSqueeze = "music.squeeze";
     public const string MusicSqueezeHint = "music.squeeze_hint";
+    public const string MusicZonePerfect = "music.zone_perfect";
+    public const string MusicZoneGreat = "music.zone_great";
+    public const string MusicZoneGood = "music.zone_good";
 
     public const string Recenter = "tts.recenter";
     public const string Guest = "login.guest";

@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using static InputProfile;
 
 public class MusicManager : MiniGameSession<MusicManager>
@@ -29,13 +27,20 @@ public class MusicManager : MiniGameSession<MusicManager>
     private Color currentJuiceColor = Color.clear;
     private int juiceCount = 0;
     public Transform activePosition, inactivePosition;
+    // At 8 the lower half of the zone sat behind the Squeeze button; 19 keeps the whole
+    // window on the board, so every pixel that scores can be seen.
     [Tooltip("Raises the scoring zone and its drawn bands above the two markers, in UI units.")]
-    public float hitZoneRaise = 8f;
+    public float hitZoneRaise = 19f;
 
     /// <summary>Top of the scoring zone, raised by hitZoneRaise.</summary>
     public float HitZoneTopY => ((RectTransform)activePosition).anchoredPosition.y + hitZoneRaise;
     /// <summary>Bottom of the scoring zone, raised by hitZoneRaise.</summary>
     public float HitZoneBottomY => ((RectTransform)inactivePosition).anchoredPosition.y + hitZoneRaise;
+    /// <summary>The judgement line: the middle of the scoring zone, where Perfect is centred.</summary>
+    public float HitZoneCenterY => (HitZoneTopY + HitZoneBottomY) * 0.5f;
+    public float HitZoneHalfHeight => Mathf.Abs(HitZoneTopY - HitZoneBottomY) * 0.5f;
+    /// <summary>Draws the timing bands and the judgement feedback; null if the markers are missing.</summary>
+    public MusicHitZoneView HitZoneView { get; private set; }
     public GameObject LevelOneEnvir, LevelTwoEnvir,LevelThreeEnvir;
     public Material Level1Skybox, Level3Skybox;
     public AudioClip backgroundMusic;
@@ -113,64 +118,50 @@ public class MusicManager : MiniGameSession<MusicManager>
     }
 
     // The moving notes and the scoring markers share the same RectTransform space.
-    // Draw the markers behind notes so the timing windows are visible in VR and Flat.
+    // Draw the bands behind notes so the timing windows are visible in VR and Flat.
     private void ShowHitZones()
     {
-        if (activePosition == null || inactivePosition == null || movingNoteSpawnPoint == null) return;
+        if (!(activePosition is RectTransform) || !(inactivePosition is RectTransform) || movingNoteSpawnPoint == null) return;
 
-        RectTransform top = activePosition as RectTransform;
-        RectTransform bottom = inactivePosition as RectTransform;
-        if (top == null || bottom == null) return;
-
-        float center = (HitZoneTopY + HitZoneBottomY) * 0.5f;
-        float halfHeight = Mathf.Abs(HitZoneTopY - HitZoneBottomY) * 0.5f;
-        // Notes are instantiated at movingNoteSpawnPoint.position, so their track is x = 0.
-        float noteX = 0f;
-        Transform zones = new GameObject("Visible Hit Zones", typeof(RectTransform)).transform;
-        zones.SetParent(movingNoteSpawnPoint, false);
-        zones.SetAsFirstSibling();
-
-        AddHitZone(zones, noteX, center, halfHeight, NoteMovement.GreatZoneRatio,
-            NoteMovement.GoodZoneRatio, XogoCopy.Get(XogoCopy.Key.MusicGood), new Color(0.13f, 0.65f, 0.43f));
-        AddHitZone(zones, noteX, center, halfHeight, NoteMovement.PerfectZoneRatio,
-            NoteMovement.GreatZoneRatio, XogoCopy.Get(XogoCopy.Key.MusicGreat), new Color(0.16f, 0.51f, 0.84f));
-        AddHitZone(zones, noteX, center, halfHeight, 0f,
-            NoteMovement.PerfectZoneRatio, XogoCopy.Get(XogoCopy.Key.MusicPerfect), new Color(1f, 0.72f, 0.12f));
+        GameObject zones = new GameObject("Visible Hit Zones", typeof(RectTransform));
+        zones.transform.SetParent(movingNoteSpawnPoint, false);
+        zones.transform.SetAsFirstSibling();
+        HitZoneView = zones.AddComponent<MusicHitZoneView>();
+        HitZoneView.Build(this);
     }
 
-    private void AddHitZone(Transform parent, float noteX, float center, float halfHeight,
-        float innerRatio, float outerRatio, string label, Color color)
+    /// <summary>
+    /// Grade for a fruit whose visible pixels run from bottom to top (track space):
+    /// 3 Perfect, 2 Great, 1 Good, 0 Miss. The fruit earns the innermost band it touches,
+    /// so any overlap with the zone is at least Good. MusicHitZoneView draws the same bands.
+    /// </summary>
+    public int GradeForSpan(float bottom, float top)
     {
-        // The upper and lower bands have the same grade; Perfect occupies the center.
-        int count = innerRatio == 0f ? 1 : 2;
-        for (int side = 0; side < count; side++)
+        float center = HitZoneCenterY;
+        float half = HitZoneHalfHeight;
+        // Distance from the judgement line to the fruit's nearest pixel; 0 while it covers the line.
+        // The small allowance absorbs float error from the transforms, so an edge pixel resting
+        // exactly on a band boundary always counts in the player's favour.
+        float gap = Mathf.Max(0f, Mathf.Max(bottom - center, center - top)) - 0.001f;
+        if (gap <= NoteMovement.PerfectZoneRatio * half) return 3;
+        if (gap <= NoteMovement.GreatZoneRatio * half) return 2;
+        if (gap <= NoteMovement.GoodZoneRatio * half) return 1;
+        return 0;
+    }
+
+    /// <summary>The unfinished moving note that is touching the zone right now, if any.</summary>
+    public NoteMovement NoteTouchingHitZone()
+    {
+        if (movingNoteSpawnPoint == null) return null;
+        foreach (Transform child in movingNoteSpawnPoint)
         {
-            float sign = side == 0 ? 1f : -1f;
-            float y = count == 1 ? center : center + sign * (innerRatio + outerRatio) * halfHeight * 0.5f;
-            float height = (outerRatio - innerRatio) * halfHeight;
-            if (count == 1) height *= 2f;
-
-            GameObject band = new GameObject(label + " Zone", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            band.transform.SetParent(parent, false);
-            RectTransform bandRect = (RectTransform)band.transform;
-            bandRect.anchoredPosition = new Vector2(noteX, y);
-            bandRect.sizeDelta = new Vector2(22f, height);
-            Image image = band.GetComponent<Image>();
-            image.color = new Color(color.r, color.g, color.b, 0.48f);
-            image.raycastTarget = false;
-
-            GameObject caption = new GameObject(label + " Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            caption.transform.SetParent(parent, false);
-            RectTransform captionRect = (RectTransform)caption.transform;
-            captionRect.anchoredPosition = new Vector2(noteX + 29f, y);
-            captionRect.sizeDelta = new Vector2(42f, height);
-            TextMeshProUGUI text = caption.GetComponent<TextMeshProUGUI>();
-            text.text = label;
-            text.fontSize = 2.8f;
-            text.alignment = TextAlignmentOptions.MidlineLeft;
-            text.color = Color.white;
-            text.raycastTarget = false;
+            NoteMovement note = child.GetComponent<NoteMovement>();
+            if (note != null && !note.isFinished && note.IsTouchingHitZone())
+            {
+                return note;
+            }
         }
+        return null;
     }
 
     public void ActiveTimer() {

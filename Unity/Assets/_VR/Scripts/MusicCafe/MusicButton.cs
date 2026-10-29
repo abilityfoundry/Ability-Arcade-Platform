@@ -22,6 +22,13 @@ public class MusicButton : MonoBehaviour
     public Sprite perfectHitSprite; // Perfect Hit 图片（可以为null）
     public Sprite missSprite; // Miss 图片（可以为null）
     
+    [Tooltip("Flat only: pop-up height on screen before its punch, in pixels at 1080p.")]
+    public float flatFeedbackHeight = 120f;
+    [Tooltip("Flat only: gap between the button and the pop-up below it, in pixels at 1080p.")]
+    public float flatFeedbackGap = 16f;
+
+    private RectTransform flatOverlay;
+
     Vector3 originScale;
     void Awake()
     {
@@ -44,6 +51,66 @@ public class MusicButton : MonoBehaviour
         {
             Debug.LogWarning("FeedbackImage组件未设置！请在Inspector中拖拽一个Image组件到FeedbackImage字段");
         }
+
+        if (XogoShell.IsFlat)
+        {
+            MoveFeedbackToFlatOverlay();
+        }
+    }
+
+    // Flat shows the whole board on one screen, where the pop-up above the button covered the
+    // board and the falling fruit. The empty table under the button is in front of the board's
+    // canvas, so the pop-up moves to a screen overlay and is placed just under the button.
+    private void MoveFeedbackToFlatOverlay()
+    {
+        GameObject overlay = new GameObject("Flat Feedback Overlay", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        Canvas canvas = overlay.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 10;
+        CanvasScaler scaler = overlay.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 1f;
+        // Lives and dies with this scene.
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(overlay, gameObject.scene);
+        flatOverlay = (RectTransform)overlay.transform;
+
+        originScale = Vector3.one;
+        if (FeedbackImage != null)
+        {
+            RectTransform rect = FeedbackImage.rectTransform;
+            rect.SetParent(flatOverlay, false);
+            rect.localScale = Vector3.one;
+            rect.localRotation = Quaternion.identity;
+            rect.sizeDelta = new Vector2(flatFeedbackHeight * 3f, flatFeedbackHeight);
+            FeedbackImage.preserveAspect = true;
+        }
+        if (FeedbackText != null)
+        {
+            RectTransform rect = FeedbackText.rectTransform;
+            rect.SetParent(flatOverlay, false);
+            rect.localScale = Vector3.one;
+            rect.localRotation = Quaternion.identity;
+            rect.sizeDelta = new Vector2(flatFeedbackHeight * 5f, flatFeedbackHeight);
+            // Smaller than the stickers, so Miss stays quiet; the outline keeps it legible on the table.
+            FeedbackText.fontSize = flatFeedbackHeight * 0.45f;
+            FeedbackText.outlineWidth = 0.22f;
+            FeedbackText.outlineColor = new Color32(74, 44, 20, 255);
+        }
+    }
+
+    // Keeps the Flat pop-up just under the button wherever the camera puts it, and on screen.
+    private void PlaceFlatFeedback(RectTransform feedback)
+    {
+        Camera cam = Camera.main;
+        if (flatOverlay == null || cam == null) return;
+        Vector3[] corners = new Vector3[4];
+        ((RectTransform)transform).GetWorldCorners(corners);
+        Vector2 screen = cam.WorldToScreenPoint((corners[0] + corners[3]) * 0.5f);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(flatOverlay, screen, null, out Vector2 local);
+        float halfPeak = feedback.rect.height * 1.4f * 0.5f;
+        float lowest = -flatOverlay.rect.height * 0.5f + halfPeak;
+        feedback.anchoredPosition = new Vector2(local.x, Mathf.Max(local.y - flatFeedbackGap - halfPeak, lowest));
     }
 
     public void AnimateButtonDown()
@@ -72,6 +139,13 @@ public class MusicButton : MonoBehaviour
         }
         else
         {
+            // A fruit can reach the zone this frame before its own Update marks it active.
+            if (!GameManager.currentItem)
+            {
+                NoteMovement touching = MusicManager.Instance.NoteTouchingHitZone();
+                if (touching != null) touching.ActiveTone();
+            }
+
             if (GameManager.currentItem && Effect)
             {
                 Note noteComponent = GameManager.currentItem.GetComponent<Note>();
@@ -136,6 +210,10 @@ public class MusicButton : MonoBehaviour
                     
                     // Miss情况的处理
                     ShowFeedback(XogoLocalizedSprite.Resolve(missSprite), XogoCopy.Get(XogoCopy.Key.MusicMiss), Color.white, 1.1f);
+                    if (MusicManager.Instance.HitZoneView != null)
+                    {
+                        MusicManager.Instance.HitZoneView.PlayMiss();
+                    }
                     
                     MusicManager.Instance.AddAttempts();
                     MusicManager.Instance.AddFeedback(0);
@@ -159,6 +237,7 @@ public class MusicButton : MonoBehaviour
             FeedbackImage.gameObject.SetActive(true);
             
             FeedbackImage.sprite = feedbackSprite;
+            PlaceFlatFeedback(FeedbackImage.rectTransform);
             FeedbackImage.color = Color.white; // 图片使用白色，保持原始颜色
             
             // 对图片应用动画
@@ -195,6 +274,7 @@ public class MusicButton : MonoBehaviour
             {
                 FeedbackText.gameObject.SetActive(true);
                 FeedbackText.text = fallbackText;
+                PlaceFlatFeedback(FeedbackText.rectTransform);
                 FeedbackText.color = feedbackColor;
                 
                 // 对文本应用动画
