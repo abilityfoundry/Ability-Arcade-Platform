@@ -76,6 +76,7 @@ export const APP_STATES: AppState[] = [
     ready: async (page) => {
       await page.locator("#session-rows tr").nth(2).waitFor();
       await page.getByText("Showing your 3 most recent sessions").waitFor();
+      await page.getByText("5 attempts, 1 missed, 3 flowers").waitFor();
     },
   },
   {
