@@ -59,7 +59,7 @@ export const GAMES: Game[] = [
     howToPlay: "Start and stop the cloud, then make it rain",
     description:
       "Steer the clouds, make it rain, and watch the garden bloom. Calm and unhurried, it builds focus and sustained attention without any rush.",
-    platforms: ["vr"],
+    platforms: ["vr", "web"],
     screenshot: {
       src: "/img/games/cloudy-garden.webp",
       width: 2200,
