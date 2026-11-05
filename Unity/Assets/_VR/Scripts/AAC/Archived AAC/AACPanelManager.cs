@@ -8,14 +8,14 @@ public class AACPanelManager : MonoBehaviour
 {
     public UIContainer currentContainer;
     public GameObject leftHighlightedButton,rightPanelbackButton;
-    public GameObject nextPanelButton; // 引用Next Panel按钮
-    public GameObject lastPanelButton; // 引用Last Panel按钮
+    public GameObject nextPanelButton; // Reference to the Next Panel button
+    public GameObject lastPanelButton; // Reference to the Last Panel button
     public List<GameObject> fatherPanelsList = new List<GameObject>(); 
     public bool isSubPanel = false;
     public void SwitchToPanel(UIContainer targetContainer)
     {
 
-        Debug.Log("前往新面板" + targetContainer.gameObject.name);
+        Debug.Log("Opening new panel: " + targetContainer.gameObject.name);
        /* if (currentContainer == targetContainer)
         {
             return;
@@ -34,18 +34,18 @@ public class AACPanelManager : MonoBehaviour
         // GameManager.CurrentPanel = currentContainer;
         //  EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         //  GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-        Debug.Log("更换新面板后的当前按钮"+GameManager.currentButton);
+        Debug.Log("Current button after switching panels: "+GameManager.currentButton);
 
     }
     public void GoChildPanel(UIContainer targetContainer) {
 
         fatherPanelsList.Add(currentContainer.gameObject);
-        Debug.Log("存放父亲panel" + currentContainer.gameObject);
+        Debug.Log("Storing parent panel: " + currentContainer.gameObject);
         
         GameManager.currentButton = GetFirstActiveChild(targetContainer.gameObject).gameObject;
         SwitchToPanel(targetContainer);
         targetContainer.gameObject.GetComponent<SetupButtons>().SetUpButtons();
-        Debug.Log("进入儿子Panel，当前按钮为" + GameManager.currentButton.name);
+        Debug.Log("Entered child panel; current button: " + GameManager.currentButton.name);
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
         isSubPanel = true;
@@ -57,27 +57,27 @@ public class AACPanelManager : MonoBehaviour
     {
         SwitchToPanel(fatherPanelsList[fatherPanelsList.Count - 1].GetComponent<UIContainer>());
         
-        Debug.Log("需要隐藏的界面为" + currentContainer.gameObject);
+        Debug.Log("Panel to hide: " + currentContainer.gameObject);
        
      
-        Debug.Log("进入父亲panel" + fatherPanelsList[fatherPanelsList.Count - 1].gameObject);
+        Debug.Log("Entering parent panel: " + fatherPanelsList[fatherPanelsList.Count - 1].gameObject);
         GameManager.currentButton = GetFirstActiveChild(fatherPanelsList[fatherPanelsList.Count - 1]).gameObject;
         fatherPanelsList[fatherPanelsList.Count - 1].gameObject.GetComponent<SetupButtons>().SetUpButtons();
-      //  Debug.Log("进入父亲Panel，当前按钮为" + GameManager.currentButton.name);
+      //  Debug.Log("Entered parent panel; current button: " + GameManager.currentButton.name);
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
-        Debug.Log("删除列表中存放的父亲Panel" + fatherPanelsList[fatherPanelsList.Count - 1].gameObject);
+        Debug.Log("Removing stored parent panel from the list: " + fatherPanelsList[fatherPanelsList.Count - 1].gameObject);
         fatherPanelsList.RemoveAt(fatherPanelsList.Count - 1);
       
 
         if (fatherPanelsList.Count == 0)
         {
-            Debug.Log("没有父亲panel了");
+            Debug.Log("No parent panels remain");
             isSubPanel = false;
         }
         else {
 
-            Debug.Log("删除后的父亲Panel" + fatherPanelsList[fatherPanelsList.Count - 1].gameObject);
+            Debug.Log("Parent panel after removal: " + fatherPanelsList[fatherPanelsList.Count - 1].gameObject);
         }
        
         Narration.SpeakCurrentButton();
@@ -89,12 +89,12 @@ public class AACPanelManager : MonoBehaviour
         {
             if (child.gameObject.activeSelf)
             {
-                // 检查当前子物体是否拥有BaseButton组件
+                // Check whether the current child has a BaseButton component
                 if (child.GetComponent<BaseButton>() != null)
                 {
                     return child;
                 }
-                // 递归检查子物体的子物体
+                // Recursively check nested children
                 Transform result = GetFirstActiveChild(child.gameObject);
                 if (result != null)
                 {

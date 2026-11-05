@@ -16,11 +16,11 @@ public class MusicButton : MonoBehaviour
     public TMP_Text FeedbackText;
     
     [Header("Feedback Images")]
-    public Image FeedbackImage; // 用于显示反馈图片的Image组件
-    public Sprite goodHitSprite; // Good Hit 图片
-    public Sprite greatHitSprite; // Great Hit 图片
-    public Sprite perfectHitSprite; // Perfect Hit 图片（可以为null）
-    public Sprite missSprite; // Miss 图片（可以为null）
+    public Image FeedbackImage; // Image component for feedback sprites
+    public Sprite goodHitSprite; // Good Hit sprite
+    public Sprite greatHitSprite; // Great Hit sprite
+    public Sprite perfectHitSprite; // Perfect Hit sprite (optional)
+    public Sprite missSprite; // Miss sprite (optional)
     
     [Tooltip("Flat only: pop-up height on screen before its punch, in pixels at 1080p.")]
     public float flatFeedbackHeight = 120f;
@@ -36,20 +36,20 @@ public class MusicButton : MonoBehaviour
         initialPosition = GetComponent<RectTransform>().anchoredPosition;
         initialPositionEffect = Effect.GetComponent<RectTransform>().anchoredPosition;
         
-        // 调试信息：检查组件和图片设置
-        Debug.Log($"MusicButton初始化 - FeedbackImage: {FeedbackImage}");
-        Debug.Log($"图片设置状态 - goodHitSprite: {goodHitSprite}, greatHitSprite: {greatHitSprite}");
-        Debug.Log($"图片设置状态 - perfectHitSprite: {perfectHitSprite}, missSprite: {missSprite}");
+        // Debug: inspect component and sprite assignments
+        Debug.Log($"MusicButton initialization - FeedbackImage: {FeedbackImage}");
+        Debug.Log($"Sprite assignment status - goodHitSprite: {goodHitSprite}, greatHitSprite: {greatHitSprite}");
+        Debug.Log($"Sprite assignment status - perfectHitSprite: {perfectHitSprite}, missSprite: {missSprite}");
         
-        // 如果有FeedbackImage，也设置其初始缩放
+        // Set the initial FeedbackImage scale if assigned
         if (FeedbackImage != null)
         {
             FeedbackImage.transform.localScale = originScale;
-            Debug.Log("FeedbackImage初始缩放设置完成");
+            Debug.Log("FeedbackImage initial scale configured");
         }
         else
         {
-            Debug.LogWarning("FeedbackImage组件未设置！请在Inspector中拖拽一个Image组件到FeedbackImage字段");
+            Debug.LogWarning("FeedbackImage is not assigned. Assign an Image component to FeedbackImage in the Inspector.");
         }
 
         if (XogoShell.IsFlat)
@@ -189,7 +189,7 @@ public class MusicButton : MonoBehaviour
                             break;
                     }
 
-                    // 显示反馈 - 优先使用图片，如果没有图片则使用文本
+                    // Show feedback using a sprite when available, otherwise text
                     ShowFeedback(feedbackSprite, feedbackText, feedbackColor, peakScale);
                     
                     effectImageComponent.color = noteComponent.NoteColor;
@@ -208,7 +208,7 @@ public class MusicButton : MonoBehaviour
                 {
                     Effect.GetComponent<Image>().color = Color.white;
                     
-                    // Miss情况的处理
+                    // Handle a miss
                     ShowFeedback(XogoLocalizedSprite.Resolve(missSprite), XogoCopy.Get(XogoCopy.Key.MusicMiss), Color.white, 1.1f);
                     if (MusicManager.Instance.HitZoneView != null)
                     {
@@ -224,23 +224,23 @@ public class MusicButton : MonoBehaviour
     
     private void ShowFeedback(Sprite feedbackSprite, string fallbackText, Color feedbackColor, float peakScale)
     {
-        // 调试信息
+        // Debug information
         Debug.Log($"ShowFeedback called - feedbackSprite: {feedbackSprite}, FeedbackImage: {FeedbackImage}, fallbackText: {fallbackText}");
         
-        // 如果有图片且FeedbackImage组件存在，使用图片
+        // Use the sprite when both it and FeedbackImage are available
         if (feedbackSprite != null && FeedbackImage != null)
         {
-            Debug.Log("使用图片显示反馈");
+            Debug.Log("Showing sprite feedback");
             
-            // 隐藏文本，显示图片
+            // Hide the text and show the sprite
             if (FeedbackText != null) FeedbackText.gameObject.SetActive(false);
             FeedbackImage.gameObject.SetActive(true);
             
             FeedbackImage.sprite = feedbackSprite;
             PlaceFlatFeedback(FeedbackImage.rectTransform);
-            FeedbackImage.color = Color.white; // 图片使用白色，保持原始颜色
+            FeedbackImage.color = Color.white; // Use white tint to preserve the sprite's original colors
             
-            // 对图片应用动画
+            // Animate the sprite
             FeedbackImage.transform.localScale = originScale;
             FeedbackImage.transform
                 .DOScale(originScale * peakScale, 0.3f)
@@ -259,14 +259,14 @@ public class MusicButton : MonoBehaviour
         }
         else
         {
-            // 使用文本作为fallback
+            // Use text as a fallback
             if (feedbackSprite == null)
             {
-                Debug.Log("使用文本显示反馈 - 原因：feedbackSprite为null");
+                Debug.Log("Showing text feedback: feedbackSprite is null");
             }
             else if (FeedbackImage == null)
             {
-                Debug.Log("使用文本显示反馈 - 原因：FeedbackImage组件为null");
+                Debug.Log("Showing text feedback: FeedbackImage is null");
             }
             
             if (FeedbackImage != null) FeedbackImage.gameObject.SetActive(false);
@@ -277,7 +277,7 @@ public class MusicButton : MonoBehaviour
                 PlaceFlatFeedback(FeedbackText.rectTransform);
                 FeedbackText.color = feedbackColor;
                 
-                // 对文本应用动画
+                // Animate the text
                 FeedbackText.transform.localScale = originScale;
                 FeedbackText.transform
                     .DOScale(originScale * peakScale, 0.3f)
@@ -290,7 +290,7 @@ public class MusicButton : MonoBehaviour
                             .SetEase(Ease.InBack)
                             .OnComplete(() =>
                             {
-                                FeedbackText.gameObject.SetActive(true); // 保持文本激活状态以备下次使用
+                                FeedbackText.gameObject.SetActive(true); // Keep the text active for reuse
                             });
                     });
             }

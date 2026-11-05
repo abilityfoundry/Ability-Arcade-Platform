@@ -391,6 +391,12 @@ public class CalibrationFlowUI : MonoBehaviour
             state == BindingCalibrator.SettingState.SecondButtonOrHold ||
             state == BindingCalibrator.SettingState.SecondButtonOrDoubleClick);
         SetActive(donePanel, state == BindingCalibrator.SettingState.Finished);
+
+        if (state == BindingCalibrator.SettingState.SettingHoldingTime ||
+            state == BindingCalibrator.SettingState.SecondButtonOrHold)
+        {
+            EditorGameViewFocus.FocusIfNeeded();
+        }
     }
 
     private void UpdateProgress()

@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class AACLookAtCheck : MonoBehaviour
 {
-    public Transform cameraTransform; // 玩家相机的Transform
-    public float maxDistance = 10f; // 射线检测的最大距离
+    public Transform cameraTransform; // Player camera transform
+    public float maxDistance = 10f; // Maximum raycast distance
     private float showDuration = 0.4f;
     private float hideDuration = 0.4f;
     public CanvasGroup canvasGroup;
@@ -14,7 +14,7 @@ public class AACLookAtCheck : MonoBehaviour
     [SerializeField]
     private bool isPanelActive = false;
     [SerializeField]
-    public bool shouldShowPanel = false;// 追踪设置面板的当前状态
+    public bool shouldShowPanel = false;// Track the current settings panel state
     public BaseButton firstSelectButton;
     public GameObject currentHighlitedButton;
     public UIContainer firstSelectContainer;

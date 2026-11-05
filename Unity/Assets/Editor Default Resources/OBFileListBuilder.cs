@@ -6,7 +6,7 @@ using System.Linq;
 using System.Collections.Generic;
 
 /// <summary>
-/// 生成 StreamingAssets/OpenBoardPackages/filelist.json
+/// Generate StreamingAssets/OpenBoardPackages/filelist.json
 /// </summary>
 public static class OBFileListBuilder
 {
@@ -42,10 +42,10 @@ public static class OBFileListBuilder
         
         AssetDatabase.Refresh();
 
-        Debug.Log($"[OBFileListBuilder] File list generated: {dst}\n包含 {relPaths.Count()} 个文件");
+        Debug.Log($"[OBFileListBuilder] File list generated: {dst}\nContains {relPaths.Count()} files");
     }
 
-    // 用于序列化
+    // Used for serialization
     [System.Serializable]
     private class FileList { public List<string> files; }
 

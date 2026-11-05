@@ -63,6 +63,14 @@ export const EVENT_TYPES = [
 	'xogold_changed',
 	'mash_attempt',
 	'cafe_note_hit',
+	'session_context',
+	'level_abandoned',
+	'level_paused',
+	'level_resumed',
+	'input_action',
+	'garden_rain_attempt',
+	'garden_cloud_toggle',
+	'garden_flower_bloomed',
 ] as const;
 
 export const SESSION_RESULTS = ['abandoned', 'ended'] as const;

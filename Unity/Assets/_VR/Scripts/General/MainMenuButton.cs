@@ -73,7 +73,7 @@ void EndTween()
     var le = btn.GetComponent<LayoutElement>();
     var cg = btn.GetComponent<CanvasGroup>() ?? btn.AddComponent<CanvasGroup>();
 
-    // 确保不再分配多余空间，避免布局出现突变
+    // Avoid allocating extra space to prevent sudden layout changes
     le.flexibleWidth = 0;
     le.flexibleHeight = 0;
 
@@ -87,7 +87,7 @@ void EndTween()
         .Join( cg.DOFade(0, dur) )
         .OnComplete(() =>
         {
-            // 不禁用对象，仅禁用交互，避免父布局瞬时重排导致“瞬移”
+            // Disable interaction only, keeping the object active to prevent jumps from parent layout rebuilding
             cg.interactable = false;
             cg.blocksRaycasts = false;
         });
@@ -100,7 +100,7 @@ void Expand(GameObject btn, Vector2 targetSize, float dur)
     var le = btn.GetComponent<LayoutElement>();
     var cg = btn.GetComponent<CanvasGroup>() ?? btn.AddComponent<CanvasGroup>();
 
-    // 恢复交互
+    // Restore interaction
     cg.interactable = true;
     cg.blocksRaycasts = true;
 
@@ -184,7 +184,7 @@ void Expand(GameObject btn, Vector2 targetSize, float dur)
 
         // hide siblings after widen finished
         s.AppendCallback(()=>{ 
-            // 在隐藏其他元素前，让本按钮脱离布局计算，避免父布局重排导致位置跳变
+            // Exclude this button from layout before hiding other elements to prevent position jumps
             if (le != null) le.ignoreLayout = true;
             foreach (var sib in siblings)
                 Collapse(sib, tween);  

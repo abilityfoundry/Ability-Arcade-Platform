@@ -354,18 +354,26 @@ public class SceneTransationManager : MonoBehaviour
     // General fade transition with custom action
     public IEnumerator TransitionWithFade(Action action)
     {
-        // If no FadeScreen, execute action directly to avoid null reference
-        if (fadeScreen == null)
+        // Flat: the XR Origin FadeScreen is a world-space canvas on the headset
+        // camera. After FadeOut it can stay black through in-scene level changes
+        // (Next Level). Use the same screen-space overlay LoadDirect already uses.
+        FadeScreenManager fade = XogoShell.IsFlat ? EnsureOverlayFade() : fadeScreen;
+        if (fade == null)
         {
             action?.Invoke();
             yield break;
         }
 
-        fadeScreen.FadeOut();
-        yield return new WaitForSeconds(fadeScreen.fadeDuration);
+        fade.FadeOut();
+        yield return new WaitForSeconds(fade.fadeDuration);
 
-        action?.Invoke();
-
-        fadeScreen.FadeIn();
+        try
+        {
+            action?.Invoke();
+        }
+        finally
+        {
+            fade.FadeIn();
+        }
     }
 }

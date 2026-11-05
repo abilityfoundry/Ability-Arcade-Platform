@@ -52,7 +52,7 @@ public class WorldTourManager : MonoBehaviour
         {
             streetView = FindObjectOfType<GoogleStreetViewReal360>();
         }
-        // 禁用其 Start 自动加载，改由本管理器统一控制，避免订阅时序导致过早淡出
+        // Disable automatic loading in Start; this manager controls loading to avoid premature fade-out caused by subscription order
         if (streetView != null)
         {
             streetView.loadOnStart = false;
@@ -84,7 +84,7 @@ public class WorldTourManager : MonoBehaviour
             _originalBgmVolume = GameManager.instance.GetBackgroundMusicVolume();
             GameManager.instance.SetBackgroundMusicVolume(0.8f);
         }
-        // XR 兼容性：禁用可能导致双目畸变的后处理（基于 OnRenderImage 的效果在 MultiPass 下常出问题）
+        // XR compatibility: disable post-processing that can distort stereo rendering (OnRenderImage effects often fail in MultiPass)
         try
         {
             if (XRSettings.enabled)
@@ -98,7 +98,7 @@ public class WorldTourManager : MonoBehaviour
                         Debug.LogWarning("[WorldTour] Disabling Colorblind effect for XR compatibility");
                         colorblind.enabled = false;
                     }
-                    // 注意：TranslucentImageSource 需要保留以支持模糊 UI，在 XR 下保持启用
+                    // Keep TranslucentImageSource enabled in XR to support blurred UI
                 }
             }
         }
@@ -366,7 +366,7 @@ public class WorldTourManager : MonoBehaviour
             Debug.Log("[WorldTour] Ensured black screen before initial load");
         }
 
-        // 不再仅依据 CurrentPanoId 判断，改为事件与可见性双保险，避免未贴图就淡出
+        // Check both events and visibility instead of only CurrentPanoId, so fading waits for the texture
         if (streetView == null)
         {
             Debug.LogWarning("[WorldTour] StreetView component missing. Fading in to avoid deadlock.");
@@ -379,7 +379,7 @@ public class WorldTourManager : MonoBehaviour
         streetView.OnPanoramaApplied += handler;
         Debug.Log("[WorldTour] Subscribed OnPanoramaApplied");
 
-        // 若已具备可见贴图（例如其它流程已完成），直接视为完成；否则正式触发首次加载
+        // If a visible texture already exists, treat loading as complete; otherwise trigger the initial load
         if (IsPanoramaReady())
         {
             applied = true;
@@ -449,13 +449,13 @@ public class WorldTourManager : MonoBehaviour
         Debug.LogWarning("[WorldTour] No FadeScreenManager found. Creating a runtime fallback overlay.");
         var root = new GameObject("RuntimeFadeScreen");
         var canvas = root.AddComponent<Canvas>();
-        // In XR, ScreenSpaceOverlay 只会在单通道下显示在左眼；改为 ScreenSpaceCamera 绑定到主摄像机以支持双眼
+        // In XR single-pass rendering, ScreenSpaceOverlay appears only in the left eye; use ScreenSpaceCamera with the main camera for both eyes
         canvas.renderMode = RenderMode.ScreenSpaceCamera;
-        // 绑定 XR 主摄像机（若此时还未就绪，将在下一帧补绑）
+        // Bind the XR main camera; retry next frame if it is not ready
         var mainCam = Camera.main;
         if (mainCam == null)
         {
-            // 尝试查找场景中的任意 Camera 作为兜底
+            // Fall back to any Camera in the scene
             var anyCam = GameObject.FindObjectOfType<Camera>();
             if (anyCam != null) mainCam = anyCam;
         }
@@ -479,7 +479,7 @@ public class WorldTourManager : MonoBehaviour
         fade = root.AddComponent<FadeScreenManager>();
         fade.fadeScreenCanvasGroup = cg;
         fade.fadeOnStart = false; // we'll control fades manually
-        // 若未能在本帧获取到主摄像机，下一帧再尝试一次，避免出现仅左眼可见的问题
+        // Retry next frame if the main camera is unavailable, to avoid left-eye-only rendering
         if (canvas.worldCamera == null)
         {
             root.AddComponent<RuntimeFadeCameraBinder>();
@@ -494,12 +494,12 @@ public class WorldTourManager : MonoBehaviour
     }
 }
 
-// 运行时辅助：在下一帧确保将淡入淡出 Canvas 绑定到主摄像机（解决 XR 下双眼渲染）
+// Runtime helper: bind the fade Canvas to the main camera next frame for stereo XR rendering
 internal class RuntimeFadeCameraBinder : MonoBehaviour
 {
     private IEnumerator Start()
     {
-        yield return null; // 等待一帧，确保 Camera.main 可用
+        yield return null; // Wait one frame for Camera.main to become available
         var canvas = GetComponent<Canvas>();
         if (canvas != null && canvas.worldCamera == null)
         {

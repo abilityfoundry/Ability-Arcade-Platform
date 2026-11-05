@@ -2,21 +2,21 @@ using UnityEngine;
 
 public class FlowerWobble : MonoBehaviour
 {
-    public float boundaryOffset = 5.0f;  // 边界偏移量
-    public float speed = 3.0f;  // 移动速度
-    public float wobbleAmount = 15.0f;  // 摇晃幅度
-    public float wobbleSpeed = 10.0f;  // 摇晃速度
+    public float boundaryOffset = 5.0f;  // Boundary offset
+    public float speed = 3.0f;  // Movement speed
+    public float wobbleAmount = 15.0f;  // Wobble amplitude
+    public float wobbleSpeed = 10.0f;  // Wobble speed
 
-    private float originalX;  // 初始位置的X坐标
-    private float leftBoundary;  // 计算得到的左边界
-    private float rightBoundary;  // 计算得到的右边界
-    private float direction = 1.0f;  // 移动方向
-    private Quaternion originalRotation;  // 存储初始旋转
+    private float originalX;  // Initial X position
+    private float leftBoundary;  // Calculated left boundary
+    private float rightBoundary;  // Calculated right boundary
+    private float direction = 1.0f;  // Movement direction
+    private Quaternion originalRotation;  // Store the initial rotation
     private Vector3 originalPosition;
     void Start()
     {
         originalX = transform.position.x;
-        originalRotation = transform.rotation;  // 保存初始旋转
+        originalRotation = transform.rotation;  // Store the initial rotation
         originalPosition = transform.position;
         leftBoundary = originalX - boundaryOffset;
         rightBoundary = originalX + boundaryOffset;
@@ -24,22 +24,22 @@ public class FlowerWobble : MonoBehaviour
 
     void Update()
     {
-        // 根据当前方向和速度更新位置
+        // Update position using the current direction and speed
         transform.position += new Vector3(direction * speed * Time.deltaTime, 0, 0);
 
-        // 摇晃效果
+        // Wobble effect
         float wobble = Mathf.Sin(Time.time * wobbleSpeed) * wobbleAmount;
         transform.rotation = Quaternion.Euler(90, 0, wobble);
 
-        // 检查是否达到任一边界
+        // Check whether either boundary has been reached
         if (transform.position.x >= rightBoundary || transform.position.x <= leftBoundary)
         {
-            // 反转移动方向
+            // Reverse movement direction
             direction *= -1;
         }
     }
 
-    // 公共方法来重置旋转
+    // Public method to reset rotation
     public void ResetTransform()
     {
         transform.rotation = originalRotation;

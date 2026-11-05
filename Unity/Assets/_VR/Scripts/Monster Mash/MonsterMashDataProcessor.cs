@@ -6,7 +6,7 @@ public static class MonsterMashDataProcessor
 
     public static List<MonsterMashDailyDataPoint> CalculateMonsterMashDailyAverages(List<MonsterMashSessionRecord> records)
     {
-        // 按时间排序
+        // Sort by time
         records.Sort((a, b) => DateTime.Parse(a.Timestamp).CompareTo(DateTime.Parse(b.Timestamp)));
 
         List<MonsterMashDailyDataPoint> dailyDataList = new List<MonsterMashDailyDataPoint>();
@@ -36,7 +36,7 @@ public static class MonsterMashDataProcessor
                     count
                 ));
 
-                // 下一天初始化
+                // Initialize the next day
                 currentDate = rDate;
                 sumCompletion = r.CompletionTime;
                 sumAccuracy = r.Accuracy;
@@ -44,7 +44,7 @@ public static class MonsterMashDataProcessor
             }
         }
 
-        // 最后一组数据
+        // Final group of data
         dailyDataList.Add(new MonsterMashDailyDataPoint(
             currentDate.ToString("yyyy-MM-dd"),
             sumCompletion / count,

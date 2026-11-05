@@ -3,8 +3,8 @@ using UnityEngine.UI;
 using TMPro;
 public class UserProfileUI : MonoBehaviour
 {
-    public Image icon; // 用户图标
-    public TextMeshProUGUI nicknameText; // 昵称文本
+    public Image icon; // User icon
+    public TextMeshProUGUI nicknameText; // Nickname text
 
     private void OnEnable()
     {

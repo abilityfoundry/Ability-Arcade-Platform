@@ -348,21 +348,21 @@ public class TCPServer : MonoBehaviour
         switch (control)
         {
             case "Last":
-                Debug.Log("遥控上一个");
+                Debug.Log("Remote: previous");
                 if (GameplayInput.Instance != null)
                 {
                     GameplayInput.Instance.InjectMovePrevious();
                 }
                 break;
             case "Next":
-                Debug.Log("遥控下一个");
+                Debug.Log("Remote: next");
                 if (GameplayInput.Instance != null)
                 {
                     GameplayInput.Instance.InjectMoveNext();
                 }
                 break;
             case "Select":
-                Debug.Log("遥控确认");
+                Debug.Log("Remote: confirm");
                 if (currentGameInputMode==GameInputMode.OneTap)
                 {
                     return;

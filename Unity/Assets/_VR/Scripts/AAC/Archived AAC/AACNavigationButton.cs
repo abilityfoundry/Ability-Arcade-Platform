@@ -35,7 +35,7 @@ public class AACNavigationButton : BaseButton
                 {
                     isSelectable = false;
                     this.gameObject.SetActive(false);
-//                    Debug.Log(gameObject.name + "不可选");
+//                    Debug.Log(gameObject.name + "Not selectable");
                 }
 
             }
@@ -49,7 +49,7 @@ public class AACNavigationButton : BaseButton
                 {
                     isSelectable = false;
                     this.gameObject.SetActive(false);
-                 //   Debug.Log(gameObject.name + "不可选");
+                 //   Debug.Log(gameObject.name + "Not selectable");
                 }
 
             }
@@ -57,7 +57,7 @@ public class AACNavigationButton : BaseButton
         else {
             isSelectable = false;
             this.gameObject.SetActive(false);
-          //  Debug.Log(gameObject.name + "不适用");
+          //  Debug.Log(gameObject.name + "Not applicable");
         }
 
     }

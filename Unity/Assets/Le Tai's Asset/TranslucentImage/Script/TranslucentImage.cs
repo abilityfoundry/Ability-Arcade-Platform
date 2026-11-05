@@ -302,7 +302,7 @@ public partial class TranslucentImage : Image, IActiveRegionProvider, IMeshModif
         )
             return;
 
-        // 在 XR（尤其 MultiPass）下，为避免双眼视口矩阵差异导致的取样偏移，统一使用归一化屏幕空间的裁剪区域
+        // In XR (especially MultiPass), use normalized screen-space crop regions to avoid sampling offsets from differences between eye viewport matrices
         if (isBirp || canvas.renderMode == RenderMode.ScreenSpaceOverlay || XRSettings.enabled)
         {
             var minMaxVector = RectUtils.ToMinMaxVector(source.BlurRegionNormalizedScreenSpace);

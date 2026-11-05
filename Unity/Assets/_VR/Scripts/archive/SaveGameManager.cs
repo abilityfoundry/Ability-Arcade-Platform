@@ -75,7 +75,7 @@ public class SaveGameManager : MonoBehaviour
                 Debug.Log($"No save file found in slot {i + 1} to delete");
             }
 
-            // 更新 UI 显示
+            // Update the UI display
             saveSlotTexts[i].text = "New Profile " + (i + 1);
             saveSlotButtons[i].GetComponent<BaseButton>().childrenPanel = NewGameChildrenPanel;
         }

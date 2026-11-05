@@ -105,10 +105,127 @@ public class GardenLevelStartedPayload
 public class GardenLevelCompletedPayload
 {
     public float durationSec;
-    public int rainAttempts;
+    public int attempts;
+    public int rainHits;
+    public int rainRepeatHits;
     public int rainMisses;
+    public int rainFrogHits;
     public int flowersInLevel;
     public int flowersWatered;
+}
+
+/// <summary>Why a level ended without being finished.</summary>
+public static class LevelLeaveReason
+{
+    public const string Replay = "replay";
+    public const string LevelSelect = "level_select";
+    public const string NextLevel = "next_level";
+    public const string Quit = "quit";
+    public const string LeftScene = "left_scene";
+}
+
+/// <summary>A level left unfinished, with how far the player got.</summary>
+[Serializable]
+public class GardenLevelAbandonedPayload
+{
+    public string reason = "";
+    public float durationSec;
+    public int attempts;
+    public int rainHits;
+    public int rainRepeatHits;
+    public int rainMisses;
+    public int rainFrogHits;
+    public int flowersInLevel;
+    public int flowersWatered;
+}
+
+[Serializable]
+public class LevelPausedPayload
+{
+    public string reason = "";
+    public float levelElapsedSec;
+    public float idleSec;
+}
+
+[Serializable]
+public class LevelResumedPayload
+{
+    public float levelElapsedSec;
+    public float pausedSec;
+}
+
+/// <summary>One rain shower, written when it lands.</summary>
+[Serializable]
+public class GardenRainAttemptPayload
+{
+    public int attemptIndex;
+    public float startedAtSec;
+    public float landedAtSec;
+    public bool cloudMoving;
+    public float startCloudX;
+    public float landX;
+    public string result = "";
+    public int nearestFlowerIndex;
+    public float nearestFlowerOffsetX;
+    public int nearestUnwateredFlowerIndex;
+    public float nearestUnwateredFlowerOffsetX;
+    public int flowersWatered;
+}
+
+/// <summary>The player started or stopped the cloud.</summary>
+[Serializable]
+public class GardenCloudTogglePayload
+{
+    public int toggleIndex;
+    public float levelElapsedSec;
+    public bool moving;
+    public float cloudX;
+    public int nearestUnwateredFlowerIndex;
+    public float nearestUnwateredFlowerOffsetX;
+}
+
+[Serializable]
+public class GardenFlowerBloomedPayload
+{
+    public int flowerIndex;
+    public float levelElapsedSec;
+    public int attemptsSoFar;
+    public int flowersWatered;
+    public int flowersInLevel;
+}
+
+/// <summary>One player input during a session and what it was aimed at.</summary>
+[Serializable]
+public class InputActionPayload
+{
+    public string action = "";
+    public float heldSec;
+    public string target = "";
+    public string gameInputMode = "";
+}
+
+/// <summary>The setup a session was played with.</summary>
+[Serializable]
+public class SessionContextPayload
+{
+    public int screenWidth;
+    public int screenHeight;
+    public string operatingSystem = "";
+    public string deviceModel = "";
+    public string graphicsDevice = "";
+    public bool isCalibrated;
+    public string inputMode = "";
+    public float holdTime;
+    public float tapWindow;
+    public string primaryPath = "";
+    public string primaryDevice = "";
+    public string secondaryPath = "";
+    public string secondaryDevice = "";
+    public string locale = "";
+    public bool narrationOn;
+    public bool arMode;
+    public bool desaturated;
+    public bool contrastEnhanced;
 }
 
 [Serializable]

@@ -11,7 +11,7 @@ public class AACTextManager : MonoBehaviour
     public string category, detail, notes;
     public void AddToSelection(string selection)
     {
-        Debug.Log("增加显示："+selection);
+        Debug.Log("Adding to display: "+selection);
         currentSelection.Add(selection);
         UpdateAACText();
     }

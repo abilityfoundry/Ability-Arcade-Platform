@@ -591,8 +591,10 @@ public class BindingCalibrator : MonoBehaviour
         ignorePrimaryUntilRelease = false;
     }
 
-    /// <summary>Total number of steps in the flow, used by the step counter.</summary>
-    public const int TotalSteps = 4;
+    /// <summary>
+    /// Total panels in the flow (press → hold → double-tap → second/skip → done).
+    /// </summary>
+    public const int TotalSteps = 5;
 
     public int CurrentStepNumber
     {
@@ -605,6 +607,7 @@ public class BindingCalibrator : MonoBehaviour
                 case SettingState.SettingTapDuration: return 3;
                 case SettingState.SecondButtonOrHold:
                 case SettingState.SecondButtonOrDoubleClick: return 4;
+                case SettingState.Finished: return 5;
                 default: return TotalSteps;
             }
         }
@@ -617,6 +620,15 @@ public class BindingCalibrator : MonoBehaviour
     private void SetState(SettingState state)
     {
         currentSettingState = state;
+        // Editor Game view must be focused or keyboard/mouse holds are ignored.
+        // Re-focus when entering the hold step so players are not stuck until they
+        // click the game panel by hand.
+        if (state == SettingState.SettingHoldingTime ||
+            state == SettingState.SecondButtonOrHold)
+        {
+            EditorGameViewFocus.FocusIfNeeded();
+        }
+
         StateChanged?.Invoke(state);
     }
 

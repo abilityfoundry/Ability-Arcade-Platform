@@ -10,18 +10,18 @@ public class Note : MonoBehaviour
     public Color NoteColor;
     public Sprite Splash;
     public bool isCompleted = false;
-    // 音符的类型
+    // Note type
     public NoteType noteType;
     public int noteIndex = -1;
-    // 当音符被选中时播放的音效
+    // Sound played when the note is selected
     public AudioClip noteSound;
 
-    // 音频源组件，用于播放音效
+    // AudioSource used for sound effects
     private AudioSource audioSource;
 
     private void Awake()
     {
-        // 确保音符有一个用于播放声音的 AudioSource 组件
+        // Ensure the note has an AudioSource for playback
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null)
         {
@@ -31,14 +31,14 @@ public class Note : MonoBehaviour
     }
     public void SetToGrayScale()
     {
-        transform.GetChild(0).GetComponent<Image>().color = new Color(0.5f, 0.5f, 0.5f); // 灰色效果
+        transform.GetChild(0).GetComponent<Image>().color = new Color(0.5f, 0.5f, 0.5f); // Greyed-out appearance
     }
 
     public void RestoreOriginalColor()
     {
-        transform.GetChild(0).GetComponent<Image>().color = Color.white; // 恢复原始颜色
+        transform.GetChild(0).GetComponent<Image>().color = Color.white; // Restore the original color
     }
-    // 在需要时播放音符声音的函数
+    // Play the note sound when needed
     public void PlayNoteSound()
     {
         if (noteSound != null)
@@ -49,13 +49,13 @@ public class Note : MonoBehaviour
 
     public void AnimateNote()
     {
-        // 示例：使用DOTween来放大然后恢复
+        // Example: use DOTween to enlarge and restore the scale
         transform.DOScale(1.2f, 0.1f).SetLoops(2, LoopType.Yoyo);
        
     }
     public void SplashNote()
     {
-        // 示例：使用DOTween来放大然后恢复
+        // Example: use DOTween to enlarge and restore the scale
         transform.DOScale(1.2f, 0.1f).SetLoops(2, LoopType.Yoyo);
         transform.GetComponentInChildren<Image>().sprite = Splash;
         transform.GetComponentInChildren<Image>().color = NoteColor;

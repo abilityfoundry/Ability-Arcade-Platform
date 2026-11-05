@@ -165,11 +165,24 @@ export const eventsPopulated: MeEvents = {
     },
     {
       event_id: "e1",
+      timestamp: "2026-09-25T09:04:00.000Z",
+      game: "cloudy_garden",
+      event_type: "level_completed",
+      level: 1,
+      payload_json: JSON.stringify({
+        durationSec: 180,
+        attempts: 5,
+        rainMisses: 1,
+        flowersInLevel: 3,
+      }),
+    },
+    {
+      event_id: "e0",
       timestamp: "2026-09-25T09:01:00.000Z",
       game: "cloudy_garden",
       event_type: "level_started",
       level: 1,
-      payload_json: "{}",
+      payload_json: JSON.stringify({ flowersInLevel: 3 }),
     },
   ],
 };

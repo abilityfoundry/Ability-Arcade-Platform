@@ -3,15 +3,15 @@ using UnityEngine;
 
 public class FishMovement : MonoBehaviour
 {
-    public float speed = 5.0f; // 移动速度
-    public float movementRadius = 10.0f; // 鱼活动区域半径
+    public float speed = 5.0f; // Movement speed
+    public float movementRadius = 10.0f; // Radius of the fish movement area
 
-    private Vector3 originalPosition; // 保存鱼群的原始位置
-    private Vector3 targetPosition; // 目标位置
+    private Vector3 originalPosition; // Store the original school position
+    private Vector3 targetPosition; // Target position
 
     private void Start()
     {
-        originalPosition = transform.position; // 在开始时记录鱼群的原始位置
+        originalPosition = transform.position; // Record the original school position at startup
         ChooseNewTarget();
     }
 
@@ -26,17 +26,17 @@ public class FishMovement : MonoBehaviour
 
     void MoveTowardsTarget()
     {
-        float step = speed * Time.deltaTime; // 计算这一帧要移动的距离
+        float step = speed * Time.deltaTime; // Calculate the distance to move this frame
         transform.position = Vector3.MoveTowards(transform.position, targetPosition, step);
     }
 
     void ChooseNewTarget()
     {
-        // 在原始位置周围的一个球体内随机选择一个新的目标位置
+        // Choose a random target within a sphere around the original position
         targetPosition = originalPosition + Random.insideUnitSphere * movementRadius;
-        targetPosition.y = originalPosition.y; // 如果你不想让鱼上下移动，保持y坐标不变
+        targetPosition.y = originalPosition.y; // Keep the y coordinate fixed to prevent vertical movement
 
-        // 让鱼面向新的目标位置
+        // Turn the fish toward the new target
         transform.LookAt(targetPosition);
     }
 }

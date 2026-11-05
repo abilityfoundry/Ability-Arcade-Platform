@@ -15,17 +15,17 @@ Shader "Xuqi/FlowEffect/Flow_OnlyEmission_Transparent"
 		_GradientColorSpeed("GradientColorSpeed", Range( 0 , 10)) = 1
 		_LeftRamp("LeftRamp", Range( 0 , 1)) = 0
 		_RightRamp("RightRamp", Range( 0 , 1)) = 1
-		[Toggle]_UseAlphaGradient("使用透明度变化", Float) = 1
-		[Toggle]_UseSinOrTexture("勾选-时间透明变化，不勾-贴图采样透明变化", Float) = 0
-		_AlphaGradientSpeed("AlphaGradientSpeed透明度变化速度", Range( 0 , 10)) = 1
-		_AlphaMin("AlphaMin最小值", Range( 0 , 1)) = 0
-		_AlphaMax("AlphaMax最大值", Range( 0 , 1)) = 1
+		[Toggle]_UseAlphaGradient("Enable Alpha Gradient", Float) = 1
+		[Toggle]_UseSinOrTexture("Enabled: Time-Based Alpha / Disabled: Texture-Based Alpha", Float) = 0
+		_AlphaGradientSpeed("Alpha Gradient Speed", Range( 0 , 10)) = 1
+		_AlphaMin("Minimum Alpha", Range( 0 , 1)) = 0
+		_AlphaMax("Maximum Alpha", Range( 0 , 1)) = 1
 		_TextureNoise1("TextureNoise1", 2D) = "white" {}
 		_TextureNoise1ValueMin("TextureNoise1ValueMin", Range( 0 , 1)) = 0
 		_TextureNoise1ValueMax("TextureNoise1ValueMax", Range( 0 , 1)) = 1
 		_Noise1TillingXY("Noise1TillingXY", Vector) = (1,1,0,0)
 		_Noise1SpeedXY("Noise1SpeedXY", Vector) = (0,0,0,0)
-		[Toggle]_UseCustomNoise("勾选_自定义透明度流动图 不勾_默认噪声", Float) = 0
+		[Toggle]_UseCustomNoise("Enabled: Custom Alpha Flow Map / Disabled: Default Noise", Float) = 0
 		_TextureNoiseValue1Scale("TextureNoiseValue1Scale", Range( 0.1 , 10)) = 1
 		[HideInInspector] _texcoord( "", 2D ) = "white" {}
 		[HideInInspector] __dirty( "", Int ) = 1
@@ -213,7 +213,7 @@ Node;AmplifyShaderEditor.Vector2Node;77;-1562.736,1248.511;Inherit;False;Propert
 Node;AmplifyShaderEditor.PannerNode;78;-1280.68,1161.857;Inherit;False;3;0;FLOAT2;0,0;False;2;FLOAT2;0,0;False;1;FLOAT;1;False;1;FLOAT2;0
 Node;AmplifyShaderEditor.TextureCoordinatesNode;36;-1832.236,350.5446;Inherit;False;0;-1;2;3;2;SAMPLER2D;;False;0;FLOAT2;1,1;False;1;FLOAT2;0,0;False;5;FLOAT2;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
 Node;AmplifyShaderEditor.Vector2Node;49;-1998.292,605.1987;Inherit;False;Property;_SpeedXY;SpeedXY;6;0;Create;True;0;0;0;False;0;False;0,0;0,0;0;3;FLOAT2;0;FLOAT;1;FLOAT;2
-Node;AmplifyShaderEditor.RangedFloatNode;67;-1330.543,754.6254;Inherit;False;Property;_AlphaGradientSpeed;AlphaGradientSpeed透明度变化速度;14;0;Create;False;0;0;0;False;0;False;1;6.51;0;10;0;1;FLOAT;0
+Node;AmplifyShaderEditor.RangedFloatNode;67;-1330.543,754.6254;Inherit;False;Property;_AlphaGradientSpeed;Alpha Gradient Speed;14;0;Create;False;0;0;0;False;0;False;1;6.51;0;10;0;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;57;-2562.117,-347.4427;Inherit;False;Property;_GradientColorSpeed;GradientColorSpeed;9;0;Create;True;0;0;0;False;0;False;1;2.24;0;10;0;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;94;637.8514,1635.742;Inherit;False;Property;_TextureNoise1ValueMax;TextureNoise1ValueMax;19;0;Create;True;0;0;0;False;0;False;1;1;0;1;0;1;FLOAT;0
 Node;AmplifyShaderEditor.SimpleTimeNode;68;-1021.476,813.8075;Inherit;False;1;0;FLOAT;1;False;1;FLOAT;0
@@ -225,25 +225,25 @@ Node;AmplifyShaderEditor.SinOpNode;59;-2039.05,-333.2608;Inherit;True;1;0;FLOAT;
 Node;AmplifyShaderEditor.SamplerNode;33;-1298.3,463.5665;Inherit;True;Property;_TextureEmission;TextureEmission;0;0;Create;True;0;0;0;False;0;False;-1;None;19190a1de79d3ae418d879a705183388;True;0;False;white;Auto;False;Object;-1;Auto;Texture2D;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
 Node;AmplifyShaderEditor.SinOpNode;69;-848.4755,830.8075;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.TFHCRemapNode;91;-736.4065,1269.526;Inherit;False;5;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;1;False;3;FLOAT;0;False;4;FLOAT;1;False;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode;71;-1050.075,1041.636;Inherit;False;Property;_AlphaMax;AlphaMax最大值;16;0;Create;False;0;0;0;False;0;False;1;0.541;0;1;0;1;FLOAT;0
+Node;AmplifyShaderEditor.RangedFloatNode;71;-1050.075,1041.636;Inherit;False;Property;_AlphaMax;Maximum Alpha;16;0;Create;False;0;0;0;False;0;False;1;0.541;0;1;0;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;63;-2179.65,-8.432007;Inherit;False;Property;_RightRamp;RightRamp;11;0;Create;True;0;0;0;False;0;False;1;1;0;1;0;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;62;-2227.605,-111.475;Inherit;False;Property;_LeftRamp;LeftRamp;10;0;Create;True;0;0;0;False;0;False;0;0;0;1;0;1;FLOAT;0
-Node;AmplifyShaderEditor.RangedFloatNode;70;-1050.03,943.5933;Inherit;False;Property;_AlphaMin;AlphaMin最小值;15;0;Create;False;0;0;0;False;0;False;0;0;0;1;0;1;FLOAT;0
+Node;AmplifyShaderEditor.RangedFloatNode;70;-1050.03,943.5933;Inherit;False;Property;_AlphaMin;Minimum Alpha;15;0;Create;False;0;0;0;False;0;False;0;0;0;1;0;1;FLOAT;0
 Node;AmplifyShaderEditor.NoiseGeneratorNode;80;-975.5908,1809.332;Inherit;True;Simplex2D;True;False;2;0;FLOAT2;0,0;False;1;FLOAT;1;False;1;FLOAT;0
 Node;AmplifyShaderEditor.TFHCRemapNode;60;-1780.609,-159.016;Inherit;False;5;0;FLOAT;0;False;1;FLOAT;-1;False;2;FLOAT;1;False;3;FLOAT;0;False;4;FLOAT;1;False;1;FLOAT;0
-Node;AmplifyShaderEditor.ToggleSwitchNode;82;-537.2333,1292.411;Inherit;True;Property;_UseCustomNoise;勾选_自定义透明度流动图 不勾_默认噪声;22;0;Create;False;0;0;0;False;0;False;0;True;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
+Node;AmplifyShaderEditor.ToggleSwitchNode;82;-537.2333,1292.411;Inherit;True;Property;_UseCustomNoise;Enabled: Custom Alpha Flow Map / Disabled: Default Noise;22;0;Create;False;0;0;0;False;0;False;0;True;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.SimpleAddOpNode;42;-804.7478,438.7295;Inherit;False;3;3;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.TFHCRemapNode;72;-641.4713,817.1461;Inherit;False;5;0;FLOAT;0;False;1;FLOAT;-1;False;2;FLOAT;1;False;3;FLOAT;0;False;4;FLOAT;1;False;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;83;-245.3328,1400.198;Inherit;False;Property;_TextureNoiseValue1Scale;TextureNoiseValue1Scale;23;0;Create;True;0;0;0;False;0;False;1;2.9;0.1;10;0;1;FLOAT;0
 Node;AmplifyShaderEditor.DynamicAppendNode;61;-1624.878,-302.3355;Inherit;True;FLOAT2;4;0;FLOAT;0;False;1;FLOAT;0.5;False;2;FLOAT;0;False;3;FLOAT;0;False;1;FLOAT2;0
-Node;AmplifyShaderEditor.ToggleSwitchNode;74;-309.6047,888.609;Inherit;True;Property;_UseSinOrTexture;勾选-时间透明变化，不勾-贴图采样透明变化;13;0;Create;False;0;0;0;False;0;False;0;True;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
+Node;AmplifyShaderEditor.ToggleSwitchNode;74;-309.6047,888.609;Inherit;True;Property;_UseSinOrTexture;Enabled: Time-Based Alpha / Disabled: Texture-Based Alpha;13;0;Create;False;0;0;0;False;0;False;0;True;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.ScaleNode;52;-671.0046,437.5008;Inherit;False;0.3333;1;0;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.ColorNode;30;-1413.668,17.48432;Inherit;False;Property;_EmissionColor;EmissionColor;3;1;[HDR];Create;True;0;0;0;False;0;False;0.7605247,0.658375,0.597202,1;0,0.4851389,1,1;True;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
 Node;AmplifyShaderEditor.SimpleMultiplyOpNode;84;-26.05481,1159.747;Inherit;True;2;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.SamplerNode;54;-1234.353,-375.8601;Inherit;True;Property;_TextureColorRamp;TextureColorRamp;7;0;Create;True;0;0;0;False;0;False;-1;None;cd13e762a95fbe649be26e766a66ca79;True;0;False;white;Auto;False;Object;-1;Auto;Texture2D;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
 Node;AmplifyShaderEditor.SaturateNode;43;-518.7161,463.0856;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;96;-1179.119,240.5132;Inherit;False;Property;_EmissionColorIntensity;EmissionColorIntensity;1;0;Create;True;0;0;0;False;0;False;1;1;0;10;0;1;FLOAT;0
-Node;AmplifyShaderEditor.ToggleSwitchNode;73;318.0761,925.6575;Inherit;True;Property;_UseAlphaGradient;使用透明度变化;12;0;Create;False;0;0;0;False;0;False;1;True;2;0;FLOAT;1;False;1;FLOAT;0;False;1;FLOAT;0
+Node;AmplifyShaderEditor.ToggleSwitchNode;73;318.0761,925.6575;Inherit;True;Property;_UseAlphaGradient;Enable Alpha Gradient;12;0;Create;False;0;0;0;False;0;False;1;True;2;0;FLOAT;1;False;1;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.ToggleSwitchNode;56;-1059.318,1.606276;Inherit;True;Property;_UseGradientColor;UseGradientColor;8;0;Create;True;0;0;0;False;0;False;0;True;2;0;COLOR;0,0,0,0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
 Node;AmplifyShaderEditor.ToggleSwitchNode;41;-374.3617,583.0669;Inherit;True;Property;_UseAlphaOrRGB;UseAlphaOrRGB;5;0;Create;True;0;0;0;False;0;False;0;True;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;90;-1542.384,1406.614;Inherit;False;Constant;_Float3;Float 3;21;0;Create;True;0;0;0;False;0;False;6.4;0;0;0;0;1;FLOAT;0
@@ -303,4 +303,4 @@ WireConnection;35;3;96;0
 WireConnection;0;2;35;0
 WireConnection;0;9;64;0
 ASEEND*/
-//CHKSM=B92E1CF7A332E144B9011F53C695F864CE0BF4D5
+//CHKSM=A64D7362224F1FBA9329783DF90DCACCDC96A236

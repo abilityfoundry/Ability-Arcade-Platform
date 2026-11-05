@@ -11,7 +11,7 @@ public class OpenBoardInitCopier : MonoBehaviour
     static bool   _done;                     
     public static bool IsInitialized { get; private set; } = false;
 
-    // 重置静态状态（用于调试或重新初始化）
+    // Reset static state for debugging or reinitialization
     public static void ResetState()
     {
         _done = false;
@@ -30,7 +30,7 @@ public class OpenBoardInitCopier : MonoBehaviour
         string dstRoot = Path.Combine(Application.persistentDataPath, kFolder);
         Debug.Log($"[OpenBoardInitCopier] Android platform, dstRoot: {dstRoot}");
         
-        // 检查是否需要复制文件
+        // Check whether files need to be copied
         bool needCopy = !Directory.Exists(dstRoot) || !IsFilesComplete(dstRoot);
         
         if (needCopy)
@@ -51,7 +51,7 @@ public class OpenBoardInitCopier : MonoBehaviour
         
         Debug.Log($"[OpenBoardInitCopier] Final PackagesRoot = {OpenBoardPath.PackagesRoot}");
         
-        // 验证路径是否有效
+        // Validate the path
         if (!Directory.Exists(OpenBoardPath.PackagesRoot))
         {
             Debug.LogError($"[OpenBoardInitCopier] Final PackagesRoot does not exist: {OpenBoardPath.PackagesRoot}");
@@ -71,14 +71,14 @@ public class OpenBoardInitCopier : MonoBehaviour
         Debug.Log($"[OpenBoardInitCopier] Copying from {srcRoot} to {dstRoot}");
         Debug.Log($"[OpenBoardInitCopier] Reading filelist from: {listUrl}");
         
-        // 确保目标目录存在
+        // Ensure the destination directory exists
         Directory.CreateDirectory(dstRoot);
         
         var listReq = UnityWebRequest.Get(listUrl);
         yield return listReq.SendWebRequest();
         if (listReq.result != UnityWebRequest.Result.Success)
         {
-            Debug.LogError($"[OpenBoardInitCopier] filelist.json 读取失败：{listReq.error}");
+            Debug.LogError($"[OpenBoardInitCopier] Failed to read filelist.json: {listReq.error}");
             Debug.LogError($"[OpenBoardInitCopier] URL: {listUrl}");
             yield break;
         }
@@ -144,7 +144,7 @@ public class OpenBoardInitCopier : MonoBehaviour
         
         Debug.Log($"[OpenBoardInitCopier] Copy completed. Success: {copied}, Failed: {failed}");
         
-        // 验证关键文件是否存在
+        // Verify that required files exist
         string manifestPath = Path.Combine(dstRoot, "quick-core-24/manifest.json");
         if (File.Exists(manifestPath))
         {
@@ -155,7 +155,7 @@ public class OpenBoardInitCopier : MonoBehaviour
             Debug.LogError($"[OpenBoardInitCopier] Verification failed: manifest.json not found at {manifestPath}");
         }
         
-        // 验证图片文件夹
+        // Validate the image directory
         string imagesPath = Path.Combine(dstRoot, "quick-core-24/images");
         if (Directory.Exists(imagesPath))
         {
@@ -174,12 +174,12 @@ public class OpenBoardInitCopier : MonoBehaviour
         }
     }
 
-    // 检查文件是否完整
+    // Check file integrity
     private bool IsFilesComplete(string dstRoot)
     {
         try
         {
-            // 检查关键文件是否存在
+            // Check whether required files exist
             string manifestPath = Path.Combine(dstRoot, "quick-core-24/manifest.json");
             string boardPath = Path.Combine(dstRoot, "quick-core-24/board_1_403.obf");
             string filelistPath = Path.Combine(dstRoot, "filelist.json");

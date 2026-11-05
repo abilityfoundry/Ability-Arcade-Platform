@@ -18,10 +18,16 @@ public class GameplayInput : MonoBehaviour
     private BaseButton chargeOwner;
     private BaseButton confirmingButton;
     private bool chargeLostFocus;
+    private float primaryPressedAt;
 
     private void Awake()
     {
-        Instance = this;
+        // A scene's own copy is about to be destroyed when an earlier Game Runtime
+        // persists (GameManager destroys it), so it must not take over as Instance.
+        if (Instance == null)
+        {
+            Instance = this;
+        }
         if (router == null)
         {
             router = GetComponent<MenuInputRouter>();
@@ -97,8 +103,18 @@ public class GameplayInput : MonoBehaviour
 
     private static bool IsBusy => isAnimating;
 
+    private static void RecordInput(string action, float heldSec = 0f)
+    {
+        GameObject focus = currentGameInputMode == GameInputMode.Regular
+            ? GameManager.currentItem
+            : GameManager.currentButton;
+        GameplayAnalytics.RecordInput(action, heldSec, focus != null ? focus.name : "");
+    }
+
     private void OnPrimaryPressed()
     {
+        primaryPressedAt = Time.unscaledTime;
+        RecordInput("primary_press");
         if (IsBusy)
         {
             return;
@@ -122,6 +138,7 @@ public class GameplayInput : MonoBehaviour
 
     private void OnPrimaryReleased()
     {
+        RecordInput("primary_release", Time.unscaledTime - primaryPressedAt);
         if (currentGameInputMode == GameInputMode.OneTap)
         {
             CurrentButton()?.AnimateButtonUp();
@@ -130,6 +147,7 @@ public class GameplayInput : MonoBehaviour
 
     private void OnMoveNext()
     {
+        RecordInput("move_next");
         if (IsBusy || confirmRoutine != null || currentGameInputMode == GameInputMode.OneTap ||
             currentGameInputMode == GameInputMode.MultiReact)
         {
@@ -155,6 +173,7 @@ public class GameplayInput : MonoBehaviour
 
     private void OnMovePrevious()
     {
+        RecordInput("move_previous");
         if (IsBusy || confirmRoutine != null || currentGameInputMode == GameInputMode.OneTap)
         {
             return;
@@ -184,6 +203,7 @@ public class GameplayInput : MonoBehaviour
 
     private void OnConfirm()
     {
+        RecordInput("confirm");
         if (IsBusy || isTutorialMove || currentGameInputMode == GameInputMode.OneTap ||
             currentGameInputMode == GameInputMode.MultiReact)
         {
@@ -204,6 +224,14 @@ public class GameplayInput : MonoBehaviour
         }
         if (currentGameInputMode == GameInputMode.Regular)
         {
+            // Items have no checkmark-then-navigate step to clear the ring, and the
+            // router sends no ChargeEnded after a successful hold, so clear it here.
+            if (chargeOwner != null)
+            {
+                chargeOwner.CancelCharge();
+            }
+            chargeOwner = null;
+            timePressed = 0f;
             CurrentItem()?.SelectItem();
             return;
         }

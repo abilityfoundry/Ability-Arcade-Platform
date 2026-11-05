@@ -47,7 +47,7 @@ public class SettingButton : BaseButton
   
     public override void GoConfirm()
     {
-        // 调用OpenBoardUIManager的EnterStaticPanel方法来正确设置导航链接
+        // Call OpenBoardUIManager.EnterStaticPanel to configure navigation links
         ui.EnterStaticPanel(staticPanelRoot);
     }
 }

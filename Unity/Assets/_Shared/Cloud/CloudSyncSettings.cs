@@ -6,6 +6,8 @@ public static class CloudSyncSettings
     public const string DefaultBaseUrl = "https://abilityarcade.com";
     public const int MaxSessionsPerSync = 50;
     public const int MaxEventsPerSync = 200;
+    /// <summary>Browsers cap a request that outlives its page at 64 KiB.</summary>
+    public const int MaxClosingRequestBytes = 60 * 1024;
     public const float PeriodicFlushSeconds = 60f;
     public const float CoalesceSeconds = 2f;
     public const float InitialRetrySeconds = 5f;

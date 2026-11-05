@@ -203,11 +203,13 @@ export async function listSessions(env: Env, playerId: string, limit = 50) {
 		.all();
 }
 
+/** Recent events to list for a person. Every input_action is stored but would crowd them out. */
 export async function listEvents(env: Env, playerId: string, limit = 100) {
 	return env.DB.prepare(
 		`SELECT event_id, player_id, session_id, timestamp, game, platform, event_type, level,
             schema_version, payload_json, duration_sec, attempts, score, distance, received_at
-     FROM gameplay_events WHERE player_id = ? ORDER BY timestamp DESC LIMIT ?`,
+     FROM gameplay_events WHERE player_id = ? AND event_type <> 'input_action'
+     ORDER BY timestamp DESC LIMIT ?`,
 	)
 		.bind(playerId, limit)
 		.all();

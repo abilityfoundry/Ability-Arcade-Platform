@@ -12,13 +12,13 @@ public class DynamicInputLogger : MonoBehaviour
         {
             return;
         }
-        // 遍历所有连接的设备
+        // Iterate over all connected devices
         foreach (InputDevice device in InputSystem.devices)
         {
-            // 遍历设备上的所有控制（按钮、轴等）
+            // Iterate over all device controls (buttons, axes, etc.)
             foreach (InputControl control in device.allControls)
             {
-                // 检查该控制是否已触发（即当前值不为默认值）
+                // Check whether the control is actuated (its current value differs from the default)
                 if (control is ButtonControl button && button.wasPressedThisFrame)
                 {
                     Debug.Log($"Button Pressed: {control.path} on {device.displayName}");

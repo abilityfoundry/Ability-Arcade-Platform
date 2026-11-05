@@ -18,6 +18,7 @@ public static class XogoLocalizedSprite
             { "Click to Start", "LocalizedSprites/click_to_start" },
             { "Monster Mash Start", "LocalizedSprites/mash_start" },
             { "UI_NextLevel", "LocalizedSprites/ui_next_level" },
+            { "UI_Continue", "LocalizedSprites/ui_continue" },
             { "UI_Levels", "LocalizedSprites/ui_levels" },
             { "UI_Quit", "LocalizedSprites/ui_quit" },
             { "UI_Replay", "LocalizedSprites/ui_replay" },

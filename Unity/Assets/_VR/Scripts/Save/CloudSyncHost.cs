@@ -70,12 +70,52 @@ public class CloudSyncHost : MonoBehaviour
         GameplayAnalytics.RequestCloudFlush = RequestFlush;
         if (CloudSyncSettings.UsesBrowserSessionCookie)
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            XogoRegisterPageLifecycle(gameObject.name);
+#endif
             StartCoroutine(BootstrapWebsiteSession());
         }
         else
         {
             StartCoroutine(BootstrapVrPlayerId());
         }
+    }
+
+    /// <summary>The tab went to the background. It may never come back, so upload now.</summary>
+    public void OnPageHidden()
+    {
+        GameplayAnalytics.PersistSave();
+        RequestFlushImmediate();
+    }
+
+    /// <summary>
+    /// The page is going away and coroutines will not run again, so this finishes the
+    /// session and sends what it can in one request. Nothing is marked as uploaded, so
+    /// the next visit sends it again and the Worker ignores what it already has.
+    /// </summary>
+    public void OnPageClosing()
+    {
+        GameplayAnalytics.OnWillLeaveScene();
+        GameplayAnalytics.PersistSave();
+#if UNITY_WEBGL && !UNITY_EDITOR
+        string playerId = GameplayAnalytics.Identity != null ? GameplayAnalytics.Identity.PlayerId : null;
+        if (_service == null || string.IsNullOrEmpty(playerId))
+        {
+            return;
+        }
+
+        CloudSyncPlan plan = _service.Peek(playerId);
+        if (!plan.HasPending)
+        {
+            return;
+        }
+
+        string body = plan.ToJson(null);
+        if (Encoding.UTF8.GetByteCount(body) <= CloudSyncSettings.MaxClosingRequestBytes)
+        {
+            XogoWorkerBeacon(CloudSyncSettings.SyncUrl, body);
+        }
+#endif
     }
 
     /// <summary>
@@ -871,6 +911,12 @@ public class CloudSyncHost : MonoBehaviour
 
     [DllImport("__Internal")]
     private static extern void XogoReportCloudState(string json);
+
+    [DllImport("__Internal")]
+    private static extern void XogoRegisterPageLifecycle(string objectName);
+
+    [DllImport("__Internal")]
+    private static extern void XogoWorkerBeacon(string url, string body);
 #endif
 
     [Serializable]

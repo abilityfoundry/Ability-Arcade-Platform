@@ -6,20 +6,20 @@ public class Billboard : MonoBehaviour
 
     void Start()
     {
-        // 自动获取标记为"Main Camera"的摄像机
+        // Find the camera tagged "Main Camera"
         playerCamera = Camera.main;
     }
 
     void Update()
     {
-        // 确保已经获取到摄像机
+        // Ensure a camera has been found
         if (playerCamera != null)
         {
-            // 使当前GameObject面向摄像机
-            // 可以选择取消注释下一行，使对象完全面向摄像机（包括上下方向）
+            // Make this GameObject face the camera
+            // Uncomment the next line to face the camera on all axes, including vertically
              transform.LookAt(playerCamera.transform.position);
 
-            // 或者只在Y轴（水平方向）上面向摄像机
+            // Alternatively, face the camera only around the Y axis (horizontally)
            // Vector3 targetPosition = new Vector3(playerCamera.transform.position.x,
                                               //   transform.position.y,
                                                //  playerCamera.transform.position.z);

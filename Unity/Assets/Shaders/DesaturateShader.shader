@@ -54,7 +54,7 @@ Shader "Custom/DesaturateCutoutShader"
                 float gray = dot(col.rgb, float3(0.299, 0.587, 0.114));
                 col.rgb = lerp(float3(gray, gray, gray), col.rgb, 1 - _Desaturation);
                 
-                // 实施剪切测试
+                // Apply the clipping test
                 clip(col.a - _Cutoff);
                 
                 return col;

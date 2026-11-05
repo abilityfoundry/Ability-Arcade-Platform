@@ -11,6 +11,7 @@ import {
   rememberSignedInRole,
 } from "../config/signed-in-role";
 import { byId } from "./dom";
+import { eventSummary } from "./event-summary";
 import { gameLabel } from "../data/games";
 
 const statusEl = byId("data-status");
@@ -22,38 +23,6 @@ const eventsEl = byId("stat-events");
 const minutesEl = byId("stat-minutes");
 const sessionRowsEl = byId("session-rows");
 const eventRowsEl = byId("event-rows");
-
-/**
- * The gameplay fields the Unity client writes into `payload_json`, across all
- * event types. Every field is optional: each event type carries a subset, and
- * older builds may omit fields.
- */
-interface EventPayload {
-  firstColor?: string;
-  secondColor?: string;
-  resultColor?: string;
-  targetColor?: string;
-  isMatch?: boolean;
-  noteIndex?: number;
-  noteType?: string;
-  grade?: string | number;
-  timingError?: number;
-  wasPressed?: boolean;
-  hitGrades?: unknown;
-  attempts?: number;
-  notesMissedWithoutTap?: number;
-  noteCount?: number;
-  failedMixCount?: number;
-  xogoldAwarded?: number;
-  optionCount?: number;
-  variant?: number;
-  easyMode?: boolean;
-  delta?: number;
-  reason?: string;
-  xogoldAfter?: number;
-  result?: string;
-  durationSec?: number;
-}
 
 function eventTypeLabel(eventType: string | null): string {
   if (!eventType) return "";
@@ -97,9 +66,15 @@ function formatLevelRange(
   return `${start} → ${end}`;
 }
 
+const UNFINISHED_SESSION_MS = 12 * 60 * 60 * 1000;
+
 function sessionStatus(session: SessionRow): { label: string; ok: boolean } {
   if (!session.ended_at) {
-    return { label: "In progress", ok: false };
+    // A closed tab or a crash can leave a session that will never report its end.
+    const startedAt = Date.parse(session.started_at ?? "");
+    return Date.now() - startedAt > UNFINISHED_SESSION_MS
+      ? { label: "Not finished", ok: false }
+      : { label: "In progress", ok: false };
   }
   if (session.result === "abandoned") {
     return { label: "Abandoned", ok: false };
@@ -168,54 +143,6 @@ function renderSessions(sessions: SessionRow[]): void {
 
 const EVENTS_SHOWN = 40;
 
-function parsePayload(evt: EventRow): EventPayload | null {
-  if (!evt.payload_json) return null;
-  try {
-    return JSON.parse(evt.payload_json) as EventPayload;
-  } catch {
-    return null;
-  }
-}
-
-/** Short, event-type-specific summary of the raw payload fields we actually collect. */
-function payloadSummary(evt: EventRow): string {
-  const p = parsePayload(evt);
-  if (!p) return "";
-
-  switch (evt.event_type) {
-    case "mash_attempt":
-      return (
-        `${p.firstColor || "?"} + ${p.secondColor || "?"} → ${p.resultColor || "?"}` +
-        ` (target ${p.targetColor || "?"}) — ${p.isMatch ? "match" : "no match"}`
-      );
-    case "cafe_note_hit":
-      return (
-        `note ${p.noteIndex ?? "?"} (${p.noteType || "?"}) — grade ${p.grade ?? "?"}` +
-        `, timing error ${typeof p.timingError === "number" ? p.timingError.toFixed(2) : "?"}` +
-        (p.wasPressed === false ? " (missed, not pressed)" : "")
-      );
-    case "level_completed":
-      if (typeof p.hitGrades !== "undefined") {
-        return `${p.attempts ?? "?"} attempts, ${p.notesMissedWithoutTap ?? 0} missed, notes ${p.noteCount ?? "?"}`;
-      }
-      return (
-        `${p.attempts ?? "?"} attempts` +
-        (p.failedMixCount ? `, ${p.failedMixCount} failed mixes` : "") +
-        (p.xogoldAwarded ? `, +${p.xogoldAwarded} xogold` : "")
-      );
-    case "level_started":
-      return typeof p.optionCount !== "undefined"
-        ? `target ${p.targetColor || "?"}, ${p.optionCount} options`
-        : `variant ${p.variant ?? 0}${p.easyMode ? ", easy mode" : ""}`;
-    case "xogold_changed":
-      return `${(p.delta ?? 0) > 0 ? "+" : ""}${p.delta ?? "?"} (${p.reason || "?"}), balance ${p.xogoldAfter ?? "?"}`;
-    case "session_ended":
-      return `${p.result || "?"}, ${typeof p.durationSec === "number" ? p.durationSec.toFixed(0) + "s" : "?"}`;
-    default:
-      return "";
-  }
-}
-
 function renderEvents(events: EventRow[]): void {
   eventRowsEl.replaceChildren();
   if (!events.length) {
@@ -237,7 +164,7 @@ function renderEvents(events: EventRow[]): void {
         evt.level === null || evt.level === undefined ? "—" : String(evt.level),
       ),
     );
-    tr.appendChild(cell(payloadSummary(evt)));
+    tr.appendChild(cell(eventSummary(evt)));
     eventRowsEl.appendChild(tr);
   }
 }

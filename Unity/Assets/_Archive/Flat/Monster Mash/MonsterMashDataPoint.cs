@@ -3,7 +3,7 @@ using System;
 [System.Serializable]
 public class MonsterMashDailyDataPoint
 {
-    public string DateString;      // 格式 "yyyy-MM-dd"
+    public string DateString;      // Format: "yyyy-MM-dd"
     public float AvgCompletionTime;
     public float AvgAccuracy;
     public int Count;
@@ -22,7 +22,7 @@ public class MonsterMashDailyDataPoint
 [System.Serializable]
 public class MonsterMashAttemptDataPoint
 {
-    public int AttemptIndex;       // 第几次尝试
+    public int AttemptIndex;       // Attempt number
     public float CompletionTime;
     public float Accuracy;
 
