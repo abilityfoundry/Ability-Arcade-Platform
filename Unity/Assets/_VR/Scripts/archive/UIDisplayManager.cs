@@ -1,5 +1,5 @@
 using UnityEngine;
-using TMPro; // 使用TextMeshPro
+using TMPro; // Use TextMeshPro
 
 public class UIDisplayManager : MonoBehaviour
 {
@@ -46,15 +46,15 @@ public class UIDisplayManager : MonoBehaviour
 		switch (type)
 		{
 			case LogType.Warning:
-				colorTag = "#E9C46A"; // 黄色
+				colorTag = "#E9C46A"; // Yellow
 				break;
 			case LogType.Error:
 			case LogType.Assert:
 			case LogType.Exception:
-				colorTag = "#E76F51"; // 红色
+				colorTag = "#E76F51"; // Red
 				break;
 			default:
-				colorTag = "#A8DADC"; // 青色
+				colorTag = "#A8DADC"; // Cyan
 				break;
 		}
 

@@ -2,19 +2,19 @@ using UnityEngine;
 
 public class DesaturateControl : MonoBehaviour
 {
-    public Material material; // 将使用DesaturateShader的材质拖拽到这个字段
-    public float desaturationLevel = 1.0f; // 初始的去饱和级别
+    public Material material; // Assign a material using DesaturateShader to this field
+    public float desaturationLevel = 1.0f; // Initial desaturation level
 
     void Update()
     {
         if (material != null)
         {
-            // 动态更新_Desaturation的值
+            // Update the _Desaturation value dynamically
             material.SetFloat("_Desaturation", desaturationLevel);
         }
     }
 
-    // 可以通过这个方法从其他脚本调整去饱和度
+    // Other scripts can use this method to adjust desaturation
     public void SetDesaturation(float level)
     {
         desaturationLevel = level;

@@ -26,8 +26,8 @@ public class AACLoader : MonoBehaviour
     public GameObject rightPanelBackButton;
     public AACTextManager aacTextManager;
     public int maxItemsPerPage;
-    public GameObject nextPanelButton; // 引用Next Panel按钮
-    public GameObject lastPanelButton; // 引用Last Panel按钮
+    public GameObject nextPanelButton; // Reference to the Next Panel button
+    public GameObject lastPanelButton; // Reference to the Last Panel button
     public AACPanelManager APM;
     private void Awake()
     {
@@ -137,14 +137,14 @@ public class AACLoader : MonoBehaviour
 
     private void GenerateCategoryButtons()
     {
-     //   Debug.Log("生成新按键");
+     //   Debug.Log("Creating a new button");
         foreach (var category in aacData.categories)
         {
             GameObject categoryButton = Instantiate(categoryButtonPrefab, leftPanel.transform);
             categoryButton.GetComponentInChildren<TextMeshProUGUI>().text = category.name;
             categoryButton.name = category.name + " button";
             categoryButton.GetComponent<BaseButton>().tag = category.name;
-//            Debug.Log("生成" + categoryButton.name);
+//            Debug.Log("Creating: " + categoryButton.name);
             // Create a panel for each category's options in the right panel using the prefab
             GameObject categoryPanel = Instantiate(categoryPanelPrefab, rightPanel.transform);
             categoryPanel.name = category.name + "Panel";
@@ -212,7 +212,7 @@ public class AACLoader : MonoBehaviour
                 newPanel.GetComponent<SetupButtons>().SuffixButtons[1] = nextPanelButton.transform;
                 newPanel.GetComponent<SetupButtons>().SuffixButtons[2] = rightPanelBackButton.transform;
 
-                // 设置 PanelInfo
+                // Set PanelInfo
                 if (currentPanel != null)
                 {
                     currentPanel.GetComponent<PanelInfo>().nextPanel = newPanel;
@@ -220,7 +220,7 @@ public class AACLoader : MonoBehaviour
                 newPanel.GetComponent<PanelInfo>().lastPanel = currentPanel;
 
                 currentPanel = newPanel;
-                itemCount = 0; // 重置 itemCount 以开始填充新页面
+                itemCount = 0; // Reset itemCount to start filling a new page
             }
             
             GameObject optionButton = Instantiate(optionButtonPrefab, currentPanel.transform);
@@ -260,7 +260,7 @@ public class AACLoader : MonoBehaviour
                 optionButton.GetComponent<Button>().onClick.AddListener(() =>
                 {
                     optionButton.GetComponent<AACItemButton>().GoChildPanel();
-                    aacTextManager.AddToSelection(option.name); // 添加选项到AACTextManager
+                    aacTextManager.AddToSelection(option.name); // Add the option to AACTextManager
                     aacTextManager.UpdateOption(option.name);
                 });
 
@@ -275,7 +275,7 @@ public class AACLoader : MonoBehaviour
                 {
                     optionButton.GetComponent<AACItemButton>().GoSideOption();
                     aacTextManager.AddToSelection(option.name);
-                    aacTextManager.UpdateOption(option.name);// 添加选项到AACTextManager
+                    aacTextManager.UpdateOption(option.name);// Add the option to AACTextManager
                 });
 
                 // This is a leaf option, generate Add-On buttons
@@ -286,7 +286,7 @@ public class AACLoader : MonoBehaviour
             itemCount++;
         }
 
-        // 设置最后一个面板的nextPanel为null
+        // Set nextPanel to null on the last panel
         if (currentPanel != null)
         {
             currentPanel.GetComponent<PanelInfo>().nextPanel = null;
@@ -304,7 +304,7 @@ public class AACLoader : MonoBehaviour
             addOnButton.GetComponent<Button>().onClick.AddListener(() =>
             {
                 aacTextManager.AddToSelection(addOn.name);
-                aacTextManager.UpdateAddon(addOn.name);// 添加Add-On到AACTextManager
+                aacTextManager.UpdateAddon(addOn.name);// Add the add-on to AACTextManager
             });
         }
         parentPanel.GetComponent<SetupButtons>().SetUpButtons();
@@ -313,17 +313,17 @@ public class AACLoader : MonoBehaviour
 
     public void SetHeight(RectTransform rectTransform, float height)
     {
-        // 获取当前的大小
+        // Get the current size
         Vector2 size = rectTransform.sizeDelta;
-        // 修改高度
+        // Change the height
         size.y = height;
-        // 应用新的大小
+        // Apply the new size
         rectTransform.sizeDelta = size;
     }
 
     public void ReloadUI()
     {
-        Debug.Log("开始重新加载");
+        Debug.Log("Starting reload");
         GameManager.currentButton.GetComponent<BaseButton>().DeHighlighted();
         APM.leftHighlightedButton.GetComponent<BaseButton>().DeHighlighted();
         APM.currentContainer.gameObject.SetActive(false);

@@ -4,23 +4,23 @@ using UnityEngine;
 
 public class CarController : MonoBehaviour
 {
-    public Transform[] waypoints; // 用于存储路径点
-    int currentWaypointIndex = 0; // 当前目标路径点索引
-    public float speed = 5f; // 汽车移动速度
+    public Transform[] waypoints; // Stores waypoints
+    int currentWaypointIndex = 0; // Index of the current target waypoint
+    public float speed = 5f; // Car movement speed
 
     void Update()
     {
         if (Vector3.Distance(transform.position, waypoints[currentWaypointIndex].position) < 0.1f)
         {
-            // 当接近当前路径点时，切换至下一个路径点
+            // Move to the next waypoint when close to the current one
             currentWaypointIndex++;
             if (currentWaypointIndex >= waypoints.Length)
             {
-                currentWaypointIndex = 0; // 重新开始或停止
+                currentWaypointIndex = 0; // Restart or stop
             }
         }
 
-        // 移动并朝向下一个路径点
+        // Move and turn toward the next waypoint
         Vector3 direction = waypoints[currentWaypointIndex].position - transform.position;
         transform.forward = Vector3.Lerp(transform.forward, direction, Time.deltaTime * speed);
         transform.position += transform.forward * speed * Time.deltaTime;

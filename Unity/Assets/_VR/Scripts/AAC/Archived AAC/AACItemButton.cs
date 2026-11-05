@@ -30,12 +30,12 @@ public class AACItemButton : BaseButton
             SideOption.GetComponent<Canvas>().sortingOrder = 3;
         }
         
-        Debug.Log("Foucus模式打开");
+        Debug.Log("Focus mode enabled");
     }
 
     public void StopFocus() {
         GameObject.Find("PanelCover").GetComponent<Canvas>().sortingOrder = 0;
-        Debug.Log("遮挡面板已设置为0");
+        Debug.Log("Occlusion panel set to 0");
         this.GetComponent<Canvas>().sortingOrder = 1;
         if (SideOption != null)
         {
@@ -48,14 +48,14 @@ public class AACItemButton : BaseButton
         if (SideOption.transform.Find("SidePanel").transform.childCount==0)
         {
             SpawnPrefabAsChild(this.gameObject);
-            Debug.Log("准备发送了");
+            Debug.Log("Ready to send");
             return;
         }
-        Debug.Log("进入对应SideOption，当前按钮为" + GameManager.currentButton.name);
+        Debug.Log("Entered the corresponding side option; current button: " + GameManager.currentButton.name);
         SideOption.SetActive(true);
         FocusOnItem();
         GameManager.currentButton = GetFirstActiveChild(SideOption).gameObject;
-       // Debug.Log("进入对应SideOption，当前按钮为" + GameManager.currentButton.name);
+       // Debug.Log("Entered the corresponding side option; current button: " + GameManager.currentButton.name);
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
 
@@ -81,13 +81,13 @@ public class AACItemButton : BaseButton
             return;
         }
 
-        // 实例化Prefab
+        // Instantiate the prefab
         currentSendPanel = Instantiate(SendPanelPrefab);
 
-        // 将实例化的Prefab设置为目标物体的子物体
+        // Parent the instantiated prefab to the target object
         currentSendPanel.transform.SetParent(parentObject.transform, false);
         currentSendPanel.GetComponent<SetParentButton>().SetParent(parentObject);
-        // 重置局部变换
+        // Reset the local transform
         RectTransform rectTransform = currentSendPanel.GetComponent<RectTransform>();
         if (rectTransform != null)
         {
@@ -101,7 +101,7 @@ public class AACItemButton : BaseButton
         FocusOnItem();
 
         GameManager.currentButton = GetFirstActiveChild(currentSendPanel).gameObject;
-        Debug.Log("进入对应SideOption，当前按钮为" + GameManager.currentButton.name);
+        Debug.Log("Entered the corresponding side option; current button: " + GameManager.currentButton.name);
         EventSystem.current.SetSelectedGameObject(GameManager.currentButton);
         GameManager.currentButton.GetComponent<BaseButton>().Highlighted();
 

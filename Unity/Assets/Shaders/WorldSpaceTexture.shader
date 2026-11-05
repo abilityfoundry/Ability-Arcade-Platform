@@ -18,7 +18,7 @@ Shader "Custom/WorldStickyUV_Full"
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
-            float4 _MeshSize;     // x = Mesh 在 X 轴上的世界尺寸，y = Mesh 在 Z 轴上的世界尺寸
+            float4 _MeshSize;     // x = mesh world size along X; y = mesh world size along Z
 
             struct appdata
             {
@@ -35,20 +35,20 @@ Shader "Custom/WorldStickyUV_Full"
             v2f vert (appdata v)
             {
                 v2f o;
-                // 世界空间顶点坐标
+                // World-space vertex position
                 float3 worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
-                // 物体原点在世界空间的坐标
+                // World-space object origin
                 float3 objOrigin = unity_ObjectToWorld._m03_m13_m23;
 
-                // 1. 原始 UV
+                // 1. Original UV
                 o.uv = v.uv;
 
-                // 2. 计算世界偏移（物体移动了多少）
+                // 2. Calculate world offset (how far the object moved)
                 float2 deltaWorld;
                 deltaWorld.x = (worldPos.x - objOrigin.x) / _MeshSize.x;
                 deltaWorld.y = (worldPos.z - objOrigin.z) / _MeshSize.y;
 
-                // 3. UV 补偿：让纹理“钉死”在世界上
+                // 3. Compensate UVs to anchor the texture in world space
                 o.uv += deltaWorld;
 
                 o.pos = UnityObjectToClipPos(v.vertex);

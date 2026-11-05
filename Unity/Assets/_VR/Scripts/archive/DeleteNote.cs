@@ -11,26 +11,26 @@ public class DeleteNote : GameItems
     {
        
 
-        // 保存原始大小
+        // Store the original scale
         originalScale = transform.localScale;
     }
 
     public override void SelectItem()
     {
-        // 删除逻辑
+        // Deletion logic
         if (MusicManager.Instance != null)
         {
             MusicManager.Instance.RemoveLastNote();
         }
     }
 
-    // 更新选中状态的UI表现，通过放大到1.5倍来表示选中
+    // Enlarge to 1.5 times the size to show selection
     public override void UpdateSelectionVisual()
     {
         transform.localScale = originalScale * 1.5f;
     }
 
-    // 重置选中状态的视觉表现，恢复到原始大小
+    // Clear the selected appearance and restore the original scale
     public override void ResetSelectionVisual()
     {
         transform.localScale = originalScale;

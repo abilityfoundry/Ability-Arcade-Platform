@@ -5,52 +5,52 @@ namespace Ursaanimation.CubicFarmAnimals
     public class AnimationController : MonoBehaviour
     {
         [Header("Animation Names")]
-        public string idleAnimation = "idle";          // Idle动画名字（需要在Animator里有对应State）
+        public string idleAnimation = "idle";          // Idle animation name (requires a matching Animator state)
         public string walkForwardAnimation = "walk_forward";
-        public string walkBackwardAnimation = "walk_backwards";  // 视需要可用
-        public string runForwardAnimation = "run_forward";       // 视需要可用
+        public string walkBackwardAnimation = "walk_backwards";  // Available if needed
+        public string runForwardAnimation = "run_forward";       // Available if needed
         public string turn90LAnimation = "turn_90_L";
         public string turn90RAnimation = "turn_90_R";
-        public string trotAnimation = "trot_forward"; // 视需要可用
+        public string trotAnimation = "trot_forward"; // Available if needed
         public string sitToStandAnimation = "sit_to_stand";
         public string standToSitAnimation = "stand_to_sit";
 
         [Header("Roaming Settings")]
-        public float roamRadius = 5f;      // 动物活动半径（以 Start 时的位置为中心）
-        public float walkSpeed = 1.5f;     // 行走速度（若只想播动画，不想它真的移动，改小或改为0）
-        public float minIdleTime = 2f;     // Idle 最短持续时间
-        public float maxIdleTime = 5f;     // Idle 最长持续时间
-        public float walkDuration = 3f;    // 每次行走的持续时间
-        public float turnDuration = 1f;    // 每次转身动画的持续时间
+        public float roamRadius = 5f;      // Roaming radius centered on the position at Start
+        public float walkSpeed = 1.5f;     // Walking speed (reduce or set to 0 to play the animation with little or no movement)
+        public float minIdleTime = 2f;     // Minimum idle duration
+        public float maxIdleTime = 5f;     // Maximum idle duration
+        public float walkDuration = 3f;    // Duration of each walk
+        public float turnDuration = 1f;    // Duration of each turn animation
 
-        // 如果想让角色在转身动画期间真实旋转，可以用下列变量
-        [Tooltip("真实转向时每次转身的角度")]
-        public float turnAngle = 90f;      // turn_90_L/turn_90_R 对应的角度（左右各±90）
+        // Use these variables to rotate the character during the turn animation
+        [Tooltip("Angle of each physical turn")]
+        public float turnAngle = 90f;      // Angle for turn_90_L/turn_90_R (left/right, +/-90 degrees)
 
         private Animator animator;
-        private Vector3 homePosition;      // “家”位置
-        private Vector3 targetPosition;    // 走路时要去的目标点
-        private float idleTimer;           // Idle计时
-        private float currentIdleTime;     // 当前这一次 Idle 要持续多长时间
+        private Vector3 homePosition;      // Home position
+        private Vector3 targetPosition;    // Walking target position
+        private float idleTimer;           // Idle timer
+        private float currentIdleTime;     // Duration of the current idle period
 
         private bool isWalking;
         private bool isTurning;
 
-        // 用于转身动画时的真实旋转
-        private float turnTimer = 0f;                 // 累计转身的时间
-        private Quaternion initialRotation;           // 转身开始时的朝向
-        private Quaternion targetRotation;            // 转完后的目标朝向
+        // Physical rotation during the turn animation
+        private float turnTimer = 0f;                 // Elapsed turn time
+        private Quaternion initialRotation;           // Orientation at the start of the turn
+        private Quaternion targetRotation;            // Target orientation after the turn
 
         void Start()
         {
             animator = GetComponent<Animator>();
-            // 记录初始位置为“家”
+            // Record the initial position as home
             homePosition = transform.position;
 
-            // 进入 Idle
+            // Enter idle
             animator.Play(idleAnimation);
 
-            // 随机一个 Idle 时间
+            // Choose a random idle duration
             currentIdleTime = Random.Range(minIdleTime, maxIdleTime);
         }
 

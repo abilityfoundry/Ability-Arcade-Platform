@@ -375,47 +375,47 @@ private void AnimateHealthHit()
 }
 
     /// <summary>
-    /// 退回到主界面
+    /// Return to the main menu
     /// </summary>
     public void QuitGame()
     {
         Debug.Log("Quitting Endless Runner game, returning to Main Menu");
         
-        // 停止游戏
+        // Stop the game
         StopTimer();
         continuePlaying = false;
         cart.StopGame();
         
-        // 停止水分流失协程
+        // Stop the water-loss coroutine
         StopDesertSurvival();
         
-        // 重置输入模式
+        // Reset the input mode
         currentGameInputMode = GameInputMode.None;
         
-        // 切换到主界面
+        // Switch to the main menu
         SceneTransationManager.Instance.LoadSceneByName("Main Menu");
     }
 
     /// <summary>
-    /// 重新加载游戏
+    /// Reload the game
     /// </summary>
     public void ReplayGame()
     {
         Debug.Log("Reloading Endless Runner game");
         
-        // 停止游戏
+        // Stop the game
         StopTimer();
         continuePlaying = false;
         cart.StopGame();
         
-        // 停止水分流失协程
+        // Stop the water-loss coroutine
         StopDesertSurvival();
         
-        // 重置输入模式
+        // Reset the input mode
         currentGameInputMode = GameInputMode.None;
         
-        // 使用统一的场景管理器重新加载当前场景
-        // 这样会通过LoadingScene机制正确地重新加载场景
+        // Reload the current scene through the shared scene manager
+        // This reloads the scene through LoadingScene
         string currentSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         SceneTransationManager.Instance.LoadSceneByName(currentSceneName);
     }

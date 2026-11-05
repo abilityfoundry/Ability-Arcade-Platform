@@ -40,7 +40,7 @@ public class SceneObjectsManager : MonoBehaviour
         UpdateObjectsToHideList();
         if (GameManager.isARMode) {
             SwitchToAR();
-           //Debug.Log("AR状态切换场景");
+           //Debug.Log("Switch scenes in AR mode");
         }
     }
 
@@ -60,7 +60,7 @@ public class SceneObjectsManager : MonoBehaviour
     }
     public void AddChildrenToHideList(GameObject parentObject)
     {
-        // 检查传入的游戏对象本身是否应该被隐藏
+        // Check whether the supplied GameObject itself should be hidden
         if (parentObject.layer == LayerMask.NameToLayer("AR Ignore"))
         {
             if (!objectsToHide.Contains(parentObject))
@@ -69,10 +69,10 @@ public class SceneObjectsManager : MonoBehaviour
             }
         }
 
-        // 遍历所有子物体
+        // Iterate over all children
         foreach (Transform child in parentObject.transform)
         {
-            // 递归调用以包括子物体的子物体
+            // Recurse to include nested children
             AddChildrenToHideList(child.gameObject);
         }
     }

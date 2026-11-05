@@ -17,7 +17,7 @@ public class MusicManager : MiniGameSession<MusicManager>
     public int[] CurrentLevelSequence;
     public float[] CurrentIntervalSequence;
     public int[] level1NoteSequence, level2NoteSequence, level3NoteSequence, level2NoteSequence2, level3NoteSequence2;
-    public float[] level1IntervalSequence, level2IntervalSequence, level3IntervalSequence, level2IntervalSequence2, level3IntervalSequence2;// 当前关卡的音符序列，以Prefab索引表示
+    public float[] level1IntervalSequence, level2IntervalSequence, level3IntervalSequence, level2IntervalSequence2, level3IntervalSequence2;// Current level's note sequence, expressed as prefab indices
     public float noteInterval = 1.0f;
     public float rewardNoteInterval = 1.0f;
     public GameObject juiceObject;
@@ -382,7 +382,7 @@ public class MusicManager : MiniGameSession<MusicManager>
         continuePlaying = true;
         currentJuiceColor = Color.clear;
         juiceObject.GetComponent<Renderer>().material.color = currentJuiceColor;
-        juiceObject.transform.localScale = new Vector3(juiceObject.transform.localScale.x, 0, juiceObject.transform.localScale.z); // 重置果汁量为0
+        juiceObject.transform.localScale = new Vector3(juiceObject.transform.localScale.x, 0, juiceObject.transform.localScale.z); // Reset the juice amount to zero
         juiceCount = 0;
         currentGameInputMode = GameInputMode.OneTap;
         GameManager.currentButton = MusicButton;

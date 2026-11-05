@@ -87,16 +87,16 @@ def main():
                 cur = base_base
 
     if not problems:
-        print("✅ 未发现被屏蔽的 Unity 消息方法")
+        print("✅ No hidden Unity message methods found")
         return 0
 
-    print(f"⚠️  发现 {len(problems)} 处 Unity 消息方法屏蔽基类实现：\n")
+    print(f"⚠️  Found {len(problems)} Unity message methods hiding base implementations:\n")
     for name, path, msg, base, base_kind in sorted(problems):
-        print(f"  {name}.{msg}()  屏蔽了  {base}.{msg}()   [{base_kind}]")
+        print(f"  {name}.{msg}()  hides  {base}.{msg}()   [{base_kind}]")
         print(f"      {path}")
     print(
-        "\n修法：把基类的方法改成 protected virtual，子类改成 "
-        "protected override 并调用 base.<方法>()。"
+        "\nFix: make the base method protected virtual and the derived method "
+        "protected override, calling base.<method>()."
     )
     return 1
 

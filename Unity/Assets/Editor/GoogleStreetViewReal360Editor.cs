@@ -8,20 +8,20 @@ public class GoogleStreetViewReal360Editor : Editor
 
     public override void OnInspectorGUI()
     {
-        // 默认检查器
+        // Default inspector
         DrawDefaultInspector();
 
         var script = (GoogleStreetViewReal360)target;
 
         EditorGUILayout.Space();
-        EditorGUILayout.LabelField("当前 PanoId", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Current PanoId", EditorStyles.boldLabel);
         using (new EditorGUILayout.HorizontalScope())
         {
             string pid = script.CurrentPanoId ?? string.Empty;
             EditorGUILayout.SelectableLabel(pid, GUILayout.Height(16));
             using (new EditorGUI.DisabledScope(string.IsNullOrEmpty(pid)))
             {
-                if (GUILayout.Button("复制", GUILayout.Width(48)))
+                if (GUILayout.Button("Copy", GUILayout.Width(48)))
                 {
                     EditorGUIUtility.systemCopyBuffer = pid;
                 }
@@ -29,7 +29,7 @@ public class GoogleStreetViewReal360Editor : Editor
         }
 
         EditorGUILayout.Space();
-        showNeighbors = EditorGUILayout.Foldout(showNeighbors, "Neighbors (可快速跳转)", true);
+        showNeighbors = EditorGUILayout.Foldout(showNeighbors, "Neighbors (quick navigation)", true);
         if (!showNeighbors) return;
 
         using (new EditorGUI.DisabledScope(!Application.isPlaying))
@@ -46,7 +46,7 @@ public class GoogleStreetViewReal360Editor : Editor
                     string pid = string.IsNullOrEmpty(link.panoId) ? "<no panoId>" : link.panoId;
                     if (pid.Length > 22) pid = pid.Substring(0, 22) + "…";
                     EditorGUILayout.LabelField($"panoId: {pid}");
-                    if (GUILayout.Button("跳转", GUILayout.Width(60)))
+                    if (GUILayout.Button("Go", GUILayout.Width(60)))
                     {
                         script.NavigateToNeighbor(i);
                     }
@@ -56,16 +56,16 @@ public class GoogleStreetViewReal360Editor : Editor
             }
             else
             {
-                EditorGUILayout.HelpBox("当前无可用邻居链接（需在运行时并成功加载元数据后出现）。", MessageType.Info);
+                EditorGUILayout.HelpBox("No neighbor links available. They appear at runtime after metadata loads successfully.", MessageType.Info);
             }
         }
 
         if (!Application.isPlaying)
         {
-            EditorGUILayout.HelpBox("进入 Play 模式后可点击上方按钮跳转到邻居全景。", MessageType.None);
+            EditorGUILayout.HelpBox("Enter Play mode to use the buttons above to navigate to neighboring panoramas.", MessageType.None);
         }
 
-        // 轻微刷新，便于邻居更新后及时重绘
+        // Refresh to repaint promptly when neighbors change
         if (Event.current != null && Event.current.type == EventType.Layout)
         {
             Repaint();

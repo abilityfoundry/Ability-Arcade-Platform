@@ -38,8 +38,8 @@ public class OpenBoardUIManager : MonoBehaviour
     // ────────────────────────────── Public – fallback for LookAtCheck
     [HideInInspector] public BaseButton defaultFallbackBtn;
     [Header("Setting Panel Navigation")]
-    public GameObject settingButton;  // 拖入SettingButton，用于从Setting Panel返回时设置焦点
-    public GameObject backButton;     // 拖入BackButton，用于取消高亮
+    public GameObject settingButton;  // Assign SettingButton to restore focus when returning from the settings panel
+    public GameObject backButton;     // Assign BackButton to clear its highlight
 
     // ────────────────────────────── Private fields
     private string packagesRootPath;                     // …/StreamingAssets/OpenBoardPackages
@@ -56,10 +56,10 @@ public class OpenBoardUIManager : MonoBehaviour
     {
         if (instance == null) instance = this;
  
-        // 确保OpenBoardInitCopier已经初始化
+        // Ensure OpenBoardInitCopier has initialized
         if (OpenBoardPath.PackagesRoot == null)
         {
-            // 如果没有OpenBoardInitCopier，手动初始化
+            // Initialize manually if OpenBoardInitCopier is absent
             #if UNITY_ANDROID && !UNITY_EDITOR
                 OpenBoardPath.PackagesRoot = Path.Combine(Application.persistentDataPath, "OpenBoardPackages");
             #else
@@ -81,7 +81,7 @@ public class OpenBoardUIManager : MonoBehaviour
     {
         Debug.Log($"[OpenBoardUIManager] Starting with packagesRootPath: {packagesRootPath}");
         
-        // 等待OpenBoardInitCopier完成初始化
+        // Wait for OpenBoardInitCopier to finish initializing
         StartCoroutine(WaitForInitialization());
     }
 
@@ -89,8 +89,8 @@ public class OpenBoardUIManager : MonoBehaviour
     {
         Debug.Log("[OpenBoardUIManager] Waiting for OpenBoardInitCopier to complete...");
         
-        // 等待OpenBoardInitCopier完成初始化
-        int maxWaitTime = 100; // 最多等待10秒
+        // Wait for OpenBoardInitCopier to finish initializing
+        int maxWaitTime = 100; // Wait up to 10 seconds
         int waitCount = 0;
         
         while (!OpenBoardInitCopier.IsInitialized && waitCount < maxWaitTime)
@@ -102,7 +102,7 @@ public class OpenBoardUIManager : MonoBehaviour
         if (!OpenBoardInitCopier.IsInitialized)
         {
             Debug.LogError("[OpenBoardUIManager] OpenBoardInitCopier failed to initialize within timeout");
-            // 使用备用路径
+            // Use the fallback path
             #if UNITY_ANDROID && !UNITY_EDITOR
                 packagesRootPath = Path.Combine(Application.persistentDataPath, "OpenBoardPackages");
             #else
@@ -115,12 +115,12 @@ public class OpenBoardUIManager : MonoBehaviour
             Debug.Log($"[OpenBoardUIManager] OpenBoardInitCopier completed, using path: {packagesRootPath}");
         }
         
-        // 继续原有的初始化逻辑
+        // Continue the existing initialization logic
         if (!Directory.Exists(packagesRootPath))
         {
             Debug.LogError($"[OpenBoardUIManager] Folder not found: {packagesRootPath}");
             
-            // 尝试备用路径
+            // Try the fallback path
             string backupPath = Path.Combine(Application.streamingAssetsPath, "OpenBoardPackages");
             if (Directory.Exists(backupPath))
             {
@@ -319,7 +319,7 @@ public void PreviewCategory(CategoryButton catBtn)
                            ? Path.Combine(currentBoardFolderPath, img.path)
                            : null;
 
-            // 添加图片路径调试信息
+            // Add image path debug information
             if (ob.ImagePath != null)
             {
                 Debug.Log($"[Grid] Image path for \"{ob.Label}\": {ob.ImagePath}");
@@ -385,7 +385,7 @@ public void PreviewCategory(CategoryButton catBtn)
 {
     foreach (Transform ch in gridContainer)
     {
-        if (ch == null) continue;                       // 已经真正被销毁
+        if (ch == null) continue;                       // Already destroyed
         var opt = ch.GetComponent<OptionButton>();
         if (opt != null && ch.gameObject.activeInHierarchy)
         {
@@ -444,7 +444,7 @@ private void SetCurrentAndHighlight(GameObject go)
             boardStack.RemoveAt(boardStack.Count - 1);
             currentPage = 0;
             ShowBoardPaged(boardStack[^1], setFocus:false);
-            backButton.GetComponent<OpenBoardBackButton>()?.Highlighted();// 不取消Back Button高亮
+            backButton.GetComponent<OpenBoardBackButton>()?.Highlighted();// Keep the Back Button highlighted
             return;
         }
         
@@ -454,7 +454,7 @@ private void SetCurrentAndHighlight(GameObject go)
         if (prevPageButton) prevPageButton.SetActive(false);
         if (nextPageButton) nextPageButton.SetActive(false);
 
-        // 取消Back Button的高亮，因为currentButton要回到左侧category
+        // Clear the Back Button highlight because currentButton returns to the category on the left
         if (backButton != null)
         {
             backButton.GetComponent<OpenBoardBackButton>()?.DeHighlighted();
@@ -497,15 +497,15 @@ public void PreviewStaticPanel(GameObject panelRoot)
 {
     if (!panelRoot) return;
 
-    // 1. 隐藏动态网格
+    // 1. Hide the dynamic grid
     gridContainer.gameObject.SetActive(false);
     if (prevPageButton) prevPageButton.SetActive(false);
     if (nextPageButton) nextPageButton.SetActive(false);
 
-    // 2. 关闭之前的静态面板
+    // 2. Close the previous static panel
     if (_currentStatic) _currentStatic.SetActive(false);
 
-    // 3. 打开新的静态面板（**仅作为预览，不动 currentButton**）
+    // 3. Open the new static panel (preview only; leave currentButton unchanged)
     panelRoot.SetActive(true);
     _currentStatic = panelRoot;
 }
@@ -517,16 +517,16 @@ public void EnterStaticPanel(GameObject panelRoot)
 
     PreviewStaticPanel(panelRoot);
 
-    // 重新设置Setting Panel中按钮的导航链接
+    // Reset navigation links for buttons in the settings panel
     panelRoot.GetComponent<SetupButtons>()?.SetUpButtons();
 
-    // 重新设置Back Button的导航链接，使其指向Setting Panel中的按钮
+    // Reset Back Button navigation links to point to buttons in the settings panel
     if (backButton != null)
     {
         var backButtonComponent = backButton.GetComponent<BaseButton>();
         if (backButtonComponent != null)
         {
-            // 找到Setting Panel中的第一个和最后一个按钮
+            // Find the first and last buttons in the settings panel
             var firstButton = GetFirstActiveChild(panelRoot);
             var lastButton = GetLastActiveChild(panelRoot);
             
@@ -536,7 +536,7 @@ public void EnterStaticPanel(GameObject panelRoot)
                 backButtonComponent.LastButton = lastButton.gameObject;   // LastButton points to last button
                 backButtonComponent.NextButton = firstButton.gameObject;  // NextButton points to first button
                 
-                // 同时更新Setting Panel中按钮的导航链接，使其能够导航到Back Button
+                // Also update settings panel navigation links to reach the Back Button
                 var firstBaseButton = firstButton.GetComponent<BaseButton>();
                 var lastBaseButton = lastButton.GetComponent<BaseButton>();
                 
@@ -608,7 +608,7 @@ public void EnterStaticPanel(GameObject panelRoot)
         isGridChanging = false;
     }
     
-    // 添加标志位防止重复调用
+    // Add a flag to prevent duplicate calls
     private bool isGridChanging = false;
 
     /// <summary>
@@ -657,18 +657,18 @@ public void HideStaticPanel()
     _currentStatic.SetActive(false);
     _currentStatic = null;
 
-    // 恢复grid界面
+    // Restore the grid UI
     gridContainer.gameObject.SetActive(true);
     if (prevPageButton) prevPageButton.SetActive(currentPage > 0);
     if (nextPageButton) nextPageButton.SetActive(true);
     
-    // 重新设置Back Button的导航链接，使其指向grid中的按钮
+    // Reset Back Button navigation links to point to grid buttons
     if (backButton != null)
     {
         var backButtonComponent = backButton.GetComponent<BaseButton>();
         if (backButtonComponent != null)
         {
-            // 找到grid中的第一个和最后一个按钮
+            // Find the first and last grid buttons
             var firstGridButton = GetFirstActiveGridButton();
             var lastGridButton = GetLastActiveGridButton();
             
@@ -678,7 +678,7 @@ public void HideStaticPanel()
                 backButtonComponent.LastButton = lastGridButton;   // LastButton points to last button
                 backButtonComponent.NextButton = firstGridButton;  // NextButton points to first button
                 
-                // 同时更新grid中按钮的导航链接，使其能够导航到Back Button
+                // Also update grid button navigation links to reach the Back Button
                 var firstBaseButton = firstGridButton.GetComponent<BaseButton>();
                 var lastBaseButton = lastGridButton.GetComponent<BaseButton>();
                 

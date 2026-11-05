@@ -71,10 +71,10 @@ def main():
                 problems.append((shell, cls, event, handler, added, removed, sorted(g["files"])[0]))
 
     if not problems:
-        print("✅ 事件订阅/退订均配平")
+        print("✅ All event subscriptions have matching unsubscriptions")
         return 0
 
-    print(f"⚠️  {len(problems)} 处事件只订阅、从不退订：\n")
+    print(f"⚠️  {len(problems)} event subscriptions without unsubscriptions:\n")
     for shell, cls, event, handler, a, r, path in sorted(problems):
         print(f"  [{shell}] {cls}: {event} += {handler}   (+= {a}, -= {r})")
         print(f"      {path}")

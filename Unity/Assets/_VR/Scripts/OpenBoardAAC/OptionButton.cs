@@ -186,72 +186,72 @@ public class OptionButton : BaseButton
     }
 
     /// <summary>
-    /// 尝试加载图片文件，返回加载结果
+    /// Attempt to load an image file and return the result
     /// </summary>
     private (bool success, bool shouldRetry, Texture2D texture) TryLoadImageFile(string imagePath)
     {
         try
         {
-            // 双重检查文件存在性
+            // Double-check that the file exists
             if (!File.Exists(imagePath))
             {
-                return (false, true, null); // 文件不存在，可以重试
+                return (false, true, null); // File not found; retry allowed
             }
 
             byte[] bytes = File.ReadAllBytes(imagePath);
             
-            // 验证数据
+            // Validate the data
             if (bytes == null || bytes.Length == 0)
             {
                 Debug.LogError($"[OptionButton] Image file is empty: {imagePath}");
-                return (false, false, null); // 文件为空，不需要重试
+                return (false, false, null); // File is empty; no retry needed
             }
 
-            // 创建纹理
+            // Create the texture
             var tex = new Texture2D(2, 2);
             bool loadSuccess = tex.LoadImage(bytes);
             
             if (loadSuccess && tex.width > 0 && tex.height > 0)
             {
-                return (true, false, tex); // 成功
+                return (true, false, tex); // Success
             }
             else
             {
                 Debug.LogError($"[OptionButton] Failed to create texture from image: {imagePath}");
                 Destroy(tex);
-                return (false, false, null); // 纹理创建失败，不需要重试
+                return (false, false, null); // Texture creation failed; no retry needed
             }
         }
         catch (System.IO.IOException ioEx)
         {
             Debug.LogWarning($"[OptionButton] IO Exception loading image {imagePath}: {ioEx.Message}");
-            return (false, true, null); // IO异常，可以重试
+            return (false, true, null); // I/O exception; retry allowed
         }
         catch (System.Exception ex)
         {
             Debug.LogError($"[OptionButton] Unexpected exception loading image {imagePath}: {ex.Message}");
-            return (false, false, null); // 其他异常，不重试
+            return (false, false, null); // Other exception; do not retry
         }
     }
 
     /// <summary>
-    /// 查找有效的图片路径，包含路径修正逻辑
+    /// Find a valid image path, including path correction
     /// </summary>
     private string FindValidImagePath(string originalPath)
     {
         if (string.IsNullOrEmpty(originalPath))
             return null;
 
-        // 首先检查原始路径
+        // Check the original path first
         if (File.Exists(originalPath))
             return originalPath;
 
-        // 尝试不同的路径格式
+        // Try different path formats
         string[] possiblePaths = {
             originalPath,
             originalPath.Replace(Application.persistentDataPath, Application.streamingAssetsPath),
             originalPath.Replace(Application.streamingAssetsPath, Application.persistentDataPath),
-            // 添加更多路径修正选项
+            // Add more path correction options
             Path.Combine(Application.streamingAssetsPath, Path.GetFileName(originalPath)),
             Path.Combine(Application.persistentDataPath, Path.GetFileName(originalPath))
         };
@@ -273,6 +273,6 @@ public class OptionButton : BaseButton
             }
         }
         
-        return null; // 所有路径都无效
+        return null; // All paths are invalid
     }
 }

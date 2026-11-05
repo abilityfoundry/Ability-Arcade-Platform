@@ -9,7 +9,7 @@ public class TutorialButtonManager : MonoBehaviour
 
     private void OnEnable()
     {
-       // Debug.Log("赋值成功");
+       // Debug.Log("Assignment succeeded");
        switch(tutorialIndex){
             case 1:
                 if (CalibrationBindingAgent.Instance != null)

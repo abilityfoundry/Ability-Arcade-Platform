@@ -37,16 +37,16 @@ public class KeyboardKey : BaseButton
     public void OnKeyPress()
     {
         if (inputField == null) return;
-        int caretPos = inputField.caretPosition; // 获取光标当前位置
+        int caretPos = inputField.caretPosition; // Get the current caret position
         //inputField.interactable = false;
-        // 将字符插入到光标位置
+        // Insert the character at the caret
         inputField.shouldHideSoftKeyboard = true;
         inputField.text = inputField.text.Insert(caretPos, keyText.text);
         Debug.Log("Caret Position Old: " + inputField.caretPosition);
-        // 更新光标位置到新插入字符的后面
+        // Move the caret after the inserted character
         inputField.caretPosition = caretPos + keyText.text.Length;
         Debug.Log("New Text Length: " + keyText.text.Length);
-        // 保持输入框焦点，确保光标不会消失
+        // Keep the input focused so the caret remains visible
         Debug.Log("Caret Position New: " + inputField.caretPosition);
         inputField.Select();
 

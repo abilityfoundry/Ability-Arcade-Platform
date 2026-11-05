@@ -18,7 +18,7 @@ public class AACGridButton : BaseButton
     {
         Image[] childImages = Icons.GetComponentsInChildren<Image>();
 
-        Debug.Log(this.name + "正在高亮");
+        Debug.Log(this.name + " is being highlighted");
         foreach (Image img in childImages)
         {
             img.color = highLightedIconColor;
@@ -32,7 +32,7 @@ public class AACGridButton : BaseButton
     {
         Image[] childImages = Icons.GetComponentsInChildren<Image>();
 
-        Debug.Log(this.name + "正在取消高亮");
+        Debug.Log(this.name + " is being unhighlighted");
         foreach (Image img in childImages)
         {
             img.color = normalIconColor;

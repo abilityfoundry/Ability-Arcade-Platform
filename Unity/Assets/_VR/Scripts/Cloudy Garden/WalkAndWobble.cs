@@ -3,24 +3,24 @@ using System.Collections;
 
 public class WalkAndWobble : MonoBehaviour
 {
-    public float speed = 3.0f;  // 前进速度
-    public float distance = 5.0f;  // 转身前的总距离
-    public float wobbleAmount = 15.0f;  // 抖动幅度
-    public float wobbleSpeed = 10.0f;  // 抖动速度
-    public float rotationDuration = 0.5f;  // 转身动画持续时间
-    public float pauseDuration = 0.5f;  // 在转身前的停顿时间
-      // 存储初始旋转
+    public float speed = 3.0f;  // Forward speed
+    public float distance = 5.0f;  // Distance traveled before turning
+    public float wobbleAmount = 15.0f;  // Wobble amplitude
+    public float wobbleSpeed = 10.0f;  // Wobble speed
+    public float rotationDuration = 0.5f;  // Turn animation duration
+    public float pauseDuration = 0.5f;  // Pause duration before turning
+      // Store the initial rotation
     private Vector3 originalPosition;
     private Vector3 originalRotation;
-    private float currentScaleX;  // 当前scale.x的值
-    private float direction = 1;  // 初始方向向左
-    private float totalDistanceTraveled = 0.0f;  // 已经行走的总距离
+    private float currentScaleX;  // Current scale.x value
+    private float direction = 1;  // Start moving left
+    private float totalDistanceTraveled = 0.0f;  // Total distance traveled
     private bool isTurning = false;
     public StandUpAnimation standUpAnimation;
     void Start()
     {
         originalRotation = transform.eulerAngles;
-        currentScaleX = transform.localScale.x;  // 获取并保存当前scale.x的值
+        currentScaleX = transform.localScale.x;  // Read and store the current scale.x value
         StartCoroutine(WalkRoutine());
     }
 
@@ -58,7 +58,7 @@ public class WalkAndWobble : MonoBehaviour
     IEnumerator TurnAround()
     {
         isTurning = true;
-        yield return new WaitForSeconds(pauseDuration);  // 停顿一段时间
+        yield return new WaitForSeconds(pauseDuration);  // Pause briefly
         float time = 0;
         while (time < rotationDuration)
         {
@@ -67,11 +67,11 @@ public class WalkAndWobble : MonoBehaviour
             time += Time.deltaTime;
             yield return null;
         }
-        currentScaleX = -currentScaleX;  // 更新当前scale.x的值
-        transform.localScale = new Vector3(currentScaleX, transform.localScale.y, transform.localScale.z);  // 完成转向
+        currentScaleX = -currentScaleX;  // Update the current scale.x value
+        transform.localScale = new Vector3(currentScaleX, transform.localScale.y, transform.localScale.z);  // Complete the turn
         direction *= -1;
-        totalDistanceTraveled = 0;  // 重置距离计算
+        totalDistanceTraveled = 0;  // Reset the distance counter
         isTurning = false;
-        StartCoroutine(WalkRoutine());  // 重新开始行走循环
+        StartCoroutine(WalkRoutine());  // Restart the walking loop
     }
 }

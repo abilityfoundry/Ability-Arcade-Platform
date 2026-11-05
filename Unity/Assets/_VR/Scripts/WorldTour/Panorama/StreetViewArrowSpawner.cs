@@ -26,7 +26,7 @@ public class StreetViewArrowSpawner : MonoBehaviour
     public float maxGazeDistance = 50f;
     public LayerMask gazeRaycastMask = Physics.DefaultRaycastLayers;
     public bool debugDrawRay = true;
-    public Color debugRayDefault = new Color(1f, 0.92f, 0.16f, 1f); // 黄
+    public Color debugRayDefault = new Color(1f, 0.92f, 0.16f, 1f); // Yellow
     public Color debugRayHitSelf = Color.green;
     public Color debugRayHitOther = Color.red;
 
@@ -94,13 +94,13 @@ public class StreetViewArrowSpawner : MonoBehaviour
             interact.debugRayHitSelf = debugRayHitSelf;
             interact.debugRayHitOther = debugRayHitOther;
 
-            // 绑定 HoldIndicator Image（按名称查找）
+            // Bind the HoldIndicator Image by name
             UnityEngine.UI.Image holdImg = null;
             var t = arrow.Find("HoldIndicator");
             if (t != null) holdImg = t.GetComponent<UnityEngine.UI.Image>();
             if (holdImg == null)
             {
-                // 备选：在子层级中查找名为 HoldIndicator 的 Transform
+                // Fallback: find a Transform named HoldIndicator in the child hierarchy
                 var images = arrow.GetComponentsInChildren<UnityEngine.UI.Image>(true);
                 for (int k = 0; k < images.Length; k++)
                 {
@@ -179,7 +179,7 @@ public class StreetViewArrowInteract : MonoBehaviour, IPointerClickHandler
     private void Update()
     {
         if (!enableGazeHold || playerCamera == null) return;
-        // 屏幕中心或相机前方射线检测该箭头
+        // Raycast toward the arrow from the screen center or camera forward direction
         Vector3 origin = playerCamera.position;
         Vector3 dir = playerCamera.forward;
         Ray ray = new Ray(origin, dir);
@@ -230,7 +230,7 @@ public class StreetViewArrowInteract : MonoBehaviour, IPointerClickHandler
                     }
                     if (holdTimer >= Mathf.Max(0.01f, gazeHoldDuration))
                     {
-                        // 触发跳转
+                        // Trigger navigation
                         if (spawner != null) spawner.GoToNeighbor(neighborIndex);
                         ResetGaze();
                     }
@@ -239,7 +239,7 @@ public class StreetViewArrowInteract : MonoBehaviour, IPointerClickHandler
         }
         else if (isGazing)
         {
-            // 离开视线：打断并复位
+            // Interrupt and reset when gaze leaves
             ResetGaze();
         }
     }

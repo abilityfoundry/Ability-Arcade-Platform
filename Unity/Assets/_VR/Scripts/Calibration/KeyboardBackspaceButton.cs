@@ -18,8 +18,8 @@ public class KeyboardBackspaceButton : BaseButton
 
         if (pos > 0)
         {
-            inputField.text = inputField.text.Remove(pos - 1, 1);  // 删除光标前的一个字符
-            inputField.caretPosition = pos - 1;  // 光标位置向前移动一格
+            inputField.text = inputField.text.Remove(pos - 1, 1);  // Delete the character before the caret
+            inputField.caretPosition = pos - 1;  // Move the caret back one position
         }
     
     }
@@ -28,14 +28,14 @@ public class KeyboardBackspaceButton : BaseButton
 
         bgImage.color = highlightedBgColor;
         txt.color = highlightedTextColor;
-        Debug.Log("高亮当前选项");
+        Debug.Log("Highlight the current option");
     }
 
     public override void DeHighlighted()
     {
         bgImage.color = normalBgColor;
         txt.color = normalTextColor;
-        Debug.Log("取消高亮当前选项");
+        Debug.Log("Remove highlight from the current option");
     }
 
 }

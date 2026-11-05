@@ -148,7 +148,7 @@ public class PotGameManager : MonoBehaviour
             if (EventSystem.current.currentSelectedGameObject != null)
             {
                 GameManager.currentItem = EventSystem.current.currentSelectedGameObject;
-                Debug.Log("初始选择物体"+EventSystem.current.currentSelectedGameObject.name);
+                Debug.Log("Initially selected object: "+EventSystem.current.currentSelectedGameObject.name);
             }
             else 
             {
@@ -356,9 +356,9 @@ public class PotGameManager : MonoBehaviour
     }
     public string FormatTime(float totalSeconds)
     {
-        int minutes = Mathf.FloorToInt(totalSeconds / 60); // 计算分钟
-        int seconds = Mathf.FloorToInt(totalSeconds % 60); // 计算剩余秒数
-        return $"{minutes:D2}:{seconds:D2}"; // 格式化为 MM:SS
+        int minutes = Mathf.FloorToInt(totalSeconds / 60); // Calculate minutes
+        int seconds = Mathf.FloorToInt(totalSeconds % 60); // Calculate the remaining seconds
+        return $"{minutes:D2}:{seconds:D2}"; // Format as MM:SS
     }
 
 

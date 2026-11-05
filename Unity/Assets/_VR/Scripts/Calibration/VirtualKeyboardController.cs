@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
-using TMPro; // 添加TextMeshPro的命名空间
+using TMPro; // Import the TextMeshPro namespace
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.XR;
 
@@ -15,7 +15,7 @@ public class VirtualKeyboardController : MonoBehaviour
     public SetupButtons KeySetUpButtons;
     public TMP_InputField inputField; 
     // Keyboard keys and state
-    public List<KeyboardKey> keys; // 所有键盘按键的列表
+    public List<KeyboardKey> keys; // List of all keyboard keys
    
 
 

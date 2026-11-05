@@ -8,7 +8,7 @@ using UnityEngine.UI;
 public class ReadyPanel : MonoBehaviour
 {
     public Image noteImage;
-    private Vector3 originalScale;  // 用于存储原始缩放
+    private Vector3 originalScale;  // Stores the original scale
     private float originalAlpha;
     public GameObject ReadyPanelEffect;
     private void Start()

@@ -6,14 +6,14 @@ public class LineChartDrawer : MonoBehaviour
     [System.Serializable]
     public class DataSeries
     {
-        public string seriesName;            // 数据系列名称（例如："CompletionTime"）
-        public Color lineColor = Color.blue; // 折线颜色
+        public string seriesName;            // Data series name (for example, "CompletionTime")
+        public Color lineColor = Color.blue; // Line color
         [HideInInspector]
-        public LineRenderer lineRenderer;    // 对应的 LineRenderer 组件
+        public LineRenderer lineRenderer;    // Associated LineRenderer component
     }
 
-    public RectTransform chartArea;          // 在Inspector中指定图表区域
-    public List<DataSeries> dataSeriesList;  // 存储多个数据系列
+    public RectTransform chartArea;          // Assign the chart area in the Inspector
+    public List<DataSeries> dataSeriesList;  // Stores multiple data series
 
     void Awake()
     {
@@ -34,30 +34,30 @@ public class LineChartDrawer : MonoBehaviour
             return;
         }
 
-        // 初始化每个数据系列的 LineRenderer
+        // Initialize the LineRenderer for each data series
         foreach (var series in dataSeriesList)
         {
             if (series.lineRenderer == null)
             {
-                // 为每个数据系列创建一个子 GameObject，父物体为 chartArea
+                // Create a child GameObject under chartArea for each data series
                 GameObject seriesGO = new GameObject(series.seriesName + "_Line");
-                seriesGO.transform.SetParent(chartArea.transform, false); // 设置为 chartArea 的子物体，并保持本地缩放
+                seriesGO.transform.SetParent(chartArea.transform, false); // Parent to chartArea while preserving local scale
                 seriesGO.transform.localPosition = Vector3.zero;
 
-                // 添加 LineRenderer 组件
+                // Add a LineRenderer component
                 series.lineRenderer = seriesGO.AddComponent<LineRenderer>();
                 series.lineRenderer.positionCount = 0;
-                series.lineRenderer.useWorldSpace = false; // 使用本地空间
+                series.lineRenderer.useWorldSpace = false; // Use local space
 
-                // 设置 LineRenderer 的颜色
+                // Set the LineRenderer colors
                 series.lineRenderer.startColor = series.lineColor;
                 series.lineRenderer.endColor = series.lineColor;
 
-                // 设置 LineRenderer 的宽度
-                series.lineRenderer.startWidth = 0.01f; // 根据需要调整宽度
+                // Set the LineRenderer width
+                series.lineRenderer.startWidth = 0.01f; // Adjust the width as needed
                 series.lineRenderer.endWidth = 0.01f;
 
-                // 设置材质（使用 Unity 内置的 Sprite 默认材质）
+                // Set the material using Unity's built-in default sprite material
                 series.lineRenderer.material = new Material(Shader.Find("Sprites/Default"));
 
                 Debug.Log($"Added LineRenderer for series '{series.seriesName}' with color {series.lineColor}");
@@ -70,14 +70,14 @@ public class LineChartDrawer : MonoBehaviour
     }
 
     /// <summary>
-    /// 绘制指定数据系列的折线图
+    /// Draw the line chart for the specified data series
     /// </summary>
-    /// <param name="seriesName">数据系列名称</param>
-    /// <param name="dataList">数据点列表</param>
-    /// <param name="yFieldSelector">选择用于Y轴的数据字段的委托</param>
+    /// <param name="seriesName">Data series name</param>
+    /// <param name="dataList">List of data points</param>
+    /// <param name="yFieldSelector">Delegate selecting the data field for the Y axis</param>
     public void DrawChart(string seriesName, List<MonsterMashAttemptDataPoint> dataList, System.Func<MonsterMashAttemptDataPoint, float> yFieldSelector)
     {
-        // 查找对应的数据系列
+        // Find the matching data series
         var series = dataSeriesList.Find(s => s.seriesName == seriesName);
         if (series == null)
         {
@@ -106,7 +106,7 @@ public class LineChartDrawer : MonoBehaviour
 
         Debug.Log($"Drawing '{seriesName}' Chart with {dataList.Count} data points.");
 
-        // 计算Y轴的最小值和最大值
+        // Calculate the minimum and maximum Y values
         float yMin = float.MaxValue;
         float yMax = float.MinValue;
 
@@ -117,12 +117,12 @@ public class LineChartDrawer : MonoBehaviour
             if (yValue > yMax) yMax = yValue;
         }
 
-        if (yMin == yMax) yMax = yMin + 1f; // 防止除以零
+        if (yMin == yMax) yMax = yMin + 1f; // Prevent division by zero
 
-        // 设置 LineRenderer 的点数
+        // Set the LineRenderer point count
         series.lineRenderer.positionCount = dataList.Count;
 
-        // 获取 chartArea 的尺寸
+        // Get the chartArea dimensions
         float chartWidth = chartArea.rect.width;
         float chartHeight = chartArea.rect.height;
 
@@ -131,7 +131,7 @@ public class LineChartDrawer : MonoBehaviour
             float xNormalized = dataList.Count > 1 ? (float)i / (dataList.Count - 1) : 0f;
             float yNormalized = (yFieldSelector(dataList[i]) - yMin) / (yMax - yMin);
 
-            // 将 normalized 值转换为 chartArea 的本地空间坐标
+            // Convert normalized values to chartArea local coordinates
             float xPos = Mathf.Lerp(0, chartWidth, xNormalized);
             float yPos = Mathf.Lerp(0, chartHeight, yNormalized);
 

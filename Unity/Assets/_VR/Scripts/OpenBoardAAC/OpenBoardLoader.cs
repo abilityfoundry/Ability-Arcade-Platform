@@ -27,7 +27,7 @@ public class OpenBoardLoader : MonoBehaviour
         if (!Directory.Exists(packagesDir))
         {
             packagesDir = Path.Combine(Application.streamingAssetsPath, "OpenBoardPackages");
-            Debug.Log($"[OpenBoardLoader] Persistent 里找不到包，改用 StreamingAssets: {packagesDir}");
+            Debug.Log($"[OpenBoardLoader] Package not found in persistent storage; using StreamingAssets: {packagesDir}");
         }
 #endif
 

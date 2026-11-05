@@ -4,20 +4,20 @@ using UnityEngine.UI;
 
 public class CenterContent : MonoBehaviour
 {
-    public RectTransform content; // Content的RectTransform
-    public RectTransform viewport; // Viewport的RectTransform
+    public RectTransform content; // Content RectTransform
+    public RectTransform viewport; // Viewport RectTransform
 
     void Start()
     {
-        // 初始化时居中一次
+        // Center once during initialization
         CenterTheContent();
 
-        // 监听content尺寸变化
+        // Listen for content size changes
         LayoutRebuilder.MarkLayoutForRebuild(content);
         content.GetComponent<ContentSizeFitter>().SetLayoutHorizontal();
         content.GetComponent<ContentSizeFitter>().SetLayoutVertical();
 
-        // 注册RectTransform变化事件
+        // Register for RectTransform changes
         RectTransformChangeListener.AddListenerTo(content, OnRectTransformDimensionsChange);
     }
 
@@ -31,20 +31,20 @@ public class CenterContent : MonoBehaviour
         float contentWidth = content.rect.width;
         float viewportWidth = viewport.rect.width;
 
-        // 计算中心偏移量
+        // Calculate the center offset
         float offset = (viewportWidth - contentWidth) / 2;
-        // 设置新的位置
+        // Set the new position
         content.localPosition = new Vector3(offset, content.localPosition.y, content.localPosition.z);
     }
 
-    // 确保移除事件监听
+    // Remove event listeners
     void OnDestroy()
     {
         RectTransformChangeListener.RemoveListenerFrom(content, OnRectTransformDimensionsChange);
     }
 }
 
-// 辅助类用于监听RectTransform尺寸的变化
+// Helper for observing RectTransform size changes
 public class RectTransformChangeListener : MonoBehaviour
 {
     public UnityAction onRectTransformDimensionsChange;

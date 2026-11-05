@@ -22,8 +22,8 @@ public class FlowerBloom : MonoBehaviour
         bloom = true;
         flowerAnim.SetBool("bloom", true);
 
-        // 首先，使云彩变大然后变回原始大小
-        transform.DOScale(transform.localScale * 1.2f, 0.5f) // 使云彩增大20%，持续时间为0.5秒
+        // First enlarge the cloud, then return it to its original size
+        transform.DOScale(transform.localScale * 1.2f, 0.5f) // Enlarge the cloud by 20% over 0.5 seconds
             .OnComplete(() =>
             {
 

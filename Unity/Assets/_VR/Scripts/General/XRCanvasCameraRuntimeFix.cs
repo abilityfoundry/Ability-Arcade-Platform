@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR;
 
-// 全局 XR 运行时修复（相机+World Space 画布）
-// 目标：即使 UI 使用 World Space，也确保有“立体相机(双眼)”实际把它们渲染出来，避免只左眼可见
+// Global XR runtime fix for cameras and world-space canvases
+// Ensure world-space UI is rendered by a stereo camera in both eyes, rather than only the left eye
 public static class XRCanvasCameraRuntimeFix
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -26,17 +26,17 @@ public static class XRCanvasCameraRuntimeFix
         var allCameras = Object.FindObjectsOfType<Camera>(true);
         if (allCameras == null || allCameras.Length == 0) return;
 
-        // 优先选择具有 XR 渲染的主相机
+        // Prefer the main camera with XR rendering
         var main = Camera.main ?? allCameras.FirstOrDefault(c => c != null && c.enabled);
         if (main == null) return;
 
-        // 确保主相机为双眼渲染
+        // Ensure the main camera renders both eyes
         if (main.stereoTargetEye != StereoTargetEyeMask.Both)
         {
             main.stereoTargetEye = StereoTargetEyeMask.Both;
         }
 
-        // 如果存在其他相机把 UI 层从主相机剥离，确保至少有一台 stereo 相机包含这些层
+        // If other cameras exclude UI layers from the main camera, ensure at least one stereo camera includes them
         var canvases = Object.FindObjectsOfType<Canvas>(true);
         if (canvases == null) return;
 
@@ -46,7 +46,7 @@ public static class XRCanvasCameraRuntimeFix
             if (canvas.renderMode != RenderMode.WorldSpace) continue;
 
             int layer = canvas.gameObject.layer;
-            // 是否已有“启用且 stereo 双眼”的相机在渲染此层
+            // Check whether an enabled stereo camera already renders this layer in both eyes
             bool hasStereoCameraForLayer =
                 allCameras.Any(cam =>
                     cam != null
@@ -57,7 +57,7 @@ public static class XRCanvasCameraRuntimeFix
 
             if (!hasStereoCameraForLayer)
             {
-                // 将该层加入主相机的可见层，确保至少有一台双眼相机渲染它
+                // Add the layer to the main camera mask so at least one stereo camera renders it
                 main.cullingMask |= (1 << layer);
             }
         }
