@@ -120,6 +120,21 @@ public abstract class MiniGameSession<T> : MonoBehaviour where T : MiniGameSessi
         GameplayAnalytics.SetGameplayInProgress(false);
     }
 
+    /// <summary>
+    /// Freezes the level timer for a pause. The level is still in progress, so
+    /// leaving from the pause records the session as abandoned.
+    /// </summary>
+    protected void PauseTimer()
+    {
+        isTimerRunning = false;
+    }
+
+    /// <summary>Continues the level timer after <see cref="PauseTimer"/>.</summary>
+    protected void ResumeTimer()
+    {
+        isTimerRunning = true;
+    }
+
     /// <summary>Stops the level timer and resets the elapsed value to zero.</summary>
     protected void ResetTimer()
     {

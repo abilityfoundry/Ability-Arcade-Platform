@@ -29,6 +29,13 @@ public class StandUpAnimation : MonoBehaviour
 
     public void ResetAndStandUp()
     {
+        // Flowers of inactive levels stay registered, and a coroutine cannot start on
+        // them. LoadLevel resets again after activating a level, so nothing is missed.
+        if (!isActiveAndEnabled)
+        {
+            return;
+        }
+
        // resetTransformAfterMoving();
         if (GetComponent<WalkAndWobble>())
             GetComponent<WalkAndWobble>().enabled = false;

@@ -44,8 +44,67 @@ public static class GameplayAnalytics
             return;
         }
 
+        string previousSessionId = Sessions.Current != null ? Sessions.Current.sessionId : null;
         Sessions.TryOpen(game, startLevel);
         TouchLastPlayed(game);
+        if (Sessions.Current != null && Sessions.Current.sessionId != previousSessionId)
+        {
+            RecordSessionContext(game, startLevel);
+        }
+    }
+
+    /// <summary>Snapshot of the setup a session was played with, for later analysis.</summary>
+    private static void RecordSessionContext(string game, int? level)
+    {
+        GameManager manager = GameManager.instance;
+        Sessions.Record(GameplayEventType.SessionContext, game, level, new SessionContextPayload
+        {
+            screenWidth = Screen.width,
+            screenHeight = Screen.height,
+            operatingSystem = SystemInfo.operatingSystem,
+            deviceModel = SystemInfo.deviceModel,
+            graphicsDevice = SystemInfo.graphicsDeviceName,
+            isCalibrated = InputProfile.IsCalibrated,
+            inputMode = InputProfile.Mode.ToString(),
+            holdTime = InputProfile.EffectiveHoldTime,
+            tapWindow = InputProfile.EffectiveTapWindow,
+            primaryPath = InputProfile.PrimaryPath,
+            primaryDevice = InputProfile.PrimaryDevice,
+            secondaryPath = InputProfile.SecondaryPath,
+            secondaryDevice = InputProfile.SecondaryDevice,
+            locale = XogoLocale.CurrentCode(),
+            narrationOn = GameManager.isTTSOn,
+            arMode = GameManager.isARMode,
+            desaturated = manager != null && manager.IsDesaturated,
+            contrastEnhanced = manager != null && manager.isColorEnhencedMode
+        });
+    }
+
+    /// <summary>Records an event against the open session, if there is one.</summary>
+    public static void RecordEvent(string eventType, string game, int? level, object payload)
+    {
+        if (HasActiveGameSession)
+        {
+            Sessions.Record(eventType, game, level, payload);
+        }
+    }
+
+    /// <summary>Records one player input and what it was aimed at.</summary>
+    public static void RecordInput(string action, float heldSec, string target)
+    {
+        if (!HasActiveGameSession)
+        {
+            return;
+        }
+
+        string game = Sessions.Current.game;
+        Sessions.Record(GameplayEventType.InputAction, game, CurrentLevelFor(game), new InputActionPayload
+        {
+            action = action,
+            heldSec = heldSec,
+            target = target ?? "",
+            gameInputMode = InputProfile.currentGameInputMode.ToString()
+        });
     }
 
     private static void TouchLastPlayed(string game)
@@ -74,8 +133,15 @@ public static class GameplayAnalytics
         RequestCloudFlush?.Invoke();
     }
 
+    /// <summary>
+    /// Raised before the session closes for any reason (scene change, app quit, browser
+    /// tab closing), so a game can still record a level the player did not finish.
+    /// </summary>
+    public static event System.Action WillLeaveScene;
+
     public static void OnWillLeaveScene()
     {
+        WillLeaveScene?.Invoke();
         CloseSessionIfOpen();
     }
 
@@ -105,6 +171,17 @@ public static class GameplayAnalytics
 
         Sessions.SetGameplayInProgress(false);
         Sessions.Record(GameplayEventType.LevelCompleted, game, level, payload);
+        PersistSave();
+    }
+
+    public static void LevelAbandoned(string game, int level, object payload)
+    {
+        if (!HasActiveGameSession)
+        {
+            return;
+        }
+
+        Sessions.Record(GameplayEventType.LevelAbandoned, game, level, payload);
         PersistSave();
     }
 

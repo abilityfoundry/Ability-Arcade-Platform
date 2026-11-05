@@ -16,7 +16,22 @@ public class MusicCafeProgress
 [Serializable]
 public class CloudyGardenProgress
 {
+    /// <summary>The level to resume on. Menus can change it, so it does not show progress.</summary>
     public int currentLevel;
+
+    /// <summary>Levels finished at least once, in the order they were first finished.</summary>
+    public int[] completedLevels = new int[0];
+
+    public void MarkCompleted(int level)
+    {
+        if (System.Array.IndexOf(completedLevels, level) >= 0)
+        {
+            return;
+        }
+
+        System.Array.Resize(ref completedLevels, completedLevels.Length + 1);
+        completedLevels[completedLevels.Length - 1] = level;
+    }
 }
 
 [Serializable]

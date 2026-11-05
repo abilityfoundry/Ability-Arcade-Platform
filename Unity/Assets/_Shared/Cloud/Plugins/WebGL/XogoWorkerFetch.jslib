@@ -38,6 +38,30 @@ mergeInto(LibraryManager.library, {
       });
   },
 
+  XogoRegisterPageLifecycle: function (objectNamePtr) {
+    var objectName = UTF8ToString(objectNamePtr);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") {
+        SendMessage(objectName, "OnPageHidden");
+      }
+    });
+    window.addEventListener("pagehide", function () {
+      SendMessage(objectName, "OnPageClosing");
+    });
+  },
+
+  // keepalive lets the request outlive the closing page. Browsers cap such a body
+  // at 64 KiB, and the caller checks the size first.
+  XogoWorkerBeacon: function (urlPtr, bodyPtr) {
+    fetch(UTF8ToString(urlPtr), {
+      method: "POST",
+      credentials: "include",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: UTF8ToString(bodyPtr)
+    }).catch(function () {});
+  },
+
   XogoReportCloudState: function (jsonPtr) {
     var json = UTF8ToString(jsonPtr);
     try {

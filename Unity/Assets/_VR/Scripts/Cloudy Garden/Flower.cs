@@ -1,32 +1,33 @@
 using UnityEngine;
-using DG.Tweening; // 引入DOTween命名空间
+using DG.Tweening; // Import the DOTween namespace
 
 public class Flower : MonoBehaviour
 {
-    public float initialPunchScale = 0.8f; // 初始缩小比例
-    public float punchScale = 1.4f; // 放大比例
-    public float finalScale = 1.3f; // 最终大小，相对于原始大小的比例
-    public float duration = 0.5f; // 动画持续时间
-    public int vibrato = 10; // 震动次数，增加这个值会使动画更有"弹性"
-    public float elasticity = 1f; // 弹性系数，更高的值会使动画结束时更有弹性
+    public float initialPunchScale = 0.8f; // Initial shrink scale
+    public float punchScale = 1.4f; // Enlargement scale
+    public float finalScale = 1.3f; // Final scale relative to the original size
+    public float duration = 0.5f; // Animation duration
+    public int vibrato = 10; // Number of oscillations; increase for a springier animation
+    public float elasticity = 1f; // Elasticity; higher values make the animation finish with more bounce
     public bool isWatered = false;
-    private Vector3 originalScale; // 用于存储花原始的大小
+    private Vector3 originalScale; // Stores the flower's original scale
 
     void Awake()
     {
         originalScale = transform.parent.localScale;
-        Debug.Log("在开始时记录原始大小" + originalScale);// 在开始时记录原始大小
+        Debug.Log("Record the original scale at startup" + originalScale);// Record the original scale at startup
     }
 
     public void GetWatered()
     {
-        Debug.Log("花被浇了");
+        Debug.Log("Flower watered");
         if (!isWatered) {
         isWatered = true;
-           
+        FlowerGameManager.Instance.RecordFlowerBloomed(this);
+
             if (transform.parent.GetComponent<FlowerWobble>())
             {
-                Debug.Log("停止移动");
+                Debug.Log("Stop movement");
                 transform.parent.GetComponent<FlowerWobble>().ResetRotation();
                 transform.parent.GetComponent<FlowerWobble>().enabled = false;
             }
@@ -46,10 +47,10 @@ public class Flower : MonoBehaviour
 
     public void ResetBloom()
     {
-        // 停止所有当前动画并重置到原始大小
+        // Stop all active animations and reset to the original scale
         isWatered = false;
-        transform.DOKill(); // 停止所有DOTween动画
-        transform.parent.localScale = originalScale; // 直接重置大小
+        transform.DOKill(); // Stop all DOTween animations
+        transform.parent.localScale = originalScale; // Reset the scale directly
         if (transform.parent.GetComponent<FlowerWobble>()) {
             if(transform.parent.GetComponent<FlowerWobble>().enabled==true)
             transform.parent.GetComponent<FlowerWobble>().ResetTransform();

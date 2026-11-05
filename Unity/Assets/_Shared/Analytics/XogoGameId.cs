@@ -95,6 +95,14 @@ public static class GameplayEventType
     public const string XogoldChanged = "xogold_changed";
     public const string MashAttempt = "mash_attempt";
     public const string CafeNoteHit = "cafe_note_hit";
+    public const string SessionContext = "session_context";
+    public const string LevelAbandoned = "level_abandoned";
+    public const string LevelPaused = "level_paused";
+    public const string LevelResumed = "level_resumed";
+    public const string InputAction = "input_action";
+    public const string GardenRainAttempt = "garden_rain_attempt";
+    public const string GardenCloudToggle = "garden_cloud_toggle";
+    public const string GardenFlowerBloomed = "garden_flower_bloomed";
 }
 
 public static class XogoldChangeReason

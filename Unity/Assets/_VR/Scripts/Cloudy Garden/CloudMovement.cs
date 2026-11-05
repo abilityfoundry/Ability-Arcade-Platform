@@ -10,7 +10,10 @@ public class CloudMovement : MonoBehaviour
     public float speed = 2.0f;
     private bool movingRight = true;
     private bool isPaused = false;
+    private bool isFrozen = false;
     public bool canMove = false;
+
+    public bool IsMoving => canMove && !isPaused && !isFrozen;
 
     // Start is called before the first frame update
     void Awake()
@@ -26,7 +29,7 @@ public class CloudMovement : MonoBehaviour
     void Update()
     {
         if (!canMove) return;
-        if (isPaused) return;
+        if (isPaused || isFrozen) return;
         if (movingRight)
         {
             transform.position += Vector3.right * speed * Time.deltaTime;
@@ -53,10 +56,21 @@ public class CloudMovement : MonoBehaviour
     {
         if (!canMove) return;
         isPaused = !isPaused;
+        FlowerGameManager.Instance.RecordCloudToggle(!isPaused, transform.position.x);
+    }
+
+    /// <summary>
+    /// Holds the cloud while the game is paused, without touching the stop/start
+    /// state the player chose, so it carries on as it was on resume.
+    /// </summary>
+    public void SetFrozen(bool frozen)
+    {
+        isFrozen = frozen;
     }
 
     public void UpdateCloudMove()
     {
+        isFrozen = false;
        // Debug.Log("UpdateCloudMove called. Current level index: " + FlowerGameManager.Instance.currentLevelIndex);
         this.transform.position = OriginalPosition;
         canMove = FlowerGameManager.Instance.currentLevelIndex > 0;

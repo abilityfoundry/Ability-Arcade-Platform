@@ -1,14 +1,13 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using DG.Tweening; // 引入DoTween命名空间
+using DG.Tweening;
 
 public class Cloud : GameItems
 {
     CloudMovement cloudMovement;
-    public GameObject rainPrefab; // 雨滴的预制体
+    public GameObject rainPrefab;
     public AudioSource audioSource;
     Vector3 originalScale;
+
     private void Awake()
     {
         cloudMovement = GetComponent<CloudMovement>();
@@ -19,35 +18,46 @@ public class Cloud : GameItems
     {
         cloudMovement.SwitchMovement();
     }
-    
+
     public override void GoLast()
     {
-        
     }
 
     public override void SelectItem()
     {
         MakeRain();
-        Debug.Log("Raining");
+    }
+
+    /// <summary>Drops a shower that was charging, so it cannot land in the next level.</summary>
+    public void CancelPendingRain()
+    {
+        transform.DOKill();
+        transform.localScale = originalScale;
     }
 
     public void MakeRain()
     {
-        FlowerGameManager.Instance.AddAttempts();
+        if (!FlowerGameManager.Instance.TryStartRain(out int attemptIndex, out float startedAtSec))
+        {
+            return;
+        }
+
+        RainShot shot = new RainShot
+        {
+            attemptIndex = attemptIndex,
+            startedAtSec = startedAtSec,
+            startCloudX = transform.position.x,
+            cloudMoving = cloudMovement.IsMoving
+        };
+
         transform.DOScale(originalScale * 1.2f, 0.5f).OnComplete(() =>
             {
-                Debug.Log("Enlarged");
-                audioSource.Play(); 
-
-               
+                audioSource.Play();
                 transform.DOScale(originalScale, 0.5f).OnComplete(() =>
                 {
-                    Debug.Log("back");
-                   
-                    Instantiate(rainPrefab, transform.position-new Vector3(0,0,0.01f), Quaternion.identity);
+                    GameObject rain = Instantiate(rainPrefab, transform.position - new Vector3(0, 0, 0.01f), Quaternion.identity);
+                    rain.GetComponent<RainDrop>().shot = shot;
                 });
             });
-
-
     }
 }

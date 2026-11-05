@@ -34,8 +34,72 @@ public class LookAtObjectToShowUI : MonoBehaviour
 
             canvasGroup = settingsPanel.GetComponent<CanvasGroup>();
     }
+
+    private void Start()
+    {
+        // Flat never runs the gaze Update path, so force the pause canvas closed
+        // on entry (VR still fades it closed on the first look-away).
+        if (XogoShell.IsFlat)
+        {
+            HideImmediate();
+        }
+    }
+
+    /// <summary>
+    /// Snap the pause canvas shut without fading. Used on Flat scene entry and
+    /// when a level loads so the Finish / Levels menu cannot stick open.
+    /// </summary>
+    public void HideImmediate()
+    {
+        StopAllCoroutines();
+        if (canvasGroup == null && settingsPanel != null)
+        {
+            canvasGroup = settingsPanel.GetComponent<CanvasGroup>();
+        }
+
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 0f;
+        }
+
+        if (settingsPanel != null && settingsPanel.transform.childCount > 0)
+        {
+            for (int i = 0; i < settingsPanel.transform.childCount; i++)
+            {
+                GameObject child = settingsPanel.transform.GetChild(i).gameObject;
+                // Flat: leave every page off — activating Finish under a faded
+                // canvas still looks like "menu open" if alpha is wrong.
+                // VR: keep page 0 ready as the gaze default, hide the rest.
+                if (XogoShell.IsFlat || i > 0)
+                {
+                    child.SetActive(false);
+                }
+                else
+                {
+                    child.SetActive(true);
+                }
+
+                UIContainer uiContainer = child.GetComponent<UIContainer>();
+                if (uiContainer != null)
+                {
+                    uiContainer.alpha = 1f;
+                }
+            }
+        }
+
+        staringTime = 0;
+        isPanelActive = false;
+        shouldShowPanel = false;
+    }
+
     void Update()
     {
+        // Flat has no head gaze; pause entry for Flat is handled separately.
+        if (XogoShell.IsFlat)
+        {
+            return;
+        }
+
         shouldShowPanel = false;
         bool foundPauseUI = GazeRay.AnyHitsTag(cameraTransform, maxDistance, "PauseUI");
         
@@ -63,7 +127,7 @@ public class LookAtObjectToShowUI : MonoBehaviour
         }
         else 
         {
-            // 射线路径上没有找到任何 PauseUI 物体
+            // No PauseUI object found along the ray
             staringTime = 0;
         }
      

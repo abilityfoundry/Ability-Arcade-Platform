@@ -30,40 +30,42 @@ public class DynamicTutorialManager : MonoBehaviour
         {
             return;
         }
-        Debug.Log("Update Tutorial Icon"+ InputProfile.Mode);
-        if (FlowerGameManager.Instance)
+
+        if (FlowerGameManager.Instance == null || FlowerGameManager.Instance.Cloud == null)
         {
-            if (FlowerGameManager.Instance.Cloud.GetComponent<CloudMovement>().canMove)
+            return;
+        }
+
+        CloudMovement cloudMove = FlowerGameManager.Instance.Cloud.GetComponent<CloudMovement>();
+        if (cloudMove != null && cloudMove.canMove)
+        {
+            switch (InputProfile.Mode)
             {
-                switch (InputProfile.Mode)
-                {
-                    case BindingCalibrator.InputMode.Uninitialized:
-                        break;
-                    case BindingCalibrator.InputMode.DualButtonLite:
-                        SetParts(XogoCopy.Key.CloudClickPrefix, XogoCopy.Key.CloudSuffix, true);
-                        break;
-                    default:
-                        SetParts(XogoCopy.Key.CloudPressPrefix, XogoCopy.Key.CloudSuffix, true);
-                        break;
-                }
+                case BindingCalibrator.InputMode.Uninitialized:
+                    break;
+                case BindingCalibrator.InputMode.DualButtonLite:
+                    SetParts(XogoCopy.Key.CloudClickPrefix, XogoCopy.Key.CloudSuffix, true);
+                    break;
+                default:
+                    SetParts(XogoCopy.Key.CloudPressPrefix, XogoCopy.Key.CloudSuffix, true);
+                    break;
             }
-            else
-            {
-                switch (InputProfile.Mode)
-                {
-                    case BindingCalibrator.InputMode.Uninitialized:
-                        break;
-                    case BindingCalibrator.InputMode.SingleButtonLite:
-                        SetParts(XogoCopy.Key.RainDoublePrefix, XogoCopy.Key.RainSuffix, true);
-                        break;
-                    case BindingCalibrator.InputMode.DualButtonLite:
-                        SetParts(XogoCopy.Key.RainClickPrefix, XogoCopy.Key.RainSuffix, false);
-                        break;
-                    default:
-                        SetParts(XogoCopy.Key.RainHoldPrefix, XogoCopy.Key.RainSuffix, true);
-                        break;
-                }
-            }
+            return;
+        }
+
+        switch (InputProfile.Mode)
+        {
+            case BindingCalibrator.InputMode.Uninitialized:
+                break;
+            case BindingCalibrator.InputMode.SingleButtonLite:
+                SetParts(XogoCopy.Key.RainDoublePrefix, XogoCopy.Key.RainSuffix, true);
+                break;
+            case BindingCalibrator.InputMode.DualButtonLite:
+                SetParts(XogoCopy.Key.RainClickPrefix, XogoCopy.Key.RainSuffix, false);
+                break;
+            default:
+                SetParts(XogoCopy.Key.RainHoldPrefix, XogoCopy.Key.RainSuffix, true);
+                break;
         }
     }
 

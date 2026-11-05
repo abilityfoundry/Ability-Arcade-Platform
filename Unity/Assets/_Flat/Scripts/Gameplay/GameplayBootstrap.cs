@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// One-shot scene fixes for ported gameplay levels: hide the AR session,
-/// force desktop cameras, and hide the VR headset HUD that sits on the camera.
+/// force desktop cameras that fit any window shape, and hide the VR headset HUD
+/// that sits on the camera.
 /// </summary>
 [DefaultExecutionOrder(-200)]
 public class GameplayBootstrap : MonoBehaviour
@@ -28,6 +29,10 @@ public class GameplayBootstrap : MonoBehaviour
         foreach (var cam in FindObjectsOfType<Camera>(true))
         {
             cam.stereoTargetEye = StereoTargetEyeMask.None;
+            if (cam.CompareTag("MainCamera") && cam.GetComponent<FlatCameraFit>() == null)
+            {
+                cam.gameObject.AddComponent<FlatCameraFit>();
+            }
         }
     }
 

@@ -35,17 +35,39 @@ public class FadeScreenManager : MonoBehaviour
     public void FadeIn()
     {
         Debug.Log("[FadeScreen] FadeIn requested");
-        StartCoroutine(FadeRoutine(1, 0));
+        if (fadeScreenCanvasGroup == null)
+        {
+            return;
+        }
+
+        StopAllCoroutines();
+        StartCoroutine(FadeRoutine(fadeScreenCanvasGroup.alpha, 0f));
     }
 
     public void FadeOut()
     {
         Debug.Log("[FadeScreen] FadeOut requested");
-        StartCoroutine(FadeRoutine(0, 1));
+        if (fadeScreenCanvasGroup == null)
+        {
+            return;
+        }
+
+        StopAllCoroutines();
+        if (!gameObject.activeInHierarchy)
+        {
+            gameObject.SetActive(true);
+        }
+
+        StartCoroutine(FadeRoutine(fadeScreenCanvasGroup.alpha, 1f));
     }
 
     public IEnumerator FadeRoutine(float alphaOut, float alphaIn)
     {
+        if (fadeScreenCanvasGroup == null)
+        {
+            yield break;
+        }
+
         float timer = 0f;
         while (timer <= fadeDuration)
         {

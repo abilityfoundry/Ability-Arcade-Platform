@@ -114,48 +114,6 @@ public class MusicCafeLevelDataEntry
 public class CloudyGardenGamedata
 {
     public int CurrentLevel = 0;
-    public List<CloudyGardenLevelDataEntry> Levels = new List<CloudyGardenLevelDataEntry>();
-
-    public CloudyGardenLevelDataEntry GetLevelData(int levelID)
-    {
-
-        var levelData = Levels.Find(l => l.LevelID == levelID);
-        if (levelData == null)
-        {
-            levelData = new CloudyGardenLevelDataEntry(levelID);
-            Levels.Add(levelData);
-        }
-        return levelData;
-    }
-}
-[System.Serializable]
-public class CloudyGardenSessionRecord
-{
-    public string Timestamp;
-    public float CompletionTime;
-    public float Accuracy;
-    public int Attempts;
-    public int WasteAttempts;
-    public List<int> AttemptsResult;
-    public CloudyGardenSessionRecord(float completionTime, int attempts, int wastedAttempts)
-    {
-        CompletionTime = completionTime;
-        Attempts = attempts;
-        WasteAttempts = wastedAttempts;
-        Timestamp = DateTime.UtcNow.ToString("o");
-
-    }
-}
-[System.Serializable]
-public class CloudyGardenLevelDataEntry
-{
-    public int LevelID;
-    public List<CloudyGardenSessionRecord> SessionRecords = new List<CloudyGardenSessionRecord>();
-
-    public CloudyGardenLevelDataEntry(int levelID)
-    {
-        LevelID = levelID;
-    }
 }
 [System.Serializable]
 public class GameData

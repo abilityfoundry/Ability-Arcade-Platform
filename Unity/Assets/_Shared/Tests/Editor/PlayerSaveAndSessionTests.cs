@@ -426,6 +426,15 @@ public class PlayerSaveAndSessionTests
     }
 
     [Test]
+    public void GardenLevelCompleted_UsesTheSharedAttemptsField()
+    {
+        // The Worker's attempts column and the website dashboard both read "attempts".
+        string json = EventPayloadJson.From(new GardenLevelCompletedPayload { attempts = 3 });
+
+        StringAssert.Contains("\"attempts\":3", json);
+    }
+
+    [Test]
     public void MonotonicClock_NeverGoesBackwards()
     {
         var clock = new MonotonicUtcClock();

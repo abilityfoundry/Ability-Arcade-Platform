@@ -4,15 +4,29 @@ public class RecursiveMaterialUpdater : MonoBehaviour
 {
     public float initialDesaturation = 0.0f;
 
+    // GameManager clears its static instance in OnDestroy, which can run before this
+    // OnDisable during teardown, so unsubscribe from the instance actually subscribed to.
+    private GameManager subscribedManager;
+
     private void OnEnable()
     {
-        GameManager.instance.OnDesaturationChanged += UpdateAllMaterials;
-        UpdateAllMaterials(GameManager.instance.IsDesaturated); // 初始化时应用当前状态
+        subscribedManager = GameManager.instance;
+        if (subscribedManager == null)
+        {
+            return;
+        }
+
+        subscribedManager.OnDesaturationChanged += UpdateAllMaterials;
+        UpdateAllMaterials(subscribedManager.IsDesaturated); // Apply the current state during initialization
     }
 
     private void OnDisable()
     {
-        GameManager.instance.OnDesaturationChanged -= UpdateAllMaterials;
+        if (subscribedManager != null)
+        {
+            subscribedManager.OnDesaturationChanged -= UpdateAllMaterials;
+        }
+        subscribedManager = null;
     }
 
     private void UpdateAllMaterials(bool isDesaturated)

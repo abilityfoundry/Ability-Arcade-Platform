@@ -26,6 +26,7 @@ public static class XogoWebGLBuilder
         "Assets/_Flat/Scenes/MainMenu Flat.unity",
         "Assets/_Flat/Scenes/Monster Mash Flat.unity",
         "Assets/_Flat/Scenes/Music Cafe Flat.unity",
+        "Assets/_Flat/Scenes/Cloudy Garden Flat.unity",
     };
 
     public const string OutputPath = "../Website/public/game";
