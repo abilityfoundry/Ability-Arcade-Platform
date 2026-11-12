@@ -40,6 +40,25 @@ player the browser version isn't available.
 The placeholder `Website/public/game/index.html` stays in git so `/play` never
 shows a blank page.
 
+### Staged game content
+
+The WebGL player contains only `Calibration Flat` and `MainMenu Flat`.
+Monster Mash, Music Cafe and Cloudy Garden are separate remote Addressables
+groups. The first time a Player opens a game, its bundle downloads from:
+
+```
+https://assets.abilityarcade.com/Addressables/WebGL/
+```
+
+The browser cache is reused on later visits. `Xogo → Build → WebGL to
+Website/public/game` configures the groups, builds their bundles into
+`Unity/ServerData/WebGL/`, and then builds the smaller startup player.
+
+Upload every file under `Unity/ServerData/WebGL/` to the matching R2 key under
+`Addressables/WebGL/` **before** publishing the new player build. Bundle file
+names are content-hashed; keep old bundles until the new player has been
+published so an open older tab can still finish loading its game.
+
 ### The large files on R2
 
 The R2 bucket `ability-foundry-webgl-assets` serves the three large files

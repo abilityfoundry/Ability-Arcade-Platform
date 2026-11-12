@@ -46,8 +46,8 @@ Tick **only the scenes for the package you are shipping**.
 
 - `Assets/_Flat/Scenes/Calibration Flat.unity`
 - `Assets/_Flat/Scenes/MainMenu Flat.unity`
-- `Assets/_Flat/Scenes/Monster Mash Flat.unity`
-- `Assets/_Flat/Scenes/Music Cafe Flat.unity`
+- Monster Mash, Music Cafe and Cloudy Garden are staged Addressables content,
+  not startup Player scenes. The WebGL builder configures and builds them.
 
 A WebGL build that still has VR scenes ticked will drag XR content into the
 download. Untick them. Where the output goes: [`README-Hosting.md`](./README-Hosting.md).

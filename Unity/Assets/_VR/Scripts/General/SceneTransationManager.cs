@@ -2,6 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -12,6 +15,8 @@ public class SceneTransationManager : MonoBehaviour
     public string loadingSceneName = "LoadingScene";
     public string targetSceneName;
     private FadeScreenManager overlayFade;
+    private FlatGameLoadingOverlay flatLoadingOverlay;
+    private bool flatContentLoading;
 
     public static SceneTransationManager Ensure()
     {
@@ -41,17 +46,29 @@ public class SceneTransationManager : MonoBehaviour
    
     public void LoadSceneByName(string sceneName)
     {
+        if (XogoShell.IsFlat && flatContentLoading)
+        {
+            return;
+        }
+
         GameplayAnalytics.OnWillLeaveScene();
         string resolved = XogoShell.ResolveSceneName(sceneName);
         if (XogoShell.IsFlat)
         {
-            if (!SceneLookup.IsFlatSceneInBuild(resolved))
+            if (!SceneLookup.IsFlatSceneAvailable(resolved))
             {
                 Debug.LogError(
                     $"{nameof(SceneTransationManager)}: Flat refused '{sceneName}' " +
                     $"(resolved '{resolved}'). That scene is not a Flat port.", this);
                 return;
             }
+
+            if (FlatGameContent.IsStagedScene(resolved) && !SceneLookup.IsFlatSceneInBuild(resolved))
+            {
+                StartCoroutine(LoadStagedFlatScene(resolved));
+                return;
+            }
+
             StartCoroutine(LoadDirect(resolved));
             return;
         }
@@ -70,6 +87,124 @@ public class SceneTransationManager : MonoBehaviour
         SceneManager.LoadScene(sceneName);
         yield return null;
         fade?.FadeIn();
+    }
+
+    private IEnumerator LoadStagedFlatScene(string sceneName)
+    {
+        flatContentLoading = true;
+        FlatGameLoadingOverlay overlay = EnsureFlatLoadingOverlay();
+        overlay.Show(XogoCopy.Get(XogoCopy.Key.LoadingPreparing), 0f);
+
+        AsyncOperationHandle<long> sizeHandle = default;
+        Exception startException = null;
+        try
+        {
+            sizeHandle = Addressables.GetDownloadSizeAsync(sceneName);
+        }
+        catch (Exception exception)
+        {
+            startException = exception;
+        }
+
+        if (startException != null)
+        {
+            yield return FlatLoadFailed(sceneName, startException);
+            yield break;
+        }
+
+        yield return sizeHandle;
+        if (sizeHandle.Status != AsyncOperationStatus.Succeeded)
+        {
+            Exception exception = sizeHandle.OperationException;
+            Addressables.Release(sizeHandle);
+            yield return FlatLoadFailed(sceneName, exception);
+            yield break;
+        }
+
+        bool needsDownload = sizeHandle.Result > 0;
+        Addressables.Release(sizeHandle);
+
+        // One request does both jobs. Downloading the bundle first and loading the
+        // scene afterwards fetches it twice: the browser has not finished writing
+        // the first copy into its cache when the second request starts.
+        string downloadingText = XogoCopy.Get(XogoCopy.Key.LoadingDownloading);
+        string startingText = XogoCopy.Get(XogoCopy.Key.LoadingStarting);
+        overlay.Set(needsDownload ? downloadingText : startingText, needsDownload ? 0.05f : 0.82f);
+
+        AsyncOperationHandle<SceneInstance> sceneHandle = default;
+        startException = null;
+        try
+        {
+            sceneHandle = Addressables.LoadSceneAsync(sceneName, LoadSceneMode.Single, false);
+        }
+        catch (Exception exception)
+        {
+            startException = exception;
+        }
+
+        if (startException != null)
+        {
+            yield return FlatLoadFailed(sceneName, startException);
+            yield break;
+        }
+
+        while (!sceneHandle.IsDone)
+        {
+            DownloadStatus status = sceneHandle.GetDownloadStatus();
+            if (needsDownload && status.TotalBytes > 0 && status.DownloadedBytes < status.TotalBytes)
+            {
+                overlay.Set(
+                    downloadingText,
+                    Mathf.Lerp(0.05f, 0.8f, (float)status.DownloadedBytes / status.TotalBytes));
+            }
+            else
+            {
+                overlay.Set(
+                    startingText,
+                    Mathf.Lerp(0.82f, 0.98f, sceneHandle.PercentComplete));
+            }
+            yield return null;
+        }
+
+        if (sceneHandle.Status != AsyncOperationStatus.Succeeded)
+        {
+            Exception exception = sceneHandle.OperationException;
+            Addressables.Release(sceneHandle);
+            yield return FlatLoadFailed(sceneName, exception);
+            yield break;
+        }
+
+        AsyncOperation activation = sceneHandle.Result.ActivateAsync();
+        while (!activation.isDone)
+        {
+            yield return null;
+        }
+
+        overlay.Set(XogoCopy.Get(XogoCopy.Key.LoadingStarting), 1f);
+        yield return null;
+        overlay.Hide();
+        flatContentLoading = false;
+    }
+
+    private IEnumerator FlatLoadFailed(string sceneName, Exception exception)
+    {
+        Debug.LogError(
+            $"{nameof(SceneTransationManager)}: Could not load staged Flat scene '{sceneName}'.\n{exception}",
+            this);
+        EnsureFlatLoadingOverlay().ShowError(XogoCopy.Get(XogoCopy.Key.LoadingFailed));
+        yield return new WaitForSecondsRealtime(2f);
+        flatLoadingOverlay.Hide();
+        flatContentLoading = false;
+    }
+
+    private FlatGameLoadingOverlay EnsureFlatLoadingOverlay()
+    {
+        if (flatLoadingOverlay == null)
+        {
+            flatLoadingOverlay = FlatGameLoadingOverlay.Create();
+        }
+
+        return flatLoadingOverlay;
     }
 
     private FadeScreenManager EnsureOverlayFade()
