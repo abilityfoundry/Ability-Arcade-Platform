@@ -138,8 +138,8 @@
       } else {
         // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
 
-        // The parent iframe is responsive and uses a 16:9 aspect ratio.
-        // CSS sizes the canvas to the entire available viewport.
+        // TemplateData/style.css keeps the canvas at 16:9 inside whatever
+        // space the page or the parent iframe gives it.
       }
 
 #if BACKGROUND_FILENAME
@@ -160,8 +160,16 @@
                   unityDiagnostics.openDiagnosticsDiv(unityInstance.GetMemoryInfo);
                 };
 #endif
+                // Fullscreen the container, not the canvas: the canvas then keeps
+                // its 16:9 shape on a screen of any other shape.
                 fullscreenButton.onclick = () => {
-                  unityInstance.SetFullscreen(1);
+                  if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                  } else if (container.requestFullscreen) {
+                    container.requestFullscreen();
+                  } else {
+                    unityInstance.SetFullscreen(1);
+                  }
                 };
               }).catch((message) => {
                 alert(message);
