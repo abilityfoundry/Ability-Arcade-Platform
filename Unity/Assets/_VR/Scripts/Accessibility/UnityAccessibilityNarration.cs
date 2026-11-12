@@ -332,7 +332,20 @@ public sealed class UnityAccessibilityNarration : MonoBehaviour
         return null;
     }
 
-    public static string CleanText(string text) => Regex.Replace(text ?? "", "<[^>]*>", "").Trim();
+    private static readonly Regex ButtonIcon =
+        new Regex(@"<sprite(?:=""([^""]*)"")?[^>]*\bname=""([^""]+)""[^>]*>");
+
+    /// <summary>
+    /// The text to read aloud: rich text removed, and every button icon replaced by
+    /// that button's name, so "Press [Enter icon] to make it rain" is read with the key.
+    /// </summary>
+    public static string CleanText(string text)
+    {
+        string spoken = ButtonIcon.Replace(text ?? "",
+            match => " " + InputGlyphResolver.SpokenName(match.Groups[2].Value, match.Groups[1].Value) + " ");
+        spoken = Regex.Replace(spoken, "<[^>]*>", "");
+        return Regex.Replace(spoken, " {2,}", " ").Trim();
+    }
 
     private static bool InvokeControl(GameObject target)
     {

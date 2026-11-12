@@ -68,12 +68,23 @@
         updateBannerVisibility();
       }
 
+      // Tab stays the browser's own key: it moves focus through the page and can
+      // leave the game. Unity captures the keyboard, so keep Tab from reaching it.
+      // Registered before Unity loads, so it runs before Unity's own listener.
+      ["keydown", "keyup"].forEach(function (type) {
+        window.addEventListener(type, function (event) {
+          if (event.key === "Tab") event.stopImmediatePropagation();
+        }, true);
+      });
+
       var buildUrl = "Build";
       // Workers static assets cap individual files at 25 MiB; the Unity
       // data/wasm/framework binaries exceed that, so they're served from the
       // ability-foundry-webgl-assets R2 bucket at assets.abilityarcade.com,
       // while the small loader stays same-origin.
-      var remoteAssetsUrl = "https://assets.abilityarcade.com/Build";
+      // Staging reads its own copy, so uploading a staging build can never change
+      // what the live site loads. Live may run a version behind; it never breaks.
+      var remoteAssetsUrl = "https://assets.abilityarcade.com/" + (location.hostname.indexOf("staging.") === 0 ? "staging/" : "") + "Build";
       var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
       var config = {
         dataUrl: remoteAssetsUrl + "/{{{ DATA_FILENAME }}}",

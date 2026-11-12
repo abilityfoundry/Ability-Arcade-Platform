@@ -49,12 +49,13 @@ public class DynamicButtonLabel : MonoBehaviour
 
     private void OnEnable()
     {
+        InputProfile.Changed += Refresh;
         Refresh();
     }
 
-    private void Update()
+    private void OnDisable()
     {
-        Refresh();
+        InputProfile.Changed -= Refresh;
     }
 
     public void Refresh()
@@ -80,7 +81,22 @@ public class DynamicButtonLabel : MonoBehaviour
             return "";
         }
 
-        string control = GetBoundControlName();
+        // A fixed hint can name several keys at once, e.g. "LEFTARROW|RIGHTARROW".
+        if (fixedControl != null && fixedControl.IndexOf('|') >= 0)
+        {
+            var glyphs = new System.Text.StringBuilder();
+            foreach (string part in fixedControl.Split('|'))
+            {
+                glyphs.Append(BuildIconFor(part, fixedDevice));
+            }
+            return glyphs.ToString();
+        }
+
+        return BuildIconFor(GetBoundControlName(), GetBoundDevice());
+    }
+
+    private string BuildIconFor(string control, string device)
+    {
         if (string.IsNullOrEmpty(control))
         {
             return TextChip(unboundPlaceholder);
@@ -88,7 +104,7 @@ public class DynamicButtonLabel : MonoBehaviour
 
         if (useSpriteIcons)
         {
-            var sheet = ResolveSheet(GetBoundDevice());
+            var sheet = ResolveSheet(device);
             string glyph = sheet != null ? ResolveGlyph(sheet, control) : null;
             if (glyph != null)
             {
@@ -218,17 +234,46 @@ public class DynamicButtonLabel : MonoBehaviour
     // the main menu, which has no BindingCalibrator in it.
     private string GetBoundControlName()
     {
+        if (fixedControl != null)
+        {
+            return fixedControl;
+        }
         return isPrimary ? InputProfile.PrimaryButtonName : InputProfile.SecondaryButtonName;
     }
 
     private string GetBoundDevice()
     {
+        if (fixedControl != null)
+        {
+            return fixedDevice;
+        }
         return isPrimary ? InputProfile.PrimaryDevice : InputProfile.SecondaryDevice;
+    }
+
+    // Standard controls name a fixed key (Tab, A) instead of a calibrated button.
+    private string fixedControl;
+    private string fixedDevice;
+
+    /// <summary>
+    /// Shows a named control rather than the player's calibrated one, e.g. "TAB" on
+    /// "Keyboard" or "BUTTONSOUTH" on "Xbox". Drawn like any other glyph.
+    /// </summary>
+    public void ConfigureFixed(string newPrefix, string controlName, string device, string newSuffix)
+    {
+        fixedControl = controlName ?? "";
+        fixedDevice = device ?? "";
+        prefix = newPrefix;
+        suffix = newSuffix;
+        noIcon = false;
+        lastRendered = null;
+        Refresh();
     }
 
     /// <summary>Sets prefix/suffix and which binding to show, then redraws immediately.</summary>
     public void Configure(string newPrefix, bool usePrimary, bool hideIcon, string newSuffix)
     {
+        fixedControl = null;
+        fixedDevice = null;
         prefix = newPrefix;
         suffix = newSuffix;
         isPrimary = usePrimary;

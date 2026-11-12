@@ -65,6 +65,7 @@ public static class GameplayAnalytics
             deviceModel = SystemInfo.deviceModel,
             graphicsDevice = SystemInfo.graphicsDeviceName,
             isCalibrated = InputProfile.IsCalibrated,
+            inputScheme = InputProfile.Scheme.ToString(),
             inputMode = InputProfile.Mode.ToString(),
             holdTime = InputProfile.EffectiveHoldTime,
             tapWindow = InputProfile.EffectiveTapWindow,
@@ -103,7 +104,9 @@ public static class GameplayAnalytics
             action = action,
             heldSec = heldSec,
             target = target ?? "",
-            gameInputMode = InputProfile.currentGameInputMode.ToString()
+            gameInputMode = InputProfile.currentGameInputMode.ToString(),
+            inputScheme = InputProfile.Scheme.ToString(),
+            device = InputProfile.IsStandard ? InputProfile.LastStandardDevice : InputProfile.PrimaryDevice
         });
     }
 

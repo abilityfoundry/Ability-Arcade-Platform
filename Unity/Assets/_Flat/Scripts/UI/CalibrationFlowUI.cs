@@ -53,6 +53,7 @@ public class CalibrationFlowUI : MonoBehaviour
 
     private Coroutine advanceRoutine;
     private CalibrationButton advancingButton;
+    private BindingCalibrator.SettingState previousState = BindingCalibrator.SettingState.None;
     private const float CheckmarkHold = 0.45f;
 
     private void Awake()
@@ -96,6 +97,7 @@ public class CalibrationFlowUI : MonoBehaviour
             calibrator.BindingCompleted += HandleBindingCompleted;
             calibrator.ContinueRequested += HandleContinueRequested;
             calibrator.PrimaryButtonBound += HandlePrimaryBound;
+            calibrator.PointerOverStandardChoice = PointerOverStandardChoice;
         }
         XogoLocale.Changed += OnLocaleChanged;
         StartCoroutine(ApplyCopyWhenReady());
@@ -128,6 +130,28 @@ public class CalibrationFlowUI : MonoBehaviour
         calibrator.BindingCompleted -= HandleBindingCompleted;
         calibrator.ContinueRequested -= HandleContinueRequested;
         calibrator.PrimaryButtonBound -= HandlePrimaryBound;
+        calibrator.PointerOverStandardChoice = null;
+    }
+
+    /// <summary>
+    /// The scheme choice reuses the two-button panel: the left button is "Buttons"
+    /// (switch), the right one "Keyboard" (Standard). A click on the right one picks
+    /// Standard even when the first press was also a click.
+    /// </summary>
+    private bool PointerOverStandardChoice()
+    {
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        if (mouse == null || skipButton == null || !skipButton.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+        var rect = skipButton.transform as RectTransform;
+        Canvas canvas = skipButton.GetComponentInParent<Canvas>();
+        Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? canvas.worldCamera
+            : null;
+        return rect != null &&
+               RectTransformUtility.RectangleContainsScreenPoint(rect, mouse.position.ReadValue(), cam);
     }
 
     private System.Collections.IEnumerator ApplyCopyWhenReady()
@@ -162,6 +186,8 @@ public class CalibrationFlowUI : MonoBehaviour
 
     private void HandleStateChanged(BindingCalibrator.SettingState state)
     {
+        BindingCalibrator.SettingState from = previousState;
+        previousState = state;
         UpdateProgress();
         if (advanceRoutine != null)
         {
@@ -175,12 +201,12 @@ public class CalibrationFlowUI : MonoBehaviour
             ApplyStepVisuals(state);
             return;
         }
-        advanceRoutine = StartCoroutine(AdvanceTo(state));
+        advanceRoutine = StartCoroutine(AdvanceTo(from, state));
     }
 
-    private IEnumerator AdvanceTo(BindingCalibrator.SettingState state)
+    private IEnumerator AdvanceTo(BindingCalibrator.SettingState from, BindingCalibrator.SettingState state)
     {
-        CalibrationButton finishing = ButtonFinishedByEntering(state);
+        CalibrationButton finishing = ButtonFinishedByEntering(from, state);
         if (finishing != null)
         {
             advancingButton = finishing;
@@ -195,6 +221,11 @@ public class CalibrationFlowUI : MonoBehaviour
 
     private void ApplyStepVisuals(BindingCalibrator.SettingState state)
     {
+        // Standard goes straight to the menu; there is no summary to show.
+        if (state == BindingCalibrator.SettingState.Finished && InputProfile.IsStandard)
+        {
+            return;
+        }
         ShowOnly(state);
         ApplyStepCopy(state);
         PublishStepInstruction(state);
@@ -207,10 +238,16 @@ public class CalibrationFlowUI : MonoBehaviour
         }
     }
 
-    private CalibrationButton ButtonFinishedByEntering(BindingCalibrator.SettingState state)
+    private CalibrationButton ButtonFinishedByEntering(BindingCalibrator.SettingState from,
+                                                       BindingCalibrator.SettingState state)
     {
+        if (from == BindingCalibrator.SettingState.ChoosingScheme)
+        {
+            return state == BindingCalibrator.SettingState.SettingHoldingTime ? anotherButton : skipButton;
+        }
         switch (state)
         {
+            case BindingCalibrator.SettingState.ChoosingScheme:
             case BindingCalibrator.SettingState.SettingHoldingTime:
                 return pressButton;
             case BindingCalibrator.SettingState.SettingTapDuration:
@@ -240,7 +277,20 @@ public class CalibrationFlowUI : MonoBehaviour
                 SetButtonLabel(pressButton, XogoCopy.Key.Done);
                 break;
 
+            case BindingCalibrator.SettingState.ChoosingScheme:
+                secondButtonPrompt?.Configure(
+                    XogoCopy.Get(XogoCopy.Key.SchemeSwitchPrefix), true, false,
+                    XogoCopy.Get(XogoCopy.Key.SchemeSwitchSuffix));
+                skipPrompt?.Configure(XogoCopy.Get(XogoCopy.Key.SchemeStandard), true, true, "");
+                SetButtonLabel(anotherButton, XogoCopy.Key.SchemeSwitchLabel);
+                SetButtonLabel(skipButton, XogoCopy.Key.SchemeStandardLabel);
+                FitOnOneLine(anotherButton);
+                FitOnOneLine(skipButton);
+                skipButton?.SetIndicatorVisible(false);
+                break;
             case BindingCalibrator.SettingState.SettingHoldingTime:
+                SetButtonLabel(anotherButton, XogoCopy.Key.Another);
+                SetButtonLabel(skipButton, XogoCopy.Key.Skip);
                 holdButton?.SetIndicatorVisible(true);
                 holdButton?.ClearRetryFlag();
                 SetHoldRetryVisible(false);
@@ -388,6 +438,7 @@ public class CalibrationFlowUI : MonoBehaviour
         SetActive(holdPanel, state == BindingCalibrator.SettingState.SettingHoldingTime);
         SetActive(doubleTapPanel, state == BindingCalibrator.SettingState.SettingTapDuration);
         SetActive(secondButtonPanel,
+            state == BindingCalibrator.SettingState.ChoosingScheme ||
             state == BindingCalibrator.SettingState.SecondButtonOrHold ||
             state == BindingCalibrator.SettingState.SecondButtonOrDoubleClick);
         SetActive(donePanel, state == BindingCalibrator.SettingState.Finished);
@@ -453,6 +504,7 @@ public class CalibrationFlowUI : MonoBehaviour
         anotherButton?.ResetIndicator();
         pressButton?.ResetIndicator();
         SetHoldRetryVisible(false);
+        previousState = BindingCalibrator.SettingState.None;
         calibrator.Restart();
     }
 
@@ -476,11 +528,16 @@ public class CalibrationFlowUI : MonoBehaviour
     private static void PublishStepInstruction(BindingCalibrator.SettingState state)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        string primary = InputProfile.PrimaryButtonName;
+        string primary = InputGlyphResolver.SpokenName(InputProfile.PrimaryButtonName, InputProfile.PrimaryDevice);
         if (string.IsNullOrWhiteSpace(primary)) primary = XogoCopy.Get(XogoCopy.Key.PrimaryButton);
         string instruction;
         switch (state)
         {
+            case BindingCalibrator.SettingState.ChoosingScheme:
+                instruction = XogoCopy.Get(XogoCopy.Key.SchemeSwitchPrefix) + primary +
+                    XogoCopy.Get(XogoCopy.Key.SchemeSwitchSuffix) + ". " +
+                    XogoCopy.Get(XogoCopy.Key.SchemeStandard);
+                break;
             case BindingCalibrator.SettingState.SettingHoldingTime:
                 instruction = XogoCopy.Get(XogoCopy.Key.HoldPrefix) + primary + XogoCopy.Get(XogoCopy.Key.HoldSuffix);
                 break;
@@ -527,6 +584,24 @@ public class CalibrationFlowUI : MonoBehaviour
         {
             label.text = XogoCopy.Get(key);
         }
+    }
+
+    /// <summary>
+    /// "Keyboard" and its translations are longer than the labels these buttons were
+    /// sized for. Shrink to fit on one line instead of breaking mid-word.
+    /// </summary>
+    private static void FitOnOneLine(CalibrationButton button)
+    {
+        TextMeshProUGUI label = button != null ? button.label : null;
+        if (label == null || label.enableAutoSizing)
+        {
+            return;
+        }
+        float size = label.fontSize;
+        label.enableWordWrapping = false;
+        label.fontSizeMax = size;
+        label.fontSizeMin = size * 0.5f;
+        label.enableAutoSizing = true;
     }
 
     private static void SetButtonLabel(CalibrationButton button, string key)

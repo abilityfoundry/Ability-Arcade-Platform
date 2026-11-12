@@ -181,6 +181,16 @@ public static class UniversalInput
         return control is ButtonControl button && IsPressButton(button) && button.isPressed;
     }
 
+    /// <summary>
+    /// Tab is the browser's key for moving focus through the page and out of the
+    /// game, so it can never be a player's button: no "any button" listener reports
+    /// it, which keeps it out of calibration and everything else.
+    /// </summary>
+    public static bool IsReservedForBrowser(InputControl control)
+    {
+        return control is KeyControl key && key.keyCode == Key.Tab;
+    }
+
     private static InputControl ResolvePhysicalButton(InputControl control)
     {
         if (control == null)
@@ -191,6 +201,11 @@ public static class UniversalInput
         if (control.name == "anyKey")
         {
             return FirstPressedKey(control.device as Keyboard);
+        }
+
+        if (IsReservedForBrowser(control))
+        {
+            return null;
         }
 
         return control is ButtonControl button && IsPressButton(button) ? button : null;
@@ -205,7 +220,7 @@ public static class UniversalInput
 
         foreach (KeyControl key in keyboard.allKeys)
         {
-            if (key != null && key.wasPressedThisFrame)
+            if (key != null && key.wasPressedThisFrame && !IsReservedForBrowser(key))
             {
                 return key;
             }

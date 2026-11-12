@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -97,6 +98,12 @@ public class MainMenuUI : MonoBehaviour
         router.Confirm += OnConfirm;
         router.ChargeProgress += OnChargeProgress;
         router.ChargeEnded += OnChargeEnded;
+        router.Back += OnBack;
+        router.DeviceChanged += ShowHints;
+        router.DirectionPressed += OnDirectionPressed;
+        router.RescueOffered += OnRescueOffered;
+        router.RescueAccepted += OnRescueAccepted;
+        router.RescueCancelled += OnRescueCancelled;
         XogoLocale.Changed += OnLocaleChanged;
     }
 
@@ -123,6 +130,12 @@ public class MainMenuUI : MonoBehaviour
         router.Confirm -= OnConfirm;
         router.ChargeProgress -= OnChargeProgress;
         router.ChargeEnded -= OnChargeEnded;
+        router.Back -= OnBack;
+        router.DeviceChanged -= ShowHints;
+        router.DirectionPressed -= OnDirectionPressed;
+        router.RescueOffered -= OnRescueOffered;
+        router.RescueAccepted -= OnRescueAccepted;
+        router.RescueCancelled -= OnRescueCancelled;
         XogoLocale.Changed -= OnLocaleChanged;
     }
 
@@ -285,6 +298,134 @@ public class MainMenuUI : MonoBehaviour
         }
     }
 
+    /// <summary>Escape or B: close the open panel. On the top level there is nothing to leave.</summary>
+    private void OnBack()
+    {
+        if (confirmRoutine != null)
+        {
+            return;
+        }
+        SetStatus("");
+        ClosePanel();
+    }
+
+    /// <summary>
+    /// WASD and the sticks are not mapped. Say which keys do move rather than
+    /// ignore the press silently.
+    /// </summary>
+    private void OnDirectionPressed()
+    {
+        SetStatus(XogoCopy.Get(InputProfile.LastStandardDevice == "Keyboard"
+            ? XogoCopy.Key.StatusUseArrows
+            : XogoCopy.Key.StatusUseDpad));
+    }
+
+    private void OnRescueOffered(string controlName)
+    {
+        SetStatus(XogoCopy.Format(XogoCopy.Key.StatusRescue, controlName));
+    }
+
+    private void OnRescueAccepted()
+    {
+        SetStatus("");
+        Recalibrate();
+    }
+
+    private void OnRescueCancelled()
+    {
+        SetStatus("");
+    }
+
+    private Vector2 lastPointer = new Vector2(float.NaN, float.NaN);
+
+    /// <summary>
+    /// The mouse points straight at panels and rows: moving over one focuses it, a
+    /// click chooses it. Off when the mouse is the player's own switch, where every
+    /// click already means tap, double-tap or hold.
+    /// </summary>
+    private void Update()
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null || !InputProfile.IsCalibrated ||
+            MenuInputRouter.IsAccessControl(mouse.leftButton))
+        {
+            return;
+        }
+
+        Vector2 position = mouse.position.ReadValue();
+        bool moved = !float.IsNaN(lastPointer.x) && (position - lastPointer).sqrMagnitude > 4f;
+        bool clicked = mouse.leftButton.wasPressedThisFrame;
+        lastPointer = position;
+        if (!moved && !clicked)
+        {
+            return;
+        }
+
+        GameObject target = ItemUnderPointer(position);
+        if (target == null)
+        {
+            return;
+        }
+
+        if (InputProfile.IsStandard && InputProfile.LastStandardDevice != "Mouse")
+        {
+            InputProfile.LastStandardDevice = "Mouse";
+            ShowHints();
+        }
+
+        if (clicked)
+        {
+            SetStatus("");
+            ActivateAccessible(target);
+        }
+        else if (AccessibleFocusedObject != target)
+        {
+            FocusAccessible(target);
+        }
+    }
+
+    private GameObject ItemUnderPointer(Vector2 screenPoint)
+    {
+        if (openPanel == null)
+        {
+            foreach (MenuPanel panel in panels)
+            {
+                if (Contains(panel, screenPoint))
+                {
+                    return panel.gameObject;
+                }
+            }
+            return null;
+        }
+
+        foreach (MenuEntry entry in openPanel.entries)
+        {
+            if (Contains(entry, screenPoint))
+            {
+                return entry.gameObject;
+            }
+        }
+        return null;
+    }
+
+    private static bool Contains(Component item, Vector2 screenPoint)
+    {
+        if (item == null || !item.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+        var rect = item.transform as RectTransform;
+        if (rect == null)
+        {
+            return false;
+        }
+        Canvas canvas = item.GetComponentInParent<Canvas>();
+        Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? canvas.worldCamera
+            : null;
+        return RectTransformUtility.RectangleContainsScreenPoint(rect, screenPoint, cam);
+    }
+
     private void OnConfirm()
     {
         if (chargeLostFocus)
@@ -436,8 +577,7 @@ public class MainMenuUI : MonoBehaviour
                 break;
 
             case MenuEntry.EntryAction.Recalibrate:
-                InputProfile.Clear();
-                SceneTransationManager.Ensure().LoadSceneByName(calibrationSceneName);
+                Recalibrate();
                 break;
 
             case MenuEntry.EntryAction.QuitGame:
@@ -459,6 +599,12 @@ public class MainMenuUI : MonoBehaviour
                 Narration.Speak(entry.label != null ? entry.label.text : "");
                 break;
         }
+    }
+
+    private void Recalibrate()
+    {
+        InputProfile.Clear();
+        SceneTransationManager.Ensure().LoadSceneByName(calibrationSceneName);
     }
 
     private void PlayGame(MenuEntry entry)
@@ -510,6 +656,12 @@ public class MainMenuUI : MonoBehaviour
     /// </summary>
     private void ShowHints()
     {
+        if (InputProfile.IsStandard)
+        {
+            ShowStandardHints();
+            return;
+        }
+
         Configure(hintLine1, XogoCopy.Get(XogoCopy.Key.HintMovePrefix), true,
                   XogoCopy.Get(XogoCopy.Key.HintMoveSuffix));
 
@@ -541,6 +693,48 @@ public class MainMenuUI : MonoBehaviour
                 Hide(hintLine3);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Standard controls name fixed keys, drawn for whichever device the player used
+    /// last: arrows / Enter / Esc, or the D-pad, A and B on a controller.
+    /// </summary>
+    private void ShowStandardHints()
+    {
+        string device = InputProfile.LastStandardDevice;
+        if (device == "Mouse" || device == "Touch")
+        {
+            if (hintLine1 != null)
+            {
+                hintLine1.gameObject.SetActive(true);
+                hintLine1.Configure(XogoCopy.Get(XogoCopy.Key.HintPointer), true, true, "");
+            }
+            Hide(hintLine2);
+            Hide(hintLine3);
+            return;
+        }
+
+        bool keyboard = device == "Keyboard" || string.IsNullOrEmpty(device);
+        ConfigureFixed(hintLine1, XogoCopy.Get(XogoCopy.Key.HintMovePrefix),
+                       keyboard ? "LEFTARROW|RIGHTARROW" : "DPAD", device,
+                       XogoCopy.Get(XogoCopy.Key.HintMoveSuffix));
+        ConfigureFixed(hintLine2, XogoCopy.Get(XogoCopy.Key.HintChoosePressPrefix),
+                       keyboard ? "ENTER" : "BUTTONSOUTH", device,
+                       XogoCopy.Get(XogoCopy.Key.HintChoosePressSuffix));
+        ConfigureFixed(hintLine3, XogoCopy.Get(XogoCopy.Key.HintBackPressPrefix),
+                       keyboard ? "ESCAPE" : "BUTTONEAST", device,
+                       XogoCopy.Get(XogoCopy.Key.HintBackPressSuffix));
+    }
+
+    private static void ConfigureFixed(DynamicButtonLabel line, string prefix, string control,
+                                       string device, string suffix)
+    {
+        if (line == null)
+        {
+            return;
+        }
+        line.gameObject.SetActive(true);
+        line.ConfigureFixed(prefix, control, device, suffix);
     }
 
     private void OnLocaleChanged()

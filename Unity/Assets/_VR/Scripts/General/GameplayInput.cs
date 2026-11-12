@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using static InputProfile;
 using System.Collections;
@@ -94,6 +96,144 @@ public class GameplayInput : MonoBehaviour
         {
             Instance = null;
         }
+    }
+
+    private bool mouseActionHeld;
+
+    /// <summary>
+    /// One-tap and runner games act on a raw press, not on a focused button, so a
+    /// mouse click anywhere counts as that press. A click on a UI button is left to
+    /// the button itself. Only for Standard: a switch player's mouse is their switch.
+    /// </summary>
+    private void Update()
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null)
+        {
+            return;
+        }
+        PointAtButtons(mouse);
+        if (!IsStandard)
+        {
+            return;
+        }
+
+        if (mouse.leftButton.wasPressedThisFrame &&
+            (currentGameInputMode == GameInputMode.OneTap || currentGameInputMode == GameInputMode.MultiReact) &&
+            !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
+        {
+            LastStandardDevice = "Mouse";
+            mouseActionHeld = true;
+            OnPrimaryPressed();
+        }
+        else if (mouseActionHeld && mouse.leftButton.wasReleasedThisFrame)
+        {
+            mouseActionHeld = false;
+            OnPrimaryReleased();
+        }
+    }
+
+    /// <summary>
+    /// Puts the game's focus on <paramref name="target"/>, the way a move onto it
+    /// would. Used where something points at a button directly: the browser's
+    /// accessibility layer and the mouse.
+    /// </summary>
+    public static void FocusButton(GameObject target)
+    {
+        if (target == null)
+        {
+            return;
+        }
+        var button = target.GetComponent<BaseButton>();
+        GameObject previous = GameManager.currentButton;
+        if (button != null && previous != target)
+        {
+            previous?.GetComponent<BaseButton>()?.DeHighlighted();
+            GameManager.currentButton = target;
+            button.Highlighted();
+        }
+        EventSystem.current?.SetSelectedGameObject(target);
+    }
+
+    private Vector2 lastPointer = new Vector2(float.NaN, float.NaN);
+
+    /// <summary>
+    /// The mouse on a game's own buttons (finish panels, level select): moving onto
+    /// one focuses it, a click confirms it. Only while the game is on buttons, and
+    /// not when the mouse is the player's switch.
+    /// </summary>
+    private void PointAtButtons(Mouse mouse)
+    {
+        if (!IsCalibrated || MenuInputRouter.IsAccessControl(mouse.leftButton) ||
+            currentGameInputMode == GameInputMode.Regular ||
+            currentGameInputMode == GameInputMode.OneTap ||
+            currentGameInputMode == GameInputMode.MultiReact)
+        {
+            return;
+        }
+
+        Vector2 position = mouse.position.ReadValue();
+        bool moved = !float.IsNaN(lastPointer.x) && (position - lastPointer).sqrMagnitude > 4f;
+        bool clicked = mouse.leftButton.wasPressedThisFrame;
+        lastPointer = position;
+        if (!moved && !clicked)
+        {
+            return;
+        }
+
+        GameObject target = ButtonUnderPointer(position);
+        if (target == null)
+        {
+            return;
+        }
+        if (IsStandard)
+        {
+            LastStandardDevice = "Mouse";
+        }
+        FocusButton(target);
+        if (clicked)
+        {
+            OnConfirm();
+        }
+    }
+
+    private static GameObject ButtonUnderPointer(Vector2 screenPoint)
+    {
+        foreach (BaseButton button in FindObjectsByType<BaseButton>(FindObjectsSortMode.None))
+        {
+            if (!button.isSelectable || !button.isActiveAndEnabled || !Shown(button.gameObject))
+            {
+                continue;
+            }
+            var rect = button.transform as RectTransform;
+            Canvas canvas = button.GetComponentInParent<Canvas>();
+            if (rect == null || canvas == null)
+            {
+                continue;
+            }
+            Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null
+                : (canvas.worldCamera != null ? canvas.worldCamera : Camera.main);
+            if (RectTransformUtility.RectangleContainsScreenPoint(rect, screenPoint, cam))
+            {
+                return button.gameObject;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Same visibility rule as the browser accessibility layer.</summary>
+    private static bool Shown(GameObject target)
+    {
+        foreach (var canvas in target.GetComponentsInParent<Canvas>())
+        {
+            if (!canvas.enabled) return false;
+        }
+        foreach (var group in target.GetComponentsInParent<CanvasGroup>())
+        {
+            if (group.alpha <= 0.01f || !group.interactable) return false;
+        }
+        return true;
     }
 
     public void InjectMoveNext() => OnMoveNext();

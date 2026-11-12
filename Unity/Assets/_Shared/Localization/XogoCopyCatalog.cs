@@ -112,6 +112,41 @@ public static class XogoCopyCatalog
             "終了はビルドでのみ有効です。エディタでは使えません。",
             "Salir funciona en una build, no en el editor." } },
 
+        { XogoCopyKeys.SchemeSwitchPrefix, new[] { "1. Press ", "1. 再按一次 ", "1. 再按一次 ", "1. もう一度 ", "1. Pulsa " } },
+        { XogoCopyKeys.SchemeSwitchSuffix, new[] {
+            " again for button setup",
+            " 设置按钮",
+            " 設定按鈕",
+            " でボタン設定",
+            " otra vez: botones" } },
+        { XogoCopyKeys.SchemeStandard, new[] {
+            "2. Anything else: keyboard, controller or mouse",
+            "2. 按其他键：键盘、手柄或鼠标",
+            "2. 按其他鍵：鍵盤、手把或滑鼠",
+            "2. ほかのキー：キーボード・コントローラー・マウス",
+            "2. Otra tecla: teclado, mando o ratón" } },
+        { XogoCopyKeys.SchemeSwitchLabel, new[] { "Buttons", "按钮", "按鈕", "ボタン", "Botones" } },
+        { XogoCopyKeys.SchemeStandardLabel, new[] { "Keyboard", "键盘", "鍵盤", "キーボード", "Teclado" } },
+        { XogoCopyKeys.HintPointer, new[] { "Point and click", "指向并点击", "指向並點擊", "ポイントしてクリック", "Apunta y haz clic" } },
+        { XogoCopyKeys.StatusUseArrows, new[] {
+            "Use the arrow keys to move and Enter to choose.",
+            "用方向键移动，用回车选择。",
+            "用方向鍵移動，用 Enter 選擇。",
+            "矢印キーで移動、Enter で選びます。",
+            "Usa las flechas para moverte y Enter para elegir." } },
+        { XogoCopyKeys.StatusUseDpad, new[] {
+            "Use the D-pad to move and A to choose.",
+            "用十字键移动，用 A 选择。",
+            "用十字鍵移動，用 A 選擇。",
+            "十字キーで移動、A で選びます。",
+            "Usa la cruceta para moverte y A para elegir." } },
+        { XogoCopyKeys.StatusRescue, new[] {
+            "Press {0} again to set it up as your button.",
+            "再按一次 {0}，把它设为你的按钮。",
+            "再按一次 {0}，把它設為你的按鈕。",
+            "{0} をもう一度押すと、あなたのボタンに設定します。",
+            "Pulsa {0} otra vez para usarlo como tu botón." } },
+
         { XogoCopyKeys.LoadingPreparing, new[] {
             "Preparing game…", "正在准备游戏……", "正在準備遊戲……", "ゲームを準備しています…", "Preparando el juego…" } },
         { XogoCopyKeys.LoadingDownloading, new[] {

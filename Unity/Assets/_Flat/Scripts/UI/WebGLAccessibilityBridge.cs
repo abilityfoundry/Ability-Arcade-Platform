@@ -42,8 +42,13 @@ public sealed class WebGLAccessibilityBridge : MonoBehaviour
         var host = new GameObject("Ability Arcade WebGL Accessibility");
         DontDestroyOnLoad(host);
         instance = host.AddComponent<WebGLAccessibilityBridge>();
-        // DOM control keyboard events must not also drive Unity's canvas navigation.
-        WebGLInput.captureAllKeyboardInput = false;
+        // Unity reads the keyboard wherever the browser's focus is: on the canvas,
+        // on one of the accessibility buttons below, or nowhere yet. Capturing also
+        // stops the browser acting on the same key (Enter or Space clicking a
+        // button), so each key is handled once, by the game. Tab is the exception:
+        // the page template keeps it from Unity so it still moves browser focus and
+        // can leave the game. Screen readers activate buttons with a click.
+        WebGLInput.captureAllKeyboardInput = true;
 #endif
     }
 
@@ -250,15 +255,7 @@ public sealed class WebGLAccessibilityBridge : MonoBehaviour
             menu.FocusAccessible(target);
             return;
         }
-        var legacy = target.GetComponent<BaseButton>();
-        var previous = GameManager.currentButton;
-        if (legacy != null && previous != target)
-        {
-            previous?.GetComponent<BaseButton>()?.DeHighlighted();
-            GameManager.currentButton = target;
-            legacy.Highlighted();
-        }
-        EventSystem.current?.SetSelectedGameObject(target);
+        GameplayInput.FocusButton(target);
     }
 
     public void OnDomActivate(string id)

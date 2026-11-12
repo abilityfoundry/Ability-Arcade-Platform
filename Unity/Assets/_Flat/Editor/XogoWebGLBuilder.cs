@@ -51,7 +51,7 @@ public static class XogoWebGLBuilder
     public const string LocalTestAddressablesUrl =
         "http://localhost:" + LocalTestPort + "/Addressables/[BuildTarget]";
     private const string ProductionAssetsLine =
-        "var remoteAssetsUrl = \"https://assets.abilityarcade.com/Build\";";
+        "var remoteAssetsUrl = \"https://assets.abilityarcade.com/\" + (location.hostname.indexOf(\"staging.\") === 0 ? \"staging/\" : \"\") + \"Build\";";
     private const string LocalAssetsLine = "var remoteAssetsUrl = \"Build\";";
 
     private static bool _building;

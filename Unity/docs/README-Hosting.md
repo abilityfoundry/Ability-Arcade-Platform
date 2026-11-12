@@ -74,7 +74,21 @@ writes a local copy):
 npx wrangler r2 object put ability-foundry-webgl-assets/Build/game.data.unityweb --file <build>/Build/game.data.unityweb --content-type application/gzip --remote
 ```
 
-Repeat for `game.framework.js.unityweb` and `game.wasm.unityweb`. To change
+Repeat for `game.framework.js.unityweb` and `game.wasm.unityweb`.
+
+**Staging has its own copy.** The page picks the folder by host name:
+`staging.abilityarcade.com` reads `staging/Build/`, every other host reads
+`Build/`. The three files have fixed names and must come from the same build as
+the loader each site serves, so a staging test uploads only to `staging/Build/`:
+
+```sh
+npx wrangler r2 object put ability-foundry-webgl-assets/staging/Build/game.data.unityweb --file <build>/Build/game.data.unityweb --content-type application/gzip --remote
+```
+
+Upload to `Build/` only together with a live deploy of the same build. Live may
+run a version behind staging; it must never pair its loader with another
+build's files. Addressables bundles are content-hashed, so both sites share
+`Addressables/WebGL/`. To change
 which origins may load the files, edit the JSON and apply it with
 `npx wrangler r2 bucket cors set ability-foundry-webgl-assets --file ../r2/webgl-assets-cors.json`.
 
