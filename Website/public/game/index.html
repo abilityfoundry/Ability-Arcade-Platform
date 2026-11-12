@@ -58,12 +58,23 @@
         updateBannerVisibility();
       }
 
+      // Tab stays the browser's own key: it moves focus through the page and can
+      // leave the game. Unity captures the keyboard, so keep Tab from reaching it.
+      // Registered before Unity loads, so it runs before Unity's own listener.
+      ["keydown", "keyup"].forEach(function (type) {
+        window.addEventListener(type, function (event) {
+          if (event.key === "Tab") event.stopImmediatePropagation();
+        }, true);
+      });
+
       var buildUrl = "Build";
       // Workers static assets cap individual files at 25 MiB; the Unity
       // data/wasm/framework binaries exceed that, so they're served from the
       // ability-foundry-webgl-assets R2 bucket at assets.abilityarcade.com,
       // while the small loader stays same-origin.
-      var remoteAssetsUrl = "https://assets.abilityarcade.com/Build";
+      // Staging reads its own copy, so uploading a staging build can never change
+      // what the live site loads. Live may run a version behind; it never breaks.
+      var remoteAssetsUrl = "https://assets.abilityarcade.com/" + (location.hostname.indexOf("staging.") === 0 ? "staging/" : "") + "Build";
       var loaderUrl = buildUrl + "/game.loader.js";
       var config = {
         dataUrl: remoteAssetsUrl + "/game.data.unityweb",
@@ -109,8 +120,8 @@
       } else {
         // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
 
-        // The parent iframe is responsive and uses a 16:9 aspect ratio.
-        // CSS sizes the canvas to the entire available viewport.
+        // TemplateData/style.css keeps the canvas at 16:9 inside whatever
+        // space the page or the parent iframe gives it.
       }
 
       loadingBar.style.display = "block";
@@ -123,8 +134,16 @@
               }).then((unityInstance) => {
                 window.unityInstance = unityInstance;
                 loadingBar.style.display = "none";
+                // Fullscreen the container, not the canvas: the canvas then keeps
+                // its 16:9 shape on a screen of any other shape.
                 fullscreenButton.onclick = () => {
-                  unityInstance.SetFullscreen(1);
+                  if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                  } else if (container.requestFullscreen) {
+                    container.requestFullscreen();
+                  } else {
+                    unityInstance.SetFullscreen(1);
+                  }
                 };
               }).catch((message) => {
                 alert(message);
