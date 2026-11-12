@@ -2,6 +2,14 @@
 <html lang="en-us">
   <head>
     <meta charset="utf-8">
+    <script>
+      // Players reach the game through /play, which checks sign-in first and then
+      // loads this page in a frame. Opened on its own, go there instead, before any
+      // game file downloads. Local test servers are exempt.
+      if (window.top === window.self && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+        location.replace("/play");
+      }
+    </script>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Ability Arcade</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
