@@ -69,7 +69,7 @@ public class MiniGameSessionPauseTests
         Assert.IsTrue(File.Exists("Assets/Images/UI_Continue.png"));
         for (int i = 1; i < XogoCopyCatalog.LocaleCodes.Length; i++)
         {
-            string path = "Assets/Resources/LocalizedSprites/ui_continue_" + XogoCopyCatalog.LocaleCodes[i] + ".png";
+            string path = XogoLocalizedSprite.Folder + "/ui_continue_" + XogoCopyCatalog.LocaleCodes[i] + ".png";
             Assert.IsTrue(File.Exists(path), path);
         }
     }

@@ -309,7 +309,7 @@ narrator stays in the same language. Native locale names (`简体中文`,
 `日本語`, `Español`) stay written in their own script so a player who is in
 the wrong language can still find theirs. English word-art images (Music Cafe
 Good/Great/Perfect, Click to Start, Monster Mash Start) have locale variants
-under `Assets/Resources/LocalizedSprites/` and swap with the language.
+under `Assets/_Shared/Localization/WordArt/` and swap with the language.
 
 
 ---

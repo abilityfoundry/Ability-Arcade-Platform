@@ -59,7 +59,7 @@ cannot be highlighted and confirmed with one button, it is not done.
 | `Assets/Scripts/Localization/LocaleBootstrap.cs` | Catalog start, scene localizer, Language row inject. |
 | `Assets/Scripts/Localization/LocalizedLabel.cs` | Optional: apply one key to a TMP label. |
 | `Assets/Scripts/Localization/XogoLocalizedSprite.cs` | Swaps baked English word-art sprites by locale. |
-| `Assets/Resources/LocalizedSprites/` | Per-locale PNG variants (`music_good_zh-Hans`, `click_to_start_ja`, …). English keeps the original inspector sprite. |
+| `Assets/_Shared/Localization/WordArt/` | Per-locale PNG variants (`music_good_zh-Hans`, `click_to_start_ja`, …). English keeps the original inspector sprite. |
 | `Assets/Fonts/NotoSansSC-Regular SDF.asset` (and JP, TC) | CJK fallbacks hung on TMP Settings. |
 
 Runtime English assignments (calibration prompts, mash HUD, settings toggles)
@@ -73,7 +73,12 @@ still exist as the English cell of a catalog row so they can be found.
 
 Word-art images (`MusicCafe_Good`, `Click to Start`, `Monster Mash Start`,
 `UI_NextLevel`, `UI_Levels`, `UI_Quit`, `UI_Replay`) cannot be string-replaced. Add a PNG named `{stem}_{locale}` under
-`Assets/Resources/LocalizedSprites/` and a row in `XogoLocalizedSprite`.
+`Assets/_Shared/Localization/WordArt/` and a row in `XogoLocalizedSprite`, then
+run **Xogo → Localization → Update word art in scenes**. That puts a
+`LocalizedWordArt` table in each scene listing the variants it uses, so the art
+ships with that scene (on the web: with that game's download, never with the
+menu). The folder is deliberately not a `Resources` folder.
+`LocalizedWordArtTests` fails if a scene uses word art its table is missing.
 `XogoSceneLocalizer` swaps `Image` / `SpriteRenderer` sprites on scene load
 and language change. TMP labels enable auto-size so a longer translation
 shrinks to fit the existing rect instead of clipping.
