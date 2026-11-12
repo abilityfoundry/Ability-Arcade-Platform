@@ -17,7 +17,7 @@ File → Build Settings → WebGL
 
 Tick **only** the Flat scenes (see [`README-Platform.md`](./README-Platform.md)).
 Player Settings `productName` is `Xogo`. Use template `PROJECT:Xogo`
-(`Assets/_Flat/WebGLTemplates/Xogo`). Do not switch it back to Default.
+(`Assets/WebGLTemplates/Xogo`; Unity only looks for templates in `Assets/WebGLTemplates/`). Do not switch it back to Default.
 
 **Xogo → Build → WebGL to Website/public/game** does all of this and writes the
 build straight into `Website/public/game/`. By hand, copy the **entire** output
