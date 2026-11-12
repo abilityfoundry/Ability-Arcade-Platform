@@ -34,11 +34,16 @@ public static class XogoWebGLBuilder
     };
     private const string ExcludedResourcesName = "ResourcesExcludedFromWebGL";
 
-    // Button icon sheets loaded by name for hints. Uncompressed they were most of
-    // the startup download. Compressed for WebGL only, at full size: the icons'
-    // positions are stored in pixels of the original sheet.
-    private const string IconSheetFolder = "Assets/All Assets/TextMesh Pro/Resources/Sprite Assets";
-    private const int IconSheetCrunchQuality = 75;
+    // Large UI art that was shipped uncompressed: the button icon sheets (most of
+    // the startup download) and the localized word art (in each game's download).
+    // Compressed for WebGL only, at full size: icon positions are stored in pixels
+    // of the original sheet. DXT needs sides that are a multiple of 4.
+    private static readonly string[] WebGLCompressedFolders =
+    {
+        "Assets/All Assets/TextMesh Pro/Resources/Sprite Assets",
+        XogoLocalizedSprite.Folder,
+    };
+    private const int WebGLCrunchQuality = 75;
 
     public static readonly string[] FlatPlayerScenes =
     {
@@ -200,7 +205,7 @@ public static class XogoWebGLBuilder
         {
             ExcludeVoice();
             ExcludeUnusedResources();
-            CompressIconSheetsForWebGL();
+            CompressUiArtForWebGL();
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL &&
                 !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL))
             {
@@ -275,13 +280,13 @@ public static class XogoWebGLBuilder
     }
 
     /// <summary>
-    /// WebGL override for the icon sheets: DXT5 crunched at the sheet's own size.
-    /// Reimports only a sheet whose settings differ, so repeat builds cost nothing.
+    /// WebGL override for large UI art: DXT5 crunched at the image's own size.
+    /// Reimports only an image whose settings differ, so repeat builds cost nothing.
     /// </summary>
-    [MenuItem("Xogo/Build/Compress icon sheets for WebGL")]
-    public static void CompressIconSheetsForWebGL()
+    [MenuItem("Xogo/Build/Compress UI art for WebGL")]
+    public static void CompressUiArtForWebGL()
     {
-        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { IconSheetFolder }))
+        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", WebGLCompressedFolders))
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
             if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
@@ -294,7 +299,7 @@ public static class XogoWebGLBuilder
             TextureImporterPlatformSettings webgl = importer.GetPlatformTextureSettings("WebGL");
             if (webgl.overridden &&
                 webgl.format == TextureImporterFormat.DXT5Crunched &&
-                webgl.compressionQuality == IconSheetCrunchQuality &&
+                webgl.compressionQuality == WebGLCrunchQuality &&
                 webgl.maxTextureSize >= fullSize)
             {
                 continue;
@@ -302,7 +307,7 @@ public static class XogoWebGLBuilder
             webgl.overridden = true;
             webgl.format = TextureImporterFormat.DXT5Crunched;
             webgl.crunchedCompression = true;
-            webgl.compressionQuality = IconSheetCrunchQuality;
+            webgl.compressionQuality = WebGLCrunchQuality;
             webgl.maxTextureSize = Mathf.Max(webgl.maxTextureSize, fullSize);
             importer.SetPlatformTextureSettings(webgl);
             importer.SaveAndReimport();

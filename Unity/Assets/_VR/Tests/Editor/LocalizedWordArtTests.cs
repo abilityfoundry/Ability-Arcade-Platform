@@ -31,6 +31,18 @@ public class LocalizedWordArtTests
     }
 
     [Test]
+    public void WordArtSidesAreAMultipleOfFour_SoWebGLCanCompressIt()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { XogoLocalizedSprite.Folder }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+            Assert.IsTrue(width % 4 == 0 && height % 4 == 0, path + " is " + width + "x" + height);
+        }
+    }
+
+    [Test]
     public void EverySceneUsingWordArtCarriesAllItsLanguages()
     {
         foreach (string scene in LocalizedWordArtConfigurator.AllScenes())
