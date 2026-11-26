@@ -44,7 +44,7 @@ async function stubGame(page: Page) {
     route.fulfill({
       status: 200,
       contentType: "text/html",
-      body: '<!doctype html><html lang="en"><title>Game</title><canvas id="unity-canvas" aria-label="Game"></canvas><script>/* createUnityInstance */</script></html>',
+      body: '<!doctype html><html lang="en"><title>Game</title><canvas id="unity-canvas" aria-label="Game"></canvas><script>var buildUrl = "Build"; var loaderUrl = buildUrl + "/game.loader.js"; /* createUnityInstance */</script></html>',
     }),
   );
   await page.route("**/game/", (route) =>

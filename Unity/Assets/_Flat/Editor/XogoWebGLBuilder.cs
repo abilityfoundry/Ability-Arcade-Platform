@@ -220,6 +220,9 @@ public static class XogoWebGLBuilder
                 throw new System.Exception("Addressables build failed: " + addressablesResult.Error);
             }
 
+            // Apply after the Addressables build, which may reload settings.
+            // New URLs keep browser caches from mixing old data with new code.
+            PlayerSettings.WebGL.nameFilesAsHashes = true;
             var options = new BuildPlayerOptions
             {
                 scenes = FlatPlayerScenes,

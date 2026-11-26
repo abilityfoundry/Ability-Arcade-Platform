@@ -59,6 +59,13 @@ Upload every file under `Unity/ServerData/WebGL/` to the matching R2 key under
 names are content-hashed; keep old bundles until the new player has been
 published so an open older tab can still finish loading its game.
 
+The WebGL builder enables Unity's **Name Files As Hashes** option. Upload the
+`.unityweb` files using their generated filenames, and publish the matching
+`index.html` and loader. Do not rename them to `game.data.unityweb` or other
+fixed names: Unity's browser cache can otherwise mix old data with new code
+and crash before startup. `Website/public/.assetsignore` keeps these R2 files
+out of the site's static asset upload.
+
 ### The large files on R2
 
 The R2 bucket `ability-foundry-webgl-assets` serves the three large files
@@ -71,18 +78,18 @@ After a new build, upload them from `Server/cloudflare/worker/` with
 writes a local copy):
 
 ```sh
-npx wrangler r2 object put ability-foundry-webgl-assets/Build/game.data.unityweb --file <build>/Build/game.data.unityweb --content-type application/gzip --remote
+npx wrangler r2 object put ability-foundry-webgl-assets/Build/<generated-file>.unityweb --file <build>/Build/<generated-file>.unityweb --content-type application/gzip --remote
 ```
 
-Repeat for `game.framework.js.unityweb` and `game.wasm.unityweb`.
+Repeat for each generated data, framework and wasm `.unityweb` file.
 
 **Staging has its own copy.** The page picks the folder by host name:
 `staging.abilityarcade.com` reads `staging/Build/`, every other host reads
-`Build/`. The three files have fixed names and must come from the same build as
-the loader each site serves, so a staging test uploads only to `staging/Build/`:
+`Build/`. The three files must come from the same build as the loader each
+site serves, so a staging test uploads only to `staging/Build/`:
 
 ```sh
-npx wrangler r2 object put ability-foundry-webgl-assets/staging/Build/game.data.unityweb --file <build>/Build/game.data.unityweb --content-type application/gzip --remote
+npx wrangler r2 object put ability-foundry-webgl-assets/staging/Build/<generated-file>.unityweb --file <build>/Build/<generated-file>.unityweb --content-type application/gzip --remote
 ```
 
 Upload to `Build/` only together with a live deploy of the same build. Live may
