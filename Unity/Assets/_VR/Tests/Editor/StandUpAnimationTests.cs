@@ -20,7 +20,8 @@ public class StandUpAnimationTests
 
             standUp.ResetAndStandUp();
 
-            Assert.AreEqual(rotation, flower.transform.rotation);
+            // Transforms store rotation with tiny float error, so compare by angle.
+            Assert.Less(Quaternion.Angle(rotation, flower.transform.rotation), 0.01f);
         }
         finally
         {

@@ -31,6 +31,8 @@ public static class XogoWebGLBuilder
         "Assets/All Assets/Low Poly Underwater Scene Assets/Lunar Landscape 3D/Resources",
         "Assets/All Assets/SineVFX/TranslucentCrystals/Resources",
         "Assets/All Assets/TextMesh Pro/Examples & Extras/Resources",
+        // The headset's pointing glove; the 2D shell never shows the ray.
+        "Assets/_VR/Art/PointingGlove/Resources",
     };
     private const string ExcludedResourcesName = "ResourcesExcludedFromWebGL";
 
