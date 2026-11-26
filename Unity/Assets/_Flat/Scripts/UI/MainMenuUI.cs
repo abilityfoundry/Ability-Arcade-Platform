@@ -620,7 +620,10 @@ public class MainMenuUI : MonoBehaviour
             SetStatus(XogoCopy.Format(XogoCopy.Key.StatusNotInBuild, sceneName));
             return;
         }
-        SceneTransationManager.Ensure().LoadSceneByName(sceneName);
+        SceneTransationManager.Ensure().LoadSceneByName(
+            sceneName,
+            entry.LoadingIcon,
+            entry.label != null ? entry.label.text : FlatGameContent.DisplayName(sceneName));
     }
 
     private void Quit()
