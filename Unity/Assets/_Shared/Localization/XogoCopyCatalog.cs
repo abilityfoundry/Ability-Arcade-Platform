@@ -266,6 +266,10 @@ public static class XogoCopyCatalog
             "Narrator:\nON", "旁白：\n开", "旁白：\n開", "ナレーター：\nオン", "Narrador:\nSÍ" } },
         { XogoCopyKeys.NarratorOff, new[] {
             "Narrator:\nOFF", "旁白：\n关", "旁白：\n關", "ナレーター：\nオフ", "Narrador:\nNO" } },
+        { XogoCopyKeys.RayOn, new[] {
+            "Ray:\nON", "射线：\n开", "射線：\n開", "レイ：\nオン", "Rayo:\nSÍ" } },
+        { XogoCopyKeys.RayOff, new[] {
+            "Ray:\nOFF", "射线：\n关", "射線：\n關", "レイ：\nオフ", "Rayo:\nNO" } },
         { XogoCopyKeys.ReadTextOn, new[] {
             "Read text aloud:\nON", "朗读文字：\n开", "朗讀文字：\n開", "テキスト読み上げ：\nオン", "Leer texto:\nSÍ" } },
         { XogoCopyKeys.ReadTextOff, new[] {

@@ -247,6 +247,17 @@ public class UIButton : BaseButton
             GameManager.instance.isColorEnhencedMode ? XogoCopy.Key.ContrastOn : XogoCopy.Key.ContrastOff);
     }
 
+    /// <summary>Headset setting. The ray only moves the highlight; this button is still confirmed with the bound switch.</summary>
+    public void RaySelectionButton()
+    {
+        RaySelection.Toggle();
+    }
+
+    public void ShowRaySelectionLabel()
+    {
+        ApplyToggleLabel(RaySelection.Enabled ? XogoCopy.Key.RayOn : XogoCopy.Key.RayOff);
+    }
+
     private void ApplyToggleLabel(string key)
     {
         string label = XogoCopy.Get(key);

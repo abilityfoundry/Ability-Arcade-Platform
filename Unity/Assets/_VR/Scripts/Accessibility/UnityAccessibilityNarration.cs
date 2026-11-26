@@ -318,6 +318,10 @@ public sealed class UnityAccessibilityNarration : MonoBehaviour
 
     private static bool? SettingToggleValue(GameObject target)
     {
+        if (target.GetComponent<RaySelectionToggle>() != null)
+        {
+            return RaySelection.Enabled;
+        }
         var button = target.GetComponent<Button>();
         if (button == null) return null;
         for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)

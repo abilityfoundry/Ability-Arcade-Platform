@@ -50,6 +50,9 @@ public class PlayerSaveSettings
     public bool arMode;
     public bool desaturated;
     public bool contrastEnhanced;
+
+    /// <summary>Headset only. A controller ray moves the highlighted button. The bound switch still confirms.</summary>
+    public bool raySelection;
 }
 
 [Serializable]
