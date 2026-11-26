@@ -10,7 +10,6 @@ This folder is the **PlayXogo Non-VR / Flat / Web** content imported into the VR
 | `Scripts/` | Flat platform scripts (menus, input router, gameplay bootstrap, …) |
 | `Art/`, `Prefabs/`, `Materials/`, … | Flat-only presentation assets (anything both platforms use now lives in `Assets/_Shared/`) |
 | `Input/` | Flat `PlayerControls` (Input System) |
-| `WebGLTemplates/` | WebGL page template |
 | `Localization/` | Unity Localization locales / string tables (Flat) |
 | `Docs/` | Notes copied from the old NonVR repo |
 

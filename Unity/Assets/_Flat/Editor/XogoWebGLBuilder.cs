@@ -2,6 +2,8 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Build;
+using UnityEditor.AddressableAssets.Build;
+using UnityEditor.AddressableAssets.Settings;
 using UnityEngine;
 
 /// <summary>
@@ -20,6 +22,14 @@ public static class XogoWebGLBuilder
         "en-us-amy-medium.bytes",
         "en-us-amy-medium.config.json"
     };
+    public static readonly string[] FlatPlayerScenes =
+    {
+        "Assets/_Flat/Scenes/Calibration Flat.unity",
+        "Assets/_Flat/Scenes/MainMenu Flat.unity",
+    };
+
+    // All Flat scenes, including staged content. Editor tests use this list;
+    // only FlatPlayerScenes are compiled into the WebGL startup build.
     public static readonly string[] FlatScenes =
     {
         "Assets/_Flat/Scenes/Calibration Flat.unity",
@@ -32,6 +42,17 @@ public static class XogoWebGLBuilder
     public const string OutputPath = "../Website/public/game";
     public const string RequestPath = "Temp/xogo-build-webgl";
     public const string ResultPath = "Temp/xogo-webgl-build-result.txt";
+
+    // Local test build: the whole game, including the staged bundles, served from
+    // one folder on this machine. Nothing is uploaded and Website/public/game is
+    // left alone. Serve LocalTestRoot on LocalTestPort and open /game/.
+    public const string LocalTestRoot = "Builds/WebGL-LocalTest";
+    public const string LocalTestPort = "8791";
+    public const string LocalTestAddressablesUrl =
+        "http://localhost:" + LocalTestPort + "/Addressables/[BuildTarget]";
+    private const string ProductionAssetsLine =
+        "var remoteAssetsUrl = \"https://assets.abilityarcade.com/Build\";";
+    private const string LocalAssetsLine = "var remoteAssetsUrl = \"Build\";";
 
     private static bool _building;
 
@@ -86,6 +107,65 @@ public static class XogoWebGLBuilder
     [MenuItem("Xogo/Build/WebGL to Website/public/game")]
     public static void BuildToWebGame()
     {
+        Build(OutputPath, FlatGameContentConfigurator.RemoteLoadPath);
+    }
+
+    [MenuItem("Xogo/Build/WebGL local test (localhost:" + LocalTestPort + ")")]
+    public static void BuildLocalTest()
+    {
+        string playerPath = LocalTestRoot + "/game";
+        if (Directory.Exists(LocalTestRoot))
+        {
+            Directory.Delete(LocalTestRoot, true);
+        }
+
+        try
+        {
+            Build(playerPath, LocalTestAddressablesUrl);
+        }
+        finally
+        {
+            // The load path lives in the checked-in Addressables profile. Put the
+            // production address back so a local test never leaks into a release.
+            FlatGameContentConfigurator.Configure();
+        }
+
+        // The template loads the large player files from R2. For a local test
+        // they sit next to the loader instead.
+        string indexPath = playerPath + "/index.html";
+        string html = File.ReadAllText(indexPath);
+        if (!html.Contains(ProductionAssetsLine))
+        {
+            throw new System.Exception(
+                "Local test: the WebGL template no longer contains the expected remoteAssetsUrl line.");
+        }
+        File.WriteAllText(indexPath, html.Replace(ProductionAssetsLine, LocalAssetsLine));
+
+        CopyDirectory("ServerData/WebGL", LocalTestRoot + "/Addressables/WebGL");
+        Debug.Log("[XogoWebGLBuilder] Local test build written to " + LocalTestRoot +
+                  ". Serve that folder on port " + LocalTestPort + " and open /game/.");
+    }
+
+    private static void CopyDirectory(string source, string target)
+    {
+        if (!Directory.Exists(source))
+        {
+            throw new DirectoryNotFoundException("Addressables output is missing: " + source);
+        }
+
+        Directory.CreateDirectory(target);
+        foreach (string file in Directory.GetFiles(source))
+        {
+            File.Copy(file, Path.Combine(target, Path.GetFileName(file)), true);
+        }
+        foreach (string directory in Directory.GetDirectories(source))
+        {
+            CopyDirectory(directory, Path.Combine(target, Path.GetFileName(directory)));
+        }
+    }
+
+    private static void Build(string outputPath, string addressablesLoadPath)
+    {
         PlayerSettings.WebGL.template = "PROJECT:Xogo";
         PlayerSettings.WebGL.decompressionFallback = true;
         // Unity includes every Resources asset in every player, even though WebGL
@@ -96,17 +176,31 @@ public static class XogoWebGLBuilder
         try
         {
             ExcludeVoice();
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL &&
+                !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+            {
+                throw new System.Exception("Could not switch the active build target to WebGL.");
+            }
+
+            FlatGameContentConfigurator.Configure(addressablesLoadPath);
+            AddressableAssetSettings.CleanPlayerContent();
+            AddressableAssetSettings.BuildPlayerContent(out AddressablesPlayerBuildResult addressablesResult);
+            if (!string.IsNullOrEmpty(addressablesResult.Error))
+            {
+                throw new System.Exception("Addressables build failed: " + addressablesResult.Error);
+            }
+
             var options = new BuildPlayerOptions
             {
-                scenes = FlatScenes,
-                locationPathName = OutputPath,
+                scenes = FlatPlayerScenes,
+                locationPathName = outputPath,
                 target = BuildTarget.WebGL,
                 options = BuildOptions.None
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != BuildResult.Succeeded)
                 throw new System.Exception("WebGL build failed: " + report.summary.result);
-            Debug.Log("[XogoWebGLBuilder] WebGL build written to " + OutputPath);
+            Debug.Log("[XogoWebGLBuilder] WebGL build written to " + outputPath);
         }
         finally
         {
@@ -150,9 +244,22 @@ public static class XogoWebGLBuilder
     /// </summary>
     public static void BatchBuildAndQuit()
     {
+        BatchRunAndQuit(BuildToWebGame);
+    }
+
+    /// <summary>
+    /// Unity batchmode: -executeMethod XogoWebGLBuilder.BatchBuildLocalTestAndQuit
+    /// </summary>
+    public static void BatchBuildLocalTestAndQuit()
+    {
+        BatchRunAndQuit(BuildLocalTest);
+    }
+
+    private static void BatchRunAndQuit(System.Action build)
+    {
         try
         {
-            BuildToWebGame();
+            build();
             Directory.CreateDirectory("Temp");
             File.WriteAllText(ResultPath, "SUCCESS\n");
             EditorApplication.Exit(0);

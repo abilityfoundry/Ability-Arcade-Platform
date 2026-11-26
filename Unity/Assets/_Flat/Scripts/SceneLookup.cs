@@ -49,6 +49,16 @@ public static class SceneLookup
         return false;
     }
 
+    /// <summary>
+    /// A Flat scene is available when it is either compiled into the player or
+    /// registered as staged game content. WebGL intentionally keeps staged game
+    /// scenes out of the player build so they download only when selected.
+    /// </summary>
+    public static bool IsFlatSceneAvailable(string sceneName)
+    {
+        return IsFlatSceneInBuild(sceneName) || FlatGameContent.IsStagedScene(sceneName);
+    }
+
     private static bool IsSceneName(string path, string sceneName)
     {
         return string.Equals(Path.GetFileNameWithoutExtension(path), sceneName,

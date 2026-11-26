@@ -112,6 +112,19 @@ public static class XogoCopyCatalog
             "終了はビルドでのみ有効です。エディタでは使えません。",
             "Salir funciona en una build, no en el editor." } },
 
+        { XogoCopyKeys.LoadingPreparing, new[] {
+            "Preparing game…", "正在准备游戏……", "正在準備遊戲……", "ゲームを準備しています…", "Preparando el juego…" } },
+        { XogoCopyKeys.LoadingDownloading, new[] {
+            "Downloading game…", "正在下载游戏……", "正在下載遊戲……", "ゲームをダウンロードしています…", "Descargando el juego…" } },
+        { XogoCopyKeys.LoadingStarting, new[] {
+            "Starting game…", "正在启动游戏……", "正在啟動遊戲……", "ゲームを開始しています…", "Iniciando el juego…" } },
+        { XogoCopyKeys.LoadingFailed, new[] {
+            "The game could not be loaded. Please try again.",
+            "游戏无法加载，请重试。",
+            "遊戲無法載入，請重試。",
+            "ゲームを読み込めませんでした。もう一度お試しください。",
+            "No se pudo cargar el juego. Inténtalo de nuevo." } },
+
         { XogoCopyKeys.HintMovePrefix, new[] { "Press ", "按 ", "按 ", "押す：", "Pulsa " } },
         { XogoCopyKeys.HintMoveSuffix, new[] { " to move", " 移动", " 移動", " で移動", " para moverte" } },
         { XogoCopyKeys.HintBackDoublePrefix, new[] { "Press twice ", "连按两下 ", "連按兩下 ", "素早く2回押す：", "Pulsa dos veces " } },
