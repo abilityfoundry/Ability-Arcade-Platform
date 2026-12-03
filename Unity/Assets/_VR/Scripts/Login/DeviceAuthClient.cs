@@ -545,6 +545,23 @@ public sealed class DeviceAuthClient : MonoBehaviour
 
     public void InvalidateAccessToken() { _accessToken = ""; }
 
+    [Serializable] private sealed class TicketBody { public string ticket; }
+
+    /// <summary>
+    /// Asks the server whether the Caretaker app that showed <paramref name="ticket"/>
+    /// may drive the Player this headset plays as. False without a signed-in Player.
+    /// </summary>
+    public IEnumerator VerifyRemoteTicket(string ticket, Action<bool> done)
+    {
+        string token = null;
+        yield return GetAccessToken(t => token = t);
+        if (string.IsNullOrEmpty(token)) { done(false); yield break; }
+        ApiReply response = null;
+        yield return Send("POST", "/v1/device/remote-tickets/verify",
+            JsonUtility.ToJson(new TicketBody { ticket = ticket }), token, r => response = r);
+        done(response != null && response.status == 200);
+    }
+
     /// <summary>Load a server-authorized avatar with a link that can see this Player.</summary>
     public IEnumerator LoadAvatar(string playerId, string path, Action<Texture2D> done)
     {

@@ -537,6 +537,8 @@ public class FlowerGameManager : MiniGameSession<FlowerGameManager>
     {
         StartCoroutine(SceneTransationManager.Instance.TransitionWithFade(() => GoLevel(index)));
     }
+    public override void QuitToMainMenu() => QuitFlowerGame();
+
     public void QuitFlowerGame()
     {
         leaveReason = LevelLeaveReason.Quit;

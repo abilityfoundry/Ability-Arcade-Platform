@@ -374,6 +374,8 @@ private void AnimateHealthHit()
     }
 }
 
+    public override void QuitToMainMenu() => QuitGame();
+
     /// <summary>
     /// Return to the main menu
     /// </summary>

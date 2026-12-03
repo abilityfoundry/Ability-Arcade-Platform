@@ -86,6 +86,10 @@ public class MiniGameSessionPauseTests
         protected override GameInputMode StartingInputMode => GameInputMode.None;
         protected override string TrackedGameId => null;
 
+        public override void QuitToMainMenu()
+        {
+        }
+
         public bool Running => isTimerRunning;
         public void Begin() => StartTimer();
         public void Pause() => PauseTimer();

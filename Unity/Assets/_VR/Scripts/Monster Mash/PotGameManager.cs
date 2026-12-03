@@ -651,6 +651,8 @@ public class PotGameManager : MiniGameSession<PotGameManager>
         StartTimer();
         ResetAttemptPacing();
     }
+    public override void QuitToMainMenu() => QuitGame();
+
     public void QuitGame() {
         SceneTransationManager.Instance.LoadSceneByName("Main Menu");
         currentGameInputMode = GameInputMode.None;

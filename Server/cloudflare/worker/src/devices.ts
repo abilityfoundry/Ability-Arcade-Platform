@@ -53,7 +53,8 @@ export type DeviceErrorCode =
 	| 'device_not_allowed'
 	| 'not_found'
 	| 'rate_limited'
-	| 'no_longer_pending';
+	| 'no_longer_pending'
+	| 'invalid_ticket';
 
 const STATUS: Record<DeviceErrorCode, number> = {
 	authorization_pending: 400,
@@ -68,6 +69,7 @@ const STATUS: Record<DeviceErrorCode, number> = {
 	not_found: 404,
 	rate_limited: 429,
 	no_longer_pending: 409,
+	invalid_ticket: 403,
 };
 
 export class DeviceError extends Error {
@@ -749,6 +751,91 @@ export async function authenticateAccessToken(
 	}
 	await touchDevice(env, row.device_id, row.last_seen_at, nowMs);
 	return { playerId: claims.pid, deviceId: row.device_id };
+}
+
+/* --- Remote tickets (the Caretaker app on the same Wi-Fi) ---------------- */
+
+export const REMOTE_TICKET_PREFIX = 'aad_rt_';
+export const REMOTE_TICKET_TTL_SEC = 5 * 60;
+const REMOTE_TICKET_VERSION = 1;
+const REMOTE_TICKET_TYPE = 'caretaker_remote';
+
+/**
+ * A short-lived ticket the Caretaker app shows a headset on the local network
+ * before it may send commands. It names only the Caretaker: the headset asks
+ * {@link verifyRemoteTicket} whether that Caretaker is linked to the Player it
+ * is playing as. Signed like access tokens but with its own prefix and type,
+ * so neither can pass as the other.
+ */
+export async function issueRemoteTicket(
+	env: Env,
+	caretakerId: string,
+	nowMs = Date.now(),
+): Promise<{ ticket: string; expiresIn: number }> {
+	const payload = b64url(
+		new TextEncoder().encode(
+			JSON.stringify({
+				v: REMOTE_TICKET_VERSION,
+				typ: REMOTE_TICKET_TYPE,
+				cid: caretakerId,
+				jti: randomSecret(12),
+				exp: Math.floor(nowMs / 1000) + REMOTE_TICKET_TTL_SEC,
+			}),
+		),
+	);
+	const sig = new Uint8Array(
+		await crypto.subtle.sign('HMAC', await hmacKey(requireSecret(env)), new TextEncoder().encode(payload)),
+	);
+	return { ticket: `${REMOTE_TICKET_PREFIX}${payload}.${b64url(sig)}`, expiresIn: REMOTE_TICKET_TTL_SEC };
+}
+
+/**
+ * Checks a remote ticket for the Player a headset is playing as: signature,
+ * version, type and expiry, then that the ticket's Caretaker is linked to that
+ * Player now. Any failure is the same invalid_ticket, so a headset learns
+ * nothing about other accounts.
+ */
+export async function verifyRemoteTicket(
+	env: Env,
+	ticket: unknown,
+	playerId: string,
+	nowMs = Date.now(),
+): Promise<{ caretakerId: string }> {
+	const invalid = () => new DeviceError('invalid_ticket', 'This remote ticket isn’t valid for this Player.');
+	if (typeof ticket !== 'string' || !ticket.startsWith(REMOTE_TICKET_PREFIX)) throw invalid();
+	const parts = ticket.slice(REMOTE_TICKET_PREFIX.length).split('.');
+	if (parts.length !== 2 || !parts[0] || !parts[1]) throw invalid();
+	const [payloadB64, sigB64] = parts;
+	let signature: Uint8Array;
+	try {
+		signature = fromB64url(sigB64);
+	} catch {
+		throw invalid();
+	}
+	const valid = await crypto.subtle.verify(
+		'HMAC',
+		await hmacKey(requireSecret(env)),
+		signature,
+		new TextEncoder().encode(payloadB64),
+	);
+	if (!valid) throw invalid();
+	let claims: { v?: unknown; typ?: unknown; cid?: unknown; exp?: unknown };
+	try {
+		claims = JSON.parse(new TextDecoder().decode(fromB64url(payloadB64)));
+	} catch {
+		throw invalid();
+	}
+	if (
+		claims.v !== REMOTE_TICKET_VERSION ||
+		claims.typ !== REMOTE_TICKET_TYPE ||
+		typeof claims.cid !== 'string' ||
+		typeof claims.exp !== 'number' ||
+		claims.exp <= Math.floor(nowMs / 1000)
+	) {
+		throw invalid();
+	}
+	if (!(await mayActAs(env, { ownerAccountId: claims.cid, ownerRole: 'caretaker' }, playerId))) throw invalid();
+	return { caretakerId: claims.cid };
 }
 
 /* --- An owner's Headsets list -------------------------------------------- */

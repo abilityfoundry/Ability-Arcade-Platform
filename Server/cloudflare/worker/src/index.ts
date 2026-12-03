@@ -39,6 +39,7 @@ import {
 	handleCaretakerDeviceAuthorization,
 	handleCaretakerDevices,
 	handleCreateDeviceAuthorization,
+	handleCreateRemoteTicket,
 	handleDevicePlayers,
 	handleDeviceSession,
 	handleDeviceToken,
@@ -48,6 +49,7 @@ import {
 	handleRemovePlayerDevice,
 	handleRevokeOwnDevice,
 	handleRotateDeviceCredential,
+	handleVerifyRemoteTicket,
 } from './deviceHandlers';
 import {
 	handleDeleteCaretakerAvatar,
@@ -243,6 +245,9 @@ async function route(
 	if (path === '/v1/device/session' && method === 'POST') {
 		return handleDeviceSession(request, env);
 	}
+	if (path === '/v1/device/remote-tickets/verify' && method === 'POST') {
+		return handleVerifyRemoteTicket(request, env);
+	}
 	if (path === '/v1/device/credential/rotate' && method === 'POST') {
 		return handleRotateDeviceCredential(request, env);
 	}
@@ -262,6 +267,9 @@ async function route(
 	}
 	if (path === '/v1/me/devices' && method === 'GET') {
 		return handlePlayerDevices(request, env, getKey);
+	}
+	if (path === '/v1/caretaker/remote-tickets' && method === 'POST') {
+		return handleCreateRemoteTicket(request, env, getKey);
 	}
 	if (path === '/v1/caretaker/devices' && method === 'GET') {
 		return handleCaretakerDevices(request, env, getKey);

@@ -2,6 +2,19 @@ using UnityEngine;
 using static InputProfile;
 
 /// <summary>
+/// What every mini-game manager offers whatever its type, so code outside a game
+/// (the Caretaker app's remote) can reach the one in the loaded scene.
+/// </summary>
+public abstract class MiniGameSession : MonoBehaviour
+{
+    /// <summary>The manager of the loaded mini-game, or null outside one.</summary>
+    public static MiniGameSession Active { get; protected set; }
+
+    /// <summary>Leaves the game for the main menu the way the game's own Quit does.</summary>
+    public abstract void QuitToMainMenu();
+}
+
+/// <summary>
 /// Shared scaffolding for the one-per-scene mini-game managers (Monster Mash, Cart
 /// Endless Runner, Music Cafe, Cloudy Garden).
 /// <para>
@@ -19,7 +32,7 @@ using static InputProfile;
 /// </para>
 /// </summary>
 /// <typeparam name="T">The concrete manager, so <c>Instance</c> is strongly typed.</typeparam>
-public abstract class MiniGameSession<T> : MonoBehaviour where T : MiniGameSession<T>
+public abstract class MiniGameSession<T> : MiniGameSession where T : MiniGameSession<T>
 {
     /// <summary>The manager for the currently loaded scene.</summary>
     public static T Instance { get; private set; }
@@ -54,6 +67,7 @@ public abstract class MiniGameSession<T> : MonoBehaviour where T : MiniGameSessi
         }
 
         Instance = (T)this;
+        Active = this;
         GameManager gm = GameManager.instance;
         if (gm == null)
         {
@@ -102,6 +116,10 @@ public abstract class MiniGameSession<T> : MonoBehaviour where T : MiniGameSessi
         if (Instance == this)
         {
             Instance = null;
+        }
+        if (Active == this)
+        {
+            Active = null;
         }
     }
 

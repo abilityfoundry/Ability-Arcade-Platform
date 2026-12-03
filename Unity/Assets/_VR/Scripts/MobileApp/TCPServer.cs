@@ -22,6 +22,7 @@ public class Command
     public string control;
     public string sdp;
     public string candidate;
+    public string ticket;
 
 }
 
@@ -51,6 +52,13 @@ public class TCPServer : MonoBehaviour
     private TcpListener tcpListener;
     private Thread tcpListenerThread;
     private TcpClient connectedTcpClient;
+
+    // The connected app may send commands, and is sent anything, only after the
+    // server has confirmed its ticket for the Player this headset plays as.
+    private volatile bool clientVerified;
+
+    // Commands that arrive while the ticket is being checked, run once it passes.
+    private readonly List<string> heldUntilVerified = new List<string>();
     private NetworkStream networkStream;
     private SynchronizationContext mainThreadContext;
     public string userVal;
@@ -116,9 +124,15 @@ public class TCPServer : MonoBehaviour
         {
             using (connectedTcpClient = tcpListener.AcceptTcpClient())
             {
+                clientVerified = false;
+                lock (heldUntilVerified)
+                {
+                    heldUntilVerified.Clear();
+                }
                 networkStream = connectedTcpClient.GetStream();
-                Debug.Log("Client connected. Sending game data.");
-                SendGameData();  // Send game data right after the client connects
+                Debug.Log("Client connected. Waiting for its remote ticket.");
+                try
+                {
 
                 byte[] bytes = new byte[9024];
                 int length;
@@ -165,7 +179,60 @@ public class TCPServer : MonoBehaviour
                         break;
                     }
                 }
+                }
+                catch (Exception ex) when (ex is System.IO.IOException || ex is ObjectDisposedException || ex is SocketException)
+                {
+                    // A dropped app, or one this headset turned away, must not stop the listener.
+                    Debug.Log("Client connection ended: " + ex.Message);
+                }
+                clientVerified = false;
             }
+        }
+    }
+
+#if UNITY_EDITOR
+    private const string LocalRemoteTestTicket = "local-remote-test";
+#endif
+
+    private System.Collections.IEnumerator VerifyClient(string ticket)
+    {
+        bool accepted = false;
+        DeviceAuthClient auth = DeviceAuthClient.Instance;
+#if UNITY_EDITOR
+        // The companion app's local test build, against the game in the editor
+        // on the same Mac. Headset builds never accept it.
+        if (ticket == LocalRemoteTestTicket)
+        {
+            accepted = true;
+        }
+        else
+#endif
+        if (auth != null && !string.IsNullOrEmpty(ticket))
+        {
+            yield return auth.VerifyRemoteTicket(ticket, ok => accepted = ok);
+        }
+        if (!accepted)
+        {
+            lock (heldUntilVerified)
+            {
+                heldUntilVerified.Clear();
+            }
+            Debug.LogWarning("Remote: the app's ticket was not accepted; closing its connection.");
+            try { connectedTcpClient?.Close(); } catch (Exception) { }
+            yield break;
+        }
+        clientVerified = true;
+        Debug.Log("Remote: app verified. Sending game data.");
+        SendGameData();
+        string[] held;
+        lock (heldUntilVerified)
+        {
+            held = heldUntilVerified.ToArray();
+            heldUntilVerified.Clear();
+        }
+        foreach (string message in held)
+        {
+            HandleIncomingMessage(message);
         }
     }
 
@@ -174,6 +241,23 @@ public class TCPServer : MonoBehaviour
         try
         {
             Command command = JsonUtility.FromJson<Command>(message);
+
+            if (!clientVerified)
+            {
+                lock (heldUntilVerified)
+                {
+                    if (command.command == "hello")
+                    {
+                        heldUntilVerified.Clear();
+                        mainThreadContext.Post(_ => StartCoroutine(VerifyClient(command.ticket)), null);
+                    }
+                    else if (heldUntilVerified.Count < 32)
+                    {
+                        heldUntilVerified.Add(message);
+                    }
+                }
+                return;
+            }
 
             switch (command.command)
             {
@@ -215,10 +299,10 @@ public class TCPServer : MonoBehaviour
                     HandlePause();
                     break;
                 case "recenter_game":
-                    HandleRecenter();
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(HandleRecenter);
                     break;
                 case "exit_game":
-                    HandleExit();
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(HandleExit);
                     break;
                 case "submit_email":
                     UnityMainThreadDispatcher.ExecuteOnMainThread(() => LoginRequestHandler.Instance.OnXogoKeyboardSendEmail()) ; break;// handle submit 
@@ -329,16 +413,19 @@ public class TCPServer : MonoBehaviour
         // Implement the handling logic for pausing the game
     }
 
+    // The same recenter as the in-game Recenter button.
     private void HandleRecenter()
     {
-        Debug.Log("Recentering game.");
-        // Implement the handling logic for recentering the game
+        UIButton.RecenterOrigin(FindAnyObjectByType<Unity.XR.CoreUtils.XROrigin>());
     }
 
+    // The loaded game's own Quit; outside a game there is nothing to leave.
     private void HandleExit()
     {
-        Debug.Log("Exiting game.");
-        // Implement the handling logic for exiting the game
+        if (MiniGameSession.Active != null)
+        {
+            MiniGameSession.Active.QuitToMainMenu();
+        }
     }
 
     private void HandleControlAction(string game, string control)
@@ -383,19 +470,18 @@ public class TCPServer : MonoBehaviour
                     GameManager.currentButton.GetComponent<MusicButton>().AnimateButtonUp();
                 }
                 break;
+            // Cloudy Garden's names for confirm and next: the cloud's SelectItem
+            // makes rain and its GoNext starts or stops it.
             case "Rain":
-                if (currentGameInputMode == GameInputMode.Regular)
+                if (GameplayInput.Instance != null)
                 {
-
-                    FlowerGameManager.Instance.Cloud.GetComponent<Cloud>().MakeRain();
-
+                    GameplayInput.Instance.InjectConfirm();
                 }
                 break;
             case "Start/Pause Cloud":
-                if (currentGameInputMode == GameInputMode.Regular)
+                if (GameplayInput.Instance != null)
                 {
-
-                    FlowerGameManager.Instance.Cloud.GetComponent<CloudMovement>().SwitchMovement();
+                    GameplayInput.Instance.InjectMoveNext();
                 }
                 break;
             default:
@@ -508,7 +594,7 @@ public class TCPServer : MonoBehaviour
 
     public void SendMessage(MessageData messageData)
     {
-        if (connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
+        if (clientVerified && connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
         {
             string jsonData = JsonUtility.ToJson(messageData);
             byte[] messageBytes = Encoding.UTF8.GetBytes(jsonData);
@@ -529,7 +615,7 @@ public class TCPServer : MonoBehaviour
 
     public void SendResponse(string message)
     {
-        if (networkStream != null && networkStream.CanWrite)
+        if (clientVerified && networkStream != null && networkStream.CanWrite)
         {
             byte[] serverMessageAsByteArray = Encoding.ASCII.GetBytes(message);
             networkStream.Write(serverMessageAsByteArray, 0, serverMessageAsByteArray.Length);
