@@ -9,8 +9,9 @@ using UnityEngine.XR;
 
 /// <summary>
 /// Draws a cartoon glove and a line from the tracked controller.
-/// The line focuses a <see cref="BaseButton"/> only when the pointed button
-/// changes. It never confirms. Play modes that use items or a raw press are left alone.
+/// The line focuses a <see cref="BaseButton"/>, or in item play a <see cref="GameItems"/>,
+/// only when what it points at changes. It never confirms. Play modes driven by a raw
+/// press are left alone.
 /// </summary>
 public class ControllerRayPointer : MonoBehaviour
 {
@@ -68,9 +69,19 @@ public class ControllerRayPointer : MonoBehaviour
         CartoonPointingGlove.SetHandedness(hand.transform.Find(CartoonPointingGlove.GloveName), leftHand);
         GameObject hit = null;
         float distance = IdleLength;
-        if (CanMoveFocus())
+        var ray = new Ray(position, rotation * Vector3.forward);
+        if (CanMoveFocus() && InputProfile.currentGameInputMode == InputProfile.GameInputMode.Regular)
         {
-            hit = ClosestButton(new Ray(position, rotation * Vector3.forward), out distance);
+            GameItems item = GameItems.UnderRay(ray, MaxDistance, out distance);
+            hit = item != null ? item.gameObject : null;
+            if (focus.Consume(hit, GameManager.currentItem))
+            {
+                GameItems.Focus(item);
+            }
+        }
+        else if (CanMoveFocus())
+        {
+            hit = ClosestButton(ray, out distance);
             // Next and Last already define which button can become current. The ray only moves among those.
             GameObject current = GameManager.currentButton;
             GameObject focusTarget = OnCurrentLoop(current, hit) ? hit : null;
@@ -137,8 +148,7 @@ public class ControllerRayPointer : MonoBehaviour
             return false;
         }
         InputProfile.GameInputMode mode = InputProfile.currentGameInputMode;
-        return mode != InputProfile.GameInputMode.Regular &&
-               mode != InputProfile.GameInputMode.OneTap &&
+        return mode != InputProfile.GameInputMode.OneTap &&
                mode != InputProfile.GameInputMode.MultiReact;
     }
 

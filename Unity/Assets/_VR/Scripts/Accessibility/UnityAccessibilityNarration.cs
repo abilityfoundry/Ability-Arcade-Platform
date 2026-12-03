@@ -47,7 +47,8 @@ public sealed class UnityAccessibilityNarration : MonoBehaviour
 
     public static void EnsureInitialized()
     {
-        if (!Narration.UsesUnityAccessibility || instance != null) return;
+        // Outside play mode there is nothing to narrate, and DontDestroyOnLoad would throw.
+        if (!Narration.UsesUnityAccessibility || instance != null || !Application.isPlaying) return;
         var host = new GameObject("Unity Accessibility Narration");
         DontDestroyOnLoad(host);
         instance = host.AddComponent<UnityAccessibilityNarration>();

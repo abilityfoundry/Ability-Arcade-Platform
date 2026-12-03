@@ -102,8 +102,9 @@ public class GameplayInput : MonoBehaviour
 
     /// <summary>
     /// One-tap and runner games act on a raw press, not on a focused button, so a
-    /// mouse click anywhere counts as that press. A click on a UI button is left to
-    /// the button itself. Only for Standard: a switch player's mouse is their switch.
+    /// mouse click anywhere counts as that press, panels like "Click to Start" included.
+    /// Only a click on something that handles clicks itself is left to it. Only for
+    /// Standard: a switch player's mouse is their switch.
     /// </summary>
     private void Update()
     {
@@ -112,7 +113,7 @@ public class GameplayInput : MonoBehaviour
         {
             return;
         }
-        PointAtButtons(mouse);
+        PointWithMouse(mouse);
         if (!IsStandard)
         {
             return;
@@ -120,7 +121,7 @@ public class GameplayInput : MonoBehaviour
 
         if (mouse.leftButton.wasPressedThisFrame &&
             (currentGameInputMode == GameInputMode.OneTap || currentGameInputMode == GameInputMode.MultiReact) &&
-            !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
+            !OverClickableUi(mouse.position.ReadValue()))
         {
             LastStandardDevice = "Mouse";
             mouseActionHeld = true;
@@ -131,6 +132,24 @@ public class GameplayInput : MonoBehaviour
             mouseActionHeld = false;
             OnPrimaryReleased();
         }
+    }
+
+    private static readonly System.Collections.Generic.List<RaycastResult> uiHits =
+        new System.Collections.Generic.List<RaycastResult>();
+
+    /// <summary>True when the topmost UI under the pointer handles a click itself.</summary>
+    private static bool OverClickableUi(Vector2 screenPoint)
+    {
+        EventSystem events = EventSystem.current;
+        if (events == null)
+        {
+            return false;
+        }
+        var data = new PointerEventData(events) { position = screenPoint };
+        uiHits.Clear();
+        events.RaycastAll(data, uiHits);
+        return uiHits.Count > 0 &&
+               ExecuteEvents.GetEventHandler<IPointerClickHandler>(uiHits[0].gameObject) != null;
     }
 
     /// <summary>
@@ -158,14 +177,13 @@ public class GameplayInput : MonoBehaviour
     private Vector2 lastPointer = new Vector2(float.NaN, float.NaN);
 
     /// <summary>
-    /// The mouse on a game's own buttons (finish panels, level select): moving onto
-    /// one focuses it, a click confirms it. Only while the game is on buttons, and
-    /// not when the mouse is the player's switch.
+    /// The mouse on a game's own buttons (finish panels, level select) or, in item
+    /// play, on its items: moving onto one focuses it, a click confirms it. Not when
+    /// the mouse is the player's switch.
     /// </summary>
-    private void PointAtButtons(Mouse mouse)
+    private void PointWithMouse(Mouse mouse)
     {
         if (!IsCalibrated || MenuInputRouter.IsAccessControl(mouse.leftButton) ||
-            currentGameInputMode == GameInputMode.Regular ||
             currentGameInputMode == GameInputMode.OneTap ||
             currentGameInputMode == GameInputMode.MultiReact)
         {
@@ -181,7 +199,9 @@ public class GameplayInput : MonoBehaviour
             return;
         }
 
-        GameObject target = ButtonUnderPointer(position);
+        GameObject target = currentGameInputMode == GameInputMode.Regular
+            ? ItemUnderPointer(position)
+            : ButtonUnderPointer(position);
         if (target == null)
         {
             return;
@@ -190,11 +210,33 @@ public class GameplayInput : MonoBehaviour
         {
             LastStandardDevice = "Mouse";
         }
-        FocusButton(target);
+        if (currentGameInputMode == GameInputMode.Regular)
+        {
+            if (IsBusy || confirmRoutine != null)
+            {
+                return;
+            }
+            GameItems.Focus(target.GetComponent<GameItems>());
+        }
+        else
+        {
+            FocusButton(target);
+        }
         if (clicked)
         {
             OnConfirm();
         }
+    }
+
+    private static GameObject ItemUnderPointer(Vector2 screenPoint)
+    {
+        Camera cam = Camera.main;
+        if (cam == null)
+        {
+            return null;
+        }
+        GameItems item = GameItems.UnderRay(cam.ScreenPointToRay(screenPoint), float.PositiveInfinity, out _);
+        return item != null ? item.gameObject : null;
     }
 
     private static GameObject ButtonUnderPointer(Vector2 screenPoint)
