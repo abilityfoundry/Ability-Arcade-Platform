@@ -107,6 +107,12 @@ public class BindingCalibrator : MonoBehaviour
     public Func<bool> PointerOverStandardChoice;
 
     /// <summary>
+    /// Set by the same screen. True while the pointer is over the button-setup
+    /// option, so clicking it picks button setup even when the first press was a key.
+    /// </summary>
+    public Func<bool> PointerOverSwitchChoice;
+
+    /// <summary>
     /// Only the 2D shell offers Standard so far. The headset flow has no screen for
     /// the choice yet, so there the first press goes straight on to the hold step.
     /// </summary>
@@ -312,8 +318,7 @@ public class BindingCalibrator : MonoBehaviour
                 return;
             }
             // Decided on the press, acted on at the release, like the other steps.
-            choseStandard = !IsPrimaryControl(control) ||
-                            (PointerOverStandardChoice != null && PointerOverStandardChoice());
+            choseStandard = ChoosesStandard(control);
             trackedPress = control;
             pollWaitingRelease = true;
             return;
@@ -368,6 +373,12 @@ public class BindingCalibrator : MonoBehaviour
 
         if (currentSettingState == SettingState.ChoosingScheme)
         {
+            // A click can arrive before the pointer's new position does; by the
+            // release the position is current, so a click decides here.
+            if (control != null && control.device is Mouse)
+            {
+                choseStandard = ChoosesStandard(control);
+            }
             if (choseStandard)
             {
                 FinishAsStandard();
@@ -714,6 +725,14 @@ public class BindingCalibrator : MonoBehaviour
             return true;
         }
         return UniversalInput.IsControlPressed(PrimaryBindingPath);
+    }
+
+    /// <summary>A card under the pointer decides; otherwise the primary button means button setup.</summary>
+    private bool ChoosesStandard(InputControl control)
+    {
+        bool overStandard = PointerOverStandardChoice != null && PointerOverStandardChoice();
+        bool overSwitch = PointerOverSwitchChoice != null && PointerOverSwitchChoice();
+        return overStandard || (!IsPrimaryControl(control) && !overSwitch);
     }
 
     private bool IsPrimaryControl(InputControl control)

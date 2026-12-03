@@ -112,21 +112,18 @@ public static class XogoCopyCatalog
             "終了はビルドでのみ有効です。エディタでは使えません。",
             "Salir funciona en una build, no en el editor." } },
 
-        { XogoCopyKeys.SchemeSwitchPrefix, new[] { "1. Press ", "1. 再按一次 ", "1. 再按一次 ", "1. もう一度 ", "1. Pulsa " } },
-        { XogoCopyKeys.SchemeSwitchSuffix, new[] {
-            " again for button setup",
-            " 设置按钮",
-            " 設定按鈕",
-            " でボタン設定",
-            " otra vez: botones" } },
+        { XogoCopyKeys.SchemeSwitchPrefix, new[] { "Press ", "再按一次 ", "再按一次 ", "もう一度 ", "Pulsa " } },
+        { XogoCopyKeys.SchemeSwitchSuffix, new[] { " again", "", "", " を押す", " otra vez" } },
         { XogoCopyKeys.SchemeStandard, new[] {
-            "2. Anything else: keyboard, controller or mouse",
-            "2. 按其他键：键盘、手柄或鼠标",
-            "2. 按其他鍵：鍵盤、手把或滑鼠",
-            "2. ほかのキー：キーボード・コントローラー・マウス",
-            "2. Otra tecla: teclado, mando o ratón" } },
-        { XogoCopyKeys.SchemeSwitchLabel, new[] { "Buttons", "按钮", "按鈕", "ボタン", "Botones" } },
-        { XogoCopyKeys.SchemeStandardLabel, new[] { "Keyboard", "键盘", "鍵盤", "キーボード", "Teclado" } },
+            "Press any other key, or click here",
+            "按其他任意键，或点击这里",
+            "按其他任意鍵，或點擊這裡",
+            "ほかのキーを押すか、ここをクリック",
+            "Pulsa otra tecla o haz clic aquí" } },
+        { XogoCopyKeys.SchemeSwitchLabel, new[] {
+            "Custom button mode", "自定义按钮操控模式", "自訂按鈕操控模式", "カスタムボタン操作モード", "Modo de botones personalizados" } },
+        { XogoCopyKeys.SchemeStandardLabel, new[] {
+            "Keyboard & mouse mode", "键鼠操控模式", "鍵鼠操控模式", "キーボード・マウス操作モード", "Modo teclado y ratón" } },
         { XogoCopyKeys.HintPointer, new[] { "Point and click", "指向并点击", "指向並點擊", "ポイントしてクリック", "Apunta y haz clic" } },
         { XogoCopyKeys.StatusUseArrows, new[] {
             "Use the arrow keys to move and Enter to choose.",
