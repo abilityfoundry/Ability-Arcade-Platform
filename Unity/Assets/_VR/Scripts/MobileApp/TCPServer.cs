@@ -34,8 +34,6 @@ public class TCPServer : MonoBehaviour
     public GameObject webrtc_stream;
     private bool _needKeyboard = false;
     public bool needKeyboard = false;
-    private bool _isEditingAAC = false;
-    public bool isEditingAAC = false;
     public TMP_InputField inputField; // for testing purpose 
     public int port = 8052;
     public List<string> Games = new List<string> { "Overwatch", "Valorant", "GTA5" };
@@ -48,7 +46,6 @@ public class TCPServer : MonoBehaviour
     public string CurrentPlaying = "Valorant";
    // public List<string> Profiles;
     public string CurrentProfiles;
-    public List<string> TodoList = new List<string> { "I want to Eat Burger", "I need to use restroom", "Hows your day?" };
     private TcpListener tcpListener;
     private Thread tcpListenerThread;
     private TcpClient connectedTcpClient;
@@ -101,15 +98,6 @@ public class TCPServer : MonoBehaviour
         {
             _needKeyboard = needKeyboard;
             SendGameData();
-        }
-
-        if (_isEditingAAC != isEditingAAC)
-        {
-            if (!_isEditingAAC)
-            {
-                SendEditingTodoListTask("Editing to do list...");
-            }
-            _isEditingAAC = isEditingAAC;
         }
 
         RefreshRemoteControls();
@@ -609,43 +597,6 @@ public class TCPServer : MonoBehaviour
         }
 
     }
-
-    public void SendTodoListTask(string s)
-    {
-        try
-        {
-            MessageData messageData = new MessageData
-            {
-                MessageType = "AddTodoListTask",
-                Value = s,
-            };
-            SendMessage(messageData);
-        }
-        catch (Exception ex)
-        {
-            Debug.Log("Error sending SendTodoListTask: " + ex.Message);
-        }
-
-    }
-
-    public void SendEditingTodoListTask(string s)
-    {
-        try
-        {
-            MessageData messageData = new MessageData
-            {
-                MessageType = "EditingTodoListTask",
-                Value = s,
-            };
-            SendMessage(messageData);
-        }
-        catch (Exception ex)
-        {
-            Debug.Log("Error sending SendEditingTodoListTask: " + ex.Message);
-        }
-
-    }
-
 
     public void SendMessage(MessageData messageData)
     {

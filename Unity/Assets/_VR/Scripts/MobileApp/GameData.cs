@@ -142,7 +142,6 @@ public class GameData
     public List<String> Profiles = new List<String>(); 
     public string CurrentProfiles; 
     public bool NeedKeyboard = false; 
-    public List<string> TodoList = new List<string>();
     public int Timer = 0;
 
     public string UserId = "";
