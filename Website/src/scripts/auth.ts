@@ -1,5 +1,6 @@
 import {
   isMeEvents,
+  isPlayerProgress,
   isMeSave,
   isMeSessions,
   isMeSummary,
@@ -21,6 +22,7 @@ import type {
   ApiResult,
   CaretakerRequests,
   MeEvents,
+  PlayerProgress,
   MeSave,
   MeSessions,
   MeSummary,
@@ -102,6 +104,10 @@ export function fetchMeSessions(): Promise<ApiResult<MeSessions>> {
 
 export function fetchMeEvents(): Promise<ApiResult<MeEvents>> {
   return request("/v1/me/events", isMeEvents);
+}
+
+export function fetchMeProgress(): Promise<ApiResult<PlayerProgress>> {
+  return request("/v1/me/progress", isPlayerProgress);
 }
 
 export async function logout(): Promise<void> {

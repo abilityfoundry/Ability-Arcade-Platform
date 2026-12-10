@@ -208,3 +208,39 @@ export interface CaretakerTasks {
 export interface TaskResult {
   task: { taskId: string; status: "open" | "done"; revision: number };
 }
+
+/** One session in progress.ts playerProgress. */
+export interface ProgressSession {
+  game: string;
+  platform: string;
+  started_at: string;
+  duration_sec: number | null;
+}
+
+/**
+ * One finished level in progress.ts playerProgress, with the numbers its
+ * game records when a level is finished. A number the game doesn't record is null.
+ */
+export interface ProgressLevel {
+  game: string;
+  timestamp: string;
+  level: number | null;
+  duration_sec: number | null;
+  attempts: number | null;
+  failed_mix_count: number | null;
+  note_count: number | null;
+  notes_missed: number | null;
+  rain_hits: number | null;
+  rain_misses: number | null;
+  flowers_in_level: number | null;
+  flowers_watered: number | null;
+}
+
+/** GET /v1/me/progress and GET /v1/caretaker/players/{playerId}/progress. */
+export interface PlayerProgress {
+  playerId: string;
+  days: number;
+  since: string;
+  sessions: ProgressSession[];
+  levels: ProgressLevel[];
+}

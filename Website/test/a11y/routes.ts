@@ -72,8 +72,10 @@ export const APP_STATES: AppState[] = [
       "GET /v1/me/summary": { json: fx.summaryPopulated },
       "GET /v1/me/sessions": { json: fx.sessionsPopulated },
       "GET /v1/me/events": { json: fx.eventsPopulated },
+      "GET /v1/me/progress": { json: fx.progressPopulated },
     },
     ready: async (page) => {
+      await page.locator("#progress-charts .chart").nth(6).waitFor();
       await page.locator("#session-rows tr").nth(2).waitFor();
       await page.getByText("Showing your 3 most recent sessions").waitFor();
       await page.getByText("5 attempts, 1 missed, 3 flowers").waitFor();
@@ -86,6 +88,7 @@ export const APP_STATES: AppState[] = [
       "GET /v1/me/summary": { json: fx.summaryEmpty },
       "GET /v1/me/sessions": { json: fx.sessionsEmpty },
       "GET /v1/me/events": { json: fx.eventsEmpty },
+      "GET /v1/me/progress": { json: fx.progressEmpty },
     },
     ready: async (page) => {
       await page.getByText("No sessions yet.").waitFor();
@@ -168,6 +171,22 @@ export const APP_STATES: AppState[] = [
     ready: async (page) => {
       await page.locator("#players-list li").nth(1).waitFor();
       await page.locator("#tasks-empty").waitFor();
+    },
+  },
+  {
+    route: "/caretaker-players",
+    name: "with a player's progress open",
+    caretaker: true,
+    api: {
+      ...caretakerBase,
+      "GET /v1/caretaker/players": { json: fx.playersPopulated },
+      "GET /v1/caretaker/tasks": { json: fx.caretakerTasksEmpty },
+      [`GET /v1/caretaker/players/${fx.playersPopulated.players[0].playerId}/progress`]:
+        { json: fx.progressPopulated },
+    },
+    ready: async (page) => {
+      await page.getByRole("button", { name: "Progress of Sam" }).click();
+      await page.locator(".player-progress .chart").nth(6).waitFor();
     },
   },
   {
