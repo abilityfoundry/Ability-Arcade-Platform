@@ -4,10 +4,22 @@ using Unity.VisualScripting;
 
 
 
+/// <summary>
+/// One button the Caretaker app shows. <see cref="Key"/> is what the app sends
+/// back (Last, Next, Select, Hit); <see cref="Label"/> is the name on the button,
+/// so a game can call its own Select "Rain" while it means the same thing.
+/// </summary>
 [System.Serializable]
-public class GameControls
+public class RemoteControl
 {
-    public List<string> Keys;
+    public string Key;
+    public string Label;
+
+    public RemoteControl(string key, string label = null)
+    {
+        Key = key;
+        Label = label ?? key;
+    }
 }
 [System.Serializable]
 public class MonsterMashSessionRecord
@@ -121,7 +133,11 @@ public class GameData
     
     public string MessageType = ""; 
     public List<string> Games = new List<string>(); 
-    public List<GameControls> Controls = new List<GameControls>(); 
+    // The app's buttons for what is on screen now; resent whenever they change.
+    public List<RemoteControl> CurrentControls = new List<RemoteControl>();
+    // False in the calibration scene until the player has calibrated: leaving it
+    // then would leave them with no controls, so the app may not switch games.
+    public bool CanSwitchGame = true;
     public string CurrentPlaying = ""; 
     public List<String> Profiles = new List<String>(); 
     public string CurrentProfiles; 

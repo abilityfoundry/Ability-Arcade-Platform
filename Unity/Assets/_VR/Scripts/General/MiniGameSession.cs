@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static InputProfile;
 
@@ -12,6 +13,27 @@ public abstract class MiniGameSession : MonoBehaviour
 
     /// <summary>Leaves the game for the main menu the way the game's own Quit does.</summary>
     public abstract void QuitToMainMenu();
+
+    /// <summary>
+    /// The buttons the Caretaker app should show right now, or null for the
+    /// default for the input mode (Hit while one-tap, else Last, Next, Select).
+    /// A game overrides this to rename a button while it means something of its
+    /// own, such as Select making rain; the app keeps sending the same key.
+    /// </summary>
+    public virtual List<RemoteControl> RemoteControls() => null;
+
+    /// <summary>
+    /// The Caretaker app's Pause: opens the game's pause menu, or closes it if
+    /// open. By default that is the scene's look-to-open menu; a game without one
+    /// (Monster Mash) does nothing.
+    /// </summary>
+    public virtual void TogglePauseMenu()
+    {
+        if (LookAtObjectToShowUI.Instance != null)
+        {
+            LookAtObjectToShowUI.Instance.ToggleFromRemote();
+        }
+    }
 }
 
 /// <summary>

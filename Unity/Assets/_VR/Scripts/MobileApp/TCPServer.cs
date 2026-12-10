@@ -39,12 +39,12 @@ public class TCPServer : MonoBehaviour
     public TMP_InputField inputField; // for testing purpose 
     public int port = 8052;
     public List<string> Games = new List<string> { "Overwatch", "Valorant", "GTA5" };
-    public List<GameControls> controls = new List<GameControls>
-    {
-        new GameControls { Keys = new List<string> { "OW_Jump", "OW_Sprint" } },
-        new GameControls { Keys = new List<string> { "Val_Jump", "Val_Fire", "Val_Aim" } },
-        new GameControls { Keys = new List<string> { "GTA_Rob" } }
-    };
+    // The app's buttons for what is on screen, worked out on the main thread
+    // each frame and sent when they change (see CurrentRemoteControls).
+    private List<RemoteControl> currentControls = new List<RemoteControl>();
+    private string currentControlsSignature = "";
+    private bool canSwitchGame = true;
+    private float nextControlsCheck;
     public string CurrentPlaying = "Valorant";
    // public List<string> Profiles;
     public string CurrentProfiles;
@@ -62,7 +62,6 @@ public class TCPServer : MonoBehaviour
     private NetworkStream networkStream;
     private SynchronizationContext mainThreadContext;
     public string userVal;
-    public int timer;
 
     private StringBuilder messageBuilder = new StringBuilder();
     private void Awake()
@@ -112,6 +111,66 @@ public class TCPServer : MonoBehaviour
             }
             _isEditingAAC = isEditingAAC;
         }
+
+        RefreshRemoteControls();
+    }
+
+    // Sends the app its buttons again when what is on screen changes them.
+    private void RefreshRemoteControls()
+    {
+        // A few times a second is quick enough for the app and keeps the
+        // garbage down on the headset.
+        if (Time.unscaledTime < nextControlsCheck)
+        {
+            return;
+        }
+        nextControlsCheck = Time.unscaledTime + 0.2f;
+        List<RemoteControl> controlsNow = CurrentRemoteControls();
+        bool canSwitchNow = CanSwitchGame();
+        string signature = canSwitchNow + "|" + string.Join(",", controlsNow.ConvertAll(c => c.Key + "=" + c.Label));
+        if (signature != currentControlsSignature)
+        {
+            currentControlsSignature = signature;
+            currentControls = controlsNow;
+            canSwitchGame = canSwitchNow;
+            SendGameData();
+        }
+    }
+
+    // Leaving calibration unfinished would leave the player with no controls.
+    private static bool CanSwitchGame() =>
+        InputProfile.IsCalibrated || BindingCalibrator.Instance == null;
+
+    /// <summary>
+    /// The buttons the app should show now. Calibration has none: the player
+    /// binds their own button there. A game may name its own (see
+    /// MiniGameSession.RemoteControls); otherwise one-tap play has Hit and
+    /// everything else Last, Next, Select.
+    /// </summary>
+    private static List<RemoteControl> CurrentRemoteControls()
+    {
+        if (BindingCalibrator.Instance != null)
+        {
+            return new List<RemoteControl>();
+        }
+
+        List<RemoteControl> fromGame = MiniGameSession.Active != null ? MiniGameSession.Active.RemoteControls() : null;
+        if (fromGame != null)
+        {
+            return fromGame;
+        }
+
+        if (currentGameInputMode == GameInputMode.OneTap)
+        {
+            return new List<RemoteControl> { new RemoteControl("Hit") };
+        }
+
+        return new List<RemoteControl>
+        {
+            new RemoteControl("Last"),
+            new RemoteControl("Next"),
+            new RemoteControl("Select"),
+        };
     }
 
     private void ListenForIncomingRequests()
@@ -296,7 +355,7 @@ public class TCPServer : MonoBehaviour
                     //HandleProfileCreate(command.profile_name);
                     break;
                 case "pause_game":
-                    HandlePause();
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(HandlePause);
                     break;
                 case "recenter_game":
                     UnityMainThreadDispatcher.ExecuteOnMainThread(HandleRecenter);
@@ -363,7 +422,12 @@ public class TCPServer : MonoBehaviour
     private void HandleGameSwitch(string gameId)
     {
         Debug.Log("Switching to game: " + gameId);
-       
+        if (!CanSwitchGame())
+        {
+            Debug.Log("Remote: not switching before the player has calibrated.");
+            SendGameData();
+            return;
+        }
 
         SceneTransationManager.Instance.LoadSceneByName(gameId);
         CurrentPlaying = gameId;
@@ -407,10 +471,14 @@ public class TCPServer : MonoBehaviour
         SendGameData();
     }
  */
+    // Opens or closes the loaded game's own pause menu; outside a game, or in a
+    // game without one, nothing happens.
     private void HandlePause()
     {
-        Debug.Log("Pausing game.");
-        // Implement the handling logic for pausing the game
+        if (MiniGameSession.Active != null)
+        {
+            MiniGameSession.Active.TogglePauseMenu();
+        }
     }
 
     // The same recenter as the in-game Recenter button.
@@ -470,20 +538,6 @@ public class TCPServer : MonoBehaviour
                     GameManager.currentButton.GetComponent<MusicButton>().AnimateButtonUp();
                 }
                 break;
-            // Cloudy Garden's names for confirm and next: the cloud's SelectItem
-            // makes rain and its GoNext starts or stops it.
-            case "Rain":
-                if (GameplayInput.Instance != null)
-                {
-                    GameplayInput.Instance.InjectConfirm();
-                }
-                break;
-            case "Start/Pause Cloud":
-                if (GameplayInput.Instance != null)
-                {
-                    GameplayInput.Instance.InjectMoveNext();
-                }
-                break;
             default:
                 Debug.LogWarning("Unknown control: " + control);
                 break;
@@ -534,12 +588,13 @@ public class TCPServer : MonoBehaviour
             GameData gameData = new GameData
             {
                 Games = Games,
-                Controls = controls,
+                CurrentControls = currentControls,
+                CanSwitchGame = canSwitchGame,
                 CurrentPlaying = CurrentPlaying,
                 Profiles = AccountManager.instance.AccountsToString(AccountManager.instance.savedAccounts),
                 CurrentProfiles = AccountManager.instance.GetCurrentAccount().displayName,
                 NeedKeyboard = _needKeyboard,
-                Timer = timer,
+                Timer = currentTimerInSeconds,
             };
             MessageData messageData = new MessageData
             {
