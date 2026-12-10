@@ -47,7 +47,8 @@ public sealed class UnityAccessibilityNarration : MonoBehaviour
 
     public static void EnsureInitialized()
     {
-        if (!Narration.UsesUnityAccessibility || instance != null) return;
+        // Outside play mode there is nothing to narrate, and DontDestroyOnLoad would throw.
+        if (!Narration.UsesUnityAccessibility || instance != null || !Application.isPlaying) return;
         var host = new GameObject("Unity Accessibility Narration");
         DontDestroyOnLoad(host);
         instance = host.AddComponent<UnityAccessibilityNarration>();
@@ -318,6 +319,10 @@ public sealed class UnityAccessibilityNarration : MonoBehaviour
 
     private static bool? SettingToggleValue(GameObject target)
     {
+        if (target.GetComponent<RaySelectionToggle>() != null)
+        {
+            return RaySelection.Enabled;
+        }
         var button = target.GetComponent<Button>();
         if (button == null) return null;
         for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
@@ -332,7 +337,20 @@ public sealed class UnityAccessibilityNarration : MonoBehaviour
         return null;
     }
 
-    public static string CleanText(string text) => Regex.Replace(text ?? "", "<[^>]*>", "").Trim();
+    private static readonly Regex ButtonIcon =
+        new Regex(@"<sprite(?:=""([^""]*)"")?[^>]*\bname=""([^""]+)""[^>]*>");
+
+    /// <summary>
+    /// The text to read aloud: rich text removed, and every button icon replaced by
+    /// that button's name, so "Press [Enter icon] to make it rain" is read with the key.
+    /// </summary>
+    public static string CleanText(string text)
+    {
+        string spoken = ButtonIcon.Replace(text ?? "",
+            match => " " + InputGlyphResolver.SpokenName(match.Groups[2].Value, match.Groups[1].Value) + " ");
+        spoken = Regex.Replace(spoken, "<[^>]*>", "");
+        return Regex.Replace(spoken, " {2,}", " ").Trim();
+    }
 
     private static bool InvokeControl(GameObject target)
     {

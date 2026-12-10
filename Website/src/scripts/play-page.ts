@@ -5,6 +5,7 @@ import {
 import { clearReturnFromSignIn, fetchMeSave, redirectToSignIn } from "./auth";
 import { API_DISPLAY_URL } from "./config";
 import { byId, maybeById, type StatusKind } from "./dom";
+import { hasWebGlBuild } from "./webgl-build";
 
 const statusEl = maybeById("play-status");
 const frame = maybeById("play-frame");
@@ -20,25 +21,6 @@ function setStatus(text: string, kind: StatusKind = ""): void {
 
 function hasTokenInUrl(): boolean {
   return /token|idToken|uid=/i.test(location.search + location.hash);
-}
-
-async function hasWebGlBuild(): Promise<boolean> {
-  try {
-    // The Unity template loads data/framework/wasm from R2 (remoteAssetsUrl in
-    // game/index.html); only the loader is served from this site.
-    const [htmlResponse, loaderResponse] = await Promise.all([
-      fetch("/game/index.html", { cache: "no-store" }),
-      fetch("/game/Build/game.loader.js", {
-        method: "HEAD",
-        cache: "no-store",
-      }),
-    ]);
-    if (!htmlResponse.ok || !loaderResponse.ok) return false;
-    const html = await htmlResponse.text();
-    return /createUnityInstance|unity-canvas/.test(html);
-  } catch {
-    return false;
-  }
 }
 
 function showPlayer(): void {

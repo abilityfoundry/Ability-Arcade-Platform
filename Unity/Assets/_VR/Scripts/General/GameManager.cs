@@ -323,6 +323,7 @@ public class GameManager : MonoBehaviour
             isARMode = save.settings.arMode;
             IsDesaturated = save.settings.desaturated;
             isColorEnhencedMode = save.settings.contrastEnhanced;
+            RaySelection.Enabled = save.settings.raySelection;
         }
 
         if (save.inputCalibration != null)
@@ -387,6 +388,7 @@ public class GameManager : MonoBehaviour
         save.settings.arMode = isARMode;
         save.settings.desaturated = IsDesaturated;
         save.settings.contrastEnhanced = isColorEnhencedMode;
+        save.settings.raySelection = RaySelection.Enabled;
         InputProfile.CaptureTo(save.inputCalibration);
         gameData.SaveTime = now;
         gameData.UserId = save.playerId;

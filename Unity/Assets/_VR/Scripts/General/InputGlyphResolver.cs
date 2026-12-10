@@ -178,6 +178,60 @@ public static class InputGlyphResolver
         }
     }
 
+    private static readonly Dictionary<string, string> SpokenNames = new Dictionary<string, string>
+    {
+        { "ENTER", "Enter" }, { "NUMPADENTER", "Enter" }, { "SPACE", "Space" },
+        { "ESCAPE", "Escape" }, { "TAB", "Tab" }, { "BACKSPACE", "Backspace" },
+        { "UPARROW", "Up arrow" }, { "DOWNARROW", "Down arrow" },
+        { "LEFTARROW", "Left arrow" }, { "RIGHTARROW", "Right arrow" },
+        { "LEFTBUTTON", "Left mouse button" }, { "RIGHTBUTTON", "Right mouse button" },
+        { "MIDDLEBUTTON", "Middle mouse button" },
+        { "DPAD", "D-pad" }, { "DPAD/UP", "D-pad up" }, { "DPAD/DOWN", "D-pad down" },
+        { "DPAD/LEFT", "D-pad left" }, { "DPAD/RIGHT", "D-pad right" },
+        { "HAT/UP", "D-pad up" }, { "HAT/DOWN", "D-pad down" },
+        { "HAT/LEFT", "D-pad left" }, { "HAT/RIGHT", "D-pad right" },
+        { "LEFTSHOULDER", "Left bumper" }, { "RIGHTSHOULDER", "Right bumper" },
+        { "LEFTTRIGGER", "Left trigger" }, { "RIGHTTRIGGER", "Right trigger" },
+        { "START", "Start" }, { "SELECT", "Select" },
+    };
+
+    // South, east, west, north as each controller family prints them.
+    private static readonly string[] XboxFace = { "A", "B", "X", "Y" };
+    private static readonly string[] PlayStationFace = { "Cross", "Circle", "Square", "Triangle" };
+    private static readonly string[] NintendoFace = { "B", "A", "Y", "X" };
+
+    /// <summary>
+    /// What a screen reader or the narrator says for a button: the same control
+    /// name the glyph is drawn from ("ENTER" -> "Enter", "BUTTONSOUTH" on a
+    /// PlayStation pad -> "Cross"). <paramref name="deviceOrSheet"/> is a device
+    /// kind or sprite sheet name; it only matters for face buttons.
+    /// </summary>
+    public static string SpokenName(string name, string deviceOrSheet)
+    {
+        if (string.IsNullOrEmpty(name))
+        {
+            return "";
+        }
+        string key = name.ToUpperInvariant();
+        if (SpokenNames.TryGetValue(key, out string spoken))
+        {
+            return spoken;
+        }
+
+        int face = key == "BUTTONSOUTH" ? 0 : key == "BUTTONEAST" ? 1 : key == "BUTTONWEST" ? 2 : key == "BUTTONNORTH" ? 3 : -1;
+        if (face >= 0)
+        {
+            string family = (deviceOrSheet ?? "").ToLowerInvariant();
+            string[] labels = family.StartsWith("ps") ? PlayStationFace
+                : family.Contains("switch") ? NintendoFace
+                : XboxFace;
+            return labels[face];
+        }
+
+        // Letters, digits and anything unmapped are read as they are named.
+        return name;
+    }
+
     private static string TextChip(string content)
     {
         return $"<mark=#FFFFFF29><b> {content} </b></mark>";

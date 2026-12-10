@@ -39,6 +39,7 @@ import {
 	handleCaretakerDeviceAuthorization,
 	handleCaretakerDevices,
 	handleCreateDeviceAuthorization,
+	handleCreateRemoteTicket,
 	handleDevicePlayers,
 	handleDeviceSession,
 	handleDeviceToken,
@@ -48,6 +49,7 @@ import {
 	handleRemovePlayerDevice,
 	handleRevokeOwnDevice,
 	handleRotateDeviceCredential,
+	handleVerifyRemoteTicket,
 } from './deviceHandlers';
 import {
 	handleDeleteCaretakerAvatar,
@@ -60,6 +62,7 @@ import {
 } from './avatars';
 import { handleGetSave, handlePutSave } from './save';
 import { handleSync } from './sync';
+import { handleCaretakerPlayerProgress, handleMeProgress } from './progress';
 import type { GoogleAuthDeps } from './firebaseAdmin';
 import type * as jose from 'jose';
 
@@ -243,6 +246,9 @@ async function route(
 	if (path === '/v1/device/session' && method === 'POST') {
 		return handleDeviceSession(request, env);
 	}
+	if (path === '/v1/device/remote-tickets/verify' && method === 'POST') {
+		return handleVerifyRemoteTicket(request, env);
+	}
 	if (path === '/v1/device/credential/rotate' && method === 'POST') {
 		return handleRotateDeviceCredential(request, env);
 	}
@@ -262,6 +268,9 @@ async function route(
 	}
 	if (path === '/v1/me/devices' && method === 'GET') {
 		return handlePlayerDevices(request, env, getKey);
+	}
+	if (path === '/v1/caretaker/remote-tickets' && method === 'POST') {
+		return handleCreateRemoteTicket(request, env, getKey);
 	}
 	if (path === '/v1/caretaker/devices' && method === 'GET') {
 		return handleCaretakerDevices(request, env, getKey);
@@ -286,6 +295,10 @@ async function route(
 	if (cancelMatch && method === 'POST') {
 		return handleCancelCaretakerPlayerRequest(request, env, decodeURIComponent(cancelMatch[1]), getKey);
 	}
+	const playerProgressMatch = path.match(/^\/v1\/caretaker\/players\/([^/]+)\/progress$/);
+	if (playerProgressMatch && method === 'GET') {
+		return handleCaretakerPlayerProgress(request, env, decodeURIComponent(playerProgressMatch[1]), getKey);
+	}
 	const deletePlayerMatch = path.match(/^\/v1\/caretaker\/players\/([^/]+)$/);
 	if (deletePlayerMatch && method === 'DELETE') {
 		return handleDeleteCaretakerPlayerBinding(request, env, decodeURIComponent(deletePlayerMatch[1]), getKey);
@@ -305,6 +318,9 @@ async function route(
 	}
 	if (path === '/v1/me/events' && method === 'GET') {
 		return handleMeEvents(request, env, getKey);
+	}
+	if (path === '/v1/me/progress' && method === 'GET') {
+		return handleMeProgress(request, env, getKey);
 	}
 	if (path === '/v1/me/summary' && method === 'GET') {
 		return handleMeSummary(request, env, getKey);

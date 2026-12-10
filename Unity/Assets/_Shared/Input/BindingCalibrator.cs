@@ -34,7 +34,14 @@ public class BindingCalibrator : MonoBehaviour
         SettingTapDuration,
         SecondButtonOrHold,
         SecondButtonOrDoubleClick,
-        Finished
+        Finished,
+
+        /// <summary>
+        /// Straight after the first press: the same button again continues into the
+        /// switch steps, any other control picks Standard. Last in the enum so the
+        /// values already serialized in scenes keep their meaning.
+        /// </summary>
+        ChoosingScheme
     }
 
     public enum InputMode
@@ -91,6 +98,27 @@ public class BindingCalibrator : MonoBehaviour
     /// menu is player-paced rather than on a timer, so nobody is rushed off the summary.
     /// </summary>
     public event Action ContinueRequested;
+
+    /// <summary>
+    /// Set by the screen that shows the choice. True while the pointer is over the
+    /// Standard option, so a player whose first press was a mouse click can still
+    /// pick Standard by clicking it. Without it every click is "the same button".
+    /// </summary>
+    public Func<bool> PointerOverStandardChoice;
+
+    /// <summary>
+    /// Set by the same screen. True while the pointer is over the button-setup
+    /// option, so clicking it picks button setup even when the first press was a key.
+    /// </summary>
+    public Func<bool> PointerOverSwitchChoice;
+
+    /// <summary>
+    /// Only the 2D shell offers Standard so far. The headset flow has no screen for
+    /// the choice yet, so there the first press goes straight on to the hold step.
+    /// </summary>
+    private static bool OffersStandard => XogoShell.IsFlat;
+
+    private bool choseStandard;
 
     private InputAction boundPrimary;
     private IDisposable anyPress;
@@ -283,6 +311,19 @@ public class BindingCalibrator : MonoBehaviour
             return;
         }
 
+        if (currentSettingState == SettingState.ChoosingScheme)
+        {
+            if (ignorePrimaryUntilRelease && IsPrimaryControl(control))
+            {
+                return;
+            }
+            // Decided on the press, acted on at the release, like the other steps.
+            choseStandard = ChoosesStandard(control);
+            trackedPress = control;
+            pollWaitingRelease = true;
+            return;
+        }
+
         if (currentSettingState == SettingState.Finished && IsPrimaryControl(control))
         {
             trackedPress = control;
@@ -325,7 +366,27 @@ public class BindingCalibrator : MonoBehaviour
 
         if (currentSettingState == SettingState.None)
         {
-            SetState(SettingState.SettingHoldingTime);
+            ignorePrimaryUntilRelease = PrimaryIsHeld();
+            SetState(OffersStandard ? SettingState.ChoosingScheme : SettingState.SettingHoldingTime);
+            return;
+        }
+
+        if (currentSettingState == SettingState.ChoosingScheme)
+        {
+            // A click can arrive before the pointer's new position does; by the
+            // release the position is current, so a click decides here.
+            if (control != null && control.device is Mouse)
+            {
+                choseStandard = ChoosesStandard(control);
+            }
+            if (choseStandard)
+            {
+                FinishAsStandard();
+            }
+            else
+            {
+                SetState(SettingState.SettingHoldingTime);
+            }
             return;
         }
 
@@ -404,6 +465,23 @@ public class BindingCalibrator : MonoBehaviour
                 }
                 break;
         }
+    }
+
+    /// <summary>
+    /// Keyboard, controller or mouse: nothing to measure. Drops the button that was
+    /// bound by the first press and goes straight on, with no summary screen.
+    /// </summary>
+    private void FinishAsStandard()
+    {
+        DestroyBoundPrimary();
+        PrimaryBindingPath = "";
+        PrimaryButtonName = "";
+        PrimaryDevice = "";
+        primaryActionBound = false;
+        currentInputMode = InputMode.Uninitialized;
+        InputProfile.CompleteStandard();
+        SetState(SettingState.Finished);
+        ContinueRequested?.Invoke();
     }
 
     private void BindPrimary(string path, InputDevice device)
@@ -566,6 +644,7 @@ public class BindingCalibrator : MonoBehaviour
         isSecondHoldAttempt = false;
         oneButtonConfirm = false;
         ignorePrimaryUntilRelease = false;
+        choseStandard = false;
         releaseHintShown = false;
         buttonDownTimestamp = 0f;
         currentInputMode = InputMode.Uninitialized;
@@ -602,7 +681,8 @@ public class BindingCalibrator : MonoBehaviour
         {
             switch (currentSettingState)
             {
-                case SettingState.None: return 1;
+                case SettingState.None:
+                case SettingState.ChoosingScheme: return 1;
                 case SettingState.SettingHoldingTime: return 2;
                 case SettingState.SettingTapDuration: return 3;
                 case SettingState.SecondButtonOrHold:
@@ -645,6 +725,14 @@ public class BindingCalibrator : MonoBehaviour
             return true;
         }
         return UniversalInput.IsControlPressed(PrimaryBindingPath);
+    }
+
+    /// <summary>A card under the pointer decides; otherwise the primary button means button setup.</summary>
+    private bool ChoosesStandard(InputControl control)
+    {
+        bool overStandard = PointerOverStandardChoice != null && PointerOverStandardChoice();
+        bool overSwitch = PointerOverSwitchChoice != null && PointerOverSwitchChoice();
+        return overStandard || (!IsPrimaryControl(control) && !overSwitch);
     }
 
     private bool IsPrimaryControl(InputControl control)
@@ -747,7 +835,7 @@ public class BindingCalibrator : MonoBehaviour
     /// the browser's gamepad id, which Unity passes through as the device
     /// description and which carries the USB vendor id.
     /// </summary>
-    private static string DetectDeviceType(string path, InputDevice device)
+    public static string DetectDeviceType(string path, InputDevice device)
     {
         if (device == null)
         {

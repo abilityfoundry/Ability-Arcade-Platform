@@ -162,9 +162,19 @@ public class UIButton : BaseButton
     // Recenter the XR origin
     public void Recenter()
     {
+        RecenterOrigin(xROrigin);
+    }
+
+    /// <summary>Puts the player back at the scene's player origin, facing its way.</summary>
+    public static void RecenterOrigin(XROrigin origin)
+    {
+        if (origin == null || GameManager.playerOriginTransform == null)
+        {
+            return;
+        }
         Debug.Log("Starting Recenter");
-       xROrigin.MoveCameraToWorldLocation(GameManager.playerOriginTransform.position);
-       xROrigin.MatchOriginUpCameraForward(GameManager.playerOriginTransform.up, GameManager.playerOriginTransform.forward);
+        origin.MoveCameraToWorldLocation(GameManager.playerOriginTransform.position);
+        origin.MatchOriginUpCameraForward(GameManager.playerOriginTransform.up, GameManager.playerOriginTransform.forward);
     }
 
     // Browse AAC children
@@ -245,6 +255,17 @@ public class UIButton : BaseButton
         GameManager.HighContrastSwitch();
         ApplyToggleLabel(
             GameManager.instance.isColorEnhencedMode ? XogoCopy.Key.ContrastOn : XogoCopy.Key.ContrastOff);
+    }
+
+    /// <summary>Headset setting. The ray only moves the highlight; this button is still confirmed with the bound switch.</summary>
+    public void RaySelectionButton()
+    {
+        RaySelection.Toggle();
+    }
+
+    public void ShowRaySelectionLabel()
+    {
+        ApplyToggleLabel(RaySelection.Enabled ? XogoCopy.Key.RayOn : XogoCopy.Key.RayOff);
     }
 
     private void ApplyToggleLabel(string key)

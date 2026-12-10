@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using static InputProfile;
 using System.Collections;
@@ -94,6 +96,186 @@ public class GameplayInput : MonoBehaviour
         {
             Instance = null;
         }
+    }
+
+    private bool mouseActionHeld;
+
+    /// <summary>
+    /// One-tap and runner games act on a raw press, not on a focused button, so a
+    /// mouse click anywhere counts as that press, panels like "Click to Start" included.
+    /// Only a click on something that handles clicks itself is left to it. Only for
+    /// Standard: a switch player's mouse is their switch.
+    /// </summary>
+    private void Update()
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null)
+        {
+            return;
+        }
+        PointWithMouse(mouse);
+        if (!IsStandard)
+        {
+            return;
+        }
+
+        if (mouse.leftButton.wasPressedThisFrame &&
+            (currentGameInputMode == GameInputMode.OneTap || currentGameInputMode == GameInputMode.MultiReact) &&
+            !OverClickableUi(mouse.position.ReadValue()))
+        {
+            LastStandardDevice = "Mouse";
+            mouseActionHeld = true;
+            OnPrimaryPressed();
+        }
+        else if (mouseActionHeld && mouse.leftButton.wasReleasedThisFrame)
+        {
+            mouseActionHeld = false;
+            OnPrimaryReleased();
+        }
+    }
+
+    private static readonly System.Collections.Generic.List<RaycastResult> uiHits =
+        new System.Collections.Generic.List<RaycastResult>();
+
+    /// <summary>True when the topmost UI under the pointer handles a click itself.</summary>
+    private static bool OverClickableUi(Vector2 screenPoint)
+    {
+        EventSystem events = EventSystem.current;
+        if (events == null)
+        {
+            return false;
+        }
+        var data = new PointerEventData(events) { position = screenPoint };
+        uiHits.Clear();
+        events.RaycastAll(data, uiHits);
+        return uiHits.Count > 0 &&
+               ExecuteEvents.GetEventHandler<IPointerClickHandler>(uiHits[0].gameObject) != null;
+    }
+
+    /// <summary>
+    /// Puts the game's focus on <paramref name="target"/>, the way a move onto it
+    /// would. Used where something points at a button directly: the browser's
+    /// accessibility layer and the mouse.
+    /// </summary>
+    public static void FocusButton(GameObject target)
+    {
+        if (target == null)
+        {
+            return;
+        }
+        var button = target.GetComponent<BaseButton>();
+        GameObject previous = GameManager.currentButton;
+        if (button != null && previous != target)
+        {
+            previous?.GetComponent<BaseButton>()?.DeHighlighted();
+            GameManager.currentButton = target;
+            button.Highlighted();
+        }
+        EventSystem.current?.SetSelectedGameObject(target);
+    }
+
+    private Vector2 lastPointer = new Vector2(float.NaN, float.NaN);
+
+    /// <summary>
+    /// The mouse on a game's own buttons (finish panels, level select) or, in item
+    /// play, on its items: moving onto one focuses it, a click confirms it. Not when
+    /// the mouse is the player's switch.
+    /// </summary>
+    private void PointWithMouse(Mouse mouse)
+    {
+        if (!IsCalibrated || MenuInputRouter.IsAccessControl(mouse.leftButton) ||
+            currentGameInputMode == GameInputMode.OneTap ||
+            currentGameInputMode == GameInputMode.MultiReact)
+        {
+            return;
+        }
+
+        Vector2 position = mouse.position.ReadValue();
+        bool moved = !float.IsNaN(lastPointer.x) && (position - lastPointer).sqrMagnitude > 4f;
+        bool clicked = mouse.leftButton.wasPressedThisFrame;
+        lastPointer = position;
+        if (!moved && !clicked)
+        {
+            return;
+        }
+
+        GameObject target = currentGameInputMode == GameInputMode.Regular
+            ? ItemUnderPointer(position)
+            : ButtonUnderPointer(position);
+        if (target == null)
+        {
+            return;
+        }
+        if (IsStandard)
+        {
+            LastStandardDevice = "Mouse";
+        }
+        if (currentGameInputMode == GameInputMode.Regular)
+        {
+            if (IsBusy || confirmRoutine != null)
+            {
+                return;
+            }
+            GameItems.Focus(target.GetComponent<GameItems>());
+        }
+        else
+        {
+            FocusButton(target);
+        }
+        if (clicked)
+        {
+            OnConfirm();
+        }
+    }
+
+    private static GameObject ItemUnderPointer(Vector2 screenPoint)
+    {
+        Camera cam = Camera.main;
+        if (cam == null)
+        {
+            return null;
+        }
+        GameItems item = GameItems.UnderRay(cam.ScreenPointToRay(screenPoint), float.PositiveInfinity, out _);
+        return item != null ? item.gameObject : null;
+    }
+
+    private static GameObject ButtonUnderPointer(Vector2 screenPoint)
+    {
+        foreach (BaseButton button in FindObjectsByType<BaseButton>(FindObjectsSortMode.None))
+        {
+            if (!button.isSelectable || !button.isActiveAndEnabled || !Shown(button.gameObject))
+            {
+                continue;
+            }
+            var rect = button.transform as RectTransform;
+            Canvas canvas = button.GetComponentInParent<Canvas>();
+            if (rect == null || canvas == null)
+            {
+                continue;
+            }
+            Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null
+                : (canvas.worldCamera != null ? canvas.worldCamera : Camera.main);
+            if (RectTransformUtility.RectangleContainsScreenPoint(rect, screenPoint, cam))
+            {
+                return button.gameObject;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Same visibility rule as the browser accessibility layer.</summary>
+    private static bool Shown(GameObject target)
+    {
+        foreach (var canvas in target.GetComponentsInParent<Canvas>())
+        {
+            if (!canvas.enabled) return false;
+        }
+        foreach (var group in target.GetComponentsInParent<CanvasGroup>())
+        {
+            if (group.alpha <= 0.01f || !group.interactable) return false;
+        }
+        return true;
     }
 
     public void InjectMoveNext() => OnMoveNext();

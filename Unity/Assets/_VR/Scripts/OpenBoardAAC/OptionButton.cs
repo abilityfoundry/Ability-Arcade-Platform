@@ -71,10 +71,9 @@ public class OptionButton : BaseButton
         }
         else
         {
+            // A word: it joins the request at the top, which Send uploads.
             aacTextManager.UpdateOption(Label);
-            aacTextManager.AddToSelection(Label);
-            aacTextManager.SendSelection();
-            // AACTextManager.Instance.AppendText(Label);
+            aacTextManager.AddWord(Label);
         }
     }
 

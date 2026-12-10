@@ -18,6 +18,11 @@ public class DynamicButtonIcon : MonoBehaviour
 
     private string lastRendered;
 
+    // Standard controls name a fixed key (e.g. "ENTER" on "Keyboard") instead of
+    // the player's calibrated button.
+    private string fixedControl;
+    private string fixedDevice;
+
     void Awake()
     {
         RefreshBindingPath();
@@ -26,10 +31,16 @@ public class DynamicButtonIcon : MonoBehaviour
 
     private void OnEnable()
     {
-        UpdateButtonText();
+        InputProfile.Changed += OnProfileChanged;
+        OnProfileChanged();
     }
 
-    private void Update()
+    private void OnDisable()
+    {
+        InputProfile.Changed -= OnProfileChanged;
+    }
+
+    private void OnProfileChanged()
     {
         RefreshBindingPath();
         UpdateButtonText();
@@ -40,8 +51,22 @@ public class DynamicButtonIcon : MonoBehaviour
     {
         prefix = newPrefix ?? "";
         suffix = newSuffix ?? "";
+        fixedControl = null;
+        fixedDevice = null;
         isPrimary = usePrimary;
         NoIcon = hideIcon;
+        lastRendered = null;
+        UpdateButtonText();
+    }
+
+    /// <summary>Shows a named key instead of the calibrated button, then redraws.</summary>
+    public void ConfigureFixed(string newPrefix, string controlName, string device, string newSuffix)
+    {
+        prefix = newPrefix ?? "";
+        suffix = newSuffix ?? "";
+        fixedControl = controlName ?? "";
+        fixedDevice = device ?? "";
+        NoIcon = false;
         lastRendered = null;
         UpdateButtonText();
     }
@@ -65,7 +90,12 @@ public class DynamicButtonIcon : MonoBehaviour
         }
 
         string middleValue = "";
-        if (!NoIcon)
+        if (!NoIcon && fixedControl != null)
+        {
+            middleValue = InputGlyphResolver.BuildSpriteTag(
+                fixedControl, fixedDevice, InputGlyphResolver.KeyboardSheetFlat);
+        }
+        else if (!NoIcon)
         {
             if (useStoredIconInfo)
             {

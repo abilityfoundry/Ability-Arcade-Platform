@@ -18,6 +18,7 @@ import type {
   OkResult,
   CaretakerRequests,
   PlayerRequestResult,
+  PlayerProgress,
   PlayerSession,
 } from "./api-types";
 
@@ -272,5 +273,44 @@ export function isTaskResult(value: unknown): value is TaskResult {
     nonemptyString(value.task.taskId) &&
     (value.task.status === "open" || value.task.status === "done") &&
     isNumber(value.task.revision)
+  );
+}
+
+const PROGRESS_LEVEL_NUMBERS = [
+  "level",
+  "duration_sec",
+  "attempts",
+  "failed_mix_count",
+  "note_count",
+  "notes_missed",
+  "rain_hits",
+  "rain_misses",
+  "flowers_in_level",
+  "flowers_watered",
+] as const;
+
+export function isPlayerProgress(value: unknown): value is PlayerProgress {
+  return (
+    isRecord(value) &&
+    nonemptyString(value.playerId) &&
+    isNumber(value.days) &&
+    isString(value.since) &&
+    Array.isArray(value.sessions) &&
+    value.sessions.every(
+      (row: unknown) =>
+        isRecord(row) &&
+        isString(row.game) &&
+        isString(row.platform) &&
+        isString(row.started_at) &&
+        nullableNumber(row.duration_sec),
+    ) &&
+    Array.isArray(value.levels) &&
+    value.levels.every(
+      (row: unknown) =>
+        isRecord(row) &&
+        isString(row.game) &&
+        isString(row.timestamp) &&
+        PROGRESS_LEVEL_NUMBERS.every((key) => nullableNumber(row[key])),
+    )
   );
 }

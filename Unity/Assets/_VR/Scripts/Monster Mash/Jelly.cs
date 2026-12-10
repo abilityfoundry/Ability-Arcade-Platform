@@ -20,79 +20,30 @@ public class Jelly : GameItems
     public override void GoNext()
     {
         PotGameManager.NavPressCount++;
-        if (!NextItem.GetComponent<GameItems>().isSelectable)
-        {
-            NextItem.GetComponent<GameItems>().GoNext();
-            return;
-        }
-        GameManager.currentItem = NextItem;
-        if (GameManager.currentButton.GetComponent<InfoPanelUpdate>() != null)
-        {
-            GameManager.currentButton.GetComponent<InfoPanelUpdate>().UpdateTitle();
-        }
-
-        if (NextItem.GetComponent<GameItems>().isSelectable)
-        {
-            Narration.SpeakCurrentButton();
-        }
-
-        if (NextItem.GetComponent<Door>())
-        {
-
-            Pointer.transform.position = NextItem.GetComponent<Door>().fixedPointerPosition.position + new Vector3(0, 2.5f, -0.1f);
-            NextItem.GetComponent<Door>().Anim.Play("DoorHalfOpen");
-            NextItem.GetComponent<Door>().doorlight.SetActive(true);
-        }
-        else
-        {
-            Pointer.transform.position = NextItem.transform.position + new Vector3(0, 2.5f, -0.1f);
-        }
-       
-
-            PotGameManager.Instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.52f, 0.52f, 0.52f);
-        
+        StepFocus(true);
     }
 
     public override void GoLast()
     {
         PotGameManager.NavPressCount++;
+        StepFocus(false);
+    }
 
-        if (!LastItem.GetComponent<GameItems>().isSelectable)
-        {
-            LastItem.GetComponent<GameItems>().GoLast();
-            return;
-        }
-        GameManager.currentItem = LastItem;
-        if (GameManager.currentButton.GetComponent<InfoPanelUpdate>() != null)
-        {
-            GameManager.currentButton.GetComponent<InfoPanelUpdate>().UpdateTitle();
-        }
+    // The info panel shows the jelly larger while it has the focus.
+    protected override void FocusArrived()
+    {
+        SetPanelImageScale(0.8f);
+    }
 
-        if (LastItem.GetComponent<GameItems>().isSelectable)
-        {
-            Narration.SpeakCurrentButton();
-        }
+    protected override void FocusLeft()
+    {
+        SetPanelImageScale(0.52f);
+    }
 
-        if (LastItem != null)
-        {
-            Door doorComponent = LastItem.GetComponent<Door>();
-
-          
-            if (doorComponent != null && doorComponent.fixedPointerPosition != null)
-            {
-                
-                Pointer.transform.position = doorComponent.fixedPointerPosition.position + new Vector3(0, 2.5f, -0.1f);
-                doorComponent.Anim.Play("DoorHalfOpen");
-                doorComponent.doorlight.SetActive(true);
-            }
-        }
-        else
-        {
-            Pointer.transform.position = LastItem.transform.position + new Vector3(0, 2.5f, -0.1f);
-        }
-
-        PotGameManager.Instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.52f, 0.52f, 0.52f);
-
+    private static void SetPanelImageScale(float scale)
+    {
+        PotGameManager.Instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale =
+            new Vector3(scale, scale, scale);
     }
 
     public void PlayNoise() {

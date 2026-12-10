@@ -22,6 +22,31 @@ public static class XogoWebGLBuilder
         "en-us-amy-medium.bytes",
         "en-us-amy-medium.config.json"
     };
+    // Third-party Resources folders the web game never loads by name. Unity ships
+    // everything in a Resources folder, so these 3D textures were downloaded on
+    // every first visit. Renamed for the WebGL build only; direct references
+    // are by GUID and keep working.
+    private static readonly string[] WebGLUnusedResources =
+    {
+        "Assets/All Assets/Low Poly Underwater Scene Assets/Lunar Landscape 3D/Resources",
+        "Assets/All Assets/SineVFX/TranslucentCrystals/Resources",
+        "Assets/All Assets/TextMesh Pro/Examples & Extras/Resources",
+        // The headset's pointing glove; the 2D shell never shows the ray.
+        "Assets/_VR/Art/PointingGlove/Resources",
+    };
+    private const string ExcludedResourcesName = "ResourcesExcludedFromWebGL";
+
+    // Large UI art that was shipped uncompressed: the button icon sheets (most of
+    // the startup download) and the localized word art (in each game's download).
+    // Compressed for WebGL only, at full size: icon positions are stored in pixels
+    // of the original sheet. DXT needs sides that are a multiple of 4.
+    private static readonly string[] WebGLCompressedFolders =
+    {
+        "Assets/All Assets/TextMesh Pro/Resources/Sprite Assets",
+        XogoLocalizedSprite.Folder,
+    };
+    private const int WebGLCrunchQuality = 75;
+
     public static readonly string[] FlatPlayerScenes =
     {
         "Assets/_Flat/Scenes/Calibration Flat.unity",
@@ -51,7 +76,7 @@ public static class XogoWebGLBuilder
     public const string LocalTestAddressablesUrl =
         "http://localhost:" + LocalTestPort + "/Addressables/[BuildTarget]";
     private const string ProductionAssetsLine =
-        "var remoteAssetsUrl = \"https://assets.abilityarcade.com/Build\";";
+        "var remoteAssetsUrl = \"https://assets.abilityarcade.com/\" + (location.hostname.indexOf(\"staging.\") === 0 ? \"staging/\" : \"\") + \"Build\";";
     private const string LocalAssetsLine = "var remoteAssetsUrl = \"Build\";";
 
     private static bool _building;
@@ -63,9 +88,13 @@ public static class XogoWebGLBuilder
 
     private static void Tick()
     {
-        // Recover a voice left in Editor/ if Unity was interrupted during a build.
-        if (!_building && !BuildPipeline.isBuildingPlayer &&
-            File.Exists(VoiceExcluded + VoiceFiles[0])) RestoreVoice();
+        // Recover a voice or Resources folders left aside if Unity was interrupted
+        // during a build.
+        if (!_building && !BuildPipeline.isBuildingPlayer)
+        {
+            if (File.Exists(VoiceExcluded + VoiceFiles[0])) RestoreVoice();
+            if (AnyUnusedResourcesExcluded()) RestoreUnusedResources();
+        }
         if (_building || EditorApplication.isCompiling || EditorApplication.isPlayingOrWillChangePlaymode)
         {
             return;
@@ -173,9 +202,12 @@ public static class XogoWebGLBuilder
         // in the repo for VR, but move it into the package's existing Editor folder
         // for this build, then restore it even if BuildPlayer fails.
         RestoreVoice();
+        RestoreUnusedResources();
         try
         {
             ExcludeVoice();
+            ExcludeUnusedResources();
+            CompressUiArtForWebGL();
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL &&
                 !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL))
             {
@@ -190,6 +222,9 @@ public static class XogoWebGLBuilder
                 throw new System.Exception("Addressables build failed: " + addressablesResult.Error);
             }
 
+            // Apply after the Addressables build, which may reload settings.
+            // New URLs keep browser caches from mixing old data with new code.
+            PlayerSettings.WebGL.nameFilesAsHashes = true;
             var options = new BuildPlayerOptions
             {
                 scenes = FlatPlayerScenes,
@@ -205,6 +240,82 @@ public static class XogoWebGLBuilder
         finally
         {
             RestoreVoice();
+            RestoreUnusedResources();
+        }
+    }
+
+    internal static void ExcludeUnusedResources()
+    {
+        foreach (string folder in WebGLUnusedResources)
+        {
+            if (!AssetDatabase.IsValidFolder(folder))
+            {
+                continue;
+            }
+            string error = AssetDatabase.RenameAsset(folder, ExcludedResourcesName);
+            if (!string.IsNullOrEmpty(error)) throw new IOException(error);
+        }
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+    }
+
+    internal static void RestoreUnusedResources()
+    {
+        foreach (string folder in WebGLUnusedResources)
+        {
+            string excluded = Path.GetDirectoryName(folder).Replace('\\', '/') + "/" + ExcludedResourcesName;
+            if (!AssetDatabase.IsValidFolder(excluded))
+            {
+                continue;
+            }
+            if (AssetDatabase.IsValidFolder(folder))
+                throw new IOException("Resources folder exists in both places: " + folder);
+            string error = AssetDatabase.RenameAsset(excluded, "Resources");
+            if (!string.IsNullOrEmpty(error)) throw new IOException(error);
+        }
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+    }
+
+    private static bool AnyUnusedResourcesExcluded()
+    {
+        foreach (string folder in WebGLUnusedResources)
+        {
+            if (Directory.Exists(Path.GetDirectoryName(folder) + "/" + ExcludedResourcesName)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// WebGL override for large UI art: DXT5 crunched at the image's own size.
+    /// Reimports only an image whose settings differ, so repeat builds cost nothing.
+    /// </summary>
+    [MenuItem("Xogo/Build/Compress UI art for WebGL")]
+    public static void CompressUiArtForWebGL()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", WebGLCompressedFolders))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
+            {
+                continue;
+            }
+            importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+            int fullSize = Mathf.NextPowerOfTwo(Mathf.Max(width, height));
+
+            TextureImporterPlatformSettings webgl = importer.GetPlatformTextureSettings("WebGL");
+            if (webgl.overridden &&
+                webgl.format == TextureImporterFormat.DXT5Crunched &&
+                webgl.compressionQuality == WebGLCrunchQuality &&
+                webgl.maxTextureSize >= fullSize)
+            {
+                continue;
+            }
+            webgl.overridden = true;
+            webgl.format = TextureImporterFormat.DXT5Crunched;
+            webgl.crunchedCompression = true;
+            webgl.compressionQuality = WebGLCrunchQuality;
+            webgl.maxTextureSize = Mathf.Max(webgl.maxTextureSize, fullSize);
+            importer.SetPlatformTextureSettings(webgl);
+            importer.SaveAndReimport();
         }
     }
 
@@ -288,10 +399,12 @@ public sealed class OvertoneBuildExclusion : IPreprocessBuildWithReport, IPostpr
     public void OnPreprocessBuild(BuildReport report)
     {
         if (ExcludesOvertone(report.summary.platform)) XogoWebGLBuilder.ExcludeVoice();
+        if (report.summary.platform == BuildTarget.WebGL) XogoWebGLBuilder.ExcludeUnusedResources();
     }
 
     public void OnPostprocessBuild(BuildReport report)
     {
         if (ExcludesOvertone(report.summary.platform)) XogoWebGLBuilder.RestoreVoice();
+        if (report.summary.platform == BuildTarget.WebGL) XogoWebGLBuilder.RestoreUnusedResources();
     }
 }
