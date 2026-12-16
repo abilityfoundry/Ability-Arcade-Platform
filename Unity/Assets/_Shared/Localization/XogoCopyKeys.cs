@@ -60,6 +60,11 @@ public abstract class XogoCopyKeys
     public const string StatusQuitWebGL = "menu.status.quit_webgl";
     public const string StatusQuitEditor = "menu.status.quit_editor";
 
+    public const string LoadingPreparing = "loading.preparing";
+    public const string LoadingDownloading = "loading.downloading";
+    public const string LoadingStarting = "loading.starting";
+    public const string LoadingFailed = "loading.failed";
+
     public const string HintMovePrefix = "hint.move_prefix";
     public const string HintMoveSuffix = "hint.move_suffix";
     public const string HintBackDoublePrefix = "hint.back_double_prefix";

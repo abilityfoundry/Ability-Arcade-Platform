@@ -469,7 +469,7 @@ public class MainMenuUI : MonoBehaviour
             SetStatus(XogoCopy.Get(XogoCopy.Key.StatusNoScene));
             return;
         }
-        if (!SceneLookup.IsFlatSceneInBuild(sceneName))
+        if (!SceneLookup.IsFlatSceneAvailable(sceneName))
         {
             SetStatus(XogoCopy.Format(XogoCopy.Key.StatusNotInBuild, sceneName));
             return;

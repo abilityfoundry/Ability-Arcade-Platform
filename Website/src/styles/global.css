@@ -532,9 +532,16 @@
   }
 
   /* The game's stage stays dark in both themes, like any video player. */
+  /*
+    The game is always 16:9 (the WebGL template enforces it too). The frame is
+    as wide as the column, but never so wide that its height leaves the window.
+  */
   .play-frame {
     overflow: hidden;
-    min-height: 70vh;
+    aspect-ratio: 16 / 9;
+    width: min(100%, 85vh * 16 / 9);
+    width: min(100%, 85dvh * 16 / 9);
+    margin-inline: auto;
     background: var(--aa-ink-950);
     border: 1px solid var(--color-rule);
     border-radius: 16px;
@@ -542,7 +549,7 @@
   .play-frame iframe {
     display: block;
     width: 100%;
-    height: 70vh;
+    height: 100%;
     border: 0;
   }
 

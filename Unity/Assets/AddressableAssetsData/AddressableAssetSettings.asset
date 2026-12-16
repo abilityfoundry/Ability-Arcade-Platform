@@ -15,22 +15,39 @@ MonoBehaviour:
   m_DefaultGroup: 8fb8628e709134afb9268866353d23f0
   m_currentHash:
     serializedVersion: 2
-    Hash: 00000000000000000000000000000000
+    Hash: 8d5cce63213938591b849b870f4bb3c8
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 0
-  m_BundleLocalCatalog: 0
   m_CatalogRequestsTimeout: 0
   m_DisableCatalogUpdateOnStart: 0
+  m_InternalIdNamingMode: 0
+  m_InternalBundleIdMode: 1
+  m_AssetLoadMode: 0
+  m_BundledAssetProviderType:
+    m_AssemblyName: Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    m_ClassName: UnityEngine.ResourceManagement.ResourceProviders.BundledAssetProvider
+  m_AssetBundleProviderType:
+    m_AssemblyName: Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    m_ClassName: UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider
   m_IgnoreUnsupportedFilesInBuild: 0
   m_UniqueBundleIds: 0
+  m_EnableJsonCatalog: 0
   m_NonRecursiveBuilding: 1
+  m_AllowNestedBundleFolders: 0
   m_CCDEnabled: 0
   m_maxConcurrentWebRequests: 3
+  m_UseUWRForLocalBundles: 0
+  m_BundleTimeout: 0
+  m_BundleRetryCount: 0
+  m_BundleRedirectLimit: -1
+  m_SharedBundleSettings: 0
+  m_SharedBundleSettingsCustomGroupIndex: 0
+  m_simulatedLoadDelay: 0.1
   m_ContiguousBundles: 1
   m_StripUnityVersionFromBundleBuild: 0
   m_DisableVisibleSubAssetRepresentations: 0
-  m_ShaderBundleNaming: 0
-  m_ShaderBundleCustomNaming: 
+  m_BuiltInBundleNaming: 0
+  mBuiltInBundleCustomNaming: 
   m_MonoScriptBundleNaming: 0
   m_CheckForContentUpdateRestrictionsOption: 0
   m_MonoScriptBundleCustomNaming: 
@@ -45,17 +62,18 @@ MonoBehaviour:
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
   - {fileID: 11400000, guid: 01d1a0d89655246c1a8bd3b6051f8354, type: 2}
+  - {fileID: 11400000, guid: 03aa21b88a8794bc38e1a0e13346d378, type: 2}
   - {fileID: 11400000, guid: a58e4476439874051afa3d0c9cd4e714, type: 2}
   - {fileID: 11400000, guid: 4809cb1e7e9c641788b5bbd1ed4a4fb4, type: 2}
   - {fileID: 11400000, guid: ebd8caa5f13c844a4be4631ccbd889a5, type: 2}
   - {fileID: 11400000, guid: f73728b3234d849d5bee216875028a39, type: 2}
+  - {fileID: 11400000, guid: 1ec8f4df9694441c4b1b96e8511a9777, type: 2}
   - {fileID: 11400000, guid: b6967b5c0147d42feb595e81ef46f7ef, type: 2}
   - {fileID: 11400000, guid: 6d49ae29dbfa245e5a1fec87625adf12, type: 2}
+  - {fileID: 11400000, guid: f3dedc913e8fd4345a22264e3da83574, type: 2}
   - {fileID: 11400000, guid: f2df7fff5f0224074b3aae38844594e2, type: 2}
   - {fileID: 11400000, guid: 3591da251d84a47fc8f57f14c00ee8f2, type: 2}
   m_BuildSettings:
-    m_CompileScriptsInVirtualMode: 0
-    m_CleanupStreamingAssetsAfterBuilds: 1
     m_LogResourceManagerExceptions: 1
     m_BundleBuildPath: Temp/com.unity.addressables/AssetBundles
   m_ProfileSettings:
@@ -65,13 +83,13 @@ MonoBehaviour:
       m_ProfileName: Default
       m_Values:
       - m_Id: 1ab88a57402094c67b017f0391bc110b
-        m_Value: http://[PrivateIpAddress]:[HostingServicePort]
+        m_Value: 'https://assets.abilityarcade.com/Addressables/[BuildTarget]'
       - m_Id: 39732f971c69d45c198b99cf97478bff
         m_Value: '[UnityEditor.EditorUserBuildSettings.activeBuildTarget]'
       - m_Id: dcc363b0f1fae4aa1b3918aaf0a1373c
         m_Value: '[UnityEngine.AddressableAssets.Addressables.BuildPath]/[BuildTarget]'
       - m_Id: fd2b91ac8bb4d479b8caf735ea9e1c55
-        m_Value: ServerData/[BuildTarget]
+        m_Value: 'ServerData/[BuildTarget]'
       - m_Id: fd881a1f721794f1ba11a53ce696e9dc
         m_Value: '{UnityEngine.AddressableAssets.Addressables.RuntimePath}/[BuildTarget]'
     m_ProfileEntryNames:
@@ -107,16 +125,9 @@ MonoBehaviour:
   m_CertificateHandlerType:
     m_AssemblyName: 
     m_ClassName: 
-  m_ActivePlayerDataBuilderIndex: 3
+  m_ActivePlayerDataBuilderIndex: 2
   m_DataBuilders:
   - {fileID: 11400000, guid: b7b041d310294424b9ed5398952f281f, type: 2}
-  - {fileID: 11400000, guid: 568e0bcf2b33e4521925625d7436735b, type: 2}
   - {fileID: 11400000, guid: ff2dff01ca21040c4b3fed1977acfe35, type: 2}
   - {fileID: 11400000, guid: 6ffb3315127da450db4f48ffc7aff1d1, type: 2}
   m_ActiveProfileId: 3ef15199528344e04a0f3cd1bb97bec8
-  m_HostingServicesManager:
-    m_HostingServiceInfos: []
-    m_Settings: {fileID: 11400000}
-    m_NextInstanceId: 0
-    m_RegisteredServiceTypeRefs: []
-    m_PingTimeoutInMilliseconds: 5000
