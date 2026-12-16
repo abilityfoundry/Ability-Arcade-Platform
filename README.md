@@ -208,6 +208,13 @@ it, and leave the narrator on while you do.
 
 ---
 
+## Acknowledgments
+
+Made possible by generous support from
+[Mitsubishi Electric America Foundation](https://www.meaf.org/).
+
+---
+
 **Ability Foundry**
 
 > Building technology for a more inclusive future.
