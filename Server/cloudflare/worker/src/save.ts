@@ -4,6 +4,7 @@ import { touchPlayer } from './d1';
 import { getSave, putSave } from './r2';
 import { enforceSaveSize, validatePlayerSave, ValidationError } from './validate';
 import { json } from './http';
+import { parseSaveBase } from './saveMerge';
 import type * as jose from 'jose';
 
 export async function handleGetSave(
@@ -40,8 +41,9 @@ export async function handlePutSave(
 	const save = validatePlayerSave(payload);
 	assertSamePlayer(auth, save.playerId);
 
-	const result = await putSave(env, auth.playerId, save);
-	if (result.status === 'created' || result.status === 'updated') {
+	const base = isRecord(body) && body.save !== undefined ? parseSaveBase(body.saveBase) : undefined;
+	const result = await putSave(env, auth.playerId, save, base);
+	if (result.status === 'created' || result.status === 'updated' || result.status === 'merged') {
 		await touchPlayer(env, auth.playerId, new Date().toISOString(), save.lastPlatform, save.lastGame || null);
 	}
 	if (result.status === 'conflict') {

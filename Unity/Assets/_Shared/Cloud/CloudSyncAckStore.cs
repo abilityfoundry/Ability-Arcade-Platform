@@ -187,7 +187,7 @@ public static class CloudSyncJson
     [Serializable] private sealed class PlayerIdField { public string playerId; }
 
     public static string BuildEnvelope(PlayerSave save, GameSession[] sessions, GameplayEvent[] events,
-        string playerId = null)
+        string playerId = null, CloudSyncSaveBase saveBase = null)
     {
         var sb = new StringBuilder();
         sb.Append('{');
@@ -203,6 +203,11 @@ public static class CloudSyncJson
             if (!first) sb.Append(',');
             sb.Append("\"save\":");
             sb.Append(JsonUtility.ToJson(save));
+            if (saveBase != null)
+            {
+                sb.Append(",\"saveBase\":");
+                sb.Append(JsonUtility.ToJson(saveBase));
+            }
             first = false;
         }
 

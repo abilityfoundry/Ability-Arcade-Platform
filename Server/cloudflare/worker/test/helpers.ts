@@ -397,3 +397,21 @@ export async function sessionCookie(
 	}
 	return (res.headers.get('Set-Cookie') || '').split(';')[0];
 }
+
+/**
+ * Links a new headset to `uid` (already signed up as `role`) the way a headset
+ * does: ask for a code, the owner approves it, the headset collects its
+ * credential. Returns what the headset is given.
+ */
+export async function linkHeadset(env: Env, uid: string, role: 'player' | 'caretaker', name = 'Quest 3') {
+	const code = await api(env, 'POST', '/v1/device/authorizations', { json: { deviceName: name } });
+	if (code.status !== 201) throw new Error(`linkHeadset: code ${code.status} ${JSON.stringify(code.json)}`);
+	const answer = role === 'player' ? 'me' : 'caretaker';
+	const approved = await api(env, 'POST', `/v1/${answer}/device-authorizations/${code.json.userCode}/approve`, {
+		token: await firebaseToken(uid),
+	});
+	if (approved.status !== 200) throw new Error(`linkHeadset: approve ${approved.status} ${JSON.stringify(approved.json)}`);
+	const issued = await api(env, 'POST', '/v1/device/token', { json: { deviceCode: code.json.deviceCode } });
+	if (issued.status !== 200) throw new Error(`linkHeadset: token ${issued.status} ${JSON.stringify(issued.json)}`);
+	return issued.json as { deviceId: string; deviceCredential: string; owner: { role: string } };
+}

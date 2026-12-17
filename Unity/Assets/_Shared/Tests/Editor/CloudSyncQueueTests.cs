@@ -211,6 +211,132 @@ public class CloudSyncQueueTests
         };
     }
 
+    [Test]
+    public void Envelope_SendsTheSaveBase_FromTheLastServerCopy()
+    {
+        var acks = new CloudSyncAckStore(_dir);
+        var ack = acks.Load("p1");
+        ack.lastAckedSaveUpdatedAt = "2026-12-16T10:00:00.000Z";
+        ack.lastAckedSaveXogold = 10;
+        ack.saveMadeOffline = true;
+        acks.Save("p1", ack);
+        var save = PlayerSave.CreateNew("p1", XogoPlatform.Vr, new DateTime(2026, 12, 16, 10, 5, 0, DateTimeKind.Utc));
+
+        CloudSyncPlan plan = CloudSyncPlanner.Plan(save, null, null, acks.Load("p1"));
+        StringAssert.Contains(
+            "\"saveBase\":{\"updatedAt\":\"2026-12-16T10:00:00.000Z\",\"xogold\":10,\"offline\":true}",
+            plan.ToJson("p1"));
+        StringAssert.DoesNotContain("saveBase", new CloudSyncPlan().ToJson("p1"));
+    }
+
+    [Test]
+    public void Flush_Accepted_RemembersTheCoinsAndClearsOffline()
+    {
+        var saves = new LocalJsonSaveStore(_dir);
+        var acks = new CloudSyncAckStore(_dir);
+        var ack = acks.Load("p1");
+        ack.saveMadeOffline = true;
+        acks.Save("p1", ack);
+        var transport = new RecordingCloudSyncTransport { NextResult = OkBody("updated", "sess-1", "inserted", "evt-1", "inserted") };
+        var service = new CloudSyncService(saves, new LocalAnalyticsStore(_dir), acks, transport, () => "http://example/v1/sync");
+        var save = PlayerSave.CreateNew("p1", XogoPlatform.Vr, new DateTime(2026, 12, 16, 10, 5, 0, DateTimeKind.Utc));
+        save.xogold = 14;
+        saves.Save(save);
+
+        service.Flush("p1", "token");
+        Assert.AreEqual(save.updatedAt, acks.Load("p1").lastAckedSaveUpdatedAt);
+        Assert.AreEqual(14, acks.Load("p1").lastAckedSaveXogold);
+        Assert.IsFalse(acks.Load("p1").saveMadeOffline);
+    }
+
+    [Test]
+    public void Flush_Merged_PlaysFromTheMergedSave()
+    {
+        var saves = new LocalJsonSaveStore(_dir);
+        var acks = new CloudSyncAckStore(_dir);
+        var transport = new RecordingCloudSyncTransport { NextResult = Merged(level: 5, xogold: 30, updatedAt: "2026-12-16T10:20:00.000Z") };
+        var service = new CloudSyncService(saves, new LocalAnalyticsStore(_dir), acks, transport, () => "http://example/v1/sync");
+        var save = PlayerSave.CreateNew("p1", XogoPlatform.Vr, new DateTime(2026, 12, 16, 10, 20, 0, DateTimeKind.Utc));
+        save.games.monsterMash.currentLevel = 3;
+        save.xogold = 10;
+        saves.Save(save);
+
+        CloudSyncFlushResult result = service.Flush("p1", "token");
+        Assert.IsNotNull(result.AdoptedSave);
+        Assert.IsFalse(result.SaveConflict);
+        Assert.AreEqual(5, saves.Load("p1").games.monsterMash.currentLevel);
+        Assert.AreEqual(30, saves.Load("p1").xogold);
+        Assert.AreEqual("2026-12-16T10:20:00.000Z", acks.Load("p1").lastAckedSaveUpdatedAt);
+        Assert.AreEqual(30, acks.Load("p1").lastAckedSaveXogold);
+        Assert.IsFalse(service.Peek("p1").HasPending);
+    }
+
+    [Test]
+    public void Flush_Merged_WhileTheGameSavedAgain_KeepsTheNewerLocalSaveAndSendsItOnTheSameBase()
+    {
+        var saves = new LocalJsonSaveStore(_dir);
+        var acks = new CloudSyncAckStore(_dir);
+        var ack = acks.Load("p1");
+        ack.lastAckedSaveUpdatedAt = "2026-12-16T10:00:00.000Z";
+        ack.lastAckedSaveXogold = 10;
+        acks.Save("p1", ack);
+        var sent = PlayerSave.CreateNew("p1", XogoPlatform.Vr, new DateTime(2026, 12, 16, 10, 20, 0, DateTimeKind.Utc));
+        sent.xogold = 15;
+        saves.Save(sent);
+
+        // While the request is out, the game finishes a level and saves again.
+        var transport = new SavesDuringRequestTransport(() =>
+        {
+            var newer = saves.Load("p1");
+            newer.xogold = 17;
+            newer.updatedAt = "2026-12-16T10:21:00.000Z";
+            saves.Save(newer);
+        }, Merged(level: 5, xogold: 35, updatedAt: "2026-12-16T10:20:00.000Z"));
+        var service = new CloudSyncService(saves, new LocalAnalyticsStore(_dir), acks, transport, () => "http://example/v1/sync");
+
+        CloudSyncFlushResult result = service.Flush("p1", "token");
+        Assert.IsNull(result.AdoptedSave);
+        Assert.AreEqual(17, saves.Load("p1").xogold);
+        // Same base, coins already counted up to what was sent: the Worker adds only the 2 new ones.
+        Assert.AreEqual("2026-12-16T10:00:00.000Z", acks.Load("p1").lastAckedSaveUpdatedAt);
+        Assert.AreEqual(15, acks.Load("p1").lastAckedSaveXogold);
+        CloudSyncPlan next = service.Peek("p1");
+        Assert.AreEqual(17, next.Save.xogold);
+        Assert.AreEqual(15, next.SaveBase.xogold);
+    }
+
+    private static CloudSyncHttpResult Merged(int level, int xogold, string updatedAt)
+    {
+        var merged = PlayerSave.CreateNew("p1", XogoPlatform.WebGL, new DateTime(2026, 12, 16, 9, 0, 0, DateTimeKind.Utc));
+        merged.games.monsterMash.currentLevel = level;
+        merged.xogold = xogold;
+        merged.updatedAt = updatedAt;
+        return new CloudSyncHttpResult
+        {
+            statusCode = 200,
+            body = "{\"save\":{\"status\":\"merged\",\"serverUpdatedAt\":\"" + updatedAt + "\",\"serverSave\":" +
+                   JsonUtility.ToJson(merged) + "},\"sessions\":[],\"events\":[]}"
+        };
+    }
+
+    private sealed class SavesDuringRequestTransport : ICloudSyncTransport
+    {
+        private readonly Action _during;
+        private readonly CloudSyncHttpResult _result;
+
+        public SavesDuringRequestTransport(Action during, CloudSyncHttpResult result)
+        {
+            _during = during;
+            _result = result;
+        }
+
+        public CloudSyncHttpResult PostJson(string url, string bearerToken, string jsonBody)
+        {
+            _during();
+            return _result;
+        }
+    }
+
     private static GameSession OpenSession(string playerId, string sessionId)
     {
         return new GameSession

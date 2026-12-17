@@ -3,6 +3,7 @@ import { MAX_EVENTS_PER_SYNC, MAX_SESSIONS_PER_SYNC, SYNC_MAX_BYTES } from './co
 import { authenticateRequest, assertSamePlayer } from './auth';
 import { EventSessionError, insertEvent, touchPlayer, upsertSession } from './d1';
 import { putSave } from './r2';
+import { parseSaveBase } from './saveMerge';
 import {
 	ValidationError,
 	validateEvent,
@@ -16,7 +17,7 @@ import type * as jose from 'jose';
 
 export interface SyncResultBody {
 	save?: {
-		status: 'created' | 'updated' | 'conflict' | 'skipped' | 'rejected';
+		status: 'created' | 'updated' | 'merged' | 'conflict' | 'skipped' | 'rejected';
 		error?: string;
 		serverUpdatedAt?: string;
 		serverSave?: unknown;
@@ -57,7 +58,7 @@ export async function handleSync(
 		try {
 			const save = validatePlayerSave(body.save);
 			assertSamePlayer(auth, save.playerId);
-			const write = await putSave(env, auth.playerId, save);
+			const write = await putSave(env, auth.playerId, save, parseSaveBase(body.saveBase));
 			if (write.status === 'conflict') {
 				saveConflict = true;
 				result.save = {
@@ -65,6 +66,14 @@ export async function handleSync(
 					serverUpdatedAt: write.serverUpdatedAt,
 					serverSave: write.serverSave,
 				};
+			} else if (write.status === 'merged') {
+				// The device adopts this: it is what the server now holds.
+				result.save = {
+					status: 'merged',
+					serverUpdatedAt: write.save?.updatedAt as string,
+					serverSave: write.save,
+				};
+				await touchPlayer(env, auth.playerId, nowIso, save.lastPlatform, save.lastGame || null);
 			} else {
 				result.save = { status: write.status };
 				await touchPlayer(env, auth.playerId, nowIso, save.lastPlatform, save.lastGame || null);
