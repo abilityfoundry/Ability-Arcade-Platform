@@ -1,0 +1,129 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+---
+
+<BaseLayout
+  title="Send a request"
+  description="Pick words to say what you need, then press Send."
+  footer="Your Caretakers get your requests in the Ability Arcade app."
+>
+  <PageHeader
+    title="Send a request"
+    lede="Pick words to say what you need, then press Send. Your Caretakers get it in the Ability Arcade app."
+  />
+
+  <p id="aac-status" class="note" role="status">
+    Loading the boards…
+  </p>
+
+  <div id="aac" class="aac" hidden>
+    {/* The request so far, as on the headset: the board, the boards opened
+        and the words picked. Read out when it changes. */}
+    <p id="aac-line" class="aac-line" aria-live="polite"></p>
+
+    <div class="aac-controls">
+      <button id="aac-back" class="btn btn-ghost" type="button" hidden>
+        Back
+      </button>
+      <button id="aac-send" class="btn btn-primary" type="button" hidden>
+        Send
+      </button>
+    </div>
+
+    <section aria-labelledby="aac-boards-heading">
+      <h2 id="aac-boards-heading">Boards</h2>
+      <ul id="aac-packages" class="aac-packages"></ul>
+    </section>
+
+    <div id="aac-grid" class="aac-grid" role="group" hidden></div>
+  </div>
+</BaseLayout>
+
+<script>
+  import "../scripts/send-request-page";
+</script>
+
+<style>
+  .aac-line {
+    min-height: 2lh;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border: 2px solid var(--color-rule);
+    border-radius: 8px;
+    background: var(--color-paper);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .aac-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .aac-packages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The board that is open. */
+  .aac-packages :global(button[aria-pressed="true"]) {
+    border-color: var(--color-blue-ink);
+    background: var(--color-blue-tint);
+  }
+
+  section h2 {
+    margin: 0 0 12px;
+  }
+
+  .aac-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 6), minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Narrow screens: as many columns as fit, in the board's order. */
+  @media (max-width: 720px) {
+    .aac-grid {
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    }
+  }
+
+  .aac-grid :global(.aac-cell) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 96px;
+    padding: 8px 4px;
+    border: 2px solid var(--color-rule);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .aac-grid :global(.aac-cell:hover) {
+    border-color: var(--color-blue-ink);
+  }
+
+  .aac-grid :global(.aac-cell[data-opens]) {
+    border-style: dashed;
+  }
+
+  .aac-grid :global(.aac-cell img) {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+  }
+</style>

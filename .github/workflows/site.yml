@@ -52,6 +52,7 @@ jobs:
             site:
               - "Website/**"
               - "Shared/**"
+              - "Unity/Assets/StreamingAssets/OpenBoardPackages/**"
               - ".github/workflows/site.yml"
 
   build:
@@ -63,12 +64,14 @@ jobs:
       run:
         working-directory: Website
     steps:
-      # The site reads ../Shared (logos); nothing else outside Website/.
+      # The site reads ../Shared (logos) and the headset's AAC boards
+      # (src/integrations/aac-boards.ts); nothing else outside Website/.
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
             Website
             Shared
+            Unity/Assets/StreamingAssets/OpenBoardPackages
 
       # A pull request into main (and main itself) is built as a production
       # build, so the audit sees exactly what `npm run deploy:production`
@@ -117,12 +120,14 @@ jobs:
       run:
         working-directory: Website
     steps:
-      # The site reads ../Shared (logos); nothing else outside Website/.
+      # The site reads ../Shared (logos) and the headset's AAC boards
+      # (src/integrations/aac-boards.ts); nothing else outside Website/.
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
             Website
             Shared
+            Unity/Assets/StreamingAssets/OpenBoardPackages
 
       - uses: actions/setup-node@v4
         with:

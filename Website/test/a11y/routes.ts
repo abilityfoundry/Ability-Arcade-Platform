@@ -131,6 +131,26 @@ export const APP_STATES: AppState[] = [
     },
   },
 
+  /* --- Player: send a request ------------------------------------------- */
+  {
+    route: "/send-request",
+    name: "with a board open and a word picked",
+    api: { "GET /v1/me/summary": { json: fx.summaryPopulated } },
+    ready: async (page) => {
+      await page.getByRole("button", { name: "Quick Core 24" }).click();
+      await page.locator("#aac-grid .aac-cell").first().click();
+      await page.locator("#aac-send").waitFor();
+    },
+  },
+  {
+    route: "/send-request",
+    name: "when the API fails",
+    api: { "GET /v1/me/summary": serverError },
+    ready: async (page) => {
+      await page.getByText("The boards couldn't be loaded.").waitFor();
+    },
+  },
+
   /* --- Caretaker: dashboard --------------------------------------------- */
   {
     route: "/caretaker-dashboard",

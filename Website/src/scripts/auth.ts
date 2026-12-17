@@ -46,7 +46,7 @@ const auth = getAuth(app);
 const persistenceReady = setPersistence(auth, indexedDBLocalPersistence);
 
 /** Pages a Player can be sent back to after signing in, by `?next=` value. */
-export type PlayerNextPage = "play" | "dashboard";
+export type PlayerNextPage = "play" | "dashboard" | "send-request";
 
 export async function signInWithEmail(
   email: string,

@@ -31,6 +31,7 @@ export const ACCOUNT_LINKS: Record<AccountState, readonly NavLink[]> = {
   "signed-out": [{ href: "/sign-in", label: "Sign in" }],
   player: [
     { href: "/dashboard", label: "Your progress" },
+    { href: "/send-request", label: "Send a request" },
     { href: "/account", label: "Account" },
   ],
   caretaker: [
@@ -50,6 +51,7 @@ export const SIGN_IN_ROUTES: Record<Role, string> = {
 export const APP_ROUTE_ROLES: Record<AppRoute, Role> = {
   "/play": "player",
   "/dashboard": "player",
+  "/send-request": "player",
   "/caretaker-dashboard": "caretaker",
   "/caretaker-players": "caretaker",
 };

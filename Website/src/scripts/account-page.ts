@@ -232,6 +232,9 @@ function safeNextPage(): PlayerNextPage | null {
   const next = new URLSearchParams(window.location.search).get("next");
   if (next === "play" || next === "play.html") return "play";
   if (next === "dashboard" || next === "dashboard.html") return "dashboard";
+  if (next === "send-request" || next === "send-request.html") {
+    return "send-request";
+  }
   return null;
 }
 

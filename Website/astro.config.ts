@@ -10,6 +10,7 @@ import {
   parseSiteEnv,
   SITE_ENVS,
 } from "./src/config/site-env";
+import { aacBoards } from "./src/integrations/aac-boards";
 import { searchVisibility } from "./src/integrations/search-visibility";
 import { securityFiles } from "./src/integrations/security-files";
 
@@ -32,6 +33,7 @@ export default defineConfig({
     sitemap({ filter: (url) => isPublicRoute(new URL(url).pathname) }),
     searchVisibility(siteEnv),
     securityFiles(siteEnv),
+    aacBoards(),
   ],
   // The site renders no astro:assets images, so passthrough avoids
   // provisioning a Cloudflare Images binding. Switch to "compile" (build-time

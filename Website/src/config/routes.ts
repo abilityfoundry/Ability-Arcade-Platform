@@ -36,6 +36,7 @@ export const PUBLIC_ROUTES = [
 export const APP_ROUTES = [
   "/play",
   "/dashboard",
+  "/send-request",
   "/caretaker-dashboard",
   "/caretaker-players",
 ] as const;
