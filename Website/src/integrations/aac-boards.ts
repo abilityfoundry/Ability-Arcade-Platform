@@ -4,14 +4,20 @@
   build time (and served from there by `astro dev`), so the headset and the
   website always share one copy, with no second set in this repo.
 
+  Most board pictures aren't in git (the repository ignores *.png). Before
+  serving or building, Unity/Tools/fetch-aac-board-images.mjs downloads any
+  that are missing, the same script the headset build runs.
+
   /aac-boards/index.json lists the boards in the headset's order:
   [{ "folder": "quick-core-24", "name": "Quick Core 24", "root": "board_1_403.obf" }]
 */
+import { execFile } from "node:child_process";
 import { createReadStream } from "node:fs";
 import { cp, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AstroIntegration } from "astro";
+import { promisify } from "node:util";
+import type { AstroIntegration, AstroIntegrationLogger } from "astro";
 
 const AAC_BOARDS_PATH = "/aac-boards/";
 
@@ -21,6 +27,18 @@ const PACKAGES_DIR = fileURLToPath(
     import.meta.url,
   ),
 );
+
+const FETCH_IMAGES_SCRIPT = fileURLToPath(
+  new URL("../../../Unity/Tools/fetch-aac-board-images.mjs", import.meta.url),
+);
+
+/** Puts in place any board picture that isn't on disk yet. */
+async function fetchBoardImages(logger: AstroIntegrationLogger) {
+  const { stdout } = await promisify(execFile)(process.execPath, [
+    FETCH_IMAGES_SCRIPT,
+  ]);
+  logger.info(stdout.trim());
+}
 
 interface AacBoardPackage {
   folder: string;
@@ -65,7 +83,8 @@ export function aacBoards(): AstroIntegration {
   return {
     name: "ability-arcade:aac-boards",
     hooks: {
-      "astro:server:setup": ({ server }) => {
+      "astro:server:setup": async ({ server, logger }) => {
+        await fetchBoardImages(logger);
         server.middlewares.use(AAC_BOARDS_PATH, (req, res, next) => {
           void (async () => {
             const path = decodeURIComponent((req.url ?? "/").split("?")[0]);
@@ -91,6 +110,9 @@ export function aacBoards(): AstroIntegration {
             createReadStream(file).pipe(res);
           })().catch(next);
         });
+      },
+      "astro:build:start": async ({ logger }) => {
+        await fetchBoardImages(logger);
       },
       "astro:build:done": async ({ dir, logger }) => {
         const out = fileURLToPath(new URL(AAC_BOARDS_PATH.slice(1), dir));

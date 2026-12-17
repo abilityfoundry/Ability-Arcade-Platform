@@ -53,6 +53,7 @@ jobs:
               - "Website/**"
               - "Shared/**"
               - "Unity/Assets/StreamingAssets/OpenBoardPackages/**"
+              - "Unity/Tools/fetch-aac-board-images.mjs"
               - ".github/workflows/site.yml"
 
   build:
@@ -64,7 +65,8 @@ jobs:
       run:
         working-directory: Website
     steps:
-      # The site reads ../Shared (logos) and the headset's AAC boards
+      # The site reads ../Shared (logos) and the headset's AAC boards, whose
+      # pictures it downloads with Unity/Tools/fetch-aac-board-images.mjs
       # (src/integrations/aac-boards.ts); nothing else outside Website/.
       - uses: actions/checkout@v4
         with:
@@ -72,6 +74,7 @@ jobs:
             Website
             Shared
             Unity/Assets/StreamingAssets/OpenBoardPackages
+            Unity/Tools/fetch-aac-board-images.mjs
 
       # A pull request into main (and main itself) is built as a production
       # build, so the audit sees exactly what `npm run deploy:production`
@@ -120,7 +123,8 @@ jobs:
       run:
         working-directory: Website
     steps:
-      # The site reads ../Shared (logos) and the headset's AAC boards
+      # The site reads ../Shared (logos) and the headset's AAC boards, whose
+      # pictures it downloads with Unity/Tools/fetch-aac-board-images.mjs
       # (src/integrations/aac-boards.ts); nothing else outside Website/.
       - uses: actions/checkout@v4
         with:
@@ -128,6 +132,7 @@ jobs:
             Website
             Shared
             Unity/Assets/StreamingAssets/OpenBoardPackages
+            Unity/Tools/fetch-aac-board-images.mjs
 
       - uses: actions/setup-node@v4
         with:
