@@ -196,3 +196,28 @@ public class MessageData
     public GameData GameData;
     public String Value;
 }
+
+/// <summary>MessageType "Pairing": the key an app uses to come back in locally (LocalPairings).</summary>
+[Serializable]
+public class PairingMessage
+{
+    public string pairingId;
+    public string key;
+    public string playerId;
+}
+
+/// <summary>
+/// MessageType "AacRequest": a request the server couldn't be reached for,
+/// sent to the connected app. The same task id is uploaded later.
+/// </summary>
+[Serializable]
+public class LocalAacRequest
+{
+    public string taskId;
+    public string playerId;
+    public string playerName;
+    public string category;
+    public string text;
+    public string details;
+    public string createdAt;
+}

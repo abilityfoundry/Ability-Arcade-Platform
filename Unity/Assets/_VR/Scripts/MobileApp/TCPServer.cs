@@ -23,6 +23,12 @@ public class Command
     public string sdp;
     public string candidate;
     public string ticket;
+    // Local pairing (LocalPairings): the app install, and its answer to a nonce.
+    public string appId;
+    public string pairingId;
+    public string proof;
+    // aac_ack: the AAC request the app has stored.
+    public string taskId;
 
 }
 
@@ -61,6 +67,20 @@ public class TCPServer : MonoBehaviour
     public string userVal;
 
     private StringBuilder messageBuilder = new StringBuilder();
+
+    // Local pairing: lets an app that came in once with a server ticket come
+    // back in without the server.
+    private LocalPairings pairings;
+    private string connectedAppId = "";
+    private string pendingPairingId = "";
+    private string pendingNonce = "";
+
+    // AAC requests sent to the app, waiting for its aac_ack.
+    private readonly Dictionary<string, Action> aacAcks = new Dictionary<string, Action>();
+
+    /// <summary>An app is connected and let in, so local messages reach it.</summary>
+    public bool HasVerifiedApp => clientVerified && connectedTcpClient != null;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -75,16 +95,41 @@ public class TCPServer : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (DeviceAuthClient.Instance != null)
+        {
+            DeviceAuthClient.Instance.PlayersChanged -= ForgetUnlinkedPairings;
+        }
         if (Instance == this)
         {
             Instance = null;
         }
     }
 
+    /// <summary>A pairing holds only while this headset may still play as its Player.</summary>
+    private void ForgetUnlinkedPairings()
+    {
+        DeviceAuthClient auth = DeviceAuthClient.Instance;
+        if (auth == null || pairings == null)
+        {
+            return;
+        }
+        var ids = new HashSet<string>();
+        foreach (UserAccount player in auth.Players)
+        {
+            ids.Add(player.playerId);
+        }
+        pairings.KeepOnly(ids);
+    }
+
     void Start()
     {
        
         mainThreadContext = SynchronizationContext.Current;
+        pairings = new LocalPairings(Application.persistentDataPath);
+        if (DeviceAuthClient.Instance != null)
+        {
+            DeviceAuthClient.Instance.PlayersChanged += ForgetUnlinkedPairings;
+        }
         tcpListenerThread = new Thread(new ThreadStart(ListenForIncomingRequests));
         tcpListenerThread.IsBackground = true;
         tcpListenerThread.Start();
@@ -176,6 +221,7 @@ public class TCPServer : MonoBehaviour
                 {
                     heldUntilVerified.Clear();
                 }
+                mainThreadContext.Post(_ => ResetConnectionState(), null);
                 networkStream = connectedTcpClient.GetStream();
                 Debug.Log("Client connected. Waiting for its remote ticket.");
                 try
@@ -268,6 +314,68 @@ public class TCPServer : MonoBehaviour
             try { connectedTcpClient?.Close(); } catch (Exception) { }
             yield break;
         }
+        AcceptClient();
+        IssuePairing();
+    }
+
+    private void ResetConnectionState()
+    {
+        connectedAppId = "";
+        pendingPairingId = "";
+        pendingNonce = "";
+        aacAcks.Clear();
+    }
+
+    /// <summary>
+    /// Gives the app, let in with a server ticket, a pairing key for this
+    /// Player, so it can come back in locally when the server is out of reach.
+    /// </summary>
+    private void IssuePairing()
+    {
+        string playerId = DeviceAuthClient.Instance != null ? DeviceAuthClient.Instance.SelectedPlayerId : "";
+        if (pairings == null || string.IsNullOrEmpty(playerId) || string.IsNullOrEmpty(connectedAppId))
+        {
+            return;
+        }
+        (string pairingId, string key) = pairings.Issue(playerId, connectedAppId);
+        SendMessage(new MessageData
+        {
+            MessageType = "Pairing",
+            Value = JsonUtility.ToJson(new PairingMessage { pairingId = pairingId, key = key, playerId = playerId })
+        });
+    }
+
+    /// <summary>An app with no server ticket names its pairing: send it a nonce to answer.</summary>
+    private void ChallengePairing(string pairingId)
+    {
+        pendingPairingId = pairingId ?? "";
+        pendingNonce = LocalPairings.NewNonce();
+        SendChallenge(pendingNonce);
+    }
+
+    private void CheckPairingProof(string pairingId, string proof)
+    {
+        string playerId = DeviceAuthClient.Instance != null ? DeviceAuthClient.Instance.SelectedPlayerId : "";
+        bool accepted = pairings != null && !string.IsNullOrEmpty(pendingNonce) && pairingId == pendingPairingId &&
+                        pairings.Verify(pairingId, pendingNonce, proof, playerId);
+        pendingNonce = "";
+        pendingPairingId = "";
+        if (!accepted)
+        {
+            lock (heldUntilVerified)
+            {
+                heldUntilVerified.Clear();
+            }
+            Debug.LogWarning("Remote: the app's local pairing was not accepted; closing its connection.");
+            try { connectedTcpClient?.Close(); } catch (Exception) { }
+            return;
+        }
+        Debug.Log("Remote: app let in by its local pairing.");
+        AcceptClient();
+    }
+
+    private void AcceptClient()
+    {
         clientVerified = true;
         Debug.Log("Remote: app verified. Sending game data.");
         SendGameData();
@@ -293,10 +401,24 @@ public class TCPServer : MonoBehaviour
             {
                 lock (heldUntilVerified)
                 {
-                    if (command.command == "hello")
+                    if (command.command == "hello" && !string.IsNullOrEmpty(command.ticket))
                     {
                         heldUntilVerified.Clear();
-                        mainThreadContext.Post(_ => StartCoroutine(VerifyClient(command.ticket)), null);
+                        string appId = command.appId ?? "";
+                        mainThreadContext.Post(_ =>
+                        {
+                            connectedAppId = appId;
+                            StartCoroutine(VerifyClient(command.ticket));
+                        }, null);
+                    }
+                    else if (command.command == "hello" && !string.IsNullOrEmpty(command.pairingId))
+                    {
+                        heldUntilVerified.Clear();
+                        mainThreadContext.Post(_ => ChallengePairing(command.pairingId), null);
+                    }
+                    else if (command.command == "pair_proof")
+                    {
+                        mainThreadContext.Post(_ => CheckPairingProof(command.pairingId, command.proof), null);
                     }
                     else if (heldUntilVerified.Count < 32)
                     {
@@ -356,6 +478,9 @@ public class TCPServer : MonoBehaviour
                     
                 case "control_action":
                     UnityMainThreadDispatcher.ExecuteOnMainThread(() => HandleControlAction(command.game, command.control)); break;
+                case "aac_ack":
+                    mainThreadContext.Post(_ => HandleAacAck(command.taskId), null);
+                    break;
                 default:
                     Debug.LogWarning("Unknown command: " + command.command);
                     break;
@@ -598,20 +723,74 @@ public class TCPServer : MonoBehaviour
 
     }
 
+    /// <summary>
+    /// Sends an AAC request to the connected app. <paramref name="acked"/> runs
+    /// on the main thread once the app says it has stored it.
+    /// </summary>
+    public bool SendAacRequest(LocalAacRequest request, Action acked)
+    {
+        if (!HasVerifiedApp || request == null || string.IsNullOrEmpty(request.taskId))
+        {
+            return false;
+        }
+        aacAcks[request.taskId] = acked;
+        try
+        {
+            SendMessage(new MessageData { MessageType = "AacRequest", Value = JsonUtility.ToJson(request) });
+            return true;
+        }
+        catch (Exception e)
+        {
+            aacAcks.Remove(request.taskId);
+            Debug.LogWarning("Remote: could not send the AAC request locally: " + e.Message);
+            return false;
+        }
+    }
+
+    /// <summary>Stops waiting for an AAC request's ack.</summary>
+    public void ForgetAacRequest(string taskId)
+    {
+        if (!string.IsNullOrEmpty(taskId))
+        {
+            aacAcks.Remove(taskId);
+        }
+    }
+
+    private void HandleAacAck(string taskId)
+    {
+        if (string.IsNullOrEmpty(taskId) || !aacAcks.TryGetValue(taskId, out Action acked))
+        {
+            return;
+        }
+        aacAcks.Remove(taskId);
+        acked?.Invoke();
+    }
+
+    /// <summary>The nonce goes before the app is let in, so it can't wait for SendMessage's check.</summary>
+    private void SendChallenge(string nonce)
+    {
+        if (connectedTcpClient == null || networkStream == null || !networkStream.CanWrite)
+        {
+            return;
+        }
+        WriteFrame(JsonUtility.ToJson(new MessageData { MessageType = "PairingChallenge", Value = nonce }));
+    }
+
+    private void WriteFrame(string jsonData)
+    {
+        byte[] messageBytes = Encoding.UTF8.GetBytes(jsonData);
+        byte[] lengthBytes = BitConverter.GetBytes(IPAddress.HostToNetworkOrder(messageBytes.Length));
+        networkStream.Write(lengthBytes, 0, lengthBytes.Length);
+        networkStream.Write(messageBytes, 0, messageBytes.Length);
+    }
+
     public void SendMessage(MessageData messageData)
     {
         if (clientVerified && connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
         {
             string jsonData = JsonUtility.ToJson(messageData);
-            byte[] messageBytes = Encoding.UTF8.GetBytes(jsonData);
-            int messageLength = messageBytes.Length;
-
-            // Convert the length to a 4-byte array in big-endian order
-            byte[] lengthBytes = BitConverter.GetBytes(IPAddress.HostToNetworkOrder(messageLength));
-
-            // Send the length and the message
-            networkStream.Write(lengthBytes, 0, lengthBytes.Length);
-            networkStream.Write(messageBytes, 0, messageBytes.Length);
+            // 4-byte big-endian length, then the message.
+            WriteFrame(jsonData);
 
             Debug.Log("Sent message to client: " + jsonData);
         }
