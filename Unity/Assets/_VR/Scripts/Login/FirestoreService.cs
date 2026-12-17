@@ -14,6 +14,9 @@ public class FirestoreService : MonoBehaviour
     [Serializable] private sealed class TaskBody
     {
         public string taskId, playerId, category, text, details;
+        // Already given to the caretaker's app on the local network: the
+        // server records it without notifying again.
+        public bool deliveredLocally;
     }
 
     public static FirestoreService Instance;
@@ -91,6 +94,7 @@ public class FirestoreService : MonoBehaviour
             completion.SetException(new InvalidOperationException("Could not send request. Please try again."));
             yield break;
         }
+        body.deliveredLocally = true;
         _pending.Add(body);
         SavePending();
         completion.SetResult(true);

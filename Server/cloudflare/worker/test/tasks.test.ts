@@ -217,6 +217,25 @@ describe('from a headset', () => {
 		expect(env.DB.rows('tasks')).toHaveLength(0);
 	});
 
+	it('a request the app already got on the local network is recorded, without a notification', async () => {
+		const env = createEnv();
+		const { playerId, caretakerToken } = await setup(env);
+		const token = await headsetToken(env, playerId);
+		const local = task({ playerId, deliveredLocally: true });
+		const res = await api(env, 'POST', '/v1/me/tasks', { token, json: local });
+		expect(res.status).toBe(201);
+		const seen = await api(env, 'GET', `/v1/caretaker/players/${playerId}/tasks?status=open`, {
+			token: caretakerToken,
+		});
+		expect(seen.json.tasks.map((t: { taskId: string }) => t.taskId)).toEqual([local.taskId]);
+		const taskPushes = () => env.DB.rows('outbox').filter((row) => row.kind === 'task_created');
+		expect(taskPushes()).toHaveLength(0);
+
+		// An ordinary request still notifies.
+		await api(env, 'POST', '/v1/me/tasks', { token, json: task({ playerId }) });
+		expect(taskPushes()).toHaveLength(1);
+	});
+
 	it('may mark done and reopen, but never delete', async () => {
 		const env = createEnv();
 		const { playerId } = await setup(env);

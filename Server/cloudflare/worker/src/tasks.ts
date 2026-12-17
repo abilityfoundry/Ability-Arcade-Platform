@@ -353,7 +353,9 @@ async function loadTask(env: Env, taskId: string, playerId: string, nowMs: numbe
 /**
  * Creates a task, or returns the one this taskId already made. A taskId
  * used for anything else, or one that was deleted, is refused without
- * revealing any task content.
+ * revealing any task content. `notify: false` records it without a push
+ * notification (a request the Caretaker's app already got on the local
+ * network).
  */
 export async function createTask(
 	env: Env,
@@ -361,34 +363,33 @@ export async function createTask(
 	playerId: string,
 	input: NewTaskInput,
 	nowMs = Date.now(),
+	{ notify = true }: { notify?: boolean } = {},
 ): Promise<{ task: Task; created: boolean }> {
 	const now = iso(nowMs);
 	// One statement, so a delete landing at the same moment can't be undone:
 	// the insert itself refuses an ID that has been deleted.
 	// One batch with its outbox job: a Player's new task and its push
 	// notification are stored together or not at all (delivery.ts).
-	const [result] = await env.DB.batch([
-		env.DB.prepare(
-			`INSERT INTO tasks (task_id, player_id, created_by_account_id, created_by_role, source, category, text, details,
+	const insert = env.DB.prepare(
+		`INSERT INTO tasks (task_id, player_id, created_by_account_id, created_by_role, source, category, text, details,
                           status, revision, created_at, updated_at)
        SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'open', 1, ?, ?
        WHERE NOT EXISTS (SELECT 1 FROM deleted_task_ids WHERE task_id = ?)
        ON CONFLICT (task_id) DO NOTHING`,
-		).bind(
-			input.taskId,
-			playerId,
-			actor.accountId,
-			actor.role,
-			actor.source,
-			input.category,
-			input.text,
-			input.details,
-			now,
-			now,
-			input.taskId,
-		),
-		outboxForNewTask(env, input.taskId, now),
-	]);
+	).bind(
+		input.taskId,
+		playerId,
+		actor.accountId,
+		actor.role,
+		actor.source,
+		input.category,
+		input.text,
+		input.details,
+		now,
+		now,
+		input.taskId,
+	);
+	const [result] = await env.DB.batch(notify ? [insert, outboxForNewTask(env, input.taskId, now)] : [insert]);
 
 	if ((result.meta?.changes ?? 0) === 0) {
 		const deleted = await env.DB.prepare(`SELECT 1 FROM deleted_task_ids WHERE task_id = ?`)

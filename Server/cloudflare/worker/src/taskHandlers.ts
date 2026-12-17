@@ -78,11 +78,14 @@ export async function handleCreateMyTask(
 	// task queued for one Player can't land on another after a switch.
 	assertSamePlayer(auth, body.playerId);
 	const input = parseNewTask(body);
+	// The headset already gave this request to a Caretaker's app on the local
+	// network: record it, without notifying anyone again.
+	const notify = body.deliveredLocally !== true;
 	await rateLimit(env.TASK_CREATE_LIMITER, `task:${auth.playerId}`);
-	const { task, created } = await createTask(env, playerActor(auth), auth.playerId, input);
+	const { task, created } = await createTask(env, playerActor(auth), auth.playerId, input, Date.now(), { notify });
 	// Notify the Player's Caretakers straight after the response; the cron
 	// retries if this doesn't finish.
-	if (created) ctx?.waitUntil(deliverFor(env, 'task_created', task.taskId));
+	if (created && notify) ctx?.waitUntil(deliverFor(env, 'task_created', task.taskId));
 	return taskJson({ task }, created ? 201 : 200);
 }
 
