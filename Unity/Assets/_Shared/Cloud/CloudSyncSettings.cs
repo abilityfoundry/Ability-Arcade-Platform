@@ -60,7 +60,6 @@ public static class CloudSyncSettings
     }
 
     public static string SyncUrl => BaseUrl.TrimEnd('/') + "/v1/sync";
-    public static string SaveUrl => BaseUrl.TrimEnd('/') + "/v1/save";
     public static string MeSaveUrl => BaseUrl.TrimEnd('/') + "/v1/me/save";
 
     public static bool UsesBrowserSessionCookie
@@ -82,8 +81,24 @@ public class CloudSyncAck
     public string[] ackedEventIds = new string[0];
     public CloudSyncSessionAck[] sessions = new CloudSyncSessionAck[0];
     public string lastAckedSaveUpdatedAt = "";
+    /// <summary>Coins in the server copy this device's save is built on (sent as saveBase.xogold).</summary>
+    public int lastAckedSaveXogold;
+    /// <summary>The pending save was made while the server couldn't be reached.</summary>
+    public bool saveMadeOffline;
     public bool hasUnresolvedSaveConflict;
     public string conflictServerUpdatedAt = "";
+}
+
+/// <summary>
+/// Sent beside the save: the server copy it was built on. A save not built on
+/// the current server copy is merged with it by the Worker (src/saveMerge.ts).
+/// </summary>
+[Serializable]
+public class CloudSyncSaveBase
+{
+    public string updatedAt = "";
+    public int xogold;
+    public bool offline;
 }
 
 [Serializable]
@@ -138,6 +153,8 @@ public sealed class CloudSyncFlushResult
     public bool NetworkError;
     public int StatusCode;
     public bool SaveConflict;
+    /// <summary>The Worker merged the save; this device now plays from this copy.</summary>
+    public PlayerSave AdoptedSave;
     public int SessionsAcked;
     public int EventsAcked;
     public string Message = "";

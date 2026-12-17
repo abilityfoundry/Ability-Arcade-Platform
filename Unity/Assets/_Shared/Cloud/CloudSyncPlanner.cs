@@ -3,6 +3,8 @@ using System.Collections.Generic;
 public sealed class CloudSyncPlan
 {
     public PlayerSave Save;
+    /// <summary>The server copy Save is built on; set whenever Save is.</summary>
+    public CloudSyncSaveBase SaveBase;
     public GameSession[] Sessions = new GameSession[0];
     public GameplayEvent[] Events = new GameplayEvent[0];
 
@@ -13,7 +15,7 @@ public sealed class CloudSyncPlan
 
     public string ToJson(string playerId = null)
     {
-        return CloudSyncJson.BuildEnvelope(Save, Sessions, Events, playerId);
+        return CloudSyncJson.BuildEnvelope(Save, Sessions, Events, playerId, Save != null ? SaveBase : null);
     }
 }
 
@@ -31,6 +33,12 @@ public static class CloudSyncPlanner
              save.updatedAt != ack.lastAckedSaveUpdatedAt))
         {
             plan.Save = save;
+            plan.SaveBase = new CloudSyncSaveBase
+            {
+                updatedAt = ack?.lastAckedSaveUpdatedAt ?? "",
+                xogold = ack != null ? ack.lastAckedSaveXogold : 0,
+                offline = ack != null && ack.saveMadeOffline
+            };
         }
 
         var pendingSessions = new List<GameSession>();

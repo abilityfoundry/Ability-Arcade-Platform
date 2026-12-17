@@ -17,6 +17,11 @@ public class SceneTransationManager : MonoBehaviour
     private FadeScreenManager overlayFade;
     private FlatGameLoadingOverlay flatLoadingOverlay;
     private bool flatContentLoading;
+    private MainMenuUI blockedFlatMenu;
+    private MenuInputRouter blockedFlatRouter;
+    private string lastFlatLoadingScene;
+    private Sprite lastFlatLoadingIcon;
+    private string lastFlatLoadingTitle;
 
     public static SceneTransationManager Ensure()
     {
@@ -46,6 +51,11 @@ public class SceneTransationManager : MonoBehaviour
    
     public void LoadSceneByName(string sceneName)
     {
+        LoadSceneByName(sceneName, null, null);
+    }
+
+    public void LoadSceneByName(string sceneName, Sprite loadingIcon, string loadingTitle)
+    {
         if (XogoShell.IsFlat && flatContentLoading)
         {
             return;
@@ -65,7 +75,8 @@ public class SceneTransationManager : MonoBehaviour
 
             if (FlatGameContent.IsStagedScene(resolved) && !SceneLookup.IsFlatSceneInBuild(resolved))
             {
-                StartCoroutine(LoadStagedFlatScene(resolved));
+                ResolveFlatLoadingPresentation(resolved, ref loadingIcon, ref loadingTitle);
+                StartCoroutine(LoadStagedFlatScene(resolved, loadingIcon, loadingTitle));
                 return;
             }
 
@@ -89,11 +100,17 @@ public class SceneTransationManager : MonoBehaviour
         fade?.FadeIn();
     }
 
-    private IEnumerator LoadStagedFlatScene(string sceneName)
+    private IEnumerator LoadStagedFlatScene(string sceneName, Sprite loadingIcon, string loadingTitle)
     {
         flatContentLoading = true;
+        BeginFlatLoadingInputLock();
         FlatGameLoadingOverlay overlay = EnsureFlatLoadingOverlay();
-        overlay.Show(XogoCopy.Get(XogoCopy.Key.LoadingPreparing), 0f);
+        overlay.Show(
+            sceneName,
+            loadingIcon,
+            loadingTitle,
+            XogoCopy.Get(XogoCopy.Key.LoadingPreparing),
+            0f);
 
         AsyncOperationHandle<long> sizeHandle = default;
         Exception startException = null;
@@ -183,6 +200,7 @@ public class SceneTransationManager : MonoBehaviour
         overlay.Set(XogoCopy.Get(XogoCopy.Key.LoadingStarting), 1f);
         yield return null;
         overlay.Hide();
+        EndFlatLoadingInputLock(false);
         flatContentLoading = false;
     }
 
@@ -194,7 +212,68 @@ public class SceneTransationManager : MonoBehaviour
         EnsureFlatLoadingOverlay().ShowError(XogoCopy.Get(XogoCopy.Key.LoadingFailed));
         yield return new WaitForSecondsRealtime(2f);
         flatLoadingOverlay.Hide();
+        EndFlatLoadingInputLock(true);
         flatContentLoading = false;
+    }
+
+    private void ResolveFlatLoadingPresentation(string sceneName, ref Sprite icon, ref string title)
+    {
+        if (icon != null)
+        {
+            lastFlatLoadingScene = sceneName;
+            lastFlatLoadingIcon = icon;
+            lastFlatLoadingTitle = title;
+        }
+        else if (string.Equals(lastFlatLoadingScene, sceneName, StringComparison.OrdinalIgnoreCase))
+        {
+            icon = lastFlatLoadingIcon;
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                title = lastFlatLoadingTitle;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            title = FlatGameContent.DisplayName(sceneName);
+        }
+    }
+
+    private void BeginFlatLoadingInputLock()
+    {
+        blockedFlatMenu = FindFirstObjectByType<MainMenuUI>();
+        blockedFlatRouter = FindFirstObjectByType<MenuInputRouter>();
+
+        // The menu polls the mouse directly and subscribes to router events, so a
+        // raycast-blocking Canvas alone cannot stop background navigation.
+        if (blockedFlatMenu != null)
+        {
+            blockedFlatMenu.enabled = false;
+        }
+        if (blockedFlatRouter != null)
+        {
+            blockedFlatRouter.enabled = false;
+        }
+    }
+
+    private void EndFlatLoadingInputLock(bool restoreMenu)
+    {
+        if (restoreMenu)
+        {
+            // Router first: MainMenuUI can subscribe after its input source has
+            // reset all held/tap state, so a loading-screen press cannot leak out.
+            if (blockedFlatRouter != null)
+            {
+                blockedFlatRouter.enabled = true;
+            }
+            if (blockedFlatMenu != null)
+            {
+                blockedFlatMenu.enabled = true;
+            }
+        }
+
+        blockedFlatMenu = null;
+        blockedFlatRouter = null;
     }
 
     private FlatGameLoadingOverlay EnsureFlatLoadingOverlay()

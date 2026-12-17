@@ -1,6 +1,7 @@
 import { SAVE_MAX_BYTES, type Env } from './constants';
 import { ValidationError, validatePlayerSave, type ValidatedPlayerSave } from './validate';
 import { AccountError, isAccountActive } from './accounts';
+import { mergeSaves, type SaveBase } from './saveMerge';
 
 export interface StoredSave {
 	save: ValidatedPlayerSave;
@@ -32,27 +33,46 @@ export async function getSave(env: Env, playerId: string): Promise<StoredSave | 
 }
 
 export interface SaveWriteResult {
-	status: 'created' | 'updated' | 'conflict';
+	status: 'created' | 'updated' | 'merged' | 'conflict';
 	save?: Record<string, unknown>;
 	etag?: string;
 	serverSave?: Record<string, unknown>;
 	serverUpdatedAt?: string;
 }
 
+/**
+ * Stores a device's save.
+ * - With `base` (games that merge): a save built on the current server copy
+ *   replaces it; one built on an older copy, or made offline before the
+ *   device had one, is merged with it (mergeSaves) and the merge is stored.
+ *   Never a conflict.
+ * - Without `base` (older games): the newer updatedAt wins, and an older
+ *   save is refused as a conflict.
+ */
 export async function putSave(
 	env: Env,
 	playerId: string,
 	incoming: ValidatedPlayerSave,
+	base?: SaveBase,
 ): Promise<SaveWriteResult> {
 	incoming.canonical.playerId = playerId;
 	incoming.playerId = playerId;
-	const storedJson = JSON.stringify(incoming.canonical);
+	let storedJson = JSON.stringify(incoming.canonical);
 	if (new TextEncoder().encode(storedJson).length > SAVE_MAX_BYTES) {
 		throw new ValidationError(`PlayerSave exceeds ${SAVE_MAX_BYTES} bytes.`);
 	}
 
 	const existing = await getSave(env, playerId);
-	if (existing) {
+	let merged = false;
+	if (existing && base && base.updatedAt !== existing.save.updatedAt) {
+		const canonical = mergeSaves(existing.save.canonical, incoming.canonical, base, new Date().toISOString());
+		incoming = validatePlayerSave(canonical);
+		storedJson = JSON.stringify(incoming.canonical);
+		if (new TextEncoder().encode(storedJson).length > SAVE_MAX_BYTES) {
+			throw new ValidationError(`PlayerSave exceeds ${SAVE_MAX_BYTES} bytes.`);
+		}
+		merged = true;
+	} else if (existing && !base) {
 		const incomingMs = Date.parse(incoming.updatedAt);
 		const serverMs = Date.parse(existing.save.updatedAt);
 		if (Number.isNaN(incomingMs) || incomingMs < serverMs) {
@@ -92,7 +112,7 @@ export async function putSave(
 	}
 	const written = await env.SAVES.get(saveObjectKey(playerId));
 	return {
-		status: existing ? 'updated' : 'created',
+		status: merged ? 'merged' : existing ? 'updated' : 'created',
 		save: incoming.canonical,
 		etag: written?.etag,
 	};

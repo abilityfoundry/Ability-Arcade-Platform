@@ -60,6 +60,16 @@ public abstract class XogoCopyKeys
     public const string StatusQuitWebGL = "menu.status.quit_webgl";
     public const string StatusQuitEditor = "menu.status.quit_editor";
 
+    public const string SchemeSwitchPrefix = "calibration.scheme_switch_prefix";
+    public const string SchemeSwitchSuffix = "calibration.scheme_switch_suffix";
+    public const string SchemeStandard = "calibration.scheme_standard";
+    public const string SchemeSwitchLabel = "calibration.scheme_switch_label";
+    public const string SchemeStandardLabel = "calibration.scheme_standard_label";
+    public const string HintPointer = "hint.pointer";
+    public const string StatusUseArrows = "menu.status.use_arrows";
+    public const string StatusUseDpad = "menu.status.use_dpad";
+    public const string StatusRescue = "menu.status.rescue";
+
     public const string LoadingPreparing = "loading.preparing";
     public const string LoadingDownloading = "loading.downloading";
     public const string LoadingStarting = "loading.starting";
@@ -84,6 +94,8 @@ public abstract class XogoCopyKeys
     public const string FocusOff = "settings.focus_off";
     public const string NarratorOn = "settings.narrator_on";
     public const string NarratorOff = "settings.narrator_off";
+    public const string RayOn = "settings.ray_on";
+    public const string RayOff = "settings.ray_off";
     public const string ReadTextOn = "settings.read_text_on";
     public const string ReadTextOff = "settings.read_text_off";
     public const string ReadInstructions = "calibration.read_instructions";

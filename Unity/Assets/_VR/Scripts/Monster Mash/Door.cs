@@ -24,65 +24,25 @@ public class Door : GameItems
     }
     public override void GoNext()
     {
-        if (!NextItem.GetComponent<GameItems>().isSelectable)
-        {
-            NextItem.GetComponent<GameItems>().GoNext();
-            return;
-        }
-        GameManager.currentItem = NextItem;
-        if (GameManager.currentButton.GetComponent<InfoPanelUpdate>() != null)
-        {
-            GameManager.currentButton.GetComponent<InfoPanelUpdate>().UpdateTitle();
-        }
-
-        if (NextItem.GetComponent<GameItems>().isSelectable)
-        {
-            Narration.SpeakCurrentButton();
-        }
-
-      
-        if (NextItem.GetComponent<Jelly>())
-        {
-
-            PotGameManager.Instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
-        }
-        else {
-            Pointer.transform.position = NextItem.transform.position + new Vector3(0, 2.5f, -0.1f);
-        }
-        Anim.Play("DoorClose");
-        doorlight.SetActive(false);
+        PotGameManager.NavPressCount++;
+        StepFocus(true);
     }
 
     public override void GoLast()
     {
+        PotGameManager.NavPressCount++;
+        StepFocus(false);
+    }
 
-        if (!LastItem.GetComponent<GameItems>().isSelectable)
-        {
-            LastItem.GetComponent<GameItems>().GoLast();
-            return;
-        }
-        GameManager.currentItem = LastItem;
-        if (GameManager.currentButton.GetComponent<InfoPanelUpdate>() != null)
-        {
-            GameManager.currentButton.GetComponent<InfoPanelUpdate>().UpdateTitle();
-        }
+    protected override void FocusArrived()
+    {
+        Anim.Play("DoorHalfOpen");
+        doorlight.SetActive(true);
+    }
 
-        if (LastItem.GetComponent<GameItems>().isSelectable)
-        {
-            Narration.SpeakCurrentButton();
-        }
-        
-        if (LastItem.GetComponent<Jelly>())
-        {
-
-            PotGameManager.Instance.InfoPanel.GetComponent<InfoPanelUpdate>().itemImage.rectTransform.localScale = new Vector3(0.8f, 0.8f, 0.8f);
-        }
-        else
-        {
-            Pointer.transform.position = LastItem.transform.position + new Vector3(0, 2.5f, -0.1f);
-        }
+    protected override void FocusLeft()
+    {
         Anim.Play("DoorClose");
         doorlight.SetActive(false);
-
     }
 }

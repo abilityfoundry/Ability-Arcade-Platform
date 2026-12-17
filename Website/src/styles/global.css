@@ -570,3 +570,80 @@
     color: inherit;
   }
 }
+
+/* Progress charts (scripts/progress-charts.ts): the Player dashboard and the
+   Caretaker's player list. */
+.progress-game + .progress-game {
+  margin-top: 40px;
+}
+
+.progress-game > h3,
+.progress-game > h4 {
+  margin: 0 0 16px;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 24px 32px;
+}
+
+.chart {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 2px solid var(--color-rule);
+}
+
+.chart-title {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.chart-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--swatch);
+  vertical-align: -1px;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart-svg .chart-grid {
+  stroke: var(--color-rule);
+  stroke-dasharray: 3 4;
+}
+
+.chart-svg .chart-axis {
+  stroke: var(--color-ink-muted);
+}
+
+.chart-svg .chart-tick {
+  fill: var(--color-ink-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A player's charts open under their row on the Caretaker's player list. */
+.player-progress {
+  flex-basis: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-rule);
+}

@@ -13,11 +13,13 @@ public class DynamicTutorialManager : MonoBehaviour
     private void OnEnable()
     {
         XogoLocale.Changed += UpdateTutorialText;
+        InputProfile.Changed += UpdateTutorialText;
     }
 
     private void OnDisable()
     {
         XogoLocale.Changed -= UpdateTutorialText;
+        InputProfile.Changed -= UpdateTutorialText;
     }
 
     public void UpdateTutorialText()
@@ -37,7 +39,22 @@ public class DynamicTutorialManager : MonoBehaviour
         }
 
         CloudMovement cloudMove = FlowerGameManager.Instance.Cloud.GetComponent<CloudMovement>();
-        if (cloudMove != null && cloudMove.canMove)
+        bool cloudPhase = cloudMove != null && cloudMove.canMove;
+
+        if (InputProfile.IsStandard)
+        {
+            // No calibrated button: show the fixed key. Moving the cloud is "next",
+            // rain is confirm. Same "Press …" copy, with the key's own icon.
+            bool pad = IsController(InputProfile.LastStandardDevice);
+            TutorialText.ConfigureFixed(
+                XogoCopy.Get(XogoCopy.Key.CloudPressPrefix),
+                cloudPhase ? (pad ? "DPAD/RIGHT" : "RIGHTARROW") : (pad ? "BUTTONSOUTH" : "ENTER"),
+                pad ? InputProfile.LastStandardDevice : "Keyboard",
+                XogoCopy.Get(cloudPhase ? XogoCopy.Key.CloudSuffix : XogoCopy.Key.RainSuffix));
+            return;
+        }
+
+        if (cloudPhase)
         {
             switch (InputProfile.Mode)
             {
@@ -67,6 +84,12 @@ public class DynamicTutorialManager : MonoBehaviour
                 SetParts(XogoCopy.Key.RainHoldPrefix, XogoCopy.Key.RainSuffix, true);
                 break;
         }
+    }
+
+    private static bool IsController(string device)
+    {
+        return device == "Xbox" || device == "PS5" || device == "PS4" ||
+               device == "Switch" || device == "Gamepad";
     }
 
     private void SetParts(string prefixKey, string suffixKey, bool primary)

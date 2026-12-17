@@ -550,6 +550,8 @@ public class MusicManager : MiniGameSession<MusicManager>
         StartCoroutine(LoopSequence());
         RecordLevelStarted();
     }
+    public override void QuitToMainMenu() => QuitMusicGame();
+
     public void QuitMusicGame() {
         SceneTransationManager.Instance.LoadSceneByName("Main Menu");
 

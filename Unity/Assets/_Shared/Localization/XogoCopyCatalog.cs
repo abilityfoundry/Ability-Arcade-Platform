@@ -112,6 +112,38 @@ public static class XogoCopyCatalog
             "終了はビルドでのみ有効です。エディタでは使えません。",
             "Salir funciona en una build, no en el editor." } },
 
+        { XogoCopyKeys.SchemeSwitchPrefix, new[] { "Press ", "再按一次 ", "再按一次 ", "もう一度 ", "Pulsa " } },
+        { XogoCopyKeys.SchemeSwitchSuffix, new[] { " again", "", "", " を押す", " otra vez" } },
+        { XogoCopyKeys.SchemeStandard, new[] {
+            "Press any other key, or click here",
+            "按其他任意键，或点击这里",
+            "按其他任意鍵，或點擊這裡",
+            "ほかのキーを押すか、ここをクリック",
+            "Pulsa otra tecla o haz clic aquí" } },
+        { XogoCopyKeys.SchemeSwitchLabel, new[] {
+            "Custom button mode", "自定义按钮操控模式", "自訂按鈕操控模式", "カスタムボタン操作モード", "Modo de botones personalizados" } },
+        { XogoCopyKeys.SchemeStandardLabel, new[] {
+            "Keyboard & mouse mode", "键鼠操控模式", "鍵鼠操控模式", "キーボード・マウス操作モード", "Modo teclado y ratón" } },
+        { XogoCopyKeys.HintPointer, new[] { "Point and click", "指向并点击", "指向並點擊", "ポイントしてクリック", "Apunta y haz clic" } },
+        { XogoCopyKeys.StatusUseArrows, new[] {
+            "Use the arrow keys to move and Enter to choose.",
+            "用方向键移动，用回车选择。",
+            "用方向鍵移動，用 Enter 選擇。",
+            "矢印キーで移動、Enter で選びます。",
+            "Usa las flechas para moverte y Enter para elegir." } },
+        { XogoCopyKeys.StatusUseDpad, new[] {
+            "Use the D-pad to move and A to choose.",
+            "用十字键移动，用 A 选择。",
+            "用十字鍵移動，用 A 選擇。",
+            "十字キーで移動、A で選びます。",
+            "Usa la cruceta para moverte y A para elegir." } },
+        { XogoCopyKeys.StatusRescue, new[] {
+            "Press {0} again to set it up as your button.",
+            "再按一次 {0}，把它设为你的按钮。",
+            "再按一次 {0}，把它設為你的按鈕。",
+            "{0} をもう一度押すと、あなたのボタンに設定します。",
+            "Pulsa {0} otra vez para usarlo como tu botón." } },
+
         { XogoCopyKeys.LoadingPreparing, new[] {
             "Preparing game…", "正在准备游戏……", "正在準備遊戲……", "ゲームを準備しています…", "Preparando el juego…" } },
         { XogoCopyKeys.LoadingDownloading, new[] {
@@ -231,6 +263,10 @@ public static class XogoCopyCatalog
             "Narrator:\nON", "旁白：\n开", "旁白：\n開", "ナレーター：\nオン", "Narrador:\nSÍ" } },
         { XogoCopyKeys.NarratorOff, new[] {
             "Narrator:\nOFF", "旁白：\n关", "旁白：\n關", "ナレーター：\nオフ", "Narrador:\nNO" } },
+        { XogoCopyKeys.RayOn, new[] {
+            "Ray:\nON", "射线：\n开", "射線：\n開", "レイ：\nオン", "Rayo:\nSÍ" } },
+        { XogoCopyKeys.RayOff, new[] {
+            "Ray:\nOFF", "射线：\n关", "射線：\n關", "レイ：\nオフ", "Rayo:\nNO" } },
         { XogoCopyKeys.ReadTextOn, new[] {
             "Read text aloud:\nON", "朗读文字：\n开", "朗讀文字：\n開", "テキスト読み上げ：\nオン", "Leer texto:\nSÍ" } },
         { XogoCopyKeys.ReadTextOff, new[] {

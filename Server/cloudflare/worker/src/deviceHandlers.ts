@@ -11,14 +11,17 @@ import {
 	DeviceError,
 	devicePlayers,
 	issueAccessToken,
+	issueRemoteTicket,
 	listOwnedDevices,
 	pollToken,
 	previewAuthorization,
 	rateLimit,
 	revokeDevice,
 	rotateCredential,
+	verifyRemoteTicket,
 	type DeviceContext,
 } from './devices';
+import { authenticateAccessToken } from './devices';
 import { json } from './http';
 import { ValidationError } from './validate';
 
@@ -184,4 +187,28 @@ export async function handleRemoveCaretakerDevice(
 	const auth = await authenticateCaretakerRequest(request, env, getKey);
 	if (!(await revokeDevice(env, deviceId, auth.caretakerId))) throw new ValidationError('No such headset.');
 	return json({ ok: true });
+}
+
+/* --- The Caretaker app's remote on the same Wi-Fi ------------------------ */
+
+/** POST /v1/caretaker/remote-tickets: a five-minute ticket to show a headset. */
+export async function handleCreateRemoteTicket(
+	request: Request,
+	env: Env,
+	getKey?: jose.JWTVerifyGetKey,
+): Promise<Response> {
+	const auth = await authenticateCaretakerRequest(request, env, getKey);
+	return json(await issueRemoteTicket(env, auth.caretakerId), 201);
+}
+
+/**
+ * POST /v1/device/remote-tickets/verify { ticket }, with the headset's access
+ * token: whether the ticket's Caretaker may drive the Player the headset plays as.
+ */
+export async function handleVerifyRemoteTicket(request: Request, env: Env): Promise<Response> {
+	const bearer = bearerFrom(request);
+	if (!bearer) throw new DeviceError('invalid_token', 'A headset access token is required.');
+	const { playerId } = await authenticateAccessToken(env, bearer);
+	const body = await readJson(request);
+	return json(await verifyRemoteTicket(env, body.ticket, playerId));
 }

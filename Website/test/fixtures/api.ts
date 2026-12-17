@@ -22,6 +22,7 @@ import type {
   OwnedDevices,
   CaretakerTasks,
   TaskResult,
+  PlayerProgress,
 } from "../../src/scripts/api-types";
 
 const PLAYER_ID = "p_test_0001";
@@ -355,4 +356,79 @@ export const taskDone: TaskResult = {
     status: "done",
     revision: 2,
   },
+};
+
+/*
+  Two weeks of play ending yesterday, relative to the clock the test runs on,
+  so the per-day charts always end at "today".
+*/
+const daysAgo = (days: number, hour = 15) => {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
+};
+
+const noLevelNumbers = {
+  attempts: null,
+  failed_mix_count: null,
+  note_count: null,
+  notes_missed: null,
+  rain_hits: null,
+  rain_misses: null,
+  flowers_in_level: null,
+  flowers_watered: null,
+};
+
+const PLAYED_DAYS = [14, 12, 11, 9, 7, 6, 4, 2, 1];
+
+export const progressPopulated: PlayerProgress = {
+  playerId: PLAYER_ID,
+  days: 90,
+  since: daysAgo(90),
+  sessions: PLAYED_DAYS.flatMap((ago, i) => [
+    {
+      game: "monster_mash",
+      platform: "vr",
+      started_at: daysAgo(ago, 10),
+      duration_sec: 300 + i * 45,
+    },
+    {
+      game: "cloudy_garden",
+      platform: "web",
+      started_at: daysAgo(ago, 16),
+      duration_sec: 420 - i * 20,
+    },
+  ]),
+  levels: PLAYED_DAYS.flatMap((ago, i) => [
+    {
+      ...noLevelNumbers,
+      game: "monster_mash",
+      timestamp: daysAgo(ago, 11),
+      level: i + 1,
+      duration_sec: 95 - i * 6,
+      attempts: Math.max(1, 5 - Math.floor(i / 2)),
+      failed_mix_count: Math.max(0, 3 - Math.floor(i / 3)),
+    },
+    {
+      ...noLevelNumbers,
+      game: "cloudy_garden",
+      timestamp: daysAgo(ago, 17),
+      level: i + 1,
+      duration_sec: 120 - i * 5,
+      attempts: 1,
+      rain_hits: 4 + i,
+      rain_misses: Math.max(0, 6 - i),
+      flowers_in_level: 3 + Math.floor(i / 3),
+      flowers_watered: Math.min(3 + Math.floor(i / 3), 2 + Math.floor(i / 2)),
+    },
+  ]),
+};
+
+export const progressEmpty: PlayerProgress = {
+  playerId: PLAYER_ID,
+  days: 90,
+  since: daysAgo(90),
+  sessions: [],
+  levels: [],
 };

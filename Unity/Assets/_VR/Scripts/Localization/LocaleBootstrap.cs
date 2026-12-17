@@ -270,6 +270,19 @@ public class LocaleBootstrap : MonoBehaviour
         return null;
     }
 
+    /// <summary>The settings card Language is added to. Null when this scene has no settings row.</summary>
+    public static RectTransform SettingsCard()
+    {
+        GameObject panel = FindSettingsHostPanel();
+        return panel != null ? panel.GetComponent<RectTransform>() : null;
+    }
+
+    /// <summary>Shrinks a newly added settings row so it stays on the visible card.</summary>
+    public static void RefitSettingsCard(RectTransform panelRt)
+    {
+        FitSettingsRow(panelRt);
+    }
+
     private static GameObject FindSettingsHostPanel()
     {
         GameObject fallback = null;

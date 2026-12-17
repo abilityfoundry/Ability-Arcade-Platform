@@ -304,6 +304,25 @@ public class FlowerGameManager : MiniGameSession<FlowerGameManager>
         }
     }
 
+    /// <summary>
+    /// While the cloud is being played, Select makes rain and Next starts or
+    /// stops the cloud (Last does nothing), so the app names them that way.
+    /// Menus fall back to the usual Last, Next, Select.
+    /// </summary>
+    public override List<RemoteControl> RemoteControls()
+    {
+        if (currentGameInputMode != GameInputMode.Regular)
+        {
+            return null;
+        }
+
+        return new List<RemoteControl>
+        {
+            new RemoteControl("Next", "Start/Pause Cloud"),
+            new RemoteControl("Select", "Rain"),
+        };
+    }
+
     public bool CanOpenIdleMenu()
     {
         if (!XogoShell.IsFlat)
@@ -537,6 +556,8 @@ public class FlowerGameManager : MiniGameSession<FlowerGameManager>
     {
         StartCoroutine(SceneTransationManager.Instance.TransitionWithFade(() => GoLevel(index)));
     }
+    public override void QuitToMainMenu() => QuitFlowerGame();
+
     public void QuitFlowerGame()
     {
         leaveReason = LevelLeaveReason.Quit;

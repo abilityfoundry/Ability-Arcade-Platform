@@ -16413,8 +16413,52 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db4b68daa7d70457d96fa7b99638e974, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameData:
+    MessageType: 
+    Games: []
+    Controls: []
+    CurrentPlaying: 
+    Profiles: []
+    CurrentProfiles: 
+    NeedKeyboard: 0
+    TodoList: []
+    Timer: 0
+    UserId: 
+    unlockedItems: []
+    MonsterMashData:
+      CurrentLevel: 0
+      Levels: []
+    MusicCafeData:
+      CurrentLevel: 0
+      MusicGameSequence: 
+      MusicGameInterval: []
+      MusicLevelVariant: 0
+      Levels: []
+    CloudyGardenData:
+      CurrentLevel: 0
+    xogold: 0
+    primaryDevice: 
+    secondaryDevice: 
+    CanPerformHoldAction: 0
+    HoldTime: 0
+    tapDuration: 0
+    isTTSOn: 0
+    isARMode: 0
+    HeightOffset: 0
+    DepthOffset: 0
+    isDesaturated: 0
+    isColorEnhenced: 0
+    SaveTime: 2026-11-12T13:48:40.7540280Z
+  aacData:
+    categories: []
+    SaveTime: 
+  saveSlots: []
+  selectedSaveSlot: -1
+  OvertonePrefab: {fileID: 0}
+  normalizeBgmVolume: 0
+  normalizedBgmTarget: 0.6
 --- !u!114 &880010008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16717,6 +16761,93 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 890292013}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &895068968
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 895068970}
+  - component: {fileID: 895068969}
+  m_Layer: 0
+  m_Name: Localized Word Art
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &895068969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 895068968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0784d095c82734f50a56d31a66ea85f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Xogo.Shared::LocalizedWordArt
+  entries:
+  - english: {fileID: 21300000, guid: b2760a9f211e41d5bb351f2fdca34416, type: 3}
+    byLocale:
+    - {fileID: 0}
+    - {fileID: 21300000, guid: 50dd74ffa1204ecca8de150d6bb191a6, type: 3}
+    - {fileID: 21300000, guid: aaebd80bf26744d49661728d012665da, type: 3}
+    - {fileID: 21300000, guid: 78c7d4acf8c54a639eb138e0e4dd7763, type: 3}
+    - {fileID: 21300000, guid: 56c997adb325453994ca5b00d002a3d3, type: 3}
+  - english: {fileID: 21300000, guid: fe660d83fe8bf4a02ac402a47af0e6da, type: 3}
+    byLocale:
+    - {fileID: 0}
+    - {fileID: 21300000, guid: 8fc4b455e77d46bf9af9fc335e75dcad, type: 3}
+    - {fileID: 21300000, guid: d264d6097d534070bd177a4c131b2c15, type: 3}
+    - {fileID: 21300000, guid: e49a1ec205a94b939ddd46384e4f0130, type: 3}
+    - {fileID: 21300000, guid: ea9a615611bb45f4b03d061237404d71, type: 3}
+  - english: {fileID: 21300000, guid: 7e94db749e1f543a8bf06cc4c30e54a1, type: 3}
+    byLocale:
+    - {fileID: 0}
+    - {fileID: 21300000, guid: 5d260b5e907a496fb5d1b04e11557867, type: 3}
+    - {fileID: 21300000, guid: 9c7bd572b33e4dc6a62037947cd6911c, type: 3}
+    - {fileID: 21300000, guid: b2ad78e5db884afcad6d33a2d55eb10d, type: 3}
+    - {fileID: 21300000, guid: 5be3abae3dbc43ce91d2cae3ecb62b85, type: 3}
+  - english: {fileID: 21300000, guid: 8ab61bddc0ef74337aa1d2fa64930a2b, type: 3}
+    byLocale:
+    - {fileID: 0}
+    - {fileID: 21300000, guid: a3fc5ce0d1a045b9bfaf81c78dd6b15c, type: 3}
+    - {fileID: 21300000, guid: 6a6e8eb522184405bf33c237ef46be48, type: 3}
+    - {fileID: 21300000, guid: b74eaf1fe56f4cfebc77759db41a6b40, type: 3}
+    - {fileID: 21300000, guid: f10693f0acfc4509a8e1e743ff52b2ab, type: 3}
+  - english: {fileID: 21300000, guid: 69746f75c2324435f9f99c07b3e6219e, type: 3}
+    byLocale:
+    - {fileID: 0}
+    - {fileID: 21300000, guid: aa2c788e5eeb43e3a066cdced510136c, type: 3}
+    - {fileID: 21300000, guid: 907137127cb14db999f3dc395d486846, type: 3}
+    - {fileID: 21300000, guid: fd83822a07b342d794ae4c3cd238b1b1, type: 3}
+    - {fileID: 21300000, guid: cf03752f39c5428284c8ebacb27d2ab9, type: 3}
+  - english: {fileID: 21300000, guid: 68f2bf889a88f436b8775fe2f0cdf236, type: 3}
+    byLocale:
+    - {fileID: 0}
+    - {fileID: 21300000, guid: 0df78d2c770e4a348acda84f1887c4a5, type: 3}
+    - {fileID: 21300000, guid: d02d2e23b9ca420f8e102a831ae6e3f3, type: 3}
+    - {fileID: 21300000, guid: a75b66660bcc4a21bc92881929352bb2, type: 3}
+    - {fileID: 21300000, guid: ad36aa949c524bbc9b99661bc77cfc33, type: 3}
+--- !u!4 &895068970
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 895068968}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &895773966
 GameObject:
   m_ObjectHideFlags: 0
@@ -44570,3 +44701,4 @@ SceneRoots:
   - {fileID: 961515448}
   - {fileID: 1935030555}
   - {fileID: 880010002}
+  - {fileID: 895068970}

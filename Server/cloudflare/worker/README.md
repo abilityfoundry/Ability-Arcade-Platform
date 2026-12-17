@@ -113,6 +113,7 @@ for the flows the website uses.
 | `GET\|PUT /v1/save`, `GET /v1/me/save`                           | The Player's save (R2)                            |
 | `POST /v1/sync`                                                  | Save, sessions and gameplay events in one request |
 | `GET /v1/me/sessions`, `GET /v1/me/events`, `GET /v1/me/summary` | The Player's history and progress                 |
+| `GET /v1/me/progress?days=`                                      | Sessions and finished levels of the last `days` (default 90, at most 365), oldest first, for the progress charts. Not from a headset |
 | `GET /v1/me/caretaker-requests`                                  | Pending link requests from Caretakers             |
 | `POST /v1/me/caretaker-requests/{id}/approve`, `…/reject`        | Answer a request                                  |
 
@@ -124,6 +125,7 @@ for the flows the website uses.
 | `POST /v1/caretaker/player-requests/{id}/cancel` | Cancel a pending request                                                   |
 | `GET /v1/caretaker/players`                      | Linked Players                                                             |
 | `DELETE /v1/caretaker/players/{playerId}`        | Remove a link                                                              |
+| `GET /v1/caretaker/players/{playerId}/progress?days=` | A linked Player's progress, the same as `/v1/me/progress`; `404` when not linked |
 
 **Headsets** (sign-in by device code; how pairing works, for every client: [`../../../Unity/docs/README-Devices.md`](../../../Unity/docs/README-Devices.md))
 

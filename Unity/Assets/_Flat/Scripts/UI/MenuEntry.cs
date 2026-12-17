@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// One row inside an expanded <see cref="MenuPanel"/>: a game card, a settings row,
@@ -45,6 +46,17 @@ public class MenuEntry : MonoBehaviour, IMenuFocusable
     public CalibrationButton button;
 
     public TextMeshProUGUI label;
+
+    /// <summary>The same small artwork already shown on the game card.</summary>
+    public Sprite LoadingIcon
+    {
+        get
+        {
+            Transform icon = transform.Find("Icon");
+            Image image = icon != null ? icon.GetComponent<Image>() : null;
+            return image != null ? image.sprite : null;
+        }
+    }
 
     private void OnEnable()
     {

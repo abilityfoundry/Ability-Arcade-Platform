@@ -6,6 +6,7 @@ import {
   clearCaretakerReturnFromSignIn,
   createPlayerRequest,
   exchangeFirebaseIdTokenForCaretaker,
+  fetchPlayerProgress,
   getTrackedPendingRequests,
   listCaretakerPlayers,
   redirectIfPlayerSignedIn,
@@ -19,6 +20,7 @@ import {
 import { forgetSignedInRole } from "../config/signed-in-role";
 import { byId, type StatusKind } from "./dom";
 import { formatWhen } from "./format";
+import { renderProgress } from "./progress-charts";
 
 const statusEl = byId("page-status");
 const signedInEl = byId("signed-in");
@@ -104,10 +106,47 @@ function renderPlayers(players: CaretakerPlayer[]): void {
     removeButton.addEventListener("click", () =>
       onRemovePlayer(player, removeButton),
     );
-    actions.appendChild(removeButton);
+    const playerName = player.displayName || player.email || "this player";
+    const panel = document.createElement("div");
+    panel.className = "player-progress";
+    panel.id = `progress-${player.playerId}`;
+    panel.hidden = true;
+    const progressButton = document.createElement("button");
+    progressButton.type = "button";
+    progressButton.className = "btn btn-ghost";
+    progressButton.textContent = "Progress";
+    progressButton.setAttribute("aria-label", `Progress of ${playerName}`);
+    progressButton.setAttribute("aria-expanded", "false");
+    progressButton.setAttribute("aria-controls", panel.id);
+    progressButton.addEventListener("click", () =>
+      toggleProgress(player.playerId, progressButton, panel),
+    );
+    actions.append(progressButton, removeButton);
 
-    li.append(who, actions);
+    li.append(who, actions, panel);
     playersListEl.appendChild(li);
+  }
+}
+
+/** Opens or closes a player's charts, loading them fresh each time they open. */
+async function toggleProgress(
+  playerId: string,
+  button: HTMLButtonElement,
+  panel: HTMLElement,
+): Promise<void> {
+  const open = button.getAttribute("aria-expanded") !== "true";
+  button.setAttribute("aria-expanded", String(open));
+  panel.hidden = !open;
+  if (!open) return;
+  panel.textContent = "Loading…";
+  try {
+    const result = await fetchPlayerProgress(playerId);
+    if (result.status !== 200 || !result.body) throw new Error();
+    if (!renderProgress(panel, result.body, 3)) {
+      panel.textContent = "No games played in the last 90 days.";
+    }
+  } catch {
+    panel.textContent = "The charts couldn't be loaded. Try again in a moment.";
   }
 }
 

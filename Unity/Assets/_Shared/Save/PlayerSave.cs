@@ -50,11 +50,16 @@ public class PlayerSaveSettings
     public bool arMode;
     public bool desaturated;
     public bool contrastEnhanced;
+
+    /// <summary>Headset only. A controller ray moves the highlighted button. The bound switch still confirms.</summary>
+    public bool raySelection;
 }
 
 [Serializable]
 public class PlayerSaveCalibration
 {
+    /// <summary>"Switch" or "Standard". Empty in saves written before Standard existed.</summary>
+    public string scheme = "";
     public string mode = "";
     public float holdTime;
     public float tapDuration;
@@ -66,10 +71,14 @@ public class PlayerSaveCalibration
     public string primaryDevice = "";
     public string secondaryDevice = "";
 
+    public bool IsStandard => scheme == "Standard";
+
+    /// <summary>A usable setup: a bound switch, or Standard, which binds nothing.</summary>
     public bool HasBinding =>
-        !string.IsNullOrEmpty(mode) &&
-        mode != "Uninitialized" &&
-        !string.IsNullOrEmpty(primaryPath);
+        IsStandard ||
+        (!string.IsNullOrEmpty(mode) &&
+         mode != "Uninitialized" &&
+         !string.IsNullOrEmpty(primaryPath));
 }
 
 [Serializable]

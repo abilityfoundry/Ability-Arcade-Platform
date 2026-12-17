@@ -18,6 +18,9 @@ public class LookAtObjectToShowUI : MonoBehaviour
     private bool isPanelActive = false;
     [SerializeField]
     public bool shouldShowPanel = false;
+    // Opened from the Caretaker app's Pause: stays open without the player
+    // looking at it, until Pause is pressed again or the game takes input back.
+    private bool heldByRemote;
     private void Awake()
     {
      
@@ -51,6 +54,7 @@ public class LookAtObjectToShowUI : MonoBehaviour
     /// </summary>
     public void HideImmediate()
     {
+        heldByRemote = false;
         StopAllCoroutines();
         if (canvasGroup == null && settingsPanel != null)
         {
@@ -92,8 +96,52 @@ public class LookAtObjectToShowUI : MonoBehaviour
         shouldShowPanel = false;
     }
 
+    /// <summary>
+    /// The Caretaker app's Pause: opens this pause menu as a gaze would and keeps
+    /// it open, or closes it if it is open. Not while a completion panel shows.
+    /// </summary>
+    public void ToggleFromRemote()
+    {
+        if (isPanelActive)
+        {
+            HideText();
+            return;
+        }
+
+        if (CompletionPanelShowing())
+        {
+            return;
+        }
+
+        heldByRemote = true;
+        ShowText();
+    }
+
+    private static bool CompletionPanelShowing()
+    {
+        if (FlowerGameManager.Instance)
+        {
+            return FlowerGameManager.Instance.FinishPanel.activeSelf;
+        }
+        if (MusicManager.Instance)
+        {
+            return MusicManager.Instance.completionPanel.activeSelf;
+        }
+        return false;
+    }
+
     void Update()
     {
+        if (heldByRemote)
+        {
+            // A menu choice that resumes play hands input back to the game.
+            if (currentGameInputMode != GameInputMode.None)
+            {
+                HideText();
+            }
+            return;
+        }
+
         // Flat has no head gaze; pause entry for Flat is handled separately.
         if (XogoShell.IsFlat)
         {
@@ -110,19 +158,9 @@ public class LookAtObjectToShowUI : MonoBehaviour
             {
                 shouldShowPanel = true; 
             }
-            if (FlowerGameManager.Instance)
+            if (CompletionPanelShowing())
             {
-                if (FlowerGameManager.Instance.FinishPanel.activeSelf)
-                {
-                    shouldShowPanel = false;
-                }
-            }
-            else if (MusicManager.Instance)
-            {
-                if (MusicManager.Instance.completionPanel.activeSelf) 
-                {
-                    shouldShowPanel = false;
-                }
+                shouldShowPanel = false;
             }
         }
         else 
@@ -188,6 +226,7 @@ public class LookAtObjectToShowUI : MonoBehaviour
     }
     public void HideText()
     {
+        heldByRemote = false;
         StopAllCoroutines();
         StartCoroutine(FadeTextToZeroAlpha(hideDuration));
        

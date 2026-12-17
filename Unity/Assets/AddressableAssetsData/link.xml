@@ -216,7 +216,9 @@
     <type fullname="UnityEngine.CanvasRenderer" preserve="all" />
   </assembly>
   <assembly fullname="Xogo.Shared, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="LocalizedWordArt" preserve="all" />
     <type fullname="MenuInputRouter" preserve="all" />
+    <type fullname="LocalizedWordArt/Entry" preserve="nothing" serialized="true" />
   </assembly>
   <assembly fullname="UnityEngine.TextCoreFontEngineModule">
     <type fullname="UnityEngine.TextCore.FaceInfo" preserve="nothing" serialized="true" />

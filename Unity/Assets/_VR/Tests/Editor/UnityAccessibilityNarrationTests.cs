@@ -69,6 +69,16 @@ public class UnityAccessibilityNarrationTests
     public void RichTextMarkupIsNotReadAloud(string input, string expected)
     { Assert.AreEqual(expected, UnityAccessibilityNarration.CleanText(input)); }
 
+    [TestCase("Press <sprite=\"Keyboard and Mouse_Flat\" name=\"ENTER\"> to make it rain", "Press Enter to make it rain")]
+    [TestCase("Press <sprite name=\"RIGHTARROW\"> to move", "Press Right arrow to move")]
+    [TestCase("Hold <sprite=\"Keyboard and Mouse_Grey\" name=\"F\"> to choose", "Hold F to choose")]
+    [TestCase("Press <sprite=\"XBOX\" name=\"BUTTONSOUTH\"> to choose", "Press A to choose")]
+    [TestCase("Press <sprite=\"PS5\" name=\"BUTTONSOUTH\"> to choose", "Press Cross to choose")]
+    [TestCase("Press <sprite=\"XBOX\" name=\"DPAD/RIGHT\"> to move", "Press D-pad right to move")]
+    [TestCase("Press <mark=#FFFFFF29><b> F </b></mark> to choose", "Press F to choose")]
+    public void ButtonIconsAreReadAsTheButtonsName(string input, string expected)
+    { Assert.AreEqual(expected, UnityAccessibilityNarration.CleanText(input)); }
+
     [Test]
     public void PasswordIsNeverUsedAsInputLabelOrValue()
     {

@@ -202,6 +202,8 @@ public class InputActionPayload
     public float heldSec;
     public string target = "";
     public string gameInputMode = "";
+    public string inputScheme = "";
+    public string device = "";
 }
 
 /// <summary>The setup a session was played with.</summary>
@@ -214,6 +216,7 @@ public class SessionContextPayload
     public string deviceModel = "";
     public string graphicsDevice = "";
     public bool isCalibrated;
+    public string inputScheme = "";
     public string inputMode = "";
     public float holdTime;
     public float tapWindow;

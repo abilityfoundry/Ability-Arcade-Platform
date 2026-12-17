@@ -22,6 +22,13 @@ public class Command
     public string control;
     public string sdp;
     public string candidate;
+    public string ticket;
+    // Local pairing (LocalPairings): the app install, and its answer to a nonce.
+    public string appId;
+    public string pairingId;
+    public string proof;
+    // aac_ack: the AAC request the app has stored.
+    public string taskId;
 
 }
 
@@ -33,30 +40,47 @@ public class TCPServer : MonoBehaviour
     public GameObject webrtc_stream;
     private bool _needKeyboard = false;
     public bool needKeyboard = false;
-    private bool _isEditingAAC = false;
-    public bool isEditingAAC = false;
     public TMP_InputField inputField; // for testing purpose 
     public int port = 8052;
     public List<string> Games = new List<string> { "Overwatch", "Valorant", "GTA5" };
-    public List<GameControls> controls = new List<GameControls>
-    {
-        new GameControls { Keys = new List<string> { "OW_Jump", "OW_Sprint" } },
-        new GameControls { Keys = new List<string> { "Val_Jump", "Val_Fire", "Val_Aim" } },
-        new GameControls { Keys = new List<string> { "GTA_Rob" } }
-    };
+    // The app's buttons for what is on screen, worked out on the main thread
+    // each frame and sent when they change (see CurrentRemoteControls).
+    private List<RemoteControl> currentControls = new List<RemoteControl>();
+    private string currentControlsSignature = "";
+    private bool canSwitchGame = true;
+    private float nextControlsCheck;
     public string CurrentPlaying = "Valorant";
    // public List<string> Profiles;
     public string CurrentProfiles;
-    public List<string> TodoList = new List<string> { "I want to Eat Burger", "I need to use restroom", "Hows your day?" };
     private TcpListener tcpListener;
     private Thread tcpListenerThread;
     private TcpClient connectedTcpClient;
+
+    // The connected app may send commands, and is sent anything, only after the
+    // server has confirmed its ticket for the Player this headset plays as.
+    private volatile bool clientVerified;
+
+    // Commands that arrive while the ticket is being checked, run once it passes.
+    private readonly List<string> heldUntilVerified = new List<string>();
     private NetworkStream networkStream;
     private SynchronizationContext mainThreadContext;
     public string userVal;
-    public int timer;
 
     private StringBuilder messageBuilder = new StringBuilder();
+
+    // Local pairing: lets an app that came in once with a server ticket come
+    // back in without the server.
+    private LocalPairings pairings;
+    private string connectedAppId = "";
+    private string pendingPairingId = "";
+    private string pendingNonce = "";
+
+    // AAC requests sent to the app, waiting for its aac_ack.
+    private readonly Dictionary<string, Action> aacAcks = new Dictionary<string, Action>();
+
+    /// <summary>An app is connected and let in, so local messages reach it.</summary>
+    public bool HasVerifiedApp => clientVerified && connectedTcpClient != null;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -71,16 +95,41 @@ public class TCPServer : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (DeviceAuthClient.Instance != null)
+        {
+            DeviceAuthClient.Instance.PlayersChanged -= ForgetUnlinkedPairings;
+        }
         if (Instance == this)
         {
             Instance = null;
         }
     }
 
+    /// <summary>A pairing holds only while this headset may still play as its Player.</summary>
+    private void ForgetUnlinkedPairings()
+    {
+        DeviceAuthClient auth = DeviceAuthClient.Instance;
+        if (auth == null || pairings == null)
+        {
+            return;
+        }
+        var ids = new HashSet<string>();
+        foreach (UserAccount player in auth.Players)
+        {
+            ids.Add(player.playerId);
+        }
+        pairings.KeepOnly(ids);
+    }
+
     void Start()
     {
        
         mainThreadContext = SynchronizationContext.Current;
+        pairings = new LocalPairings(Application.persistentDataPath);
+        if (DeviceAuthClient.Instance != null)
+        {
+            DeviceAuthClient.Instance.PlayersChanged += ForgetUnlinkedPairings;
+        }
         tcpListenerThread = new Thread(new ThreadStart(ListenForIncomingRequests));
         tcpListenerThread.IsBackground = true;
         tcpListenerThread.Start();
@@ -96,14 +145,65 @@ public class TCPServer : MonoBehaviour
             SendGameData();
         }
 
-        if (_isEditingAAC != isEditingAAC)
+        RefreshRemoteControls();
+    }
+
+    // Sends the app its buttons again when what is on screen changes them.
+    private void RefreshRemoteControls()
+    {
+        // A few times a second is quick enough for the app and keeps the
+        // garbage down on the headset.
+        if (Time.unscaledTime < nextControlsCheck)
         {
-            if (!_isEditingAAC)
-            {
-                SendEditingTodoListTask("Editing to do list...");
-            }
-            _isEditingAAC = isEditingAAC;
+            return;
         }
+        nextControlsCheck = Time.unscaledTime + 0.2f;
+        List<RemoteControl> controlsNow = CurrentRemoteControls();
+        bool canSwitchNow = CanSwitchGame();
+        string signature = canSwitchNow + "|" + string.Join(",", controlsNow.ConvertAll(c => c.Key + "=" + c.Label));
+        if (signature != currentControlsSignature)
+        {
+            currentControlsSignature = signature;
+            currentControls = controlsNow;
+            canSwitchGame = canSwitchNow;
+            SendGameData();
+        }
+    }
+
+    // Leaving calibration unfinished would leave the player with no controls.
+    private static bool CanSwitchGame() =>
+        InputProfile.IsCalibrated || BindingCalibrator.Instance == null;
+
+    /// <summary>
+    /// The buttons the app should show now. Calibration has none: the player
+    /// binds their own button there. A game may name its own (see
+    /// MiniGameSession.RemoteControls); otherwise one-tap play has Hit and
+    /// everything else Last, Next, Select.
+    /// </summary>
+    private static List<RemoteControl> CurrentRemoteControls()
+    {
+        if (BindingCalibrator.Instance != null)
+        {
+            return new List<RemoteControl>();
+        }
+
+        List<RemoteControl> fromGame = MiniGameSession.Active != null ? MiniGameSession.Active.RemoteControls() : null;
+        if (fromGame != null)
+        {
+            return fromGame;
+        }
+
+        if (currentGameInputMode == GameInputMode.OneTap)
+        {
+            return new List<RemoteControl> { new RemoteControl("Hit") };
+        }
+
+        return new List<RemoteControl>
+        {
+            new RemoteControl("Last"),
+            new RemoteControl("Next"),
+            new RemoteControl("Select"),
+        };
     }
 
     private void ListenForIncomingRequests()
@@ -116,9 +216,16 @@ public class TCPServer : MonoBehaviour
         {
             using (connectedTcpClient = tcpListener.AcceptTcpClient())
             {
+                clientVerified = false;
+                lock (heldUntilVerified)
+                {
+                    heldUntilVerified.Clear();
+                }
+                mainThreadContext.Post(_ => ResetConnectionState(), null);
                 networkStream = connectedTcpClient.GetStream();
-                Debug.Log("Client connected. Sending game data.");
-                SendGameData();  // Send game data right after the client connects
+                Debug.Log("Client connected. Waiting for its remote ticket.");
+                try
+                {
 
                 byte[] bytes = new byte[9024];
                 int length;
@@ -165,7 +272,122 @@ public class TCPServer : MonoBehaviour
                         break;
                     }
                 }
+                }
+                catch (Exception ex) when (ex is System.IO.IOException || ex is ObjectDisposedException || ex is SocketException)
+                {
+                    // A dropped app, or one this headset turned away, must not stop the listener.
+                    Debug.Log("Client connection ended: " + ex.Message);
+                }
+                clientVerified = false;
             }
+        }
+    }
+
+#if UNITY_EDITOR
+    private const string LocalRemoteTestTicket = "local-remote-test";
+#endif
+
+    private System.Collections.IEnumerator VerifyClient(string ticket)
+    {
+        bool accepted = false;
+        DeviceAuthClient auth = DeviceAuthClient.Instance;
+#if UNITY_EDITOR
+        // The companion app's local test build, against the game in the editor
+        // on the same Mac. Headset builds never accept it.
+        if (ticket == LocalRemoteTestTicket)
+        {
+            accepted = true;
+        }
+        else
+#endif
+        if (auth != null && !string.IsNullOrEmpty(ticket))
+        {
+            yield return auth.VerifyRemoteTicket(ticket, ok => accepted = ok);
+        }
+        if (!accepted)
+        {
+            lock (heldUntilVerified)
+            {
+                heldUntilVerified.Clear();
+            }
+            Debug.LogWarning("Remote: the app's ticket was not accepted; closing its connection.");
+            try { connectedTcpClient?.Close(); } catch (Exception) { }
+            yield break;
+        }
+        AcceptClient();
+        IssuePairing();
+    }
+
+    private void ResetConnectionState()
+    {
+        connectedAppId = "";
+        pendingPairingId = "";
+        pendingNonce = "";
+        aacAcks.Clear();
+    }
+
+    /// <summary>
+    /// Gives the app, let in with a server ticket, a pairing key for this
+    /// Player, so it can come back in locally when the server is out of reach.
+    /// </summary>
+    private void IssuePairing()
+    {
+        string playerId = DeviceAuthClient.Instance != null ? DeviceAuthClient.Instance.SelectedPlayerId : "";
+        if (pairings == null || string.IsNullOrEmpty(playerId) || string.IsNullOrEmpty(connectedAppId))
+        {
+            return;
+        }
+        (string pairingId, string key) = pairings.Issue(playerId, connectedAppId);
+        SendMessage(new MessageData
+        {
+            MessageType = "Pairing",
+            Value = JsonUtility.ToJson(new PairingMessage { pairingId = pairingId, key = key, playerId = playerId })
+        });
+    }
+
+    /// <summary>An app with no server ticket names its pairing: send it a nonce to answer.</summary>
+    private void ChallengePairing(string pairingId)
+    {
+        pendingPairingId = pairingId ?? "";
+        pendingNonce = LocalPairings.NewNonce();
+        SendChallenge(pendingNonce);
+    }
+
+    private void CheckPairingProof(string pairingId, string proof)
+    {
+        string playerId = DeviceAuthClient.Instance != null ? DeviceAuthClient.Instance.SelectedPlayerId : "";
+        bool accepted = pairings != null && !string.IsNullOrEmpty(pendingNonce) && pairingId == pendingPairingId &&
+                        pairings.Verify(pairingId, pendingNonce, proof, playerId);
+        pendingNonce = "";
+        pendingPairingId = "";
+        if (!accepted)
+        {
+            lock (heldUntilVerified)
+            {
+                heldUntilVerified.Clear();
+            }
+            Debug.LogWarning("Remote: the app's local pairing was not accepted; closing its connection.");
+            try { connectedTcpClient?.Close(); } catch (Exception) { }
+            return;
+        }
+        Debug.Log("Remote: app let in by its local pairing.");
+        AcceptClient();
+    }
+
+    private void AcceptClient()
+    {
+        clientVerified = true;
+        Debug.Log("Remote: app verified. Sending game data.");
+        SendGameData();
+        string[] held;
+        lock (heldUntilVerified)
+        {
+            held = heldUntilVerified.ToArray();
+            heldUntilVerified.Clear();
+        }
+        foreach (string message in held)
+        {
+            HandleIncomingMessage(message);
         }
     }
 
@@ -174,6 +396,37 @@ public class TCPServer : MonoBehaviour
         try
         {
             Command command = JsonUtility.FromJson<Command>(message);
+
+            if (!clientVerified)
+            {
+                lock (heldUntilVerified)
+                {
+                    if (command.command == "hello" && !string.IsNullOrEmpty(command.ticket))
+                    {
+                        heldUntilVerified.Clear();
+                        string appId = command.appId ?? "";
+                        mainThreadContext.Post(_ =>
+                        {
+                            connectedAppId = appId;
+                            StartCoroutine(VerifyClient(command.ticket));
+                        }, null);
+                    }
+                    else if (command.command == "hello" && !string.IsNullOrEmpty(command.pairingId))
+                    {
+                        heldUntilVerified.Clear();
+                        mainThreadContext.Post(_ => ChallengePairing(command.pairingId), null);
+                    }
+                    else if (command.command == "pair_proof")
+                    {
+                        mainThreadContext.Post(_ => CheckPairingProof(command.pairingId, command.proof), null);
+                    }
+                    else if (heldUntilVerified.Count < 32)
+                    {
+                        heldUntilVerified.Add(message);
+                    }
+                }
+                return;
+            }
 
             switch (command.command)
             {
@@ -212,19 +465,22 @@ public class TCPServer : MonoBehaviour
                     //HandleProfileCreate(command.profile_name);
                     break;
                 case "pause_game":
-                    HandlePause();
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(HandlePause);
                     break;
                 case "recenter_game":
-                    HandleRecenter();
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(HandleRecenter);
                     break;
                 case "exit_game":
-                    HandleExit();
+                    UnityMainThreadDispatcher.ExecuteOnMainThread(HandleExit);
                     break;
                 case "submit_email":
                     UnityMainThreadDispatcher.ExecuteOnMainThread(() => LoginRequestHandler.Instance.OnXogoKeyboardSendEmail()) ; break;// handle submit 
                     
                 case "control_action":
                     UnityMainThreadDispatcher.ExecuteOnMainThread(() => HandleControlAction(command.game, command.control)); break;
+                case "aac_ack":
+                    mainThreadContext.Post(_ => HandleAacAck(command.taskId), null);
+                    break;
                 default:
                     Debug.LogWarning("Unknown command: " + command.command);
                     break;
@@ -279,7 +535,12 @@ public class TCPServer : MonoBehaviour
     private void HandleGameSwitch(string gameId)
     {
         Debug.Log("Switching to game: " + gameId);
-       
+        if (!CanSwitchGame())
+        {
+            Debug.Log("Remote: not switching before the player has calibrated.");
+            SendGameData();
+            return;
+        }
 
         SceneTransationManager.Instance.LoadSceneByName(gameId);
         CurrentPlaying = gameId;
@@ -323,22 +584,29 @@ public class TCPServer : MonoBehaviour
         SendGameData();
     }
  */
+    // Opens or closes the loaded game's own pause menu; outside a game, or in a
+    // game without one, nothing happens.
     private void HandlePause()
     {
-        Debug.Log("Pausing game.");
-        // Implement the handling logic for pausing the game
+        if (MiniGameSession.Active != null)
+        {
+            MiniGameSession.Active.TogglePauseMenu();
+        }
     }
 
+    // The same recenter as the in-game Recenter button.
     private void HandleRecenter()
     {
-        Debug.Log("Recentering game.");
-        // Implement the handling logic for recentering the game
+        UIButton.RecenterOrigin(FindAnyObjectByType<Unity.XR.CoreUtils.XROrigin>());
     }
 
+    // The loaded game's own Quit; outside a game there is nothing to leave.
     private void HandleExit()
     {
-        Debug.Log("Exiting game.");
-        // Implement the handling logic for exiting the game
+        if (MiniGameSession.Active != null)
+        {
+            MiniGameSession.Active.QuitToMainMenu();
+        }
     }
 
     private void HandleControlAction(string game, string control)
@@ -381,21 +649,6 @@ public class TCPServer : MonoBehaviour
                         GameplayInput.Instance.InjectPrimaryPress();
                     }
                     GameManager.currentButton.GetComponent<MusicButton>().AnimateButtonUp();
-                }
-                break;
-            case "Rain":
-                if (currentGameInputMode == GameInputMode.Regular)
-                {
-
-                    FlowerGameManager.Instance.Cloud.GetComponent<Cloud>().MakeRain();
-
-                }
-                break;
-            case "Start/Pause Cloud":
-                if (currentGameInputMode == GameInputMode.Regular)
-                {
-
-                    FlowerGameManager.Instance.Cloud.GetComponent<CloudMovement>().SwitchMovement();
                 }
                 break;
             default:
@@ -448,12 +701,13 @@ public class TCPServer : MonoBehaviour
             GameData gameData = new GameData
             {
                 Games = Games,
-                Controls = controls,
+                CurrentControls = currentControls,
+                CanSwitchGame = canSwitchGame,
                 CurrentPlaying = CurrentPlaying,
                 Profiles = AccountManager.instance.AccountsToString(AccountManager.instance.savedAccounts),
                 CurrentProfiles = AccountManager.instance.GetCurrentAccount().displayName,
                 NeedKeyboard = _needKeyboard,
-                Timer = timer,
+                Timer = currentTimerInSeconds,
             };
             MessageData messageData = new MessageData
             {
@@ -469,57 +723,74 @@ public class TCPServer : MonoBehaviour
 
     }
 
-    public void SendTodoListTask(string s)
+    /// <summary>
+    /// Sends an AAC request to the connected app. <paramref name="acked"/> runs
+    /// on the main thread once the app says it has stored it.
+    /// </summary>
+    public bool SendAacRequest(LocalAacRequest request, Action acked)
     {
+        if (!HasVerifiedApp || request == null || string.IsNullOrEmpty(request.taskId))
+        {
+            return false;
+        }
+        aacAcks[request.taskId] = acked;
         try
         {
-            MessageData messageData = new MessageData
-            {
-                MessageType = "AddTodoListTask",
-                Value = s,
-            };
-            SendMessage(messageData);
+            SendMessage(new MessageData { MessageType = "AacRequest", Value = JsonUtility.ToJson(request) });
+            return true;
         }
-        catch (Exception ex)
+        catch (Exception e)
         {
-            Debug.Log("Error sending SendTodoListTask: " + ex.Message);
+            aacAcks.Remove(request.taskId);
+            Debug.LogWarning("Remote: could not send the AAC request locally: " + e.Message);
+            return false;
         }
-
     }
 
-    public void SendEditingTodoListTask(string s)
+    /// <summary>Stops waiting for an AAC request's ack.</summary>
+    public void ForgetAacRequest(string taskId)
     {
-        try
+        if (!string.IsNullOrEmpty(taskId))
         {
-            MessageData messageData = new MessageData
-            {
-                MessageType = "EditingTodoListTask",
-                Value = s,
-            };
-            SendMessage(messageData);
+            aacAcks.Remove(taskId);
         }
-        catch (Exception ex)
-        {
-            Debug.Log("Error sending SendEditingTodoListTask: " + ex.Message);
-        }
-
     }
 
+    private void HandleAacAck(string taskId)
+    {
+        if (string.IsNullOrEmpty(taskId) || !aacAcks.TryGetValue(taskId, out Action acked))
+        {
+            return;
+        }
+        aacAcks.Remove(taskId);
+        acked?.Invoke();
+    }
+
+    /// <summary>The nonce goes before the app is let in, so it can't wait for SendMessage's check.</summary>
+    private void SendChallenge(string nonce)
+    {
+        if (connectedTcpClient == null || networkStream == null || !networkStream.CanWrite)
+        {
+            return;
+        }
+        WriteFrame(JsonUtility.ToJson(new MessageData { MessageType = "PairingChallenge", Value = nonce }));
+    }
+
+    private void WriteFrame(string jsonData)
+    {
+        byte[] messageBytes = Encoding.UTF8.GetBytes(jsonData);
+        byte[] lengthBytes = BitConverter.GetBytes(IPAddress.HostToNetworkOrder(messageBytes.Length));
+        networkStream.Write(lengthBytes, 0, lengthBytes.Length);
+        networkStream.Write(messageBytes, 0, messageBytes.Length);
+    }
 
     public void SendMessage(MessageData messageData)
     {
-        if (connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
+        if (clientVerified && connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
         {
             string jsonData = JsonUtility.ToJson(messageData);
-            byte[] messageBytes = Encoding.UTF8.GetBytes(jsonData);
-            int messageLength = messageBytes.Length;
-
-            // Convert the length to a 4-byte array in big-endian order
-            byte[] lengthBytes = BitConverter.GetBytes(IPAddress.HostToNetworkOrder(messageLength));
-
-            // Send the length and the message
-            networkStream.Write(lengthBytes, 0, lengthBytes.Length);
-            networkStream.Write(messageBytes, 0, messageBytes.Length);
+            // 4-byte big-endian length, then the message.
+            WriteFrame(jsonData);
 
             Debug.Log("Sent message to client: " + jsonData);
         }
@@ -529,7 +800,7 @@ public class TCPServer : MonoBehaviour
 
     public void SendResponse(string message)
     {
-        if (networkStream != null && networkStream.CanWrite)
+        if (clientVerified && networkStream != null && networkStream.CanWrite)
         {
             byte[] serverMessageAsByteArray = Encoding.ASCII.GetBytes(message);
             networkStream.Write(serverMessageAsByteArray, 0, serverMessageAsByteArray.Length);

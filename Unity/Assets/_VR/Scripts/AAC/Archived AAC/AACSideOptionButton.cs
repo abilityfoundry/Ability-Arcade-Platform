@@ -84,7 +84,6 @@ public class AACSideOptionButton : BaseButton
             return;
         }
         if (this == null) return;
-        TCPServer.Instance?.SendTodoListTask(requestedText);
 #endif
         aacTextManager.ResetDetail();
         aacTextManager.OnBackButtonPressed();

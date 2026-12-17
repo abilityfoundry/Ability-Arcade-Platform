@@ -10,6 +10,7 @@ import {
 	api,
 	createEnv,
 	firebaseToken,
+	linkHeadset,
 	mockGoogleAuthDeps,
 	sampleSave,
 	sampleSession,
@@ -49,18 +50,6 @@ const poll = (env: TestEnv, deviceCode: string) =>
 const ownerToken = (uid: string) => firebaseToken(uid);
 const answerPath = (role: 'player' | 'caretaker', code: string, verb?: 'approve' | 'deny') =>
 	`/v1/${role === 'player' ? 'me' : 'caretaker'}/device-authorizations/${code}${verb ? `/${verb}` : ''}`;
-
-/** Links a new headset to `uid` (already signed up as `role`); returns its credential. */
-async function linkHeadset(env: TestEnv, uid: string, role: 'player' | 'caretaker', name = 'Quest 3') {
-	const code = await newCode(env, name);
-	const approved = await api(env, 'POST', answerPath(role, code.userCode, 'approve'), {
-		token: await ownerToken(uid),
-	});
-	expect(approved.status).toBe(200);
-	const issued = await poll(env, code.deviceCode);
-	expect(issued.status).toBe(200);
-	return issued.json as { deviceId: string; deviceCredential: string; owner: { role: string } };
-}
 
 async function accessToken(env: TestEnv, credential: string, playerId: string) {
 	return api(env, 'POST', '/v1/device/session', { token: credential, json: { playerId } });

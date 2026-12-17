@@ -1,5 +1,6 @@
 import {
   isCaretakerPlayers,
+  isPlayerProgress,
   isCaretakerSession,
   isOkResult,
   isPlayerRequestResult,
@@ -17,6 +18,7 @@ import {
 import type {
   ApiResult,
   CaretakerPlayers,
+  PlayerProgress,
   CaretakerSession,
   OkResult,
   PlayerRequestResult,
@@ -127,6 +129,16 @@ export function createPlayerRequest(
 /** The Caretaker's linked Players. */
 export function listCaretakerPlayers(): Promise<ApiResult<CaretakerPlayers>> {
   return request("/v1/caretaker/players", isCaretakerPlayers);
+}
+
+/** A linked Player's sessions and finished levels, for the progress charts. */
+export function fetchPlayerProgress(
+  playerId: string,
+): Promise<ApiResult<PlayerProgress>> {
+  return request(
+    `/v1/caretaker/players/${encodeURIComponent(playerId)}/progress`,
+    isPlayerProgress,
+  );
 }
 
 export function removeCaretakerPlayer(

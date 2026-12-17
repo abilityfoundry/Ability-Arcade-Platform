@@ -17,6 +17,46 @@ public static class InputProfile
         Other
     }
 
+    /// <summary>
+    /// How the player drives the game. Switch is one or two calibrated buttons.
+    /// Standard is a keyboard, controller or mouse with fixed keys and no calibration.
+    /// </summary>
+    public enum InputScheme
+    {
+        Switch,
+        Standard
+    }
+
+    public static InputScheme Scheme { get; private set; } = InputScheme.Switch;
+
+    public static bool IsStandard => Scheme == InputScheme.Standard;
+
+    /// <summary>
+    /// Device kind of the last standard input, e.g. "Keyboard" or "Xbox". Hints use
+    /// it to name the keys the player is actually pressing.
+    /// </summary>
+    public static string LastStandardDevice
+    {
+        get => lastStandardDevice;
+        set
+        {
+            if (lastStandardDevice == value)
+            {
+                return;
+            }
+            lastStandardDevice = value;
+            Changed?.Invoke();
+        }
+    }
+
+    private static string lastStandardDevice = "Keyboard";
+
+    /// <summary>
+    /// The buttons or the device to show changed. Labels that draw a button's icon
+    /// redraw on this instead of every frame.
+    /// </summary>
+    public static event System.Action Changed;
+
     public static BindingCalibrator.InputMode Mode { get; private set; } =
         BindingCalibrator.InputMode.Uninitialized;
 
@@ -40,7 +80,9 @@ public static class InputProfile
     public static string PrimaryDevice { get; private set; } = "";
     public static string SecondaryDevice { get; private set; } = "";
 
-    public static bool IsCalibrated => Mode != BindingCalibrator.InputMode.Uninitialized;
+    /// <summary>True once the player has a working setup: a calibrated switch, or Standard.</summary>
+    public static bool IsCalibrated =>
+        Mode != BindingCalibrator.InputMode.Uninitialized || IsStandard;
 
     /// <summary>
     /// True when the Editor filled in Enter/Space because this Play session never
@@ -85,6 +127,7 @@ public static class InputProfile
         PrimaryPath = path;
         PrimaryButtonName = buttonName;
         PrimaryDevice = device;
+        Changed?.Invoke();
     }
 
     public static void SetSecondary(string path, string buttonName, string device)
@@ -92,6 +135,7 @@ public static class InputProfile
         SecondaryPath = path;
         SecondaryButtonName = buttonName;
         SecondaryDevice = device;
+        Changed?.Invoke();
     }
 
     public static void Complete(BindingCalibrator.InputMode mode, float holdTime,
@@ -101,6 +145,18 @@ public static class InputProfile
         HoldTime = holdTime;
         TapDuration = tapDuration;
         CanHold = canHold;
+        Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// The player chose keyboard, controller or mouse. Nothing is measured and no
+    /// button is bound: the fixed keys in <see cref="MenuInputRouter"/> do the work.
+    /// </summary>
+    public static void CompleteStandard()
+    {
+        Clear();
+        Scheme = InputScheme.Standard;
+        Changed?.Invoke();
     }
 
     /// <summary>Restores a PlayerSave calibration blob into this session.</summary>
@@ -108,6 +164,12 @@ public static class InputProfile
     {
         if (calibration == null || !calibration.HasBinding)
         {
+            return;
+        }
+
+        if (calibration.IsStandard)
+        {
+            CompleteStandard();
             return;
         }
 
@@ -138,6 +200,7 @@ public static class InputProfile
             return;
         }
 
+        calibration.scheme = Scheme.ToString();
         calibration.mode = Mode.ToString();
         calibration.holdTime = HoldTime;
         calibration.tapDuration = TapDuration;
@@ -152,6 +215,8 @@ public static class InputProfile
 
     public static void Clear()
     {
+        Scheme = InputScheme.Switch;
+        lastStandardDevice = "Keyboard";
         Mode = BindingCalibrator.InputMode.Uninitialized;
         HoldTime = 0f;
         TapDuration = 0f;
@@ -169,6 +234,7 @@ public static class InputProfile
         isTutorialMove = false;
         moveNextFinished = false;
         moveLastFinished = false;
+        Changed?.Invoke();
     }
 
     /// <summary>

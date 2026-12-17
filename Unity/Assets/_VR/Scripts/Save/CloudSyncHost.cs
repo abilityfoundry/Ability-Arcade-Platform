@@ -171,6 +171,7 @@ public class CloudSyncHost : MonoBehaviour
             return false;
         }
 
+        MarkSaveOffline(playerId);
         GameplayAnalytics.SetCurrentSave(local);
         GameManager.instance?.ApplyPlayerSave(local);
         GameManager.currentClientId = playerId;
@@ -271,10 +272,7 @@ public class CloudSyncHost : MonoBehaviour
 
         if (hasSave && serverSave != null)
         {
-            GameplayAnalytics.SetCurrentSave(serverSave);
-            _saves?.Save(serverSave);
-            AckHydratedSave(playerId, serverSave.updatedAt);
-            GameManager.instance?.ApplyPlayerSave(serverSave);
+            AdoptServerSave(playerId, serverSave);
             Debug.Log("[CloudSync] Hydrated VR PlayerSave for " + playerId);
             ReportCloudState(http.statusCode, 0, playerId, true, serverSave.xogold);
         }
@@ -290,6 +288,7 @@ public class CloudSyncHost : MonoBehaviour
             {
                 CloudSyncAck ack = _acks.Load(playerId);
                 ack.lastAckedSaveUpdatedAt = "";
+                ack.lastAckedSaveXogold = 0;
                 _acks.Save(playerId, ack);
             }
             GameManager.instance?.ApplyPlayerSave(local);
@@ -411,10 +410,7 @@ public class CloudSyncHost : MonoBehaviour
 
         if (hasSave && serverSave != null)
         {
-            GameplayAnalytics.SetCurrentSave(serverSave);
-            _saves?.Save(serverSave);
-            AckHydratedSave(playerId, serverSave.updatedAt);
-            GameManager.instance?.ApplyPlayerSave(serverSave);
+            AdoptServerSave(playerId, serverSave);
             Debug.Log("[CloudSync] Hydrated PlayerSave from Worker session for " + playerId);
             ReportCloudState(http.statusCode, 0, playerId, true, serverSave.xogold);
         }
@@ -429,7 +425,30 @@ public class CloudSyncHost : MonoBehaviour
         RequestFlushImmediate();
     }
 
-    private void AckHydratedSave(string playerId, string updatedAt)
+    /// <summary>
+    /// Play from the server's copy: when signing in, and after the Worker merged
+    /// this device's save with a newer one from another device.
+    /// </summary>
+    private void AdoptServerSave(string playerId, PlayerSave save)
+    {
+        GameplayAnalytics.SetCurrentSave(save);
+        _saves?.Save(save);
+        if (_acks != null && !string.IsNullOrEmpty(playerId))
+        {
+            CloudSyncAck ack = _acks.Load(playerId);
+            ack.lastAckedSaveUpdatedAt = save.updatedAt ?? "";
+            ack.lastAckedSaveXogold = save.xogold;
+            ack.saveMadeOffline = false;
+            ack.hasUnresolvedSaveConflict = false;
+            ack.conflictServerUpdatedAt = "";
+            _acks.Save(playerId, ack);
+        }
+
+        GameManager.instance?.ApplyPlayerSave(save);
+    }
+
+    /// <summary>The save couldn't reach the server: when it does, its coins count by timestamp.</summary>
+    private void MarkSaveOffline(string playerId)
     {
         if (_acks == null || string.IsNullOrEmpty(playerId))
         {
@@ -437,9 +456,12 @@ public class CloudSyncHost : MonoBehaviour
         }
 
         CloudSyncAck ack = _acks.Load(playerId);
-        ack.lastAckedSaveUpdatedAt = updatedAt ?? "";
-        ack.hasUnresolvedSaveConflict = false;
-        ack.conflictServerUpdatedAt = "";
+        if (ack.saveMadeOffline)
+        {
+            return;
+        }
+
+        ack.saveMadeOffline = true;
         _acks.Save(playerId, ack);
     }
 
@@ -471,55 +493,20 @@ public class CloudSyncHost : MonoBehaviour
             yield return FetchDeviceAccessToken(value => token = value);
             if (string.IsNullOrEmpty(token))
             {
-                _flushing = false;
-                ScheduleRetry();
-                yield break;
-            }
-        }
-
-        int putStatus = 0;
-        CloudSyncPlan syncPlan = plan;
-        if (cookieSession && plan.Save != null)
-        {
-            CloudSyncHttpResult put = null;
-            yield return WorkerRequest("PUT", CloudSyncSettings.SaveUrl, JsonUtility.ToJson(plan.Save), result => put = result);
-            putStatus = put != null ? put.statusCode : 0;
-            if (put != null && !put.networkError && (put.statusCode == 200))
-            {
-                AckHydratedSave(playerId, plan.Save.updatedAt);
-                syncPlan = _service.Peek(playerId);
-            }
-            else if (put == null || put.networkError || (put.statusCode != 200 && put.statusCode != 409))
-            {
-                Debug.LogWarning("[CloudSync] PUT /v1/save failed; pending local data retained. http=" + putStatus);
-                ReportCloudState(0, putStatus, playerId, plan.Save != null, plan.Save != null ? plan.Save.xogold : 0);
-                _flushing = false;
-                ScheduleRetry();
-                yield break;
-            }
-            else if (put.statusCode == 409)
-            {
-                Debug.LogWarning("[CloudSync] PUT /v1/save conflict 409. Server save unchanged.");
-                syncPlan = new CloudSyncPlan
+                if (plan.Save != null)
                 {
-                    Save = null,
-                    Sessions = plan.Sessions,
-                    Events = plan.Events
-                };
-            }
-        }
+                    MarkSaveOffline(playerId);
+                }
 
-        if (!syncPlan.HasPending)
-        {
-            ReportCloudState(200, putStatus, playerId, true, GameplayAnalytics.CurrentSave != null ? GameplayAnalytics.CurrentSave.xogold : 0);
-            _retryDelay = CloudSyncSettings.InitialRetrySeconds;
-            _flushing = false;
-            yield break;
+                _flushing = false;
+                ScheduleRetry();
+                yield break;
+            }
         }
 
         CloudSyncHttpResult http = null;
         yield return PostSync(CloudSyncSettings.SyncUrl, token,
-            syncPlan.ToJson(cookieSession ? null : playerId), result => http = result);
+            plan.ToJson(cookieSession ? null : playerId), result => http = result);
 
         var flush = new CloudSyncFlushResult { Attempted = true };
         if (http == null || http.networkError || (http.statusCode != 200 && http.statusCode != 409))
@@ -532,6 +519,11 @@ public class CloudSyncHost : MonoBehaviour
 #endif
             flush.NetworkError = http == null || http.networkError;
             flush.StatusCode = http != null ? http.statusCode : 0;
+            if (flush.NetworkError && plan.Save != null)
+            {
+                MarkSaveOffline(playerId);
+            }
+
             Debug.LogWarning("[CloudSync] Flush failed; pending local data retained. " +
                              (http != null ? http.networkErrorMessage + " http=" + http.statusCode : "no response"));
             _flushing = false;
@@ -539,7 +531,13 @@ public class CloudSyncHost : MonoBehaviour
             yield break;
         }
 
-        _service.ApplyAck(playerId, syncPlan, http, flush);
+        _service.ApplyAck(playerId, plan, http, flush);
+        if (flush.AdoptedSave != null)
+        {
+            AdoptServerSave(playerId, flush.AdoptedSave);
+            Debug.Log("[CloudSync] Save merged with another device's progress; playing from the merge.");
+        }
+
         if (flush.SaveConflict)
         {
             Debug.LogWarning("[CloudSync] Save conflict 409. Server save unchanged. Sessions/events acked=" +
@@ -550,7 +548,7 @@ public class CloudSyncHost : MonoBehaviour
             Debug.Log("[CloudSync] Flush ok sessions=" + flush.SessionsAcked + " events=" + flush.EventsAcked);
         }
 
-        ReportCloudState(200, putStatus != 0 ? putStatus : http.statusCode, playerId, true,
+        ReportCloudState(200, http.statusCode, playerId, true,
             GameplayAnalytics.CurrentSave != null ? GameplayAnalytics.CurrentSave.xogold : 0);
 
         _retryDelay = CloudSyncSettings.InitialRetrySeconds;

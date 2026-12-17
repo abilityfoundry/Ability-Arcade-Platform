@@ -109,8 +109,15 @@ public sealed class CloudSyncService
                  plan.Save != null)
         {
             ack.lastAckedSaveUpdatedAt = plan.Save.updatedAt;
+            ack.lastAckedSaveXogold = plan.Save.xogold;
+            ack.saveMadeOffline = false;
             ack.hasUnresolvedSaveConflict = false;
             ack.conflictServerUpdatedAt = "";
+        }
+        else if (parsed.save != null && parsed.save.status == "merged" &&
+                 parsed.save.serverSave != null && plan.Save != null)
+        {
+            ApplyMergedSave(playerId, plan, parsed.save.serverSave, ack, result);
         }
 
         if (parsed.sessions != null && plan.Sessions != null)
@@ -152,6 +159,34 @@ public sealed class CloudSyncService
 
         _acks.Save(playerId, ack);
         result.Message = result.SaveConflict ? "save conflict; analytics ingested" : "ok";
+    }
+
+    /// <summary>
+    /// The Worker merged our save with a newer server copy. Play from the merge
+    /// from now on. If the game saved again while the request was out, keep
+    /// that newer local save instead and send it again on the same base, with
+    /// the coins already counted: the Worker merges it again (levels, unlocks
+    /// and settings merge the same way twice; only coins count changes).
+    /// </summary>
+    private void ApplyMergedSave(string playerId, CloudSyncPlan plan, PlayerSave merged, CloudSyncAck ack,
+        CloudSyncFlushResult result)
+    {
+        merged.playerId = playerId;
+        PlayerSave local = _saves != null ? _saves.Load(playerId) : null;
+        bool savedWhileSending = local != null && local.updatedAt != plan.Save.updatedAt;
+        ack.saveMadeOffline = false;
+        ack.hasUnresolvedSaveConflict = false;
+        ack.conflictServerUpdatedAt = "";
+        if (savedWhileSending)
+        {
+            ack.lastAckedSaveXogold = plan.Save.xogold;
+            return;
+        }
+
+        _saves?.Save(merged);
+        ack.lastAckedSaveUpdatedAt = merged.updatedAt;
+        ack.lastAckedSaveXogold = merged.xogold;
+        result.AdoptedSave = merged;
     }
 
     private static bool IsAccepted(string status)

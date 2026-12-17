@@ -34,6 +34,12 @@ public class OpenBoardBackButton : BaseButton
 
     public override void GoConfirm()
     {
+        // A picked word is taken off the request; the board stays.
+        if (aacTextManager.LastIsWord && !OpenBoardUIManager.instance.ShowingStaticPanel)
+        {
+            aacTextManager.RemoveLastSelection();
+            return;
+        }
         OpenBoardUIManager.instance.OnBackPressed();
         aacTextManager.RemoveLastSelection();
         DeHighlighted();

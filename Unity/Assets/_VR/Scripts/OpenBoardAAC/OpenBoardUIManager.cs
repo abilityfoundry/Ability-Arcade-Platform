@@ -51,6 +51,103 @@ public class OpenBoardUIManager : MonoBehaviour
     public int currentPage = 0;                  // page index (0-based)
     private GameObject lastSelectedCategory;             // for return from grid
 
+    // ────────────────────────────── Send
+    private OpenBoardSendButton sendButton;
+    private AACTextManager aacTextManager;
+
+    /// <summary>True while a static panel such as Grid Settings covers the grid.</summary>
+    public bool ShowingStaticPanel => _currentStatic != null;
+
+    /// <summary>
+    /// Makes the Send button from the Back button, mirrored to the panel's
+    /// other top corner, so every Home scene gets the same one. It joins the
+    /// grid's navigation ring after Back while it is shown.
+    /// </summary>
+    private void CreateSendButton()
+    {
+        if (backButton == null) return;
+        aacTextManager = GameObject.Find("TopInfo").GetComponent<AACTextManager>();
+        var back = backButton.GetComponent<OpenBoardBackButton>();
+
+        GameObject go = Instantiate(backButton, backButton.transform.parent);
+        go.name = "RightPanelSendButton";
+        DestroyImmediate(go.GetComponent<OpenBoardBackButton>());
+        sendButton = go.AddComponent<OpenBoardSendButton>();
+        sendButton.tag = "Send";
+        sendButton.txt = go.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+        if (back != null)
+        {
+            sendButton.normalBg = back.normalBg;
+            sendButton.highlightedBg = back.highlightedBg;
+            if (back.bgImage != null)
+            {
+                Transform bg = go.transform.Find(back.bgImage.gameObject.name);
+                sendButton.bgImage = bg != null ? bg.GetComponent<Image>() : null;
+            }
+        }
+        if (sendButton.bgImage == null) sendButton.bgImage = go.GetComponentInChildren<Image>(true);
+        sendButton.DeHighlighted();
+
+        var from = (RectTransform)backButton.transform;
+        var to = (RectTransform)go.transform;
+        to.anchorMin = new Vector2(1f - from.anchorMax.x, from.anchorMin.y);
+        to.anchorMax = new Vector2(1f - from.anchorMin.x, from.anchorMax.y);
+        to.pivot = new Vector2(1f - from.pivot.x, from.pivot.y);
+        to.anchoredPosition = new Vector2(-from.anchoredPosition.x, from.anchoredPosition.y);
+
+        // "Could not send. Try again" is longer than "<Back": the label and its
+        // highlight grow leftwards from the corner and stay on one line.
+        if (sendButton.txt != null)
+        {
+            sendButton.txt.horizontalAlignment = TMPro.HorizontalAlignmentOptions.Right;
+            sendButton.txt.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            foreach (RectTransform part in new[] { sendButton.txt.rectTransform, sendButton.bgImage != null ? sendButton.bgImage.rectTransform : null })
+            {
+                if (part == null || part == to) continue;
+                float extra = part.sizeDelta.x * 2f;
+                part.sizeDelta = new Vector2(part.sizeDelta.x + extra, part.sizeDelta.y);
+                part.anchoredPosition = new Vector2(part.anchoredPosition.x - extra / 2f, part.anchoredPosition.y);
+            }
+        }
+
+        go.SetActive(false);
+        SetupButtons ring = gridContainer.GetComponent<SetupButtons>();
+        if (ring != null && !ring.SuffixButtons.Contains(go.transform))
+        {
+            int at = ring.SuffixButtons.IndexOf(backButton.transform);
+            ring.SuffixButtons.Insert(at < 0 ? ring.SuffixButtons.Count : at + 1, go.transform);
+        }
+    }
+
+    private void Update()
+    {
+        if (sendButton == null) return;
+        bool show = sendButton.Sending ||
+                    (!ShowingStaticPanel && !string.IsNullOrWhiteSpace(aacTextManager.Sentence));
+        if (sendButton.gameObject.activeSelf != show)
+        {
+            if (!show && GameManager.currentButton == sendButton.gameObject)
+            {
+                sendButton.DeHighlighted();
+                SetCurrentAndHighlight(backButton);
+            }
+            sendButton.gameObject.SetActive(show);
+            if (!ShowingStaticPanel) gridContainer.GetComponent<SetupButtons>()?.SetUpButtons();
+        }
+        if (show) sendButton.Refresh();
+    }
+
+    /// <summary>After a request is sent: the category's first board, first word focused.</summary>
+    public void ShowCategoryRoot()
+    {
+        if (boardStack.Count == 0) return;
+        if (GameManager.currentButton != null)
+            GameManager.currentButton.GetComponent<BaseButton>()?.DeHighlighted();
+        boardStack.RemoveRange(1, boardStack.Count - 1);
+        currentPage = 0;
+        ShowBoardPaged(boardStack[0], setFocus: true);
+    }
+
     // ────────────────────────────── Unity life-cycle
     private void Awake()
     {
@@ -79,6 +176,7 @@ public class OpenBoardUIManager : MonoBehaviour
 
     private void Start()
     {
+        CreateSendButton();
         Debug.Log($"[OpenBoardUIManager] Starting with packagesRootPath: {packagesRootPath}");
         
         // Wait for OpenBoardInitCopier to finish initializing

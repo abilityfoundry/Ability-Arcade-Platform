@@ -2,6 +2,7 @@ import type { EventRow, SessionRow } from "./api-types";
 import {
   clearReturnFromSignIn,
   fetchMeEvents,
+  fetchMeProgress,
   fetchMeSessions,
   fetchMeSummary,
   redirectToSignIn,
@@ -13,6 +14,7 @@ import {
 import { byId } from "./dom";
 import { eventSummary } from "./event-summary";
 import { gameLabel } from "../data/games";
+import { renderProgress } from "./progress-charts";
 
 const statusEl = byId("data-status");
 
@@ -23,6 +25,7 @@ const eventsEl = byId("stat-events");
 const minutesEl = byId("stat-minutes");
 const sessionRowsEl = byId("session-rows");
 const eventRowsEl = byId("event-rows");
+const chartsEl = byId("progress-charts");
 
 function eventTypeLabel(eventType: string | null): string {
   if (!eventType) return "";
@@ -206,9 +209,10 @@ async function boot(): Promise<void> {
     return;
   }
 
-  const [sessionsResult, eventsResult] = await Promise.all([
+  const [sessionsResult, eventsResult, progressResult] = await Promise.all([
     fetchMeSessions(),
     fetchMeEvents(),
+    fetchMeProgress(),
   ]);
   if (
     sessionsResult.status !== 200 ||
@@ -225,6 +229,16 @@ async function boot(): Promise<void> {
   sessionsEl.textContent = String(summary.sessionCount ?? sessions.length);
   eventsEl.textContent = String(summary.eventCount ?? events.length);
   minutesEl.textContent = String(totalMinutes(sessions));
+
+  // The charts are extra: if they can't load, the tables still show.
+  if (progressResult.status === 200 && progressResult.body) {
+    if (!renderProgress(chartsEl, progressResult.body)) {
+      chartsEl.textContent = "No games played in the last 90 days.";
+    }
+  } else {
+    chartsEl.textContent =
+      "The charts couldn't be loaded. Reload the page to try again.";
+  }
 
   renderSessions(sessions);
   renderEvents(events);
